@@ -1,6 +1,6 @@
 // Service worker: permite instalar la app y que abra aunque no haya internet.
 // Cuando cambies CSS/JS, sube este número para que los dispositivos se actualicen.
-const VERSION = 'v24';
+const VERSION = 'v25';
 const CACHE = `midnight-rise-${VERSION}`;
 
 const ARCHIVOS_BASE = [
@@ -11,8 +11,8 @@ const ARCHIVOS_BASE = [
   '/logo.svg',
   '/js/install.js?v=2',
   '/js/tasks.js?v=1',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
+  '/app-icons/icon-192.png',
+  '/app-icons/icon-512.png',
   '/manifest.json',
 ];
 
