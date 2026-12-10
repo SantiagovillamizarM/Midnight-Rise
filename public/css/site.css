@@ -1,0 +1,125 @@
+/* ===== Base ===== */
+:root {
+  --primary: #4f46e5;
+  --primary-2: #7c3aed;
+  --text: #0f172a;
+  --muted: #64748b;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --radius: 16px;
+  --shadow: 0 10px 30px -12px rgba(15, 23, 42, .18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --bg: #0b1120;
+    --card: #111a2e;
+    --border: #1e293b;
+    --shadow: 0 10px 30px -12px rgba(0, 0, 0, .6);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+[hidden] { display: none !important; }
+
+a { color: inherit; text-decoration: none; }
+
+/* ===== Botones ===== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  border: 0; border-radius: 12px; padding: .8rem 1.3rem;
+  font: inherit; font-weight: 600; cursor: pointer;
+  transition: transform .1s, box-shadow .2s, background .2s;
+}
+.btn:active { transform: scale(.97); }
+.btn-primary {
+  color: #fff;
+  background: linear-gradient(135deg, var(--primary), var(--primary-2));
+  box-shadow: 0 8px 20px -8px var(--primary);
+}
+.btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+.btn-ghost { background: transparent; color: var(--primary); padding: .5rem .9rem; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.4rem;
+  box-shadow: var(--shadow);
+}
+
+.kbd {
+  display: inline-block; padding: 0 .35rem; border: 1px solid var(--border);
+  border-radius: 6px; font-size: .9em;
+}
+
+/* ===== App de tareas ===== */
+.app { min-height: 100vh; }
+
+.app-bar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding: calc(1rem + env(safe-area-inset-top)) 1.25rem 1rem;
+  background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff;
+}
+.app-bar h1 { margin: 0; font-size: 1.4rem; }
+.counter { opacity: .85; font-size: .9rem; }
+
+.app-main { max-width: 640px; margin: 0 auto; padding: 1.25rem 1.25rem calc(2rem + env(safe-area-inset-bottom)); }
+
+.task-form { display: flex; gap: .6rem; margin-bottom: 1.25rem; }
+.task-form input {
+  flex: 1; font: inherit; padding: .85rem 1rem; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--card); color: var(--text);
+  outline: none;
+}
+.task-form input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent); }
+.task-form .btn { font-size: 1.3rem; padding: 0 1.1rem; }
+
+.status { background: #fef3c7; color: #92400e; padding: .7rem 1rem; border-radius: 12px; }
+
+.task-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.task {
+  display: flex; align-items: center; gap: .8rem;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: .75rem .9rem;
+}
+.task .title { flex: 1; word-break: break-word; }
+.task.done .title { color: var(--muted); text-decoration: line-through; }
+
+.check {
+  width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%;
+  border: 2px solid var(--primary); background: transparent; color: #fff;
+  cursor: pointer; font-size: .85rem;
+}
+.task.done .check { background: var(--primary); }
+
+.delete {
+  border: 0; background: transparent; color: var(--muted); cursor: pointer;
+  font-size: 1rem; padding: .3rem .5rem; border-radius: 8px;
+}
+.delete:hover { color: #dc2626; background: color-mix(in srgb, #dc2626 10%, transparent); }
+
+.empty { text-align: center; color: var(--muted); margin-top: 3rem; }
+
+/* ===== Offline ===== */
+.offline main {
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; padding: 2rem;
+}
+.offline .icon { font-size: 3rem; }
+.offline p { color: var(--muted); }

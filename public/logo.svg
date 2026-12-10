@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Midnight Rise</title>
+  <defs>
+    <!-- Luna menguante: círculo blanco al que se le "muerde" otro círculo desplazado a la derecha -->
+    <mask id="creciente">
+      <rect width="512" height="512" fill="#000"/>
+      <circle cx="256" cy="256" r="150" fill="#fff"/>
+      <circle cx="318" cy="222" r="132" fill="#000"/>
+    </mask>
+
+    <!-- Brillo: un halo amplio y suave + un resplandor cercano, debajo de la figura nítida -->
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="20" result="haloAmplio"/>
+      <feComponentTransfer in="haloAmplio" result="haloSuave">
+        <feFuncA type="linear" slope="0.7"/>
+      </feComponentTransfer>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="haloCercano"/>
+      <feMerge>
+        <feMergeNode in="haloSuave"/>
+        <feMergeNode in="haloCercano"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" fill="#000"/>
+
+  <g fill="#fff" filter="url(#glow)">
+    <!-- Luna -->
+    <rect width="512" height="512" mask="url(#creciente)"/>
+
+    <!-- Estrellas de 4 puntas dentro de la curva de la luna -->
+    <path d="M362 146 Q362 170 386 170 Q362 170 362 194 Q362 170 338 170 Q362 170 362 146 Z"/>
+    <path d="M402 268 Q402 282 416 282 Q402 282 402 296 Q402 282 388 282 Q402 282 402 268 Z"/>
+    <path d="M316 318 Q316 326 324 326 Q316 326 316 334 Q316 326 308 326 Q316 326 316 318 Z"/>
+
+    <!-- Estrellas de fondo (puntos) -->
+    <circle cx="112" cy="104" r="3"/>
+    <circle cx="196" cy="64"  r="2"/>
+    <circle cx="430" cy="96"  r="2.5"/>
+    <circle cx="462" cy="210" r="2"/>
+    <circle cx="448" cy="392" r="3"/>
+    <circle cx="372" cy="448" r="2"/>
+    <circle cx="210" cy="452" r="2.5"/>
+    <circle cx="74"  cy="364" r="2"/>
+    <circle cx="60"  cy="222" r="2.5"/>
+    <circle cx="300" cy="80"  r="1.8"/>
+  </g>
+</svg>
