@@ -1,20 +1,24 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    {{-- La app solo funciona instalada: si se abre en una pestaña normal, vuelve a la landing --}}
-    <script>
-        if (!(matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui), (display-mode: window-controls-overlay)').matches || navigator.standalone === true)) {
-            location.replace('/#como-instalar');
-        }
-    </script>
+    @include('partials.solo-instalada')
     @include('partials.pwa-head')
     <title>Mis tareas — {{ config('app.name') }}</title>
 </head>
 <body class="app">
 
     <header class="app-bar">
-        <h1>Mis tareas</h1>
-        <span id="counter" class="counter"></span>
+        <div>
+            <p class="hola">Hola, {{ auth()->user()->name }}</p>
+            <h1>Mis tareas</h1>
+        </div>
+        <div class="app-bar-end">
+            <span id="counter" class="counter"></span>
+            <form method="POST" action="/app/salir">
+                @csrf
+                <button type="submit" class="salir">Cerrar sesión</button>
+            </form>
+        </div>
     </header>
 
     <main class="app-main">
@@ -30,6 +34,6 @@
         <p id="empty" class="empty" hidden>No tienes tareas. ¡Agrega la primera! ✨</p>
     </main>
 
-    <script src="/js/tasks.js?v=1"></script>
+    <script src="/js/tasks.js?v=2"></script>
 </body>
 </html>

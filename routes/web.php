@@ -1,18 +1,34 @@
 <?php
 
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\TaskController;
 use Illuminate\Support\Facades\Route;
 
 // Landing: presenta la app y tiene el botón "Instalar"
 Route::view('/', 'landing')->name('landing');
 
-// La app (lo que se abre al tocar el ícono instalado)
-Route::view('/app', 'app')->name('app');
+// ===== App (lo que se abre al tocar el ícono instalado) =====
 
-// API de tareas (la usa public/js/tasks.js)
-Route::prefix('api')->group(function () {
-    Route::get('/tasks', [TaskController::class, 'index']);
-    Route::post('/tasks', [TaskController::class, 'store']);
-    Route::patch('/tasks/{task}', [TaskController::class, 'update']);
-    Route::delete('/tasks/{task}', [TaskController::class, 'destroy']);
+// Cuentas: solo para quien NO ha iniciado sesión
+Route::middleware('guest')->prefix('app')->group(function () {
+    Route::get('/entrar', [LoginController::class, 'create'])->name('login');
+    Route::post('/entrar', [LoginController::class, 'store']);
+
+    Route::get('/registro', [RegisterController::class, 'create'])->name('register');
+    Route::post('/registro', [RegisterController::class, 'store'])->middleware('throttle:10,1');
+});
+
+// Todo lo demás de la app exige sesión iniciada
+Route::middleware('auth')->group(function () {
+    Route::view('/app', 'app')->name('app');
+    Route::post('/app/salir', [LoginController::class, 'destroy'])->name('logout');
+
+    // API de tareas (la usa public/js/tasks.js): cada usuario ve solo las suyas
+    Route::prefix('api')->group(function () {
+        Route::get('/tasks', [TaskController::class, 'index']);
+        Route::post('/tasks', [TaskController::class, 'store']);
+        Route::patch('/tasks/{task}', [TaskController::class, 'update']);
+        Route::delete('/tasks/{task}', [TaskController::class, 'destroy']);
+    });
 });

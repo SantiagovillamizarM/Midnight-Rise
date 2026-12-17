@@ -20,6 +20,11 @@
       },
       body: body ? JSON.stringify(body) : undefined,
     });
+    if (res.status === 401) {
+      // La sesión se cerró (en otro dispositivo o expiró): volver a la pantalla de entrar
+      location.href = '/app/entrar';
+      throw new Error('Sin sesión');
+    }
     if (res.status === 419) {
       // La sesión expiró: recargamos para obtener un token nuevo
       location.reload();

@@ -1,0 +1,103 @@
+/* =========================================================
+   Midnight Rise — Pantallas de cuenta (entrar / crear cuenta)
+   Estética de la landing: negro, estrellas, luna con brillo.
+   Fondo estático (sin animaciones pesadas).
+   ========================================================= */
+html:has(.auth) { background: #000; }
+.auth {
+  --text: #f5f5f7;
+  --muted: rgba(245, 245, 247, .62);
+  --faint: rgba(245, 245, 247, .4);
+  --line: rgba(255, 255, 255, .12);
+  --error: #ff9b8a;
+
+  min-height: 100vh; min-height: 100svh;
+  display: grid; place-items: center;
+  padding: calc(2rem + env(safe-area-inset-top)) 1.25rem calc(2rem + env(safe-area-inset-bottom));
+  color: var(--text);
+  /* Cielo: puntos de estrellas + resplandor suave arriba */
+  background:
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, .8), transparent),
+    radial-gradient(1px 1px at 82% 12%, rgba(255, 255, 255, .7), transparent),
+    radial-gradient(1.5px 1.5px at 68% 32%, rgba(255, 255, 255, .9), transparent),
+    radial-gradient(1px 1px at 24% 64%, rgba(255, 255, 255, .6), transparent),
+    radial-gradient(1px 1px at 90% 72%, rgba(255, 255, 255, .7), transparent),
+    radial-gradient(1.5px 1.5px at 8% 86%, rgba(255, 255, 255, .8), transparent),
+    radial-gradient(1px 1px at 46% 8%, rgba(255, 255, 255, .6), transparent),
+    radial-gradient(1px 1px at 56% 92%, rgba(255, 255, 255, .6), transparent),
+    radial-gradient(60% 40% at 50% 0%, rgba(255, 255, 255, .07), transparent 70%),
+    #000;
+}
+.auth ::selection { background: #fff; color: #000; }
+
+.auth-card { width: 100%; max-width: 400px; text-align: center; }
+
+.auth-moon {
+  width: 96px; height: 96px; overflow: visible; margin-bottom: .5rem;
+  filter: drop-shadow(0 0 14px rgba(255, 255, 255, .55)) drop-shadow(0 0 40px rgba(255, 255, 255, .2));
+}
+.auth h1 { font-size: clamp(1.8rem, 6vw, 2.2rem); letter-spacing: -.035em; line-height: 1.1; margin: .4rem 0 .5rem; }
+.auth-sub { color: var(--muted); margin: 0 0 2rem; }
+
+/* Formulario */
+.auth-form { display: grid; gap: 1.1rem; text-align: left; }
+.field { display: grid; gap: .45rem; }
+.field > span:first-child { font-size: .88rem; color: var(--muted); }
+.auth input[type="text"],
+.auth input[type="email"],
+.auth input[type="password"] {
+  width: 100%; font: inherit; font-size: 1rem; color: var(--text);
+  background: rgba(255, 255, 255, .04); border: 1px solid var(--line);
+  border-radius: 14px; padding: .9rem 1rem; outline: none;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.auth input:focus {
+  border-color: rgba(255, 255, 255, .55); background: rgba(255, 255, 255, .06);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, .08), 0 0 24px rgba(255, 255, 255, .08);
+}
+.auth input[aria-invalid="true"] { border-color: rgba(255, 155, 138, .7); }
+.field-error { color: var(--error); font-size: .85rem; }
+.field-hint { color: var(--faint); font-size: .82rem; }
+
+/* Contraseña con botón "Ver" */
+.password { position: relative; display: block; }
+.password input { padding-right: 4.2rem; }
+.ver {
+  position: absolute; right: .45rem; top: 50%; translate: 0 -50%;
+  font: inherit; font-size: .8rem; color: var(--muted); cursor: pointer;
+  background: rgba(255, 255, 255, .06); border: 1px solid var(--line);
+  border-radius: 999px; padding: .3rem .7rem;
+}
+.ver:hover { color: #fff; border-color: rgba(255, 255, 255, .35); }
+
+/* Casilla */
+.recordar { display: flex; align-items: center; gap: .6rem; font-size: .9rem; color: var(--muted); cursor: pointer; }
+.recordar input {
+  appearance: none; flex: none; width: 18px; height: 18px; margin: 0; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, .35); border-radius: 5px; background: transparent;
+  display: grid; place-content: center; transition: background .2s, border-color .2s;
+}
+.recordar input::after {
+  content: ""; width: 9px; height: 5px; margin-top: -2px;
+  border: solid #000; border-width: 0 0 2px 2px; transform: rotate(-45deg) scale(0);
+  transition: transform .15s;
+}
+.recordar input:checked { background: #fff; border-color: #fff; }
+.recordar input:checked::after { transform: rotate(-45deg) scale(1); }
+.recordar input:focus-visible { outline: 2px solid rgba(255, 255, 255, .6); outline-offset: 2px; }
+.recordar span { white-space: nowrap; }
+
+/* Botón principal */
+.auth .btn-primary {
+  margin-top: .4rem; width: 100%; font: inherit; font-weight: 600; font-size: 1rem;
+  color: #000; background: #fff; border: 0; border-radius: 999px; padding: 1rem;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .5), 0 0 28px rgba(255, 255, 255, .25);
+  transition: transform .2s, box-shadow .3s, opacity .2s;
+}
+.auth .btn-primary:hover { box-shadow: 0 0 0 1px #fff, 0 0 50px rgba(255, 255, 255, .45); }
+.auth .btn-primary:active { transform: scale(.98); }
+.auth .btn-primary:disabled { opacity: .6; cursor: progress; }
+
+.auth-switch { margin: 1.8rem 0 0; color: var(--muted); font-size: .95rem; }
+.auth-switch a { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

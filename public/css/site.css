@@ -78,6 +78,16 @@ a { color: inherit; text-decoration: none; }
 }
 .app-bar h1 { margin: 0; font-size: 1.4rem; }
 .counter { opacity: .85; font-size: .9rem; }
+.app-bar { align-items: center; }
+.hola { margin: 0 0 .1rem; font-size: .85rem; opacity: .8; }
+.app-bar-end { display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; }
+.app-bar-end form { margin: 0; }
+.salir {
+  font: inherit; font-size: .8rem; color: #fff; cursor: pointer;
+  background: rgba(255, 255, 255, .15); border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 999px; padding: .3rem .8rem;
+}
+.salir:hover { background: rgba(255, 255, 255, .25); }
 
 .app-main { max-width: 640px; margin: 0 auto; padding: 1.25rem 1.25rem calc(2rem + env(safe-area-inset-bottom)); }
 

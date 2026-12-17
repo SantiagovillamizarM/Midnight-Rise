@@ -1,16 +1,18 @@
 // Service worker: permite instalar la app y que abra aunque no haya internet.
 // Cuando cambies CSS/JS, sube este número para que los dispositivos se actualicen.
-const VERSION = 'v25';
+const VERSION = 'v29';
 const CACHE = `midnight-rise-${VERSION}`;
 
 const ARCHIVOS_BASE = [
   '/offline.html',
-  '/css/site.css?v=3',
+  '/css/site.css?v=4',
   '/css/landing.css?v=18',
   '/js/landing.js?v=4',
   '/logo.svg',
   '/js/install.js?v=2',
-  '/js/tasks.js?v=1',
+  '/js/tasks.js?v=2',
+  '/css/auth.css?v=4',
+  '/js/auth.js?v=1',
   '/app-icons/icon-192.png',
   '/app-icons/icon-512.png',
   '/manifest.json',
@@ -39,16 +41,21 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Páginas: primero internet; si no hay, la última versión guardada o la página offline.
+  // Páginas: siempre desde internet. Solo la landing se guarda para verla sin conexión;
+  // las páginas de la app NO se guardan (tienen datos de la cuenta y tokens de seguridad).
   if (req.mode === 'navigate') {
+    const esLanding = url.pathname === '/';
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
+          if (esLanding && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(req, copy));
+          }
           return res;
         })
-        .catch(() => caches.match(req).then((r) => r || caches.match('/offline.html')))
+        .catch(() => (esLanding ? caches.match(req) : Promise.resolve(null))
+          .then((r) => r || caches.match('/offline.html')))
     );
     return;
   }
