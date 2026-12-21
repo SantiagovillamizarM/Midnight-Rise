@@ -73,16 +73,10 @@
                 <svg class="orbit-guide" viewBox="0 0 100 100">
                     <circle cx="50" cy="50" r="48" />
                 </svg>
-                {{-- Polvo exterior (otra inclinación, gira más lento: da profundidad) --}}
-                <div class="dust"><div class="dust-tilt"><canvas class="dust-spin"></canvas></div></div>
-                {{-- Disco: mitad de atrás, luz curvada por el agujero, agujero, mitad de adelante --}}
                 <span class="halo"></span>
-                <div class="ring ring-back"><div class="ring-tilt"><canvas class="ring-spin"></canvas></div></div>
-                <canvas class="vol vol-back"></canvas>
-                <canvas class="lens"></canvas>
+                {{-- Sombra del agujero negro; encima, el disco en 3D (WebGL) --}}
                 <div class="planet"></div>
-                <div class="ring ring-front"><div class="ring-tilt"><canvas class="ring-spin"></canvas></div></div>
-                <canvas class="vol vol-front"></canvas>
+                <canvas class="bh3d"></canvas>
                 <span class="spark s1"></span>
                 <span class="spark s2"></span>
             </div>
