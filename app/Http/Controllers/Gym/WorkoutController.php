@@ -9,6 +9,7 @@ use App\Models\WorkoutSet;
 use App\Support\Gym;
 use App\Support\GymAlertas;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -25,8 +26,8 @@ class WorkoutController extends Controller
     {
         $user = $request->user();
 
-        if ($enCurso = $user->workouts()->whereNull('finished_at')->first()) {
-            return redirect("/app/gym/entrenos/{$enCurso->id}");
+        if ($user->workouts()->whereNull('finished_at')->exists()) {
+            return redirect('/app/gym/en-vivo');
         }
 
         $rutina = $request->filled('rutina')
@@ -51,29 +52,197 @@ class WorkoutController extends Controller
         }
 
         // Malos hábitos que se ven desde antes de empezar (sin descanso, mismo músculo seguido…)
-        return redirect("/app/gym/entrenos/{$workout->id}")->with('alertas', GymAlertas::alEmpezar($workout));
+        return redirect('/app/gym/en-vivo')->with('alertas', GymAlertas::alEmpezar($workout));
     }
 
-    public function show(Request $request, Workout $workout): View
+    /** Resumen de un entreno terminado. El que sigue en curso se ve en /app/gym/en-vivo. */
+    public function show(Request $request, Workout $workout): View|RedirectResponse
     {
         $this->esSuyo($request, $workout);
+
+        if ($workout->enCurso()) {
+            session()->reflash();
+
+            return redirect('/app/gym/en-vivo');
+        }
+
         $workout->load('sets.exercise');
 
-        if (! $workout->enCurso()) {
-            return view('app.gym.resumen', [
-                'actual' => 'gym',
-                'entreno' => $workout,
-                'records' => Gym::records($workout),
-                'recien' => $request->boolean('listo'),
-                'alertas' => session('alertas', []),
-            ]);
-        }
+        return view('app.gym.resumen', [
+            'actual' => 'gym',
+            'entreno' => $workout,
+            'records' => Gym::records($workout),
+            'recien' => $request->boolean('listo'),
+            'alertas' => session('alertas', []),
+        ]);
+    }
+
+    /**
+     * Entreno en vivo. La página funciona sin internet: el service worker la guarda y el JS
+     * trabaja sobre la copia del entreno que vive en el celular (public/js/gym-sync.js).
+     * Aquí van el entreno en curso según el servidor (si hay) y lo necesario para anotar
+     * cualquier ejercicio sin conexión (catálogo y lo de la vez pasada).
+     */
+    public function vivo(Request $request): View
+    {
+        $user = $request->user();
+        $enCurso = $user->workouts()->whereNull('finished_at')->latest('started_at')->with('sets.exercise')->first();
 
         return view('app.gym.entreno', [
             'actual' => 'gym',
-            'entreno' => $workout,
-            'datos' => $this->datos($request, $workout) + ['alertas' => session('alertas', [])],
+            'datos' => [
+                'generado' => now()->getTimestamp(),
+                'servidor' => $enCurso ? $this->estado($enCurso) : null,
+                'anteriores' => (object) Gym::anteriores($user),
+                'catalogo' => $user->exercises()->orderBy('name')->get(['id', 'name', 'muscle']),
+                'musculos' => Exercise::MUSCULOS,
+                'alertas' => session('alertas', []),
+            ],
         ]);
+    }
+
+    /**
+     * Recibe el entreno completo tal como está en el celular y deja el servidor igual.
+     * Se puede llamar las veces que sea con lo mismo (reintentos sin señal) sin duplicar nada:
+     * el entreno se reconoce por su uuid y cada serie por su uid.
+     */
+    public function sincronizar(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $d = $request->validate([
+            'uuid' => ['required', 'uuid'],
+            'rutina' => ['nullable', 'integer'],
+            'nombre' => ['required', 'string', 'max:80'],
+            'inicio' => ['required', 'date'],
+            'fin' => ['nullable', 'date'],
+            'descartado' => ['sometimes', 'boolean'],
+            'ir' => ['sometimes', 'boolean'],
+            'ejercicios' => ['sometimes', 'array', 'max:60'],
+            'ejercicios.*.id' => ['nullable', 'integer'],
+            'ejercicios.*.nombre' => ['required', 'string', 'max:80'],
+            'ejercicios.*.musculo' => ['nullable', Rule::in(array_keys(Exercise::MUSCULOS))],
+            'ejercicios.*.posicion' => ['required', 'integer', 'min:0', 'max:1000', 'distinct'],
+            'ejercicios.*.series' => ['sometimes', 'array', 'max:60'],
+            'ejercicios.*.series.*.uid' => ['required', 'string', 'max:40', 'distinct'],
+            'ejercicios.*.series.*.peso' => ['nullable', 'numeric', 'min:0', 'max:1000'],
+            'ejercicios.*.series.*.reps' => ['nullable', 'integer', 'min:0', 'max:500'],
+            'ejercicios.*.series.*.objetivo' => ['nullable', 'string', 'max:10'],
+            'ejercicios.*.series.*.hecha' => ['required', 'boolean'],
+            'ejercicios.*.series.*.hecha_en' => ['nullable', 'date'],
+        ]);
+        $ir = $d['ir'] ?? false;
+
+        $workout = Workout::where('uuid', $d['uuid'])->first();
+        abort_if($workout && $workout->user_id !== $user->id, 404);
+
+        if ($d['descartado'] ?? false) {
+            $workout?->delete();
+
+            return response()->json(['descartado' => true, 'url' => '/app/gym']);
+        }
+
+        // Ya estaba terminado: es un reintento de algo que ya llegó
+        if ($workout && ! $workout->enCurso()) {
+            return response()->json($this->respuesta($workout, [], []));
+        }
+
+        // Las horas vienen del celular: nunca en el futuro ni antes de empezar
+        $ahora = now();
+        $hora = function (?string $f, ?Carbon $desde = null) use ($ahora): ?Carbon {
+            if ($f === null) {
+                return null;
+            }
+            $t = Carbon::parse($f)->utc();
+            if ($t->gt($ahora)) {
+                $t = $ahora->copy();
+            }
+
+            return $desde && $t->lt($desde) ? $desde->copy() : $t;
+        };
+
+        $nuevo = ! $workout;
+        if ($nuevo) {
+            $rutina = isset($d['rutina']) ? $user->routines()->find($d['rutina']) : null;
+            $workout = new Workout([
+                'name' => $d['nombre'],
+                'routine_id' => $rutina?->id,
+                'started_at' => $hora($d['inicio']),
+            ]);
+            $workout->uuid = $d['uuid'];
+            $workout->user()->associate($user);
+            $workout->save();
+        }
+        $workout->setRelation('user', $user);
+
+        // Series: se crean o actualizan por uid; las que ya no están en el celular se borran
+        $existentes = $workout->sets()->get()->keyBy('uid');
+        $vistas = [];
+        $recienHechas = [];
+        $ids = [];
+        foreach ($d['ejercicios'] ?? [] as $e) {
+            $ejercicio = (! empty($e['id']) ? $user->exercises()->find($e['id']) : null)
+                ?? RoutineController::ejercicio($user, $e['nombre'], $e['musculo'] ?? null);
+            $ids[$e['posicion']] = $ejercicio->id;
+
+            foreach ($e['series'] ?? [] as $s) {
+                $serie = $existentes[$s['uid']] ?? new WorkoutSet(['uid' => $s['uid']]);
+                $eraHecha = $serie->exists && $serie->done;
+                $serie->fill([
+                    'exercise_id' => $ejercicio->id,
+                    'position' => $e['posicion'],
+                    'weight' => $s['peso'] === null ? null : round((float) $s['peso'], 2),
+                    'reps' => $s['reps'],
+                    'target' => $s['objetivo'] ?? null,
+                    'done' => $s['hecha'],
+                    'done_at' => $s['hecha'] ? ($hora($s['hecha_en'] ?? null, $workout->started_at) ?? $serie->done_at ?? $ahora) : null,
+                ]);
+                $serie->uid = $s['uid'];
+                $serie->setRelation('workout', $workout);
+                $workout->sets()->save($serie);
+                $vistas[] = $s['uid'];
+                if ($serie->done && ! $eraHecha) {
+                    $recienHechas[] = $serie;
+                }
+            }
+        }
+        $workout->sets()->whereNotIn('uid', $vistas)->delete();
+
+        // Malos hábitos: al empezar (si el entreno es nuevo) y por cada serie que se marcó
+        $alertas = $nuevo ? GymAlertas::alEmpezar($workout) : [];
+        foreach (collect($recienHechas)->sortBy('done_at') as $serie) {
+            array_push($alertas, ...GymAlertas::alMarcarSerie($serie->load('exercise')));
+        }
+
+        if (empty($d['fin'])) {
+            $workout->touch();
+
+            return response()->json($this->respuesta($workout, $alertas, $ids));
+        }
+
+        // Terminar: se guardan solo las series hechas
+        $workout->sets()->where('done', false)->delete();
+        if (! $workout->sets()->exists()) {
+            $workout->delete();
+            if ($ir) {
+                session()->flash('aviso', 'Entreno descartado: no marcaste ninguna serie.');
+            }
+
+            return response()->json(['terminado' => true, 'url' => '/app/gym', 'alertas' => []]);
+        }
+
+        $workout->forceFill(['finished_at' => $hora($d['fin'], $workout->started_at)])->save();
+        $alertas = [...$alertas, ...GymAlertas::alTerminar($workout)];
+        if ($ir) {
+            session()->flash('alertas', $alertas); // para el resumen, que es lo siguiente que se abre
+        }
+
+        return response()->json($this->respuesta($workout, $alertas, $ids));
+    }
+
+    /** Token CSRF nuevo para el celular (si la página guardada sin internet tenía uno viejo). */
+    public function token(): JsonResponse
+    {
+        return response()->json(['token' => csrf_token()]);
     }
 
     /** Termina el entreno: se guardan solo las series marcadas como hechas. */
@@ -194,24 +363,45 @@ class WorkoutController extends Controller
 
     // ---------- Ayudas ----------
 
-    /** Todo lo que necesita la pantalla del entreno en vivo. */
-    private function datos(Request $request, Workout $workout): array
+    /** El entreno en el mismo formato que la copia del celular. */
+    private function estado(Workout $workout): array
     {
-        $porEjercicio = $workout->sets->groupBy('position');
-        $anterior = Gym::anterior($request->user(), $workout->sets->pluck('exercise_id')->unique()->values()->all(), $workout->id);
+        return [
+            'uuid' => $workout->uuid,
+            'id' => $workout->id,
+            'rutina' => $workout->routine_id,
+            'nombre' => $workout->name,
+            'inicio' => $workout->started_at->toIso8601String(),
+            'revision' => $workout->updated_at->getTimestamp(),
+            'ejercicios' => $workout->sets->groupBy('position')->map(fn ($series, $posicion) => [
+                'id' => $series->first()->exercise_id,
+                'nombre' => $series->first()->exercise->name,
+                'musculo' => $series->first()->exercise->muscle,
+                'posicion' => (int) $posicion,
+                'series' => $series->map(fn (WorkoutSet $s) => [
+                    'uid' => $s->uid,
+                    'peso' => $s->weight,
+                    'reps' => $s->reps,
+                    'objetivo' => $s->target,
+                    'hecha' => $s->done,
+                    'hecha_en' => $s->done_at?->toIso8601String(),
+                ])->values(),
+            ])->values(),
+        ];
+    }
+
+    /** Lo que recibe el celular después de sincronizar. */
+    private function respuesta(Workout $workout, array $alertas, array $ids): array
+    {
+        $terminado = ! $workout->enCurso();
 
         return [
             'id' => $workout->id,
-            'inicio' => $workout->started_at->toIso8601String(),
-            'ejercicios' => $porEjercicio->map(function ($series, $posicion) use ($anterior) {
-                $ejercicio = $series->first()->exercise;
-
-                return array_merge($this->ejercicioJson($ejercicio, (int) $posicion, $anterior[$ejercicio->id] ?? collect()), [
-                    'series' => $series->map(fn ($s) => $this->serieJson($s))->values(),
-                ]);
-            })->values(),
-            'catalogo' => $request->user()->exercises()->orderBy('name')->get(['id', 'name', 'muscle']),
-            'musculos' => Exercise::MUSCULOS,
+            'revision' => $workout->updated_at->getTimestamp(),
+            'terminado' => $terminado,
+            'url' => $terminado ? "/app/gym/entrenos/{$workout->id}?listo=1" : null,
+            'ejercicios' => (object) $ids, // posición => id (para los ejercicios nuevos que se crearon aquí)
+            'alertas' => $alertas,
         ];
     }
 

@@ -204,8 +204,8 @@ class GymAlertasTest extends TestCase
         $this->assertContains('vuelta-tras-pausa', $this->ids($alertas));
 
         // Llegan a la pantalla del entreno para mostrarse (una sola vez)
-        $this->get("/app/gym/entrenos/{$w->id}")->assertSee('vuelta-tras-pausa');
-        $this->get("/app/gym/entrenos/{$w->id}")->assertDontSee('vuelta-tras-pausa');
+        $this->get('/app/gym/en-vivo')->assertSee('vuelta-tras-pausa');
+        $this->get('/app/gym/en-vivo')->assertDontSee('vuelta-tras-pausa');
 
         // Y si mete su peso de antes de una
         $this->assertContains('pausa-peso-completo', $this->ids($this->serie($w, $e, 80, 5)));

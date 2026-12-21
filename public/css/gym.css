@@ -258,6 +258,20 @@
 
 .e-final { display: grid; gap: .6rem; justify-items: center; max-width: 760px; margin-top: 1.8rem; }
 .e-final form { width: 100%; margin: 0; text-align: center; }
+.e-final .g-boton:disabled { opacity: .6; cursor: progress; }
+
+/* Sin señal: el entreno queda en el celular y se sube solo */
+.e-estado, .g-pendientes {
+  display: flex; align-items: center; gap: .6rem; max-width: 760px; margin: 0 0 1rem; padding: .75rem 1rem;
+  border-radius: 12px; font-size: .86rem; line-height: 1.45; color: var(--muted);
+  background: var(--accent-bg); border: 1px solid rgba(154, 166, 255, .2);
+}
+.e-estado::before, .g-pendientes::before {
+  content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+  animation: e-latido 1.6s ease-in-out infinite;
+}
+@keyframes e-latido { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .e-estado::before, .g-pendientes::before { animation: none; } }
 
 /* Descanso: barra fija abajo */
 .descanso {

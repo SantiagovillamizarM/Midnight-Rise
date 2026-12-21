@@ -36,9 +36,20 @@
         <p class="nota" role="status">{{ session('aviso') }}</p>
     @endif
 
+    {{-- Lo que vive solo en el celular (entreno empezado o terminado sin señal): lo muestra gym-inicio.js --}}
+    <a href="/app/gym/en-vivo" class="tarjeta g-hoy g-encurso" id="g-local" hidden>
+        <div class="t-cabeza">
+            <span class="icono"><svg aria-hidden="true"><use href="#i-pesa"/></svg></span>
+            <span class="t-titulo" id="g-local-nombre">Entreno</span>
+            <span class="en-vivo">En curso</span>
+        </div>
+        <span class="g-boton">Continuar entreno <svg aria-hidden="true"><use href="#i-flecha"/></svg></span>
+    </a>
+    <p class="nota g-pendientes" id="g-pendientes" role="status" hidden></p>
+
     {{-- Lo principal: continuar, empezar la de hoy, o crear la primera --}}
     @if ($enCurso)
-        <a href="/app/gym/entrenos/{{ $enCurso->id }}" class="tarjeta g-hoy g-encurso">
+        <a href="/app/gym/en-vivo" class="tarjeta g-hoy g-encurso">
             <div class="t-cabeza">
                 <span class="icono"><svg aria-hidden="true"><use href="#i-pesa"/></svg></span>
                 <span class="t-titulo">{{ $enCurso->name }}</span>
@@ -58,7 +69,7 @@
                     <li><span>{{ $e->name }}</span><small>{{ $e->pivot->sets }} × {{ $e->pivot->reps }}</small></li>
                 @endforeach
             </ol>
-            <form method="POST" action="/app/gym/entrenos">
+            <form method="POST" action="/app/gym/entrenos" data-empezar>
                 @csrf
                 <input type="hidden" name="rutina" value="{{ $primera->id }}">
                 <button type="submit" class="g-boton">Empezar entreno <svg aria-hidden="true"><use href="#i-flecha"/></svg></button>
@@ -114,7 +125,7 @@
                         </span>
                     </a>
                     @unless ($enCurso)
-                        <form method="POST" action="/app/gym/entrenos">
+                        <form method="POST" action="/app/gym/entrenos" data-empezar>
                             @csrf
                             <input type="hidden" name="rutina" value="{{ $r->id }}">
                             <button type="submit" class="g-play" aria-label="Empezar {{ $r->name }}">
@@ -128,7 +139,7 @@
     @endif
 
     @unless ($enCurso)
-        <form method="POST" action="/app/gym/entrenos" class="g-libre">
+        <form method="POST" action="/app/gym/entrenos" class="g-libre" data-empezar>
             @csrf
             <button type="submit" class="boton">
                 <svg aria-hidden="true"><use href="#i-rayo"/></svg>
@@ -185,4 +196,10 @@
         </span>
         <svg class="t-ir" aria-hidden="true"><use href="#i-flecha"/></svg>
     </a>
+
+    <script type="application/json" id="datos-gym">@json($offline)</script>
 @endsection
+
+@push('scripts')
+    <script src="@v('/js/gym-inicio.js')"></script>
+@endpush

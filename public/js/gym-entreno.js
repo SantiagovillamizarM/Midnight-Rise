@@ -1,40 +1,37 @@
-// Entreno en vivo: series con peso y repeticiones, guardado automático,
-// cronómetro, descanso entre series y pantalla siempre encendida.
+// Entreno en vivo: series con peso y repeticiones, cronómetro, descanso entre series
+// y pantalla siempre encendida. Funciona sin internet: todo se guarda en el celular
+// (MRGym, public/js/gym-sync.js) y se sube solo cuando hay señal.
 (() => {
+  const G = window.MRGym;
   const datos = JSON.parse(document.getElementById('datos-entreno').textContent);
-  const csrf = document.querySelector('meta[name="csrf-token"]').content;
   const lista = document.getElementById('ejercicios');
-  const estado = document.getElementById('estado');
+  const estadoEl = document.getElementById('estado');
   const progreso = document.getElementById('progreso');
-  const catalogo = document.getElementById('catalogo');
-  const pendientes = new Set(); // guardados en camino (para no terminar antes de que lleguen)
+  const titulo = document.getElementById('titulo');
 
-  // ---------- Hablar con el servidor ----------
-  async function api(metodo, url, cuerpo) {
-    const res = await fetch(url, {
-      method: metodo,
-      headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
-      body: cuerpo ? JSON.stringify(cuerpo) : undefined,
-    });
-    if (res.status === 401) { location.href = '/app/entrar'; throw new Error('sin sesión'); }
-    if (res.status === 419) { location.reload(); throw new Error('token vencido'); }
-    if (!res.ok) throw new Error('Error ' + res.status);
-    return res.status === 204 ? null : res.json();
+  // ---------- ¿Qué entreno se muestra? ----------
+  // La copia del celular gana si tiene cambios sin subir o si es más nueva que la página
+  // (la página puede venir guardada de cuando no había señal).
+  const srv = datos.servidor && !G.yaTerminado(datos.servidor.uuid) ? datos.servidor : null;
+  G.reconciliar(datos.generado, srv?.uuid ?? null);
+  let e = null;
+  const local = G.activo();
+  if (local && (G.pendiente(local) || !srv || local.uuid === srv.uuid && (local.revision ?? 0) >= srv.revision)) {
+    e = local;
+  } else if (srv) {
+    e = { ...srv, cambios: 0, subido: 0 };
+    G.poner(e);
   }
+  if (!e) {
+    location.replace('/app/gym'); // no hay nada en curso
+    return;
+  }
+  if (G.pendiente(e)) G.sincronizar();
 
-  function guardar(promesa) {
-    pendientes.add(promesa);
-    promesa
-      .then(() => avisar(''))
-      .catch(() => avisar('No se pudo guardar. Revisa tu conexión: lo que escribas se guarda al volver.'))
-      .finally(() => pendientes.delete(promesa));
-    return promesa;
-  }
+  titulo.textContent = e.nombre;
+  document.title = document.title.replace(/^[^—]*/, e.nombre + ' ');
 
-  function avisar(texto) {
-    estado.textContent = texto;
-    estado.hidden = !texto;
-  }
+  const guardar = () => G.guardar(e);
 
   // ---------- Utilidades ----------
   const numero = (v) => {
@@ -43,37 +40,44 @@
   };
   const kg = (n) => (n === null || n === undefined ? '' : String(+n).replace('.', ','));
   const icono = (nombre) => `<svg aria-hidden="true"><use href="#i-${nombre}"/></svg>`;
-  const escapar = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const serieNueva = (objetivo = null) => ({ uid: G.uuid(), peso: null, reps: null, objetivo, hecha: false, hecha_en: null });
 
   // Lo de la vez pasada para la serie i (si hizo menos series, se usa la última)
+  const anteriores = (ej) => (ej.id && datos.anteriores[ej.id]) || [];
   function anterior(ej, i) {
-    return ej.anterior[i] ?? ej.anterior[ej.anterior.length - 1] ?? null;
+    const a = anteriores(ej);
+    return a[i] ?? a[a.length - 1] ?? null;
   }
 
   // ---------- Dibujar ----------
   function fila(ej, s, i) {
     const ant = anterior(ej, i);
-    const antTexto = ej.anterior[i] ? (ant.peso ? `${kg(ant.peso)} × ${ant.reps}` : `${ant.reps} reps`) : '—';
+    const antTexto = anteriores(ej)[i] ? (ant.peso ? `${kg(ant.peso)} × ${ant.reps}` : `${ant.reps} reps`) : '—';
     const phPeso = ant?.peso ? kg(ant.peso) : 'kg';
     const phReps = ant?.reps ?? s.objetivo ?? 'reps';
     return `
-      <div class="e-fila ${s.hecha ? 'hecha' : ''}" data-id="${s.id}">
+      <div class="e-fila ${s.hecha ? 'hecha' : ''}" data-uid="${escapar(s.uid)}">
         <span class="e-n">${i + 1}</span>
         <span class="e-ant">${antTexto}</span>
-        <input class="e-peso" type="text" inputmode="decimal" value="${kg(s.peso)}" placeholder="${phPeso}" aria-label="Peso en kg, serie ${i + 1}">
-        <input class="e-reps" type="text" inputmode="numeric" value="${s.reps ?? ''}" placeholder="${phReps}" aria-label="Repeticiones, serie ${i + 1}">
+        <input class="e-peso" type="text" inputmode="decimal" value="${kg(s.peso)}" placeholder="${escapar(phPeso)}" aria-label="Peso en kg, serie ${i + 1}">
+        <input class="e-reps" type="text" inputmode="numeric" value="${s.reps ?? ''}" placeholder="${escapar(phReps)}" aria-label="Repeticiones, serie ${i + 1}">
         <button type="button" class="e-check" aria-pressed="${s.hecha}" aria-label="Serie ${i + 1} hecha">${icono('chulo')}</button>
       </div>`;
   }
 
   function bloque(ej) {
     const hechas = ej.series.filter((s) => s.hecha).length;
+    const nombre = ej.id
+      ? `<a href="/app/gym/ejercicios/${ej.id}" class="e-ej-nombre">${escapar(ej.nombre)}</a>`
+      : `<span class="e-ej-nombre">${escapar(ej.nombre)}</span>`;
+    const objetivo = ej.series[0]?.objetivo;
     return `
       <section class="e-ej tarjeta ${hechas === ej.series.length && hechas ? 'completo' : ''}" data-pos="${ej.posicion}">
         <header class="e-ej-cabeza">
           <div>
-            <a href="${ej.url}" class="e-ej-nombre">${escapar(ej.nombre)}</a>
-            <small>${escapar(ej.musculo)}${ej.series[0]?.objetivo ? ` · objetivo ${escapar(ej.series[0].objetivo)} reps` : ''}</small>
+            ${nombre}
+            <small>${escapar(datos.musculos[ej.musculo] ?? '')}${objetivo ? ` · objetivo ${escapar(objetivo)} reps` : ''}</small>
           </div>
           <span class="e-ej-cuenta">${hechas}/${ej.series.length}</span>
         </header>
@@ -89,23 +93,23 @@
   }
 
   function dibujar() {
-    lista.innerHTML = datos.ejercicios.length
-      ? datos.ejercicios.map(bloque).join('')
+    lista.innerHTML = e.ejercicios.length
+      ? e.ejercicios.map(bloque).join('')
       : '<div class="vacio"><span class="icono">' + icono('pesa') + '</span><p>Entreno libre: agrega abajo tu primer ejercicio.</p></div>';
     contar();
   }
 
   function contar() {
-    const todas = datos.ejercicios.flatMap((e) => e.series);
+    const todas = e.ejercicios.flatMap((x) => x.series);
     const hechas = todas.filter((s) => s.hecha).length;
     progreso.textContent = todas.length
       ? `${hechas} de ${todas.length} series hechas.`
       : 'Agrega un ejercicio para empezar.';
   }
 
-  function buscar(id) {
-    for (const ej of datos.ejercicios) {
-      const i = ej.series.findIndex((s) => s.id === id);
+  function buscar(uid) {
+    for (const ej of e.ejercicios) {
+      const i = ej.series.findIndex((s) => s.uid === uid);
       if (i >= 0) return { ej, s: ej.series[i], i };
     }
     return null;
@@ -119,50 +123,41 @@
     contar();
   }
 
-  // ---------- Escribir peso / repeticiones (se guarda solo) ----------
-  const esperas = new Map();
-  lista.addEventListener('input', (e) => {
-    const input = e.target.closest('.e-peso, .e-reps');
+  // ---------- Escribir peso / repeticiones (se guarda al instante en el celular) ----------
+  lista.addEventListener('input', (ev) => {
+    const input = ev.target.closest('.e-peso, .e-reps');
     if (!input) return;
-    const id = +input.closest('.e-fila').dataset.id;
-    const campo = input.classList.contains('e-peso') ? 'peso' : 'reps';
-    const clave = id + campo;
-    clearTimeout(esperas.get(clave));
-    esperas.set(clave, setTimeout(() => {
-      const r = buscar(id);
-      if (!r) return;
-      const valor = campo === 'peso' ? numero(input.value) : (numero(input.value) === null ? null : Math.round(numero(input.value)));
-      r.s[campo] = valor;
-      guardar(api('PATCH', `/app/gym/series/${id}`, { [campo]: valor }));
-    }, 500));
+    const r = buscar(input.closest('.e-fila').dataset.uid);
+    if (!r) return;
+    const n = numero(input.value);
+    if (input.classList.contains('e-peso')) r.s.peso = n;
+    else r.s.reps = n === null ? null : Math.round(n);
+    guardar();
   });
 
   // Enter en peso → salta a reps; Enter en reps → marca la serie
-  lista.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter') return;
-    const input = e.target.closest('.e-peso, .e-reps');
+  lista.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Enter') return;
+    const input = ev.target.closest('.e-peso, .e-reps');
     if (!input) return;
-    e.preventDefault();
+    ev.preventDefault();
     if (input.classList.contains('e-peso')) input.nextElementSibling.focus();
     else input.closest('.e-fila').querySelector('.e-check').click();
   });
 
   // ---------- Botones de cada ejercicio ----------
-  lista.addEventListener('click', async (e) => {
-    const check = e.target.closest('.e-check');
+  lista.addEventListener('click', (ev) => {
+    const check = ev.target.closest('.e-check');
     if (check) return marcar(check);
 
-    const accion = e.target.closest('[data-accion]');
+    const accion = ev.target.closest('[data-accion]');
     if (!accion) return;
-    const ej = datos.ejercicios.find((x) => x.posicion === +accion.closest('.e-ej').dataset.pos);
+    const ej = e.ejercicios.find((x) => x.posicion === +accion.closest('.e-ej').dataset.pos);
 
     if (accion.dataset.accion === 'mas') {
-      accion.disabled = true;
-      try {
-        const r = await guardar(api('POST', `/app/gym/entrenos/${datos.id}/series`, { ejercicio: ej.id }));
-        ej.series.push(r.serie);
-        redibujarBloque(ej);
-      } finally { accion.disabled = false; }
+      ej.series.push(serieNueva(ej.series[ej.series.length - 1]?.objetivo ?? null));
+      redibujarBloque(ej);
+      guardar();
     }
 
     if (accion.dataset.accion === 'menos') {
@@ -172,27 +167,27 @@
         s = ej.series[ej.series.length - 1];
         if (!confirm('Todas las series están hechas. ¿Quitar la última?')) return;
       }
-      await guardar(api('DELETE', `/app/gym/series/${s.id}`));
       ej.series = ej.series.filter((x) => x !== s);
       if (!ej.series.length) {
-        datos.ejercicios = datos.ejercicios.filter((x) => x !== ej);
+        e.ejercicios = e.ejercicios.filter((x) => x !== ej);
         dibujar();
       } else {
         redibujarBloque(ej);
       }
+      guardar();
     }
   });
 
-  async function marcar(boton) {
+  function marcar(boton) {
     const filaEl = boton.closest('.e-fila');
-    const r = buscar(+filaEl.dataset.id);
+    const r = buscar(filaEl.dataset.uid);
     if (!r) return;
     const { ej, s, i } = r;
 
     if (s.hecha) {
-      s.hecha = false;
+      Object.assign(s, { hecha: false, hecha_en: null });
       redibujarBloque(ej);
-      return guardar(api('PATCH', `/app/gym/series/${s.id}`, { hecha: false }));
+      return guardar();
     }
 
     // Si dejó vacío, se usa lo de la vez pasada (lo que se ve en gris)
@@ -211,56 +206,97 @@
       return;
     }
 
-    Object.assign(s, { peso, reps: Math.round(reps), hecha: true });
+    Object.assign(s, { peso, reps: Math.round(reps), hecha: true, hecha_en: new Date().toISOString() });
     redibujarBloque(ej);
     if (navigator.vibrate) navigator.vibrate(15);
     empezarDescanso();
-    guardar(api('PATCH', `/app/gym/series/${s.id}`, { peso, reps: s.reps, hecha: true }))
-      .then((r) => window.MRAlertas?.mostrar(r?.alertas), () => {}); // el error ya lo avisa guardar()
+    guardar(); // las alertas de malos hábitos llegan cuando se sube (ver abajo)
   }
+
+  // Al subir, el servidor revisa los malos hábitos y devuelve las alertas nuevas
+  addEventListener('mr-gym-sync', (ev) => {
+    if (ev.detail.uuid === e.uuid) window.MRAlertas?.mostrar(ev.detail.respuesta.alertas);
+  });
 
   // ---------- Agregar ejercicio ----------
   const nuevo = document.getElementById('nuevo-ejercicio');
+  const delCatalogo = (nombre) => datos.catalogo.find((x) => x.name.toLowerCase() === nombre.trim().toLowerCase());
   nuevo.nombre.addEventListener('change', () => {
-    const o = [...catalogo.options].find((x) => x.value.toLowerCase() === nuevo.nombre.value.trim().toLowerCase());
-    if (o && !nuevo.musculo.value) nuevo.musculo.value = o.dataset.musculo;
+    const c = delCatalogo(nuevo.nombre.value);
+    if (c && !nuevo.musculo.value) nuevo.musculo.value = c.muscle;
   });
-  nuevo.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const nombre = nuevo.nombre.value.trim();
+  nuevo.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const nombre = nuevo.nombre.value.trim().replace(/\s+/g, ' ');
     if (!nombre) return;
-    const boton = nuevo.querySelector('button');
-    boton.disabled = true;
-    try {
-      const r = await guardar(api('POST', `/app/gym/entrenos/${datos.id}/series`, { nombre, musculo: nuevo.musculo.value || null }));
-      datos.ejercicios.push({ ...r.ejercicio, series: [r.serie] });
-      dibujar();
-      nuevo.reset();
-      lista.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      if (![...catalogo.options].some((o) => o.value === r.ejercicio.nombre)) {
-        catalogo.insertAdjacentHTML('beforeend', `<option value="${escapar(r.ejercicio.nombre)}"></option>`);
-      }
-    } finally { boton.disabled = false; }
+    const c = delCatalogo(nombre);
+    const posicion = e.ejercicios.reduce((m, x) => Math.max(m, x.posicion + 1), 0);
+    e.ejercicios.push({
+      id: c?.id ?? null,
+      nombre: c?.name ?? nombre,
+      musculo: nuevo.musculo.value || c?.muscle || 'otro',
+      posicion,
+      series: [serieNueva()],
+    });
+    if (!c) {
+      datos.catalogo.push({ id: null, name: nombre, muscle: nuevo.musculo.value || 'otro' });
+      document.getElementById('catalogo').insertAdjacentHTML('beforeend', `<option value="${escapar(nombre)}"></option>`);
+    }
+    dibujar();
+    guardar();
+    nuevo.reset();
+    lista.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
   // ---------- Terminar / descartar ----------
-  document.getElementById('terminar').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const sinMarcar = datos.ejercicios.flatMap((x) => x.series).filter((s) => !s.hecha).length;
+  function avisar(texto) {
+    estadoEl.textContent = texto;
+    estadoEl.hidden = !texto;
+  }
+
+  document.getElementById('terminar').addEventListener('click', async (ev) => {
+    const boton = ev.currentTarget;
+    const sinMarcar = e.ejercicios.flatMap((x) => x.series).filter((s) => !s.hecha).length;
     if (sinMarcar && !confirm(`Tienes ${sinMarcar} ${sinMarcar === 1 ? 'serie' : 'series'} sin marcar: no se guardarán. ¿Terminar?`)) return;
-    form.querySelector('button').disabled = true;
-    await Promise.allSettled([...pendientes]);
+
+    boton.disabled = true;
+    boton.textContent = 'Guardando…';
+    e.fin = new Date().toISOString();
+    G.guardar(e, { sinSubir: true }); // ya quedó guardado en el celular, pase lo que pase
+    G.marcarTerminado(e.uuid);
     localStorage.removeItem('mr-descanso-fin');
-    form.submit();
+
+    try {
+      const r = await G.subirAhora(e.uuid, { ir: true });
+      location.href = r?.url || '/app/gym';
+    } catch {
+      // Sin señal: se sube solo cuando vuelva. El inicio del gym muestra que está pendiente.
+      G.sincronizar();
+      location.href = '/app/gym';
+    }
   });
-  document.getElementById('descartar').addEventListener('submit', (e) => {
-    if (!confirm('¿Descartar este entreno? Se borran todas las series.')) e.preventDefault();
-    else localStorage.removeItem('mr-descanso-fin');
+
+  document.getElementById('descartar').addEventListener('click', () => {
+    if (!confirm('¿Descartar este entreno? Se borran todas las series.')) return;
+    localStorage.removeItem('mr-descanso-fin');
+    G.marcarTerminado(e.uuid);
+    // Siempre se avisa al servidor (aunque parezca que nunca llegó: puede ir en camino)
+    e.descartado = true;
+    G.guardar(e, { sinSubir: true });
+    location.href = '/app/gym';
+  });
+
+  // ---------- ¿Se está subiendo? ----------
+  addEventListener('mr-gym-estado', (ev) => {
+    const d = ev.detail;
+    if (d.lleno) return avisar('El celular no tiene espacio para guardar. Libera espacio para no perder el entreno.');
+    if (d.sinSesion) return avisar('Tu sesión se cerró. El entreno está guardado en el celular: entra de nuevo para subirlo.');
+    if (d.sinSenal && G.pendiente(G.leer(e.uuid) ?? {})) return avisar('Sin señal. Todo queda guardado en el celular y se sube solo cuando vuelva.');
+    avisar('');
   });
 
   // ---------- Cronómetro ----------
-  const inicio = new Date(datos.inicio).getTime();
+  const inicio = new Date(e.inicio).getTime();
   const crono = document.getElementById('cronometro');
   const dos = (n) => String(n).padStart(2, '0');
   function tic() {
@@ -313,8 +349,8 @@
     }
   }
 
-  caja.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-descanso]');
+  caja.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-descanso]');
     if (!b) return;
     if (b.dataset.descanso === 'saltar') return terminarDescanso(false);
     const delta = +b.dataset.descanso;
@@ -341,6 +377,6 @@
 
   dibujar();
 
-  // Avisos de malos hábitos detectados al empezar (sin descanso, mismo músculo seguido…)
+  // Avisos de malos hábitos detectados al empezar (cuando se empezó desde el servidor)
   window.MRAlertas?.mostrar(datos.alertas);
 })();

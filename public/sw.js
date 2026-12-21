@@ -2,8 +2,10 @@
 // CSS y JS llevan ?v=<fecha del archivo> (lo pone @v() en Blade), así que NO hace falta
 // tocar este archivo cuando cambian: una URL nueva = descarga nueva.
 // Sube VERSION solo si cambias la lógica de este archivo o la lista de abajo.
-const VERSION = 'v30';
+const VERSION = 'v31';
 const CACHE = `midnight-rise-${VERSION}`;
+// Páginas del gym (para usarlo sin señal). Se borran al cerrar sesión (auth.js).
+const PAGINAS = 'mr-paginas';
 
 // Solo archivos sin versión que casi nunca cambian.
 const ARCHIVOS_BASE = [
@@ -20,24 +22,53 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
-    )
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== PAGINAS).map((k) => caches.delete(k))))
+      .then(recalentar)
   );
   self.clients.claim();
 });
+
+// Versión nueva: el caché de CSS/JS empezó vacío. Se vuelven a bajar los de las páginas del
+// gym guardadas, para que sigan abriendo bien sin señal.
+async function recalentar() {
+  try {
+    const paginas = await caches.open(PAGINAS);
+    const cache = await caches.open(CACHE);
+    for (const req of await paginas.keys()) {
+      const html = await (await paginas.match(req)).text();
+      for (const [, url] of html.matchAll(/(?:href|src)="(\/(?:css|js)\/[^"]+)"/g)) {
+        if (await cache.match(url)) continue;
+        const res = await fetch(url).catch(() => null);
+        if (res?.ok) await guardar(cache, new Request(url), res);
+      }
+    }
+  } catch {}
+}
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
 
-  // Solo GET del mismo dominio. La API siempre va a internet (datos frescos).
-  if (req.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')) {
+  if (url.origin !== location.origin) return;
+
+  // Formularios (POST) sin señal: la página "sin conexión" en vez del error del navegador
+  if (req.method !== 'GET') {
+    if (req.mode === 'navigate') event.respondWith(fetch(req).catch(() => caches.match('/offline.html')));
     return;
   }
 
-  // Páginas: siempre desde internet. Solo la landing se guarda para verla sin conexión;
-  // las páginas de la app NO se guardan (tienen datos de la cuenta y tokens de seguridad).
+  // La API siempre va a internet (datos frescos)
+  if (url.pathname.startsWith('/api/')) return;
+
+  // Gym: funciona sin señal (ver public/js/gym-sync.js)
+  if (req.mode === 'navigate' && /^\/app\/gym(\/|$)/.test(url.pathname)) {
+    event.respondWith(paginaGym(event));
+    return;
+  }
+
+  // Resto de páginas: siempre desde internet. Solo la landing se guarda para verla sin conexión;
+  // las demás páginas de la app NO se guardan (tienen datos de la cuenta).
   if (req.mode === 'navigate') {
     const esLanding = url.pathname === '/';
     event.respondWith(
@@ -83,4 +114,23 @@ async function guardar(cache, req, res) {
     }
   }
   await cache.put(req, res);
+}
+
+// Páginas del gym: de internet si responde rápido; si no hay señal o tarda, la copia guardada.
+// (Con mala señal una petición puede quedarse colgada mucho rato: por eso el límite.)
+async function paginaGym(event) {
+  const req = event.request;
+  const cache = await caches.open(PAGINAS);
+  const red = fetch(req).then((res) => {
+    // Solo páginas normales: no redirecciones (p. ej. al login si la sesión venció)
+    if (res.ok && !res.redirected) cache.put(req, res.clone());
+    return res;
+  });
+  event.waitUntil(red.catch(() => {}));
+
+  const guardada = await cache.match(req, { ignoreSearch: true });
+  if (!guardada) return red.catch(() => caches.match('/offline.html'));
+
+  const limite = new Promise((ok) => setTimeout(() => ok(guardada), 3500));
+  return Promise.race([red, limite]).catch(() => guardada);
 }

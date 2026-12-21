@@ -17,6 +17,14 @@ class Workout extends Model
         'alerts' => 'array',
     ];
 
+    /** Identificador para sincronizar desde el celular (si el entreno se creó en el servidor, se pone aquí). */
+    protected static function booted(): void
+    {
+        static::creating(function (Workout $w) {
+            $w->uuid ??= (string) \Illuminate\Support\Str::uuid();
+        });
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

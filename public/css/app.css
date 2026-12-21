@@ -26,6 +26,7 @@ html:has(.mr) { background: #000; }
   -webkit-font-smoothing: antialiased;
 }
 .mr ::selection { background: #fff; color: #000; }
+.mr [hidden] { display: none !important; }
 .mr svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .mr svg.luna { stroke: none; }
 

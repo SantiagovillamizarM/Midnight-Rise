@@ -1,6 +1,11 @@
 // Pantallas de cuenta: anillo de partículas, mostrar/ocultar contraseña
 // y evitar enviar el formulario dos veces.
 (() => {
+  // Sin sesión: se borran las páginas del gym guardadas para usarlo sin señal (tienen datos
+  // de la cuenta). Los entrenos sin subir NO se borran: se suben al volver a entrar.
+  if ('caches' in window) caches.delete('mr-paginas').catch(() => {});
+  localStorage.removeItem('mr-gym-preparado');
+
   // ---------- Mostrar / ocultar contraseña ----------
   document.querySelectorAll('[data-ver]').forEach((boton) => {
     boton.addEventListener('click', () => {

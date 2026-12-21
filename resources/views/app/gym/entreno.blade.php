@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-{{-- Entreno en vivo: lo dibuja public/js/gym-entreno.js con los datos de abajo --}}
-@section('title', $entreno->name)
+{{-- Entreno en vivo: lo dibuja public/js/gym-entreno.js. Funciona sin internet (ver gym-sync.js). --}}
+@section('title', $datos['servidor']['nombre'] ?? 'Entreno')
 
 @push('styles')
     <link rel="stylesheet" href="@v('/css/gym.css')">
@@ -10,11 +10,11 @@
 @section('content')
     <header class="cabeza e-cabeza">
         <p class="eyebrow"><span class="pulso"></span>En curso · <span id="cronometro">00:00</span></p>
-        <h1>{{ $entreno->name }}</h1>
+        <h1 id="titulo">{{ $datos['servidor']['nombre'] ?? 'Entreno' }}</h1>
         <p class="sub" id="progreso">Toca ✓ al terminar cada serie.</p>
     </header>
 
-    <p id="estado" class="aviso" role="status" hidden></p>
+    <p id="estado" class="e-estado" role="status" hidden></p>
 
     <div id="ejercicios" class="e-lista"></div>
 
@@ -34,15 +34,8 @@
     </form>
 
     <div class="e-final">
-        <form method="POST" action="/app/gym/entrenos/{{ $entreno->id }}/terminar" id="terminar">
-            @csrf
-            <button type="submit" class="g-boton">Terminar entreno</button>
-        </form>
-        <form method="POST" action="/app/gym/entrenos/{{ $entreno->id }}" id="descartar">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="e-descartar">Descartar entreno</button>
-        </form>
+        <button type="button" class="g-boton" id="terminar">Terminar entreno</button>
+        <button type="button" class="e-descartar" id="descartar">Descartar entreno</button>
     </div>
 
     {{-- Descanso entre series --}}

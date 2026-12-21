@@ -87,6 +87,38 @@ class Gym
     }
 
     /**
+     * Como anterior(), pero de TODOS los ejercicios en una sola consulta (último año).
+     * La usa la pantalla del entreno en vivo, que debe funcionar sin internet aunque se
+     * agregue cualquier ejercicio.
+     *
+     * @return array<int, list<array{peso: ?float, reps: ?int}>>
+     */
+    public static function anteriores(User $user, ?int $excepto = null): array
+    {
+        $series = WorkoutSet::query()
+            ->join('workouts', 'workouts.id', '=', 'workout_sets.workout_id')
+            ->where('workouts.user_id', $user->id)
+            ->whereNotNull('workouts.finished_at')
+            ->where('workouts.finished_at', '>=', now()->subYear())
+            ->when($excepto, fn ($q) => $q->where('workouts.id', '!=', $excepto))
+            ->where('workout_sets.done', true)
+            ->orderByDesc('workouts.finished_at')
+            ->orderBy('workout_sets.id')
+            ->get(['workout_sets.exercise_id', 'workout_sets.workout_id', 'workout_sets.weight', 'workout_sets.reps']);
+
+        $resultado = [];
+        $deCual = [];
+        foreach ($series as $s) {
+            $deCual[$s->exercise_id] ??= $s->workout_id; // el entreno más reciente de ese ejercicio
+            if ($deCual[$s->exercise_id] === $s->workout_id) {
+                $resultado[$s->exercise_id][] = ['peso' => $s->weight === null ? null : (float) $s->weight, 'reps' => $s->reps];
+            }
+        }
+
+        return $resultado;
+    }
+
+    /**
      * Ejercicios en los que este entreno superó el mejor peso de todos los entrenos anteriores.
      *
      * @return array<int, float> exercise_id => nuevo récord (kg)

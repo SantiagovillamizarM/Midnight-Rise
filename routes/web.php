@@ -75,12 +75,17 @@ Route::middleware('auth')->group(function () {
         Route::put('/rutinas/{routine}', [RoutineController::class, 'update']);
         Route::delete('/rutinas/{routine}', [RoutineController::class, 'destroy']);
 
+        // Entreno en vivo (funciona sin internet: se sube entero con /sincronizar)
+        Route::get('/en-vivo', [WorkoutController::class, 'vivo']);
+        Route::put('/sincronizar', [WorkoutController::class, 'sincronizar']);
+        Route::get('/token', [WorkoutController::class, 'token']);
+
         Route::post('/entrenos', [WorkoutController::class, 'store']);
         Route::get('/entrenos/{workout}', [WorkoutController::class, 'show']);
         Route::post('/entrenos/{workout}/terminar', [WorkoutController::class, 'finish']);
         Route::delete('/entrenos/{workout}', [WorkoutController::class, 'destroy']);
 
-        // Series del entreno en vivo (JSON)
+        // Series una por una (JSON). La pantalla en vivo usa /sincronizar; estas quedan como API simple.
         Route::post('/entrenos/{workout}/series', [WorkoutController::class, 'addSet']);
         Route::patch('/series/{set}', [WorkoutController::class, 'updateSet']);
         Route::delete('/series/{set}', [WorkoutController::class, 'destroySet']);

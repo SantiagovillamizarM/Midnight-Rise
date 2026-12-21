@@ -117,6 +117,15 @@ class GymTest extends TestCase
         $this->post('/app/gym/entrenos', ['rutina' => $suya->id])->assertNotFound();
     }
 
+    /** Los datos que recibe la pantalla del entreno en vivo. */
+    private function datosEnVivo(): array
+    {
+        $html = $this->get('/app/gym/en-vivo')->assertOk()->getContent();
+        preg_match('/<script type="application\/json" id="datos-entreno">(.*?)<\/script>/s', $html, $m);
+
+        return json_decode(html_entity_decode($m[1]), true);
+    }
+
     public function test_empezar_un_entreno_crea_las_series_de_la_rutina(): void
     {
         $rutina = $this->crearRutina();
@@ -124,16 +133,16 @@ class GymTest extends TestCase
         $respuesta = $this->post('/app/gym/entrenos', ['rutina' => $rutina->id]);
         $w = $this->user->workouts()->first();
 
-        $respuesta->assertRedirect("/app/gym/entrenos/{$w->id}");
+        $respuesta->assertRedirect('/app/gym/en-vivo');
         $this->assertSame(5, $w->sets()->count());
         $this->assertSame('6-8', $w->sets()->first()->target);
 
         // La pantalla recibe las series de cada ejercicio (3 de sentadilla, 2 de prensa)
-        $html = $this->get("/app/gym/entrenos/{$w->id}")->getContent();
-        preg_match('/<script type="application\/json" id="datos-entreno">(.*?)<\/script>/s', $html, $m);
-        $datos = json_decode(html_entity_decode($m[1]), true);
-        $this->assertSame([3, 2], array_map(fn ($e) => count($e['series']), $datos['ejercicios']));
-        $this->get("/app/gym/entrenos/{$w->id}")->assertOk()->assertSee('En curso')->assertSee('Sentadilla');
+        $datos = $this->datosEnVivo();
+        $this->assertSame($w->uuid, $datos['servidor']['uuid']);
+        $this->assertSame([3, 2], array_map(fn ($e) => count($e['series']), $datos['servidor']['ejercicios']));
+        $this->get('/app/gym/en-vivo')->assertOk()->assertSee('En curso')->assertSee('Sentadilla');
+        $this->get("/app/gym/entrenos/{$w->id}")->assertRedirect('/app/gym/en-vivo');
         $this->get('/app/gym')->assertSee('Tienes un entreno en curso');
     }
 
@@ -143,7 +152,7 @@ class GymTest extends TestCase
         $this->post('/app/gym/entrenos', ['rutina' => $rutina->id]);
         $primero = $this->user->workouts()->first();
 
-        $this->post('/app/gym/entrenos')->assertRedirect("/app/gym/entrenos/{$primero->id}");
+        $this->post('/app/gym/entrenos')->assertRedirect('/app/gym/en-vivo');
         $this->assertSame(1, $this->user->workouts()->count());
     }
 
@@ -209,7 +218,8 @@ class GymTest extends TestCase
         // El siguiente entreno muestra lo anterior en los datos de la pantalla
         $this->post('/app/gym/entrenos', ['rutina' => $rutina->id]);
         $w = $this->user->workouts()->whereNull('finished_at')->first();
-        $this->get("/app/gym/entrenos/{$w->id}")->assertOk()->assertSee('"anterior":[{"peso":100,"reps":8}', false);
+        $sentadillaId = $w->sets()->first()->exercise_id;
+        $this->assertSame([['peso' => 100, 'reps' => 8]], array_slice($this->datosEnVivo()['anteriores'][$sentadillaId], 0, 1));
 
         // Sube de peso en la sentadilla → récord
         $sentadilla = $w->sets()->first();

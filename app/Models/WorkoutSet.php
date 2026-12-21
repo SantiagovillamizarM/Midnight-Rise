@@ -17,6 +17,16 @@ class WorkoutSet extends Model
         'done_at' => 'datetime',
     ];
 
+    /** Cada cambio en una serie actualiza la "revisión" (updated_at) de su entreno. */
+    protected $touches = ['workout'];
+
+    protected static function booted(): void
+    {
+        static::creating(function (WorkoutSet $s) {
+            $s->uid ??= (string) \Illuminate\Support\Str::uuid();
+        });
+    }
+
     public function workout(): BelongsTo
     {
         return $this->belongsTo(Workout::class);

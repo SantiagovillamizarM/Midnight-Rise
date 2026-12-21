@@ -24,9 +24,27 @@ class GymController extends Controller
             ->with('sets')
             ->get();
 
+        $enCurso = $user->workouts()->whereNull('finished_at')->latest('started_at')->first();
+
         return view('app.gym.index', [
             'actual' => 'gym',
-            'enCurso' => $user->workouts()->whereNull('finished_at')->latest('started_at')->first(),
+            'enCurso' => $enCurso,
+            // Para empezar un entreno sin internet (lo arma public/js/gym-inicio.js)
+            'offline' => [
+                'generado' => now()->getTimestamp(),
+                'activo' => $enCurso?->uuid,
+                'rutinas' => $rutinas->map(fn ($r) => [
+                    'id' => $r->id,
+                    'nombre' => $r->name,
+                    'ejercicios' => $r->exercises->map(fn ($e) => [
+                        'id' => $e->id,
+                        'nombre' => $e->name,
+                        'musculo' => $e->muscle,
+                        'series' => $e->pivot->sets,
+                        'reps' => $e->pivot->reps,
+                    ])->values(),
+                ])->values(),
+            ],
             'rutinas' => $rutinas,
             'hoyToca' => $rutinas->filter(fn ($r) => $r->tocaEl($hoy->dayOfWeekIso))->values(),
             'semana' => [

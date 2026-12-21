@@ -13,6 +13,7 @@
     @include('partials.solo-instalada')
     @include('partials.pwa-head', ['themeColor' => '#000000'])
     <title>@yield('title') — {{ \App\Support\Pwa::nombre() }}</title>
+    <meta name="mr-usuario" content="{{ $usuario->id }}">
     <link rel="stylesheet" href="@v('/css/app.css')">
     @stack('styles')
     {{-- Zona horaria del dispositivo, para que "hoy" sea tu hoy y no el del servidor --}}
@@ -120,6 +121,8 @@
         </form>
     </div>
 
+    {{-- Sube al servidor lo que se anotó en el gym sin señal (desde cualquier pantalla) --}}
+    <script src="@v('/js/gym-sync.js')"></script>
     @stack('scripts')
 </body>
 </html>
