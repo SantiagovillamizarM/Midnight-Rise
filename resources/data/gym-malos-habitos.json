@@ -1085,6 +1085,228 @@
       "categoria": "recuperacion",
       "titulo": "Enfermo, mejor descansa",
       "mensaje": "Con fiebre, dolor de cuerpo o gripe en el pecho, entrenar te enferma más y tarda más la recuperación (y contagias a los demás). Si es solo un resfriado leve de nariz, un entreno suave puede estar bien. Unos días de descanso no te hacen perder nada."
+    },
+    {
+      "id": "batido-a-la-carrera",
+      "categoria": "nutricion",
+      "titulo": "No corras por el batido",
+      "mensaje": "No hace falta tomarse la proteína a los 5 minutos de terminar. Lo que importa es cuánta proteína comes en todo el día; repartida en 3 o 4 comidas funciona igual de bien."
+    },
+    {
+      "id": "carbohidratos",
+      "categoria": "nutricion",
+      "titulo": "Los carbohidratos no son el enemigo",
+      "mensaje": "Arroz, papa, avena o fruta son la gasolina de un entreno con pesas. Quitarlos del todo suele terminar en entrenos flojos y sin energía."
+    },
+    {
+      "id": "dieta-extrema",
+      "categoria": "nutricion",
+      "titulo": "Las dietas extremas se comen el músculo",
+      "mensaje": "Bajar de peso muy rápido hace que pierdas músculo y fuerza junto con la grasa. Una referencia sana es bajar entre el 0,5 y el 1% de tu peso por semana, sin dejar de entrenar fuerte."
+    },
+    {
+      "id": "comer-para-crecer",
+      "categoria": "nutricion",
+      "titulo": "Sin comida extra no hay músculo extra",
+      "mensaje": "Si quieres ganar músculo y tu peso no se mueve en semanas, probablemente comes poco. Suma un poco más (unas 200 a 300 calorías al día) y revisa en dos semanas."
+    },
+    {
+      "id": "alcohol",
+      "categoria": "nutricion",
+      "titulo": "El alcohol frena la recuperación",
+      "mensaje": "Una noche de tragos empeora el sueño, deshidrata y baja la recuperación del músculo por un par de días. Si vas a tomar, que no sea la noche después de tu entreno más duro."
+    },
+    {
+      "id": "cafeina",
+      "categoria": "nutricion",
+      "titulo": "Cafeína con cabeza",
+      "mensaje": "Un café antes de entrenar ayuda a rendir, pero el pre-entreno o el café después de media tarde te roban horas de sueño. Y el sueño vale más que cualquier estimulante."
+    },
+    {
+      "id": "comida-real",
+      "categoria": "nutricion",
+      "titulo": "La mayoría, comida de verdad",
+      "mensaje": "Carne, huevo, granos, arroz, frutas y verduras: si la mayor parte de lo que comes es comida real, el resto (un postre, una salida) no daña tu progreso."
+    },
+    {
+      "id": "horario-de-sueno",
+      "categoria": "recuperacion",
+      "titulo": "Duerme a horas parecidas",
+      "mensaje": "Acostarte y levantarte más o menos a la misma hora, incluso el fin de semana, mejora la calidad del sueño tanto como dormir más horas."
+    },
+    {
+      "id": "estres",
+      "categoria": "recuperacion",
+      "titulo": "El estrés también cansa",
+      "mensaje": "Una semana de exámenes, trabajo pesado o problemas te quita recuperación igual que un entreno duro. Esas semanas está bien bajar un poco la exigencia en vez de forzar marcas."
+    },
+    {
+      "id": "agujetas",
+      "categoria": "recuperacion",
+      "titulo": "Las agujetas no miden el entreno",
+      "mensaje": "No sentir dolor al día siguiente no significa que el entreno no sirvió. Con el tiempo el cuerpo se acostumbra y duele menos, aunque sigas progresando. Guíate por tus marcas, no por el dolor."
+    },
+    {
+      "id": "descanso-activo",
+      "categoria": "recuperacion",
+      "titulo": "Descansar no es quedarse quieto todo el día",
+      "mensaje": "En los días sin gym, caminar, montar bici suave o estirar ayuda a recuperarte más rápido que pasar el día acostado."
+    },
+    {
+      "id": "estirar-antes",
+      "categoria": "tecnica",
+      "titulo": "Estiramientos largos, después",
+      "mensaje": "Quedarte mucho tiempo en un estiramiento antes de las pesas puede quitarte algo de fuerza. Antes, mejor movimientos dinámicos (círculos de brazos, sentadillas sin peso); los estiramientos largos, al final."
+    },
+    {
+      "id": "caminar",
+      "categoria": "planificacion",
+      "titulo": "Camina todos los días",
+      "mensaje": "Moverte fuera del gym cuenta mucho: caminar entre 7.000 y 10.000 pasos al día ayuda al corazón, a controlar el peso y a recuperarte, sin cansarte para entrenar."
+    },
+    {
+      "id": "cardio-y-pierna",
+      "categoria": "planificacion",
+      "titulo": "Cardio fuerte lejos del día de pierna",
+      "mensaje": "Una sesión de sprints o spinning intenso el día antes de pierna te deja sin fuerza para la sentadilla. Ponlos separados o el cardio fuerte después de la pierna."
+    },
+    {
+      "id": "cardio-corazon",
+      "categoria": "planificacion",
+      "titulo": "El corazón también se entrena",
+      "mensaje": "Las pesas no reemplazan el cardio. Una referencia común es unos 150 minutos a la semana de actividad moderada (caminar rápido, bici, nadar), que se pueden repartir como quieras."
+    },
+    {
+      "id": "cuello-neutro",
+      "categoria": "tecnica",
+      "titulo": "Cuello en línea con la espalda",
+      "mensaje": "Mirar al techo en la sentadilla o girar la cabeza al espejo en mitad del peso muerto pone el cuello en mala posición con carga. Mira un punto al frente o un poco abajo."
+    },
+    {
+      "id": "codos-en-el-remo",
+      "categoria": "tecnica",
+      "titulo": "En los remos, tira con los codos",
+      "mensaje": "Si en remos y jalones piensas en llevar los codos hacia atrás (y no en jalar con las manos), trabaja mucho más la espalda y menos el bíceps."
+    },
+    {
+      "id": "escapulas-en-banca",
+      "categoria": "tecnica",
+      "titulo": "Escápulas atrás en el press banca",
+      "mensaje": "Junta y baja los omóplatos antes de sacar la barra y mantenlos así toda la serie. El hombro queda protegido y empujas con más fuerza."
+    },
+    {
+      "id": "prensa-lumbar",
+      "categoria": "seguridad",
+      "titulo": "En la prensa, la espalda pegada",
+      "mensaje": "Si al bajar mucho en la prensa la cadera se despega del asiento y la espalda baja se redondea, ese es tu límite. Baja solo hasta donde la espalda siga apoyada."
+    },
+    {
+      "id": "progresar-dominadas",
+      "categoria": "planificacion",
+      "titulo": "Si aún no haces dominadas",
+      "mensaje": "Empieza con jalón al pecho, dominadas con banda o con asistencia, y negativas (subir con un salto y bajar lento). En pocas semanas sale la primera."
+    },
+    {
+      "id": "abdominales-cuello",
+      "categoria": "tecnica",
+      "titulo": "En los abdominales, no jales del cuello",
+      "mensaje": "Las manos detrás de la cabeza solo la sostienen, no la empujan. Si tiras del cuello para subir, el que trabaja es el cuello y no el abdomen."
+    },
+    {
+      "id": "bisagra-de-cadera",
+      "categoria": "tecnica",
+      "titulo": "Aprende la bisagra de cadera",
+      "mensaje": "Antes de cargar el peso muerto, practica el movimiento con un palo en la espalda: cadera atrás, espalda recta, rodillas un poco dobladas. Es la base del peso muerto y de cómo levantar cosas del piso."
+    },
+    {
+      "id": "empezar-cuerpo-completo",
+      "categoria": "planificacion",
+      "titulo": "Para empezar, cuerpo completo",
+      "mensaje": "Si llevas pocos meses, 3 días a la semana de cuerpo completo dan más resultado que una rutina de un músculo por día: cada músculo se entrena más seguido y aprendes los movimientos más rápido."
+    },
+    {
+      "id": "progresion-doble",
+      "categoria": "planificacion",
+      "titulo": "Progresión doble",
+      "mensaje": "Elige un rango (por ejemplo 8 a 12). Con el mismo peso, suma repeticiones cada entreno; cuando llegues a 12 en todas las series, sube el peso y vuelve a 8. Simple y funciona."
+    },
+    {
+      "id": "metas-medibles",
+      "categoria": "mentalidad",
+      "titulo": "Metas que se puedan medir",
+      "mensaje": "\"Ponerme fuerte\" no se puede medir; \"hacer 10 dominadas\" o \"sentadilla con 80 kg en 3 meses\" sí. Una meta concreta te dice qué entrenar y cuándo lo lograste."
+    },
+    {
+      "id": "fotos-y-medidas",
+      "categoria": "mentalidad",
+      "titulo": "La báscula no lo dice todo",
+      "mensaje": "Puedes perder grasa y ganar músculo pesando lo mismo. Además del peso, toma fotos con la misma luz y mide cintura y brazo una vez al mes."
+    },
+    {
+      "id": "grabarse",
+      "categoria": "tecnica",
+      "titulo": "Grábate de vez en cuando",
+      "mensaje": "Un video de lado de tu sentadilla o peso muerto muestra cosas que no se sienten: la espalda que se redondea, las rodillas que se van adentro, la profundidad real."
+    },
+    {
+      "id": "pedir-ayuda",
+      "categoria": "seguridad",
+      "titulo": "Al principio, pide que te enseñen",
+      "mensaje": "Unas pocas sesiones con un entrenador o con alguien que sepa, solo para aprender la técnica de los básicos, te ahorran meses de errores y alguna lesión."
+    },
+    {
+      "id": "vacaciones",
+      "categoria": "mentalidad",
+      "titulo": "Unos días sin gym no te quitan nada",
+      "mensaje": "En un viaje o una semana sin poder ir no pierdes músculo. Si quieres moverte, flexiones, sentadillas y zancadas en el cuarto alcanzan para mantener el hábito."
+    },
+    {
+      "id": "soportes-sentadilla",
+      "categoria": "seguridad",
+      "titulo": "Barras de seguridad en la sentadilla",
+      "mensaje": "Si haces sentadilla pesada solo, pon los soportes del rack un poco por debajo de tu punto más bajo. Si no puedes subir, dejas la barra ahí en vez de quedar atrapado."
+    },
+    {
+      "id": "subir-mancuernas",
+      "categoria": "seguridad",
+      "titulo": "Sube las mancuernas con las rodillas",
+      "mensaje": "Para el press con mancuernas pesadas, siéntate con ellas sobre los muslos y súbelas con un empujón de rodillas al recostarte. Al terminar, bájalas igual, no las tires a los lados."
+    },
+    {
+      "id": "respetar-espacio",
+      "categoria": "etiqueta",
+      "titulo": "Respeta el espacio de los demás",
+      "mensaje": "No te pares justo delante de alguien que está levantando ni pases pegado a la barra en plena serie. Lo distraes y puede perder el control del peso."
+    },
+    {
+      "id": "dias-malos",
+      "categoria": "mentalidad",
+      "titulo": "Los días malos también cuentan",
+      "mensaje": "Habrá días en que todo pese el doble. Ir, hacer lo que puedas y volver a casa también suma: el progreso viene de los meses, no de un entreno."
+    },
+    {
+      "id": "nunca-dos-seguidas",
+      "categoria": "mentalidad",
+      "titulo": "Nunca faltes dos veces seguidas",
+      "mensaje": "Faltar un día le pasa a cualquiera. La regla que mantiene el hábito es simple: si faltaste ayer, hoy vas, aunque sea a un entreno corto."
+    },
+    {
+      "id": "disfrutar",
+      "categoria": "mentalidad",
+      "titulo": "Busca lo que disfrutes",
+      "mensaje": "La mejor rutina es la que vas a seguir haciendo dentro de un año. Si odias un ejercicio, hay otro que trabaja lo mismo; si te aburres, cambia algo pequeño."
+    },
+    {
+      "id": "redes-sociales",
+      "categoria": "mentalidad",
+      "titulo": "Las fotos de redes no son la realidad",
+      "mensaje": "Buena luz, pump después de entrenar, poses estudiadas y a veces filtros o ayudas químicas. No midas tu progreso contra fotos que ni la misma persona ve en el espejo cada mañana."
+    },
+    {
+      "id": "botiquin-mental",
+      "categoria": "mentalidad",
+      "titulo": "El gym también es salud mental",
+      "mensaje": "Entrenar ayuda contra el estrés y el ánimo bajo. En las semanas difíciles, ir aunque sea a moverte un rato suele ayudar más de lo que parece."
     }
   ]
 }
