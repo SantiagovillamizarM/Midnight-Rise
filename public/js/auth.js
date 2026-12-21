@@ -229,4 +229,124 @@
     clearTimeout(espera);
     espera = setTimeout(dibujarTodo, 250);
   });
+
+  // ---------- Easter egg: interactuar con el agujero negro ----------
+  // · Mover el mouse por la escena: se inclina en 3D y las capas se mueven con profundidad.
+  // · Agarrar y arrastrar: el disco gira y frena poco a poco.
+  // · Un clic: onda de luz. Tres clics rápidos: se traga las tarjetas y luego vuelven.
+  const escena = document.querySelector('.auth-scene');
+  const orbita = document.querySelector('.orbit');
+  if (!escena || !orbita || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const discosGiran = [...document.querySelectorAll('.ring-spin')];
+  const polvoGira = document.querySelector('.dust-spin');
+  const fondo = document.querySelector('.dust');
+  const agujero = document.querySelector('.planet');
+  const tarjetas = [...document.querySelectorAll('.chip')];
+
+  let mx = 0, my = 0, tx = 0, ty = 0;           // inclinación actual / objetivo (-1 a 1)
+  let giro = 0, vel = 0;                         // giro extra del disco (grados) y su velocidad
+  let arrastrando = false, ultimoX = 0, recorrido = 0;
+  let corriendo = false;
+
+  // Un solo bucle de animación; se apaga solo cuando todo queda quieto
+  const paso = () => {
+    mx += (tx - mx) * 0.08;
+    my += (ty - my) * 0.08;
+    vel *= arrastrando ? 0.85 : 0.965;
+    giro += vel;
+    orbita.style.transform = `perspective(1100px) rotateX(${(-my * 9).toFixed(2)}deg) rotateY(${(mx * 11).toFixed(2)}deg)`;
+    if (fondo) fondo.style.translate = `${(mx * -12).toFixed(1)}px ${(my * -9).toFixed(1)}px`;
+    tarjetas.forEach((t, i) => { t.style.translate = `${(mx * (14 + i * 5)).toFixed(1)}px ${(my * (10 + i * 4)).toFixed(1)}px`; });
+    discosGiran.forEach((d) => { d.style.rotate = `${giro.toFixed(2)}deg`; });
+    if (polvoGira) polvoGira.style.rotate = `${(giro * 0.35).toFixed(2)}deg`;
+
+    const quieto = !arrastrando && Math.abs(tx - mx) < 0.001 && Math.abs(ty - my) < 0.001 && Math.abs(vel) < 0.01;
+    if (quieto) { vel = 0; corriendo = false; return; }
+    requestAnimationFrame(paso);
+  };
+  const arrancar = () => { if (!corriendo) { corriendo = true; requestAnimationFrame(paso); } };
+
+  // Inclinación con el mouse (solo con mouse; en el celular no hay "pasar por encima")
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    escena.addEventListener('pointermove', (e) => {
+      const r = escena.getBoundingClientRect();
+      tx = ((e.clientX - r.left) / r.width) * 2 - 1;
+      ty = ((e.clientY - r.top) / r.height) * 2 - 1;
+      arrancar();
+    });
+    escena.addEventListener('pointerleave', () => { tx = 0; ty = 0; arrancar(); });
+  }
+
+  // Agarrar y girar
+  orbita.addEventListener('pointerdown', (e) => {
+    arrastrando = true; recorrido = 0; ultimoX = e.clientX;
+    orbita.setPointerCapture(e.pointerId);
+    orbita.classList.add('agarrado');
+    arrancar();
+  });
+  orbita.addEventListener('pointermove', (e) => {
+    if (!arrastrando) return;
+    const dx = e.clientX - ultimoX;
+    ultimoX = e.clientX;
+    recorrido += Math.abs(dx);
+    vel = vel * 0.4 + dx * 0.5 * 0.6;
+  });
+  const soltar = () => {
+    if (!arrastrando) return;
+    arrastrando = false;
+    orbita.classList.remove('agarrado');
+    if (recorrido < 6) clic();
+  };
+  orbita.addEventListener('pointerup', soltar);
+  orbita.addEventListener('pointercancel', soltar);
+
+  const efecto = (clase) => {
+    const el = document.createElement('span');
+    el.className = clase;
+    orbita.appendChild(el);
+    el.addEventListener('animationend', () => el.remove());
+  };
+
+  let clics = [], tragando = false;
+  const clic = () => {
+    const ahora = performance.now();
+    clics = clics.filter((t) => ahora - t < 1200).concat(ahora);
+    efecto('onda');
+    vel += 5;
+    arrancar();
+    if (clics.length >= 3) { clics = []; tragar(); }
+  };
+
+  // El agujero negro se traga las tarjetas y después las devuelve
+  const tragar = () => {
+    if (tragando) return;
+    tragando = true;
+    vel = 30;
+    arrancar();
+    efecto('destello');
+    agujero.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.14)' }, { transform: 'scale(1)' }],
+      { duration: 1000, easing: 'cubic-bezier(.3, .7, .3, 1)' });
+
+    const centro = orbita.getBoundingClientRect();
+    const cx = centro.left + centro.width / 2, cy = centro.top + centro.height / 2;
+    const idas = tarjetas.map((t, i) => {
+      const r = t.getBoundingClientRect();
+      const dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
+      return t.animate(
+        [{ translate: t.style.translate || '0px 0px', scale: '1', rotate: '0deg', opacity: 1 },
+         { translate: `${dx}px ${dy}px`, scale: '0.05', rotate: `${i % 2 ? -200 : 200}deg`, opacity: 0 }],
+        { duration: 900 + i * 160, easing: 'cubic-bezier(.55, 0, .9, .45)', fill: 'forwards' });
+    });
+
+    setTimeout(() => {
+      tarjetas.forEach((t, i) => {
+        idas[i].cancel();
+        t.animate([{ opacity: 0, scale: '0.85', translate: '0px 24px' }, { opacity: 1, scale: '1', translate: t.style.translate || '0px 0px' }],
+          { duration: 800, delay: i * 140, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'backwards' });
+      });
+      setTimeout(() => { tragando = false; }, 1000);
+    }, 3200);
+  };
+
 })();
