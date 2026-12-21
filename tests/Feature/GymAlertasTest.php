@@ -484,6 +484,98 @@ class GymAlertasTest extends TestCase
         $this->assertStringContainsString('4 variantes de curl de bíceps: Curl con barra, Curl martillo, Curl en polea y Curl concentrado', $a['mensaje']);
     }
 
+    public function test_muy_poco_volumen_de_un_musculo(): void
+    {
+        $sentadilla = $this->ejercicio('Sentadilla');
+        $press = $this->ejercicio('Press banca', 'pecho');
+        foreach ([[18, 16], [11, 9], [4, 2]] as [$a, $b]) {
+            $this->pasado($a, $sentadilla, 40, 8, 4)->sets()->create(['exercise_id' => $press->id, 'weight' => 30, 'reps' => 8, 'done' => true]);
+            $this->pasado($b, $sentadilla, 40, 8, 4);
+        }
+        [$w] = $this->empezar();
+        $this->serie($w, $sentadilla, 40, 8);
+
+        $html = $this->terminar($w);
+        $this->assertStringContainsString('Muy poco trabajo de pecho', $html);
+        $this->assertStringNotContainsString('Muy poco trabajo de pierna', $html);
+    }
+
+    public function test_ocho_semanas_con_un_solo_ejercicio_para_un_musculo(): void
+    {
+        $press = $this->ejercicio('Press banca', 'pecho');
+        foreach ([52, 45, 38, 31, 24, 17, 10, 3] as $d) {
+            $this->pasado($d, $press, 40 + $d % 5);
+        }
+        [$w] = $this->empezar();
+        $this->serie($w, $press, 45, 8);
+
+        $this->assertStringContainsString('Todo tu pecho es Press banca', $this->terminar($w));
+    }
+
+    public function test_rendimiento_bajando_varias_sesiones_seguidas(): void
+    {
+        $e = $this->ejercicio('Sentadilla');
+        $this->pasado(9, $e, 100);
+        $this->pasado(6, $e, 95);
+        $this->pasado(3, $e, 90);
+        [$w] = $this->empezar();
+        $this->serie($w, $e, 85, 8);
+
+        $html = $this->terminar($w);
+        $this->assertStringContainsString('Tu rendimiento viene bajando', $html);
+        $this->assertStringContainsString('(-15%)', $html);
+    }
+
+    public function test_un_mal_dia_suelto_no_es_rendimiento_en_bajada(): void
+    {
+        $e = $this->ejercicio('Sentadilla');
+        $this->pasado(9, $e, 90);
+        $this->pasado(6, $e, 100);
+        $this->pasado(3, $e, 95);
+        [$w] = $this->empezar();
+        $this->serie($w, $e, 85, 8);
+
+        $this->assertStringNotContainsString('Tu rendimiento viene bajando', $this->terminar($w));
+    }
+
+    public function test_hace_muchos_menos_entrenos_de_los_planeados(): void
+    {
+        $e = $this->ejercicio('Sentadilla');
+        $rutina = $this->user->routines()->create(['name' => 'Full', 'days' => [1, 3, 5]]);
+        $rutina->forceFill(['created_at' => now()->subDays(40)])->save();
+        $this->pasado(20, $e, 40);
+        $this->pasado(10, $e, 40);
+        [$w] = $this->empezar();
+        $this->serie($w, $e, 40, 8);
+
+        $this->assertStringContainsString('hiciste 3 de los 12 entrenos', $this->terminar($w));
+    }
+
+    public function test_todo_un_musculo_en_un_solo_dia(): void
+    {
+        $press = $this->ejercicio('Press banca', 'pecho');
+        foreach ([16, 9, 2] as $d) {
+            $this->pasado($d, $press, 40, 8, 12);
+        }
+        [$w] = $this->empezar();
+        $this->serie($w, $press, 40, 8);
+
+        $this->assertStringContainsString('Todo el pecho en un solo día', $this->terminar($w));
+    }
+
+    public function test_repartir_el_musculo_en_dos_dias_no_alerta(): void
+    {
+        $press = $this->ejercicio('Press banca', 'pecho');
+        foreach ([[17, 15], [10, 8], [3, 1]] as [$a, $b]) {
+            $this->pasado($a, $press, 40, 8, 6);
+            $this->pasado($b, $press, 40, 8, 6);
+        }
+        [$w] = $this->empezar();
+        $this->serie($w, $press, 40, 8);
+
+        $this->assertStringNotContainsString('en un solo día', $this->terminar($w));
+    }
+
     public function test_el_gym_muestra_un_consejo_del_dia(): void
     {
         $consejo = GymAlertas::consejoDelDia();

@@ -615,6 +615,82 @@
       "titulo": "Muchas variantes de lo mismo",
       "mensaje": "Hoy llevas {cantidad} variantes de {patron}: {ejercicios}. Trabajan casi igual, así que las últimas aportan poco.",
       "consejo": "Quédate con 2 o 3 variantes y usa el tiempo que sobra en otro movimiento o músculo."
+    },
+    {
+      "id": "volumen-insuficiente",
+      "categoria": "volumen",
+      "nivel": "bajo",
+      "momento": "final",
+      "detector": "volumen_insuficiente",
+      "parametros": {
+        "semanas": 3,
+        "min_series": 4,
+        "min_entrenos_semana": 2,
+        "musculos": ["pecho", "espalda", "pierna", "hombro", "gluteo"]
+      },
+      "titulo": "Muy poco trabajo de {musculo}",
+      "mensaje": "Las últimas {semanas} semanas hiciste menos de {min} series semanales de {musculo} (en total {series}). Con tan poco trabajo directo, ese músculo casi no tiene motivo para crecer.",
+      "consejo": "Apunta a unas 10 series semanales de {musculo}, repartidas en 2 días. Súbelas poco a poco para que tu recuperación se acostumbre."
+    },
+    {
+      "id": "un-solo-ejercicio",
+      "categoria": "equilibrio",
+      "nivel": "bajo",
+      "momento": "final",
+      "detector": "un_solo_ejercicio",
+      "parametros": {
+        "dias": 56,
+        "min_sesiones": 8,
+        "excluir_musculos": ["core", "cardio", "otro"]
+      },
+      "titulo": "Todo tu {musculo} es {ejercicio}",
+      "mensaje": "Hace 8 semanas que el único ejercicio de {musculo} que haces es {ejercicio} ({sesiones} sesiones). Un solo movimiento deja ángulos del músculo sin trabajar.",
+      "consejo": "No lo quites: súmale un ejercicio de {musculo} con otro ángulo o con otro equipo (mancuernas, polea o máquina)."
+    },
+    {
+      "id": "rendimiento-en-bajada",
+      "categoria": "recuperacion",
+      "nivel": "medio",
+      "momento": "final",
+      "detector": "rendimiento_en_bajada",
+      "parametros": {
+        "sesiones": 4,
+        "porcentaje": 10
+      },
+      "titulo": "Tu rendimiento viene bajando",
+      "mensaje": "En tus últimas {sesiones} sesiones de {ejercicio}, tu fuerza estimada bajó cada vez: de {antes} kg a {ahora} kg (-{porcentaje}%). Cuando pasa varias veces seguidas no es un mal día: suele ser cansancio acumulado.",
+      "consejo": "Revisa cómo duermes y comes, y considera una semana suave (menos series o un 10-20% menos de peso). Normalmente vuelves más fuerte."
+    },
+    {
+      "id": "entrenos-saltados",
+      "categoria": "planificacion",
+      "nivel": "bajo",
+      "momento": "final",
+      "detector": "entrenos_saltados",
+      "parametros": {
+        "dias": 28,
+        "porcentaje": 70,
+        "min_planeados": 6
+      },
+      "titulo": "Tu plan no está cabiendo en tu semana",
+      "mensaje": "En las últimas 4 semanas hiciste {hechos} de los {planeados} entrenos que tienes planeados en tus rutinas. La constancia pesa más que la rutina perfecta.",
+      "consejo": "Ajusta los días de tus rutinas a los que de verdad puedes ir: 3 días cumplidos valen más que 5 planeados."
+    },
+    {
+      "id": "volumen-concentrado",
+      "categoria": "volumen",
+      "nivel": "bajo",
+      "momento": "final",
+      "detector": "volumen_concentrado",
+      "parametros": {
+        "semanas": 3,
+        "min_series": 12,
+        "porcentaje": 85,
+        "excluir_musculos": ["core", "cardio", "otro"]
+      },
+      "titulo": "Todo el {musculo} en un solo día",
+      "mensaje": "Las últimas {semanas} semanas hiciste casi todas tus series de {musculo} el mismo día (esta semana {series} de un tirón). Las últimas series de un bloque tan largo rinden poco.",
+      "consejo": "Reparte {musculo} en 2 días de la semana: el mismo volumen total, pero con mejor calidad en cada serie."
     }
   ],
   "consejos": [
@@ -959,6 +1035,36 @@
       "categoria": "recuperacion",
       "titulo": "Movilidad donde la necesitas",
       "mensaje": "Si un ejercicio no te sale bien porque no llegas (sentadilla profunda, brazos arriba de la cabeza), trabaja esa movilidad en concreto unos minutos antes de entrenar. No hace falta una hora de estiramientos."
+    },
+    {
+      "id": "gluteos-en-banca",
+      "categoria": "tecnica",
+      "titulo": "Glúteos pegados al banco",
+      "mensaje": "Si en el press banca se te levanta la cadera para sacar la repetición, pierdes estabilidad y cargas la espalda baja. Glúteos apoyados, pies firmes en el piso y baja un poco el peso."
+    },
+    {
+      "id": "munecas",
+      "categoria": "tecnica",
+      "titulo": "Muñecas rectas",
+      "mensaje": "Con la muñeca doblada hacia atrás en el press o el curl, la fuerza se pierde y la articulación sufre. La barra va sobre la base de la palma, alineada con el antebrazo."
+    },
+    {
+      "id": "concentracion",
+      "categoria": "seguridad",
+      "titulo": "Cabeza en la serie",
+      "mensaje": "Hablar, mirar el celular o distraerte a mitad de una serie pesada es cuando se pierde el control del peso. Mientras dura la serie, toda tu atención va al movimiento."
+    },
+    {
+      "id": "programar-descargas",
+      "categoria": "recuperacion",
+      "titulo": "Planea semanas suaves",
+      "mensaje": "Cada 6 a 8 semanas de entreno duro, o cuando todo empieza a pesar más de lo normal, haz una semana con la mitad de las series o menos peso. No pierdes nada: el cuerpo se pone al día."
+    },
+    {
+      "id": "ejercicios-incomodos",
+      "categoria": "tecnica",
+      "titulo": "Si un ejercicio te molesta, cámbialo",
+      "mensaje": "No todos los ejercicios le sirven a todos los cuerpos. Si uno te da molestias aunque lo hagas bien, busca una variante (otro agarre, mancuernas, máquina) que trabaje lo mismo sin dolor."
     }
   ]
 }

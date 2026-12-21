@@ -216,6 +216,12 @@ class GymAlertas
         return $user->workouts()->whereNotNull('finished_at')->where('started_at', '>=', now()->subDays($dias))->count();
     }
 
+    /** Semanas hacia atrás de una serie de seriesRecientes(): 0 = los últimos 7 días, 1 = los 7 anteriores… */
+    private static function semana($serie): int
+    {
+        return (int) floor(\Illuminate\Support\Carbon::parse($serie->fecha, 'UTC')->diffInDays(now(), true) / 7);
+    }
+
     /** Lista bonita: "A, B y C". */
     private static function enumerar(Collection $cosas): string
     {
@@ -720,5 +726,120 @@ class GymAlertas
         }
 
         return null;
+    }
+
+    // ---------- Agregados de la cuarta lista ----------
+
+    /** Final: un músculo con algo de trabajo pero muy poco, varias semanas seguidas (con cero lo avisan otras). */
+    private static function volumenInsuficiente(User $user, Workout $w, array $p, array $c): ?array
+    {
+        $series = self::seriesRecientes($user, 7 * $p['semanas'])->groupBy(fn ($s) => self::semana($s));
+        foreach (range(0, $p['semanas'] - 1) as $sem) {
+            if (($series[$sem] ?? collect())->pluck('workout_id')->unique()->count() < $p['min_entrenos_semana']) {
+                return null; // no entrenó con regularidad: no hay cómo juzgar
+            }
+        }
+
+        foreach ($p['musculos'] as $musculo) {
+            $porSemana = collect(range(0, $p['semanas'] - 1))->map(fn ($sem) => $series[$sem]->filter(fn ($s) => $s->exercise->muscle === $musculo)->count());
+            if ($porSemana->sum() > 0 && $porSemana->max() < $p['min_series']) {
+                return ['musculo' => Str::lower(Exercise::MUSCULOS[$musculo] ?? $musculo), 'semanas' => $p['semanas'], 'min' => $p['min_series'], 'series' => $porSemana->sum()];
+            }
+        }
+
+        return null;
+    }
+
+    /** Final: 8 semanas con un único ejercicio para un músculo. */
+    private static function unSoloEjercicio(User $user, Workout $w, array $p, array $c): ?array
+    {
+        $desde = now()->subDays($p['dias']);
+        if (! $user->workouts()->whereNotNull('finished_at')->where('started_at', '<=', $desde->copy()->addDays(7))->exists()) {
+            return null; // todavía no lleva 8 semanas entrenando
+        }
+
+        $porMusculo = self::seriesRecientes($user, $p['dias'])
+            ->reject(fn ($s) => in_array($s->exercise->muscle, $p['excluir_musculos'] ?? [], true))
+            ->groupBy(fn ($s) => $s->exercise->muscle);
+        foreach ($porMusculo as $musculo => $series) {
+            $sesiones = $series->pluck('workout_id')->unique()->count();
+            if ($series->pluck('exercise_id')->unique()->count() === 1 && $sesiones >= $p['min_sesiones']) {
+                return ['musculo' => Str::lower(Exercise::MUSCULOS[$musculo] ?? $musculo), 'ejercicio' => $series->first()->exercise->name, 'sesiones' => $sesiones];
+            }
+        }
+
+        return null;
+    }
+
+    /** Final: la fuerza estimada (1RM) bajó en cada una de las últimas sesiones del ejercicio. */
+    private static function rendimientoEnBajada(User $user, Workout $w, array $p, array $c): ?array
+    {
+        foreach ($w->sets()->where('done', true)->with('exercise')->get()->groupBy('exercise_id') as $ejercicio => $series) {
+            $ids = self::historial($user)
+                ->where('workout_sets.exercise_id', $ejercicio)
+                ->groupBy('workouts.id')
+                ->orderByDesc(\Illuminate\Support\Facades\DB::raw('max(workouts.started_at)'))
+                ->limit($p['sesiones'])
+                ->pluck('workouts.id');
+            if ($ids->count() < $p['sesiones']) {
+                continue;
+            }
+
+            $rm = WorkoutSet::whereIn('workout_id', $ids)->where('exercise_id', $ejercicio)->where('done', true)->get()
+                ->groupBy('workout_id')
+                ->map(fn ($s) => $s->max(fn ($x) => Gym::unaRep($x->weight, $x->reps)));
+            $linea = $ids->reverse()->map(fn ($id) => $rm[$id])->values(); // de la más vieja a la de hoy
+
+            $siempreBaja = $linea->slice(1)->every(fn ($v, $i) => $v < $linea[$i - 1]);
+            if ($linea->first() > 0 && $siempreBaja && $linea->last() <= $linea->first() * (1 - $p['porcentaje'] / 100)) {
+                return [
+                    'ejercicio' => $series->first()->exercise->name,
+                    'sesiones' => $p['sesiones'],
+                    'antes' => round($linea->first(), 1),
+                    'ahora' => round($linea->last(), 1),
+                    'porcentaje' => (int) round((1 - $linea->last() / $linea->first()) * 100),
+                ];
+            }
+        }
+
+        return null;
+    }
+
+    /** Final: en 4 semanas hizo mucho menos de los entrenos que sus rutinas tienen planeados. */
+    private static function entrenosSaltados(User $user, Workout $w, array $p, array $c): ?array
+    {
+        // Solo cuentan rutinas que ya existían al principio del periodo
+        $planeados = $user->routines()->where('created_at', '<=', now()->subDays($p['dias']))->get()
+            ->sum(fn ($r) => count($r->days ?? [])) * intdiv($p['dias'], 7);
+        if ($planeados < $p['min_planeados']) {
+            return null;
+        }
+        $hechos = self::entrenosDesde($user, $p['dias']);
+
+        return $hechos < $planeados * $p['porcentaje'] / 100 ? ['hechos' => $hechos, 'planeados' => $planeados] : null;
+    }
+
+    /** Final: varias semanas seguidas con casi todo el volumen de un músculo en un solo entreno. */
+    private static function volumenConcentrado(User $user, Workout $w, array $p, array $c): ?array
+    {
+        $semanas = self::seriesRecientes($user, 7 * $p['semanas'])
+            ->reject(fn ($s) => in_array($s->exercise->muscle, $p['excluir_musculos'] ?? [], true))
+            ->groupBy(fn ($s) => self::semana($s));
+
+        // Por semana: músculo => series del entreno donde más hizo (solo si se pasa del porcentaje)
+        $concentrados = collect(range(0, $p['semanas'] - 1))->map(fn ($sem) => ($semanas[$sem] ?? collect())
+            ->groupBy(fn ($s) => $s->exercise->muscle)
+            ->map(function ($series) use ($p) {
+                $max = $series->countBy('workout_id')->max();
+
+                return $series->count() >= $p['min_series'] && $max / $series->count() * 100 >= $p['porcentaje'] ? $max : null;
+            })
+            ->filter());
+
+        $musculo = $concentrados->map->keys()->reduce(fn ($comun, $k) => $comun === null ? $k : $comun->intersect($k))?->first();
+
+        return $musculo
+            ? ['musculo' => Str::lower(Exercise::MUSCULOS[$musculo] ?? $musculo), 'semanas' => $p['semanas'], 'series' => $concentrados[0][$musculo]]
+            : null;
     }
 }
