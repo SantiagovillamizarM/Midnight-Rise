@@ -3,7 +3,7 @@
 <head>
     @include('partials.solo-instalada')
     @include('partials.pwa-head')
-    <title>Mis tareas — {{ config('app.name') }}</title>
+    <title>Mis tareas — {{ \App\Support\Pwa::nombre() }}</title>
 </head>
 <body class="app">
 
@@ -34,6 +34,6 @@
         <p id="empty" class="empty" hidden>No tienes tareas. ¡Agrega la primera! ✨</p>
     </main>
 
-    <script src="/js/tasks.js?v=2"></script>
+    <script src="@v('/js/tasks.js')"></script>
 </body>
 </html>

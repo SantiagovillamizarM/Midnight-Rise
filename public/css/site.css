@@ -126,10 +126,3 @@ a { color: inherit; text-decoration: none; }
 
 .empty { text-align: center; color: var(--muted); margin-top: 3rem; }
 
-/* ===== Offline ===== */
-.offline main {
-  min-height: 100vh; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; text-align: center; padding: 2rem;
-}
-.offline .icon { font-size: 3rem; }
-.offline p { color: var(--muted); }

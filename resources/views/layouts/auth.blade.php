@@ -3,8 +3,8 @@
 <head>
     @include('partials.solo-instalada')
     @include('partials.pwa-head', ['themeColor' => '#000000'])
-    <title>@yield('title') — {{ config('app.name') }}</title>
-    <link rel="stylesheet" href="/css/auth.css?v=4">
+    <title>@yield('title') — {{ \App\Support\Pwa::nombre() }}</title>
+    <link rel="stylesheet" href="@v('/css/auth.css')">
 </head>
 <body class="auth">
     <main class="auth-card">
@@ -32,6 +32,6 @@
         @yield('content')
     </main>
 
-    <script src="/js/auth.js?v=1"></script>
+    <script src="@v('/js/auth.js')"></script>
 </body>
 </html>

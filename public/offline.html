@@ -3,16 +3,33 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#4f46e5">
+    <meta name="theme-color" content="#000000">
     <title>Sin conexión</title>
-    <link rel="stylesheet" href="/css/site.css?v=4">
+    <!-- Estilos aquí mismo: esta página debe verse bien aunque no haya nada más guardado. -->
+    <style>
+        * { box-sizing: border-box; }
+        html, body { margin: 0; height: 100%; background: #000; color: #fff; }
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            display: grid; place-items: center; padding: 2rem; text-align: center;
+            background: radial-gradient(ellipse at 50% 0%, #15151c 0%, #000 60%);
+        }
+        img { width: 88px; height: 88px; opacity: .9; }
+        h1 { margin: 1.25rem 0 .5rem; font-size: 1.6rem; letter-spacing: -.02em; }
+        p { margin: 0 0 1.75rem; color: rgba(255, 255, 255, .6); }
+        button {
+            font: inherit; font-weight: 600; color: #000; background: #fff; border: 0;
+            border-radius: 999px; padding: .9rem 2rem; cursor: pointer;
+            box-shadow: 0 0 28px rgba(255, 255, 255, .25);
+        }
+    </style>
 </head>
-<body class="offline">
+<body>
     <main>
-        <div class="icon">📡</div>
+        <img src="/logo.svg" alt="">
         <h1>Sin conexión</h1>
         <p>Revisa tu internet e inténtalo de nuevo.</p>
-        <button class="btn btn-primary" onclick="location.reload()">Reintentar</button>
+        <button onclick="location.reload()">Reintentar</button>
     </main>
 </body>
 </html>

@@ -1,21 +1,16 @@
 // Service worker: permite instalar la app y que abra aunque no haya internet.
-// Cuando cambies CSS/JS, sube este número para que los dispositivos se actualicen.
-const VERSION = 'v29';
+// CSS y JS llevan ?v=<fecha del archivo> (lo pone @v() en Blade), así que NO hace falta
+// tocar este archivo cuando cambian: una URL nueva = descarga nueva.
+// Sube VERSION solo si cambias la lógica de este archivo o la lista de abajo.
+const VERSION = 'v30';
 const CACHE = `midnight-rise-${VERSION}`;
 
+// Solo archivos sin versión que casi nunca cambian.
 const ARCHIVOS_BASE = [
   '/offline.html',
-  '/css/site.css?v=4',
-  '/css/landing.css?v=18',
-  '/js/landing.js?v=4',
   '/logo.svg',
-  '/js/install.js?v=2',
-  '/js/tasks.js?v=2',
-  '/css/auth.css?v=4',
-  '/js/auth.js?v=1',
   '/app-icons/icon-192.png',
   '/app-icons/icon-512.png',
-  '/manifest.json',
 ];
 
 self.addEventListener('install', (event) => {
@@ -60,6 +55,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // El manifest cambia según el entorno: siempre desde internet.
+  if (url.pathname === '/manifest.json') return;
+
   // CSS, JS, íconos: primero lo guardado (rápido), si no, internet.
   event.respondWith(
     caches.match(req).then((cached) =>
@@ -67,10 +65,22 @@ self.addEventListener('fetch', (event) => {
       fetch(req).then((res) => {
         if (res.ok) {
           const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
+          caches.open(CACHE).then((c) => guardar(c, req, copy));
         }
         return res;
       })
     )
   );
 });
+
+// Guarda la versión nueva de un archivo y borra las anteriores (mismo archivo, otro ?v=).
+async function guardar(cache, req, res) {
+  const nueva = new URL(req.url);
+  if (nueva.searchParams.has('v')) {
+    for (const vieja of await cache.keys()) {
+      const u = new URL(vieja.url);
+      if (u.pathname === nueva.pathname && u.search !== nueva.search) await cache.delete(vieja);
+    }
+  }
+  await cache.put(req, res);
+}

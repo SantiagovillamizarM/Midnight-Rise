@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="{{ config('app.name') }}">
+<meta name="apple-mobile-web-app-title" content="{{ \App\Support\Pwa::nombre() }}">
 
-<link rel="stylesheet" href="/css/site.css?v=4">
+<link rel="stylesheet" href="@v('/css/site.css')">
 
 <script>
     if ('serviceWorker' in navigator) {

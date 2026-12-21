@@ -7,7 +7,11 @@
     <script>
         document.documentElement.classList.add('js');
         // Dentro de la app instalada la landing no tiene sentido: ir directo a la app
-        if (matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui), (display-mode: window-controls-overlay)').matches || navigator.standalone === true) location.replace('/app');
+        var modoApp = matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui), (display-mode: window-controls-overlay)');
+        if (modoApp.matches || navigator.standalone === true) location.replace('/app');
+        // Al instalar, Chrome/Edge pasan esta misma pestaña a la ventana de la app sin recargarla:
+        // en cuanto se vuelve app, ir a /app.
+        modoApp.addEventListener('change', function (e) { if (e.matches) location.replace('/app'); });
 
         // Animación de entrada: una vez por sesión, se salta con un clic/tecla
         // y no se muestra si la persona pidió menos movimiento o llega a una sección (#...).
@@ -48,7 +52,7 @@
             });
         })();
     </script>
-    <link rel="stylesheet" href="/css/landing.css?v=18">
+    <link rel="stylesheet" href="@v('/css/landing.css')">
 </head>
 <body class="landing">
 
@@ -429,7 +433,7 @@
         </div>
     </div>
 
-    <script src="/js/install.js?v=2"></script>
-    <script src="/js/landing.js?v=4"></script>
+    <script src="@v('/js/install.js')"></script>
+    <script src="@v('/js/landing.js')"></script>
 </body>
 </html>

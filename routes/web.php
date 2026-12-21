@@ -3,10 +3,32 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\TaskController;
+use App\Support\Pwa;
 use Illuminate\Support\Facades\Route;
 
 // Landing: presenta la app y tiene el botón "Instalar"
 Route::view('/', 'landing')->name('landing');
+
+// Manifest de la app instalable. Se genera aquí (no es un archivo fijo) para que
+// en la PC de desarrollo se llame "Midnight Rise (dev)" y no se confunda con la real.
+Route::get('/manifest.json', fn () => response()->json([
+    'name' => Pwa::nombre(),
+    'short_name' => Pwa::nombre(),
+    'description' => 'Tu protocolo para ser mejor cada día, en el celular y el PC.',
+    'id' => '/app',
+    'start_url' => '/app',
+    'scope' => '/',
+    'display' => 'standalone',
+    'orientation' => 'any',
+    'background_color' => '#000000',
+    'theme_color' => '#000000',
+    'lang' => 'es',
+    'icons' => [
+        ['src' => '/app-icons/icon-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
+        ['src' => '/app-icons/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
+        ['src' => '/app-icons/icon-maskable-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
+    ],
+], 200, ['Content-Type' => 'application/manifest+json'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))->name('manifest');
 
 // ===== App (lo que se abre al tocar el ícono instalado) =====
 
