@@ -14,6 +14,9 @@
     @include('partials.pwa-head', ['themeColor' => '#000000'])
     <title>@yield('title') — {{ \App\Support\Pwa::nombre() }}</title>
     <link rel="stylesheet" href="@v('/css/app.css')">
+    @stack('styles')
+    {{-- Zona horaria del dispositivo, para que "hoy" sea tu hoy y no el del servidor --}}
+    <script>document.cookie = 'tz=' + encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone) + ';path=/;max-age=31536000;samesite=lax';</script>
 </head>
 <body class="mr">
     @include('partials.app-iconos')

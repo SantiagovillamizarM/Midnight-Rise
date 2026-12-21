@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/** Una serie dentro de un entreno: peso × repeticiones. */
+class WorkoutSet extends Model
+{
+    protected $fillable = ['exercise_id', 'position', 'weight', 'reps', 'target', 'done'];
+
+    protected $casts = [
+        'weight' => 'float',
+        'reps' => 'integer',
+        'done' => 'boolean',
+    ];
+
+    public function workout(): BelongsTo
+    {
+        return $this->belongsTo(Workout::class);
+    }
+
+    public function exercise(): BelongsTo
+    {
+        return $this->belongsTo(Exercise::class);
+    }
+}

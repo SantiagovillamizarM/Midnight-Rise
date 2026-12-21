@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/** Un entreno: empieza al tocar "Empezar" y termina al tocar "Terminar". */
+class Workout extends Model
+{
+    protected $fillable = ['name', 'routine_id', 'started_at', 'finished_at'];
+
+    protected $casts = [
+        'started_at' => 'datetime',
+        'finished_at' => 'datetime',
+    ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function routine(): BelongsTo
+    {
+        return $this->belongsTo(Routine::class);
+    }
+
+    public function sets(): HasMany
+    {
+        return $this->hasMany(WorkoutSet::class)->orderBy('position')->orderBy('id');
+    }
+
+    public function enCurso(): bool
+    {
+        return $this->finished_at === null;
+    }
+
+    /** Minutos que duró (o que lleva, si sigue en curso). */
+    public function minutos(): int
+    {
+        return (int) $this->started_at->diffInMinutes($this->finished_at ?? now(), true);
+    }
+
+    /** Kilos totales levantados: suma de peso × repeticiones de las series hechas. */
+    public function volumen(): float
+    {
+        return (float) $this->sets->where('done', true)->sum(fn ($s) => (float) $s->weight * (int) $s->reps);
+    }
+}

@@ -55,8 +55,8 @@ class Modulos
                 'icono' => 'pesa',
                 'grupo' => 'cuerpo',
                 'descripcion' => 'Rutinas, series y progreso.',
-                'planes' => ['Rutinas por día (pierna, empuje, jalón…)', 'Registro de series, peso y repeticiones', 'Gráfica de progreso por ejercicio'],
-                'listo' => false,
+                'planes' => [],
+                'listo' => true,
                 'movil' => true,
             ],
             'deporte' => [

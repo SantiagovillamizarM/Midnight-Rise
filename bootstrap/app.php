@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Sin sesión → pantalla de entrar. Con sesión e intentando entrar/registrarse → la app.
         $middleware->redirectGuestsTo('/app/entrar');
         $middleware->redirectUsersTo('/app');
+
+        // Zona horaria del dispositivo: la escribe el navegador (JS), así que no va cifrada
+        $middleware->encryptCookies(except: ['tz']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

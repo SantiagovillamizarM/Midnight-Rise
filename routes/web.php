@@ -4,6 +4,10 @@ use App\Http\Controllers\AppController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Gym\ExerciseController;
+use App\Http\Controllers\Gym\GymController;
+use App\Http\Controllers\Gym\RoutineController;
+use App\Http\Controllers\Gym\WorkoutController;
 use App\Http\Controllers\TaskController;
 use App\Support\Modulos;
 use App\Support\Pwa;
@@ -59,6 +63,31 @@ Route::middleware('auth')->group(function () {
 
     // Módulos (la lista está en App\Support\Modulos)
     Route::get('/app/recordatorios', [AppController::class, 'recordatorios'])->name('recordatorios');
+
+    // Gym
+    Route::prefix('app/gym')->group(function () {
+        Route::get('/', [GymController::class, 'index'])->name('gym');
+        Route::get('/historial', [GymController::class, 'historial']);
+
+        Route::get('/rutinas/nueva', [RoutineController::class, 'create']);
+        Route::post('/rutinas', [RoutineController::class, 'store']);
+        Route::get('/rutinas/{routine}', [RoutineController::class, 'edit']);
+        Route::put('/rutinas/{routine}', [RoutineController::class, 'update']);
+        Route::delete('/rutinas/{routine}', [RoutineController::class, 'destroy']);
+
+        Route::post('/entrenos', [WorkoutController::class, 'store']);
+        Route::get('/entrenos/{workout}', [WorkoutController::class, 'show']);
+        Route::post('/entrenos/{workout}/terminar', [WorkoutController::class, 'finish']);
+        Route::delete('/entrenos/{workout}', [WorkoutController::class, 'destroy']);
+
+        // Series del entreno en vivo (JSON)
+        Route::post('/entrenos/{workout}/series', [WorkoutController::class, 'addSet']);
+        Route::patch('/series/{set}', [WorkoutController::class, 'updateSet']);
+        Route::delete('/series/{set}', [WorkoutController::class, 'destroySet']);
+
+        Route::get('/ejercicios', [ExerciseController::class, 'index']);
+        Route::get('/ejercicios/{exercise}', [ExerciseController::class, 'show']);
+    });
     Route::get('/app/{modulo}', [AppController::class, 'modulo'])
         ->whereIn('modulo', array_keys(array_filter(Modulos::todos(), fn ($m) => ! $m['listo'])))
         ->name('modulo');

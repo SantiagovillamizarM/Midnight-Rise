@@ -31,6 +31,24 @@ class User extends Authenticatable
         ];
     }
 
+    /** Ejercicios del gym. */
+    public function exercises(): HasMany
+    {
+        return $this->hasMany(Exercise::class);
+    }
+
+    /** Rutinas del gym. */
+    public function routines(): HasMany
+    {
+        return $this->hasMany(Routine::class);
+    }
+
+    /** Entrenos (terminados y el que esté en curso). */
+    public function workouts(): HasMany
+    {
+        return $this->hasMany(Workout::class);
+    }
+
     /** Tareas de este usuario. */
     public function tasks(): HasMany
     {
