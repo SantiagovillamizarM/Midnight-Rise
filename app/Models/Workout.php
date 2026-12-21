@@ -9,11 +9,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** Un entreno: empieza al tocar "Empezar" y termina al tocar "Terminar". */
 class Workout extends Model
 {
-    protected $fillable = ['name', 'routine_id', 'started_at', 'finished_at'];
+    protected $fillable = ['name', 'routine_id', 'started_at', 'finished_at', 'alerts'];
 
     protected $casts = [
         'started_at' => 'datetime',
         'finished_at' => 'datetime',
+        'alerts' => 'array',
     ];
 
     public function user(): BelongsTo

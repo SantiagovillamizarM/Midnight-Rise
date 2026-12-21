@@ -84,6 +84,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/entrenos/{workout}/series', [WorkoutController::class, 'addSet']);
         Route::patch('/series/{set}', [WorkoutController::class, 'updateSet']);
         Route::delete('/series/{set}', [WorkoutController::class, 'destroySet']);
+        Route::post('/alertas/{alerta}/silenciar', [WorkoutController::class, 'silenciar']);
 
         Route::get('/ejercicios', [ExerciseController::class, 'index']);
         Route::get('/ejercicios/{exercise}', [ExerciseController::class, 'show']);

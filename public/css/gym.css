@@ -330,3 +330,50 @@
 
   .descanso { left: .8rem; right: .8rem; bottom: calc(4.9rem + env(safe-area-inset-bottom)); }
 }
+
+/* ---------- Alertas de malos hábitos (resources/data/gym-malos-habitos.json) ---------- */
+.alertas {
+  position: fixed; z-index: 40; top: 1.2rem; right: 1.2rem; width: min(400px, calc(100vw - 2rem));
+  display: grid; gap: .7rem; max-height: calc(100dvh - 2.4rem); overflow-y: auto; overscroll-behavior: contain;
+}
+.alerta {
+  --tono: var(--accent); --tono-bg: rgba(154, 166, 255, .1);
+  display: flex; gap: .85rem; padding: 1rem 1rem 1rem .95rem; border-radius: 16px;
+  background: #11131b; border: 1px solid color-mix(in srgb, var(--tono) 35%, transparent);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .65), inset 3px 0 0 var(--tono);
+  animation: alerta-entra .35s cubic-bezier(.2, .8, .2, 1);
+}
+.alerta.nivel-alto { --tono: #ff9b8a; --tono-bg: rgba(255, 155, 138, .12); }
+.alerta.nivel-medio { --tono: #ffc978; --tono-bg: rgba(255, 201, 120, .12); }
+.alerta.saliendo { opacity: 0; transform: translate3d(12px, 0, 0); transition: opacity .25s, transform .25s; }
+.alerta-icono { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; color: var(--tono); background: var(--tono-bg); }
+.alerta-icono svg { width: 18px; height: 18px; }
+.alerta-cuerpo { min-width: 0; }
+.alerta-nivel { margin: 0 0 .2rem; font: 600 .6rem/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--tono); }
+.alerta strong { display: block; margin-bottom: .3rem; font-size: .97rem; }
+.alerta p { margin: 0 0 .5rem; font-size: .86rem; line-height: 1.5; color: var(--muted); }
+.alerta-consejo { padding: .55rem .7rem; border-radius: 10px; background: rgba(255, 255, 255, .03); color: var(--text) !important; }
+.alerta-consejo b { color: var(--tono); font-weight: 600; }
+.alerta-acciones { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .7rem; }
+.alerta-acciones button {
+  height: 34px; padding: 0 .8rem; border-radius: 9px; cursor: pointer; font: inherit; font-size: .82rem;
+  border: 1px solid rgba(255, 255, 255, .12); background: transparent; color: var(--muted); transition: background .2s, color .2s;
+}
+.alerta-acciones [data-cerrar] { color: #000; background: #fff; border-color: #fff; font-weight: 600; }
+.alerta-acciones [data-silenciar]:hover { color: var(--text); background: rgba(255, 255, 255, .05); }
+@keyframes alerta-entra { from { opacity: 0; transform: translate3d(0, -10px, 0) scale(.98); } }
+
+.alerta-fija { box-shadow: inset 3px 0 0 var(--tono); background: var(--card); animation: none; }
+.avisos-final { display: grid; gap: .7rem; max-width: 760px; margin-bottom: .4rem; }
+
+/* Consejo del día */
+.g-consejo { display: flex; gap: 1rem; align-items: flex-start; margin-top: 2rem; max-width: 760px; }
+.g-consejo .icono { color: #ffc978; background: rgba(255, 201, 120, .1); box-shadow: inset 0 0 0 1px rgba(255, 201, 120, .18); }
+.g-consejo-eti { margin: 0 0 .35rem; font: 500 .62rem/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--faint); }
+.g-consejo strong { display: block; margin-bottom: .3rem; font-size: .98rem; }
+.g-consejo p:last-child { margin: 0; font-size: .88rem; line-height: 1.55; color: var(--muted); }
+.g-consejo + .g-progreso { margin-top: .8rem; }
+
+@media (max-width: 900px) {
+  .alertas { top: calc(4.2rem + env(safe-area-inset-top)); left: .8rem; right: .8rem; width: auto; max-height: calc(100dvh - 10rem); }
+}

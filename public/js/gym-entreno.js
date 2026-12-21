@@ -215,7 +215,8 @@
     redibujarBloque(ej);
     if (navigator.vibrate) navigator.vibrate(15);
     empezarDescanso();
-    guardar(api('PATCH', `/app/gym/series/${s.id}`, { peso, reps: s.reps, hecha: true }));
+    guardar(api('PATCH', `/app/gym/series/${s.id}`, { peso, reps: s.reps, hecha: true }))
+      .then((r) => window.MRAlertas?.mostrar(r?.alertas), () => {}); // el error ya lo avisa guardar()
   }
 
   // ---------- Agregar ejercicio ----------
@@ -339,4 +340,7 @@
   });
 
   dibujar();
+
+  // Avisos de malos hábitos detectados al empezar (sin descanso, mismo músculo seguido…)
+  window.MRAlertas?.mostrar(datos.alertas);
 })();

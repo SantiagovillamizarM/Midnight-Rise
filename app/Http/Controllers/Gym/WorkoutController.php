@@ -7,6 +7,7 @@ use App\Models\Exercise;
 use App\Models\Workout;
 use App\Models\WorkoutSet;
 use App\Support\Gym;
+use App\Support\GymAlertas;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,7 +50,8 @@ class WorkoutController extends Controller
             }
         }
 
-        return redirect("/app/gym/entrenos/{$workout->id}");
+        // Malos hábitos que se ven desde antes de empezar (sin descanso, mismo músculo seguido…)
+        return redirect("/app/gym/entrenos/{$workout->id}")->with('alertas', GymAlertas::alEmpezar($workout));
     }
 
     public function show(Request $request, Workout $workout): View
@@ -63,13 +65,14 @@ class WorkoutController extends Controller
                 'entreno' => $workout,
                 'records' => Gym::records($workout),
                 'recien' => $request->boolean('listo'),
+                'alertas' => session('alertas', []),
             ]);
         }
 
         return view('app.gym.entreno', [
             'actual' => 'gym',
             'entreno' => $workout,
-            'datos' => $this->datos($request, $workout),
+            'datos' => $this->datos($request, $workout) + ['alertas' => session('alertas', [])],
         ]);
     }
 
@@ -89,7 +92,7 @@ class WorkoutController extends Controller
 
         $workout->update(['finished_at' => now()]);
 
-        return redirect("/app/gym/entrenos/{$workout->id}?listo=1");
+        return redirect("/app/gym/entrenos/{$workout->id}?listo=1")->with('alertas', GymAlertas::alTerminar($workout));
     }
 
     /** Descartar el entreno en curso o borrar uno del historial. */
@@ -159,10 +162,14 @@ class WorkoutController extends Controller
         }
         if (array_key_exists('hecha', $datos)) {
             $cambios['done'] = $datos['hecha'];
+            $cambios['done_at'] = $datos['hecha'] ? now() : null;
         }
         $set->update($cambios);
 
-        return response()->json(['serie' => $this->serieJson($set)]);
+        // Al marcar una serie se revisan los malos hábitos (mucho peso de principiante, saltos…)
+        $alertas = ($datos['hecha'] ?? false) ? GymAlertas::alMarcarSerie($set->load('exercise', 'workout.user')) : [];
+
+        return response()->json(['serie' => $this->serieJson($set), 'alertas' => $alertas]);
     }
 
     public function destroySet(Request $request, WorkoutSet $set): JsonResponse
@@ -170,6 +177,17 @@ class WorkoutController extends Controller
         $this->esSuyo($request, $set->workout);
         abort_unless($set->workout->enCurso(), 409);
         $set->delete();
+
+        return response()->json(null, 204);
+    }
+
+    /** "No volver a mostrar" en una alerta. */
+    public function silenciar(Request $request, string $alerta): JsonResponse
+    {
+        abort_unless(collect(GymAlertas::lista()['alertas'])->contains('id', $alerta), 404);
+
+        $user = $request->user();
+        $user->forceFill(['muted_alerts' => array_values(array_unique([...($user->muted_alerts ?? []), $alerta]))])->save();
 
         return response()->json(null, 204);
     }

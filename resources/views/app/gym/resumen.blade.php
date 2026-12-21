@@ -36,6 +36,24 @@
         <div><dt>Volumen</dt><dd>{{ Gym::miles($entreno->volumen()) }}<small> kg</small></dd></div>
     </dl>
 
+    {{-- Malos hábitos detectados al terminar (saltarse pierna, estancado…) --}}
+    @if ($alertas)
+        <h2 class="seccion">Para tener en cuenta</h2>
+        <div class="avisos-final">
+            @foreach ($alertas as $a)
+                <article class="alerta alerta-fija nivel-{{ $a['nivel'] }}">
+                    <span class="alerta-icono"><svg aria-hidden="true"><use href="#i-{{ $a['nivel'] === 'bajo' ? 'bombillo' : 'alerta' }}"/></svg></span>
+                    <div class="alerta-cuerpo">
+                        <strong>{{ $a['titulo'] }}</strong>
+                        <p>{{ $a['mensaje'] }}</p>
+                        @if ($a['consejo']) <p class="alerta-consejo"><b>Qué hacer:</b> {{ $a['consejo'] }}</p> @endif
+                    </div>
+                </article>
+            @endforeach
+        </div>
+        <h2 class="seccion">Tus series</h2>
+    @endif
+
     <div class="r-resumen">
         @foreach ($hechas->groupBy('position') as $series)
             @php($ej = $series->first()->exercise)

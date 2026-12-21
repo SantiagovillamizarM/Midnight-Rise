@@ -166,6 +166,17 @@
         </ul>
     @endif
 
+    {{-- Consejo del día (malos hábitos que la app no puede detectar sola) --}}
+    @php($consejo = \App\Support\GymAlertas::consejoDelDia())
+    <aside class="tarjeta g-consejo">
+        <span class="icono"><svg aria-hidden="true"><use href="#i-bombillo"/></svg></span>
+        <div>
+            <p class="g-consejo-eti">Consejo del día</p>
+            <strong>{{ $consejo['titulo'] }}</strong>
+            <p>{{ $consejo['mensaje'] }}</p>
+        </div>
+    </aside>
+
     <a href="/app/gym/ejercicios" class="tarjeta g-progreso">
         <span class="icono"><svg aria-hidden="true"><use href="#i-grafica"/></svg></span>
         <span>
