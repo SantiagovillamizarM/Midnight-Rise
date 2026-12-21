@@ -1,6 +1,7 @@
 @extends('layouts.auth')
 
 @section('title', 'Entrar')
+@section('eyebrow', '00:00 · Acceso')
 @section('heading', 'Bienvenido de vuelta')
 @section('sub', 'Entra para continuar tu protocolo.')
 
@@ -9,18 +10,24 @@
         @csrf
 
         <label class="field">
-            <span>Correo</span>
-            <input type="email" name="email" value="{{ old('email') }}" autocomplete="email" inputmode="email"
-                   autofocus required @error('email') aria-invalid="true" @enderror>
+            <span class="field-label">Correo</span>
+            <span class="control">
+                <svg class="control-icon" aria-hidden="true"><use href="#i-mail"/></svg>
+                <input type="email" name="email" value="{{ old('email') }}" autocomplete="email" inputmode="email"
+                       placeholder="tu@correo.com" autofocus required @error('email') aria-invalid="true" @enderror>
+            </span>
             @error('email') <small class="field-error">{{ $message }}</small> @enderror
         </label>
 
         <label class="field">
-            <span>Contraseña</span>
-            <span class="password">
-                <input type="password" name="password" autocomplete="current-password" required
-                       @error('password') aria-invalid="true" @enderror>
-                <button type="button" class="ver" data-ver aria-label="Mostrar contraseña">Ver</button>
+            <span class="field-label">Contraseña</span>
+            <span class="control">
+                <svg class="control-icon" aria-hidden="true"><use href="#i-lock"/></svg>
+                <input type="password" name="password" autocomplete="current-password" placeholder="••••••••"
+                       required @error('password') aria-invalid="true" @enderror>
+                <button type="button" class="ver" data-ver aria-label="Mostrar contraseña">
+                    <svg aria-hidden="true"><use href="#i-eye"/></svg>
+                </button>
             </span>
             @error('password') <small class="field-error">{{ $message }}</small> @enderror
         </label>
@@ -30,7 +37,10 @@
             <span>Mantener la sesión iniciada</span>
         </label>
 
-        <button type="submit" class="btn-primary">Entrar</button>
+        <button type="submit" class="btn-primary">
+            <span>Entrar</span>
+            <svg aria-hidden="true"><use href="#i-arrow"/></svg>
+        </button>
     </form>
 
     <p class="auth-switch">¿Aún no tienes cuenta? <a href="/app/registro">Crea una</a></p>
