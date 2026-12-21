@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Support\Modulos;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/** Páginas de la app por dentro (con sesión iniciada). */
+class AppController extends Controller
+{
+    public function inicio(Request $request): View
+    {
+        $tareas = $request->user()->tasks();
+
+        return view('app.inicio', [
+            'actual' => 'inicio',
+            'pendientes' => (clone $tareas)->where('done', false)->count(),
+            'proximas' => (clone $tareas)->where('done', false)->latest()->limit(3)->get(),
+            'hechas' => (clone $tareas)->where('done', true)->count(),
+        ]);
+    }
+
+    public function recordatorios(): View
+    {
+        return view('app.recordatorios', ['actual' => 'recordatorios']);
+    }
+
+    /** Módulos que aún no existen: "En construcción" con lo que traerán. */
+    public function modulo(string $slug): View
+    {
+        $modulo = Modulos::buscar($slug);
+        abort_if($modulo === null || $modulo['listo'], 404);
+
+        return view('app.modulo', ['actual' => $slug, 'modulo' => $modulo]);
+    }
+}

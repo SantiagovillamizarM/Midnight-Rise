@@ -39,6 +39,16 @@
     status.hidden = !msg;
   }
 
+  // Ícono SVG del sprite de la página (partials/app-iconos)
+  function icono(nombre) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    use.setAttribute("href", "#i-" + nombre);
+    svg.append(use);
+    return svg;
+  }
+
   function render() {
     list.innerHTML = '';
     for (const t of tasks) {
@@ -48,7 +58,7 @@
       const check = document.createElement('button');
       check.className = 'check';
       check.setAttribute('aria-label', t.done ? 'Marcar como pendiente' : 'Marcar como hecha');
-      check.textContent = t.done ? '✔' : '';
+      check.append(icono('chulo'));
       check.onclick = () => toggle(t);
 
       const title = document.createElement('span');
@@ -58,14 +68,17 @@
       const del = document.createElement('button');
       del.className = 'delete';
       del.setAttribute('aria-label', 'Eliminar');
-      del.textContent = '✕';
+      del.append(icono('basura'));
       del.onclick = () => remove(t);
 
       li.append(check, title, del);
       list.append(li);
     }
     const pending = tasks.filter((t) => !t.done).length;
-    counter.textContent = tasks.length ? `${pending} pendiente${pending === 1 ? '' : 's'}` : '';
+    const hechas = tasks.length - pending;
+    counter.textContent = !tasks.length ? 'Aún no tienes recordatorios.'
+      : pending === 0 ? 'Todo al día. Buen trabajo.'
+      : `${pending} pendiente${pending === 1 ? '' : 's'}${hechas ? ` · ${hechas} hecho${hechas === 1 ? '' : 's'}` : ''}`;
     empty.hidden = tasks.length > 0;
   }
 
@@ -79,7 +92,7 @@
       showStatus('');
       render();
     } catch {
-      showStatus('📡 No se pudo conectar. Revisa tu internet.');
+      showStatus('No se pudo conectar. Revisa tu internet.');
     }
   }
 

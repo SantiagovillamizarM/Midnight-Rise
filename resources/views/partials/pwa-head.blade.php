@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<meta name="theme-color" content="{{ $themeColor ?? '#4f46e5' }}">
+<meta name="theme-color" content="{{ $themeColor ?? '#000000' }}">
 
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/svg+xml" href="/logo.svg">

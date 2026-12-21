@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\AppController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\TaskController;
+use App\Support\Modulos;
 use App\Support\Pwa;
 use Illuminate\Support\Facades\Route;
 
@@ -52,8 +54,14 @@ Route::middleware('guest')->prefix('app')->group(function () {
 
 // Todo lo demás de la app exige sesión iniciada
 Route::middleware('auth')->group(function () {
-    Route::view('/app', 'app')->name('app');
+    Route::get('/app', [AppController::class, 'inicio'])->name('app');
     Route::post('/app/salir', [LoginController::class, 'destroy'])->name('logout');
+
+    // Módulos (la lista está en App\Support\Modulos)
+    Route::get('/app/recordatorios', [AppController::class, 'recordatorios'])->name('recordatorios');
+    Route::get('/app/{modulo}', [AppController::class, 'modulo'])
+        ->whereIn('modulo', array_keys(array_filter(Modulos::todos(), fn ($m) => ! $m['listo'])))
+        ->name('modulo');
 
     // API de tareas (la usa public/js/tasks.js): cada usuario ve solo las suyas
     Route::prefix('api')->group(function () {
