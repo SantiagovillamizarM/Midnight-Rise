@@ -66,12 +66,16 @@
       </div>`;
   }
 
+  const comoAbierto = new Set(); // ejercicios con "Cómo se hace" desplegado (por posición)
+
   function bloque(ej) {
     const hechas = ej.series.filter((s) => s.hecha).length;
     const nombre = ej.id
       ? `<a href="/app/gym/ejercicios/${ej.id}" class="e-ej-nombre">${escapar(ej.nombre)}</a>`
       : `<span class="e-ej-nombre">${escapar(ej.nombre)}</span>`;
     const objetivo = ej.series[0]?.objetivo;
+    const como = window.MRSelector?.como(ej.nombre);
+    const abierto = como && comoAbierto.has(ej.posicion);
     return `
       <section class="e-ej tarjeta ${hechas === ej.series.length && hechas ? 'completo' : ''}" data-pos="${ej.posicion}">
         <header class="e-ej-cabeza">
@@ -79,8 +83,10 @@
             ${nombre}
             <small>${escapar(datos.musculos[ej.musculo] ?? '')}${objetivo ? ` · objetivo ${escapar(objetivo)} reps` : ''}</small>
           </div>
+          ${como ? `<button type="button" class="e-como-boton" data-accion="como" aria-expanded="${abierto}" aria-label="Cómo se hace ${escapar(ej.nombre)}">${icono('info')}</button>` : ''}
           <span class="e-ej-cuenta">${hechas}/${ej.series.length}</span>
         </header>
+        ${abierto ? `<div class="e-como como"><p class="e-como-titulo">Cómo se hace</p>${como}</div>` : ''}
         <div class="e-tabla">
           <div class="e-fila e-titulos" aria-hidden="true"><span>#</span><span>Anterior</span><span>Kg</span><span>Reps</span><span></span></div>
           ${ej.series.map((s, i) => fila(ej, s, i)).join('')}
@@ -153,6 +159,14 @@
     const accion = ev.target.closest('[data-accion]');
     if (!accion) return;
     const ej = e.ejercicios.find((x) => x.posicion === +accion.closest('.e-ej').dataset.pos);
+
+    if (accion.dataset.accion === 'como') {
+      if (comoAbierto.has(ej.posicion)) comoAbierto.delete(ej.posicion);
+      else comoAbierto.add(ej.posicion);
+      redibujarBloque(ej);
+      lista.querySelector(`[data-pos="${ej.posicion}"] .e-como-boton`)?.focus();
+      return;
+    }
 
     if (accion.dataset.accion === 'mas') {
       ej.series.push(serieNueva(ej.series[ej.series.length - 1]?.objetivo ?? null));

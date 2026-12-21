@@ -279,6 +279,23 @@
   cursor: pointer; text-align: left; font: inherit; color: var(--text); background: none; transition: background .15s;
 }
 .sel-lista button:hover, .sel-lista button:focus-visible { background: rgba(255, 255, 255, .05); outline: none; }
+.sel-item { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+.sel-lista .sel-info {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; margin-right: .1rem; color: var(--faint);
+}
+.sel-lista .sel-info[aria-expanded="true"] { color: var(--accent); background: rgba(154, 166, 255, .1); }
+.sel-info svg { width: 20px; height: 20px; }
+.sel-como { grid-column: 1 / -1; margin: 0 .75rem .7rem; padding: .85rem 1rem 1rem; border-radius: 12px; background: rgba(255, 255, 255, .035); border: 1px solid var(--line); }
+.sel-lista .sel-usar { display: block; width: 100%; margin-top: .8rem; padding: .7rem; text-align: center; color: #000; background: #fff; font-weight: 600; }
+.sel-lista .sel-usar:hover, .sel-lista .sel-usar:focus-visible { background: #e6e8ff; }
+/* Cómo se hace (selector, entreno en vivo y página del ejercicio) */
+.como ol { margin: 0; padding-left: 1.2rem; display: grid; gap: .4rem; font-size: .88rem; line-height: 1.45; color: var(--muted); }
+.como ol li::marker { color: var(--accent); font: 500 .8rem var(--mono); }
+.como-ojo { margin: .75rem 0 0; font-size: .84rem; line-height: 1.45; color: var(--muted); }
+.como-ojo strong { color: #f5c46b; font-weight: 600; }
+.g-como { margin-bottom: 1.2rem; }
+.g-como ol { font-size: .95rem; gap: .5rem; }
+.g-como .como-ojo { font-size: .9rem; }
 .sel-n { font-size: .95rem; }
 .sel-lista small { font-size: .76rem; color: var(--faint); }
 .sel-nuevo { grid-template-columns: 22px 1fr !important; column-gap: .6rem !important; margin-top: .4rem; border: 1px dashed rgba(154, 166, 255, .3) !important; }
@@ -306,6 +323,15 @@
 .e-ej-cabeza small { font-size: .8rem; color: var(--faint); }
 .e-ej-cuenta { font: 500 .8rem var(--mono); color: var(--muted); padding: .3rem .55rem; border-radius: 8px; background: rgba(255, 255, 255, .04); }
 .e-ej.completo .e-ej-cuenta { color: #000; background: var(--accent); }
+.e-ej-cabeza > div { flex: 1; }
+.e-como-boton {
+  display: grid; place-items: center; flex: none; width: 34px; height: 34px; margin: -.2rem -.4rem 0 0; padding: 0;
+  border: 0; border-radius: 9px; cursor: pointer; color: var(--faint); background: none; transition: color .15s, background .15s;
+}
+.e-como-boton:hover, .e-como-boton[aria-expanded="true"] { color: var(--accent); background: rgba(154, 166, 255, .1); }
+.e-como-boton svg { width: 19px; height: 19px; }
+.e-como { margin: -.2rem 0 1rem; padding: .85rem 1rem 1rem; border-radius: 12px; background: rgba(255, 255, 255, .03); border: 1px solid var(--line); }
+.e-como-titulo { margin: 0 0 .55rem; font: 500 .62rem var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--faint); }
 
 .e-tabla { display: grid; gap: .35rem; }
 .e-fila { display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, 76px) minmax(0, 64px) 44px; gap: .45rem; align-items: center; border-radius: 10px; padding: .15rem .2rem; transition: background .2s; }

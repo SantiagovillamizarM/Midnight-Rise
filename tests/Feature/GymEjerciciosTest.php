@@ -32,6 +32,35 @@ class GymEjerciciosTest extends TestCase
         }
     }
 
+    public function test_todos_los_ejercicios_explican_como_hacerlos(): void
+    {
+        foreach (GymEjercicios::lista()['ejercicios'] as $e) {
+            $this->assertGreaterThanOrEqual(2, count($e['pasos'] ?? []), "Faltan pasos en {$e['nombre']}");
+            $this->assertLessThanOrEqual(5, count($e['pasos']), "Demasiados pasos en {$e['nombre']}");
+            foreach ($e['pasos'] as $paso) {
+                $this->assertMatchesRegularExpression('/^\p{Lu}.{5,200}[.!?]$/u', $paso, "Paso raro en {$e['nombre']}");
+            }
+            $this->assertNotEmpty($e['ojo'] ?? null, "Falta el ojo en {$e['nombre']}");
+        }
+
+        $this->assertNull(GymEjercicios::tecnica('Mi ejercicio inventado'));
+        $this->assertStringContainsString('omóplatos', implode(' ', GymEjercicios::tecnica('  press BANCA ')['pasos']));
+    }
+
+    public function test_la_pagina_del_ejercicio_muestra_como_se_hace(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+        $hip = $user->exercises()->create(['name' => 'Hip thrust', 'muscle' => 'gluteo']);
+        $raro = $user->exercises()->create(['name' => 'Mi ejercicio raro', 'muscle' => 'otro']);
+
+        $this->get("/app/gym/ejercicios/{$hip->id}")->assertOk()
+            ->assertSee('Cómo se hace')
+            ->assertSee('Espalda alta apoyada en el borde de un banco')
+            ->assertSee('Ojo:');
+        $this->get("/app/gym/ejercicios/{$raro->id}")->assertOk()->assertDontSee('Cómo se hace');
+    }
+
     public function test_las_alertas_saben_clasificar_todos_los_ejercicios_de_fuerza(): void
     {
         // Para detectar malos hábitos (aislado antes de compuesto, sin compuestos…) cada
@@ -62,7 +91,9 @@ class GymEjerciciosTest extends TestCase
 
         $sentadillas = $catalogo->filter(fn ($e) => Str::lower($e['n']) === 'sentadilla');
         $this->assertCount(1, $sentadillas);
-        $this->assertSame(['n' => 'sentadilla', 'm' => 'gluteo', 'e' => 'barra', 't' => true], $sentadillas->first());
+        $this->assertSame(['n' => 'sentadilla', 'm' => 'gluteo', 'e' => 'barra', 't' => true], array_intersect_key($sentadillas->first(), array_flip(['n', 'm', 'e', 't'])));
+        $this->assertNotEmpty($sentadillas->first()['p']); // los propios también traen cómo se hace
+        $this->assertArrayNotHasKey('p', $catalogo->firstWhere('n', 'Mi ejercicio raro'));
         $this->assertTrue($catalogo->firstWhere('n', 'Mi ejercicio raro')['t']);
         $this->assertFalse($catalogo->firstWhere('n', 'Press banca')['t']);
         $this->assertSame(count(GymEjercicios::lista()['ejercicios']) + 1, $catalogo->count());

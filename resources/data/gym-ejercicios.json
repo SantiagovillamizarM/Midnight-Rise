@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "descripcion": "Biblioteca de ejercicios que se pueden elegir al armar una rutina o en el entreno en vivo. Al elegir uno, se crea en la cuenta del usuario (con su músculo). Los nombres usan palabras que reconoce App\\Support\\GymAlertas (tipos_de_ejercicio en gym-malos-habitos.json) para clasificarlos como compuesto, aislado o unilateral.",
+  "version": 2,
+  "descripcion": "Biblioteca de ejercicios que se pueden elegir al armar una rutina o en el entreno en vivo. Al elegir uno, se crea en la cuenta del usuario (con su músculo). Los nombres usan palabras que reconoce App\\Support\\GymAlertas (tipos_de_ejercicio en gym-malos-habitos.json) para clasificarlos como compuesto, aislado o unilateral. Cada ejercicio trae 'pasos' (cómo hacerlo) y 'ojo' (el error más común o un consejo).",
   "equipos": {
     "barra": "Barra",
     "mancuernas": "Mancuernas",
@@ -12,1175 +12,239 @@
     "otro": "Otro"
   },
   "ejercicios": [
-    {
-      "nombre": "Sentadilla",
-      "musculo": "pierna",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Sentadilla frontal",
-      "musculo": "pierna",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Sentadilla con pausa",
-      "musculo": "pierna",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Sentadilla en caja",
-      "musculo": "pierna",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Sentadilla Zercher",
-      "musculo": "pierna",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Sentadilla goblet",
-      "musculo": "pierna",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Sentadilla goblet con kettlebell",
-      "musculo": "pierna",
-      "equipo": "kettlebell"
-    },
-    {
-      "nombre": "Sentadilla sumo con mancuerna",
-      "musculo": "pierna",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Sentadilla hack",
-      "musculo": "pierna",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Sentadilla en Smith",
-      "musculo": "pierna",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Sentadilla péndulo",
-      "musculo": "pierna",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Sentadilla con peso corporal",
-      "musculo": "pierna",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Sentadilla con salto",
-      "musculo": "pierna",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Sentadilla búlgara",
-      "musculo": "pierna",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Sentadilla búlgara con barra",
-      "musculo": "pierna",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Sentadilla búlgara en Smith",
-      "musculo": "pierna",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Sentadilla pistol",
-      "musculo": "pierna",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Sentadilla sissy",
-      "musculo": "pierna",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Prensa de piernas",
-      "musculo": "pierna",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Prensa horizontal",
-      "musculo": "pierna",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Prensa a una pierna",
-      "musculo": "pierna",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Zancadas con mancuernas",
-      "musculo": "pierna",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Zancadas con barra",
-      "musculo": "pierna",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Zancadas caminando",
-      "musculo": "pierna",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Zancadas inversas",
-      "musculo": "pierna",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Zancada lateral",
-      "musculo": "pierna",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Zancadas en Smith",
-      "musculo": "pierna",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Step up con mancuernas",
-      "musculo": "pierna",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Step up con barra",
-      "musculo": "pierna",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Extensión de cuádriceps",
-      "musculo": "pierna",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Extensión de cuádriceps a una pierna",
-      "musculo": "pierna",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Curl femoral acostado",
-      "musculo": "pierna",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Curl femoral sentado",
-      "musculo": "pierna",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Curl femoral de pie",
-      "musculo": "pierna",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Curl femoral con mancuerna",
-      "musculo": "pierna",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Curl nórdico",
-      "musculo": "pierna",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Peso muerto sumo",
-      "musculo": "pierna",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Peso muerto con piernas rígidas",
-      "musculo": "pierna",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Peso muerto con barra hexagonal",
-      "musculo": "pierna",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Buenos días",
-      "musculo": "pierna",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Elevación de talones de pie",
-      "musculo": "pierna",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Elevación de talones sentado",
-      "musculo": "pierna",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Elevación de talones en prensa",
-      "musculo": "pierna",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Elevación de talones con mancuernas",
-      "musculo": "pierna",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Elevación de talones en Smith",
-      "musculo": "pierna",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Aductores en máquina",
-      "musculo": "pierna",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Aducción en polea",
-      "musculo": "pierna",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Thruster",
-      "musculo": "pierna",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Hip thrust",
-      "musculo": "gluteo",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Hip thrust en máquina",
-      "musculo": "gluteo",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Hip thrust con mancuerna",
-      "musculo": "gluteo",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Hip thrust a una pierna",
-      "musculo": "gluteo",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Hip thrust en Smith",
-      "musculo": "gluteo",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Puente de glúteo",
-      "musculo": "gluteo",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Puente de glúteo con barra",
-      "musculo": "gluteo",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Puente de glúteo a una pierna",
-      "musculo": "gluteo",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Peso muerto rumano",
-      "musculo": "gluteo",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Peso muerto rumano con mancuernas",
-      "musculo": "gluteo",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Peso muerto a una pierna",
-      "musculo": "gluteo",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Patada de glúteo en polea",
-      "musculo": "gluteo",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Patada de glúteo en máquina",
-      "musculo": "gluteo",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Patada de glúteo en cuadrupedia",
-      "musculo": "gluteo",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Abductores en máquina",
-      "musculo": "gluteo",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Abducción en polea",
-      "musculo": "gluteo",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Abducción con banda",
-      "musculo": "gluteo",
-      "equipo": "banda"
-    },
-    {
-      "nombre": "Caminata lateral con banda",
-      "musculo": "gluteo",
-      "equipo": "banda"
-    },
-    {
-      "nombre": "Pull through en polea",
-      "musculo": "gluteo",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Swing con kettlebell",
-      "musculo": "gluteo",
-      "equipo": "kettlebell"
-    },
-    {
-      "nombre": "Hiperextensión para glúteo",
-      "musculo": "gluteo",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Press banca",
-      "musculo": "pecho",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Press banca con mancuernas",
-      "musculo": "pecho",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Press banca en Smith",
-      "musculo": "pecho",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Press banca con pausa",
-      "musculo": "pecho",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Press inclinado con barra",
-      "musculo": "pecho",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Press inclinado con mancuernas",
-      "musculo": "pecho",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Press inclinado en Smith",
-      "musculo": "pecho",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Press inclinado en máquina",
-      "musculo": "pecho",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Press declinado con barra",
-      "musculo": "pecho",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Press declinado con mancuernas",
-      "musculo": "pecho",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Press de pecho en máquina",
-      "musculo": "pecho",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Press de pecho en polea",
-      "musculo": "pecho",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Press squeeze con mancuernas",
-      "musculo": "pecho",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Press de pecho a una mano con mancuerna",
-      "musculo": "pecho",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Aperturas con mancuernas",
-      "musculo": "pecho",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Aperturas inclinadas con mancuernas",
-      "musculo": "pecho",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Aperturas en máquina (pec deck)",
-      "musculo": "pecho",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Aperturas en polea",
-      "musculo": "pecho",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Cruce de poleas",
-      "musculo": "pecho",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Cruce de poleas de abajo hacia arriba",
-      "musculo": "pecho",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Cruce de poleas de arriba hacia abajo",
-      "musculo": "pecho",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Pullover con mancuerna",
-      "musculo": "pecho",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Flexiones",
-      "musculo": "pecho",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Flexiones inclinadas",
-      "musculo": "pecho",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Flexiones declinadas",
-      "musculo": "pecho",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Flexiones con lastre",
-      "musculo": "pecho",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Flexiones diamante",
-      "musculo": "pecho",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Fondos en paralelas",
-      "musculo": "pecho",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Fondos con lastre",
-      "musculo": "pecho",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Fondos asistidos en máquina",
-      "musculo": "pecho",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Dominadas",
-      "musculo": "espalda",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Dominadas supinas",
-      "musculo": "espalda",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Dominadas agarre neutro",
-      "musculo": "espalda",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Dominadas agarre abierto",
-      "musculo": "espalda",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Dominadas con lastre",
-      "musculo": "espalda",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Dominadas asistidas en máquina",
-      "musculo": "espalda",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Dominadas con banda",
-      "musculo": "espalda",
-      "equipo": "banda"
-    },
-    {
-      "nombre": "Dominadas negativas",
-      "musculo": "espalda",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Jalón al pecho",
-      "musculo": "espalda",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Jalón al pecho agarre cerrado",
-      "musculo": "espalda",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Jalón al pecho agarre neutro",
-      "musculo": "espalda",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Jalón al pecho supino",
-      "musculo": "espalda",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Jalón al pecho a una mano",
-      "musculo": "espalda",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Jalón en máquina",
-      "musculo": "espalda",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Pullover en polea con brazos rectos",
-      "musculo": "espalda",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Remo con barra",
-      "musculo": "espalda",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Remo Pendlay",
-      "musculo": "espalda",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Remo con barra supino",
-      "musculo": "espalda",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Remo con mancuerna a una mano",
-      "musculo": "espalda",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Remo en banco inclinado con mancuernas",
-      "musculo": "espalda",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Remo en polea baja",
-      "musculo": "espalda",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Remo en polea a una mano",
-      "musculo": "espalda",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Remo en máquina",
-      "musculo": "espalda",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Remo en máquina a una mano",
-      "musculo": "espalda",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Remo en T",
-      "musculo": "espalda",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Remo invertido",
-      "musculo": "espalda",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Remo en Smith",
-      "musculo": "espalda",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Peso muerto",
-      "musculo": "espalda",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Peso muerto con déficit",
-      "musculo": "espalda",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Rack pull",
-      "musculo": "espalda",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Hiperextensiones",
-      "musculo": "espalda",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Encogimientos con barra",
-      "musculo": "espalda",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Encogimientos con mancuernas",
-      "musculo": "espalda",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Encogimientos en máquina",
-      "musculo": "espalda",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Press militar",
-      "musculo": "hombro",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Press militar sentado",
-      "musculo": "hombro",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Press militar en Smith",
-      "musculo": "hombro",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Press de hombro con mancuernas",
-      "musculo": "hombro",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Press de hombro a una mano",
-      "musculo": "hombro",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Press Arnold",
-      "musculo": "hombro",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Press de hombro en máquina",
-      "musculo": "hombro",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Press landmine",
-      "musculo": "hombro",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Push press",
-      "musculo": "hombro",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Elevaciones laterales",
-      "musculo": "hombro",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Elevaciones laterales en polea",
-      "musculo": "hombro",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Elevaciones laterales en máquina",
-      "musculo": "hombro",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Elevaciones laterales inclinado",
-      "musculo": "hombro",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Elevaciones frontales",
-      "musculo": "hombro",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Elevaciones frontales con disco",
-      "musculo": "hombro",
-      "equipo": "otro"
-    },
-    {
-      "nombre": "Elevaciones frontales en polea",
-      "musculo": "hombro",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Elevaciones en Y",
-      "musculo": "hombro",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Pájaros con mancuernas",
-      "musculo": "hombro",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Pájaros en polea",
-      "musculo": "hombro",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Aperturas invertidas en máquina",
-      "musculo": "hombro",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Face pull",
-      "musculo": "hombro",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Remo al mentón",
-      "musculo": "hombro",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Remo al mentón en polea",
-      "musculo": "hombro",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Rotación externa con banda",
-      "musculo": "hombro",
-      "equipo": "banda"
-    },
-    {
-      "nombre": "Rotación externa en polea",
-      "musculo": "hombro",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Curl con barra",
-      "musculo": "brazo",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Curl con barra Z",
-      "musculo": "brazo",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Curl con mancuernas",
-      "musculo": "brazo",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Curl alterno con mancuernas",
-      "musculo": "brazo",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Curl martillo",
-      "musculo": "brazo",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Curl martillo con cuerda en polea",
-      "musculo": "brazo",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Curl en banco Scott",
-      "musculo": "brazo",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Curl en máquina",
-      "musculo": "brazo",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Curl en polea",
-      "musculo": "brazo",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Curl concentrado",
-      "musculo": "brazo",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Curl inclinado con mancuernas",
-      "musculo": "brazo",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Curl araña",
-      "musculo": "brazo",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Curl Bayesian en polea",
-      "musculo": "brazo",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Curl invertido",
-      "musculo": "brazo",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Curl de bíceps a una mano en polea",
-      "musculo": "brazo",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Extensión de tríceps en polea",
-      "musculo": "brazo",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Extensión de tríceps con cuerda",
-      "musculo": "brazo",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Extensión de tríceps sobre la cabeza con mancuerna",
-      "musculo": "brazo",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Extensión de tríceps sobre la cabeza en polea",
-      "musculo": "brazo",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Extensión de tríceps a una mano en polea",
-      "musculo": "brazo",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Extensión de tríceps en máquina",
-      "musculo": "brazo",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Press francés",
-      "musculo": "brazo",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Press francés con mancuernas",
-      "musculo": "brazo",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Patada de tríceps",
-      "musculo": "brazo",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Patada de tríceps en polea",
-      "musculo": "brazo",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Copa de tríceps",
-      "musculo": "brazo",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Fondos en banco",
-      "musculo": "brazo",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Press banca agarre cerrado",
-      "musculo": "brazo",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Curl de muñeca",
-      "musculo": "brazo",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Curl de muñeca invertido",
-      "musculo": "brazo",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Plancha",
-      "musculo": "core",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Plancha lateral",
-      "musculo": "core",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Plancha con toque de hombro",
-      "musculo": "core",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Crunch abdominal",
-      "musculo": "core",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Crunch en polea",
-      "musculo": "core",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Crunch en máquina",
-      "musculo": "core",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Crunch bicicleta",
-      "musculo": "core",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Crunch inverso",
-      "musculo": "core",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Elevación de piernas colgado",
-      "musculo": "core",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Elevación de rodillas colgado",
-      "musculo": "core",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Elevación de piernas acostado",
-      "musculo": "core",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Rueda abdominal",
-      "musculo": "core",
-      "equipo": "otro"
-    },
-    {
-      "nombre": "Giros rusos",
-      "musculo": "core",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Pallof press",
-      "musculo": "core",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Leñador en polea",
-      "musculo": "core",
-      "equipo": "polea"
-    },
-    {
-      "nombre": "Dead bug",
-      "musculo": "core",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Hollow hold",
-      "musculo": "core",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Abdominales en V",
-      "musculo": "core",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Toes to bar",
-      "musculo": "core",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Escaladores",
-      "musculo": "core",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Superman",
-      "musculo": "core",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Bird dog",
-      "musculo": "core",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Caminadora",
-      "musculo": "cardio",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Caminata inclinada en caminadora",
-      "musculo": "cardio",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Bicicleta estática",
-      "musculo": "cardio",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Spinning",
-      "musculo": "cardio",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Bicicleta de aire",
-      "musculo": "cardio",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Elíptica",
-      "musculo": "cardio",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Escaladora",
-      "musculo": "cardio",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Máquina de remo (ergómetro)",
-      "musculo": "cardio",
-      "equipo": "maquina"
-    },
-    {
-      "nombre": "Saltar la cuerda",
-      "musculo": "cardio",
-      "equipo": "otro"
-    },
-    {
-      "nombre": "Burpees",
-      "musculo": "cardio",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Sprints",
-      "musculo": "cardio",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Cuerdas de batalla",
-      "musculo": "cardio",
-      "equipo": "otro"
-    },
-    {
-      "nombre": "Saltos al cajón",
-      "musculo": "cardio",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Empuje de trineo",
-      "musculo": "cardio",
-      "equipo": "otro"
-    },
-    {
-      "nombre": "Saltos de tijera",
-      "musculo": "cardio",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Paseo del granjero",
-      "musculo": "otro",
-      "equipo": "mancuernas"
-    },
-    {
-      "nombre": "Colgarse de la barra",
-      "musculo": "otro",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Levantamiento turco",
-      "musculo": "otro",
-      "equipo": "kettlebell"
-    },
-    {
-      "nombre": "Cargada de potencia",
-      "musculo": "otro",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Arranque",
-      "musculo": "otro",
-      "equipo": "barra"
-    },
-    {
-      "nombre": "Estiramientos",
-      "musculo": "otro",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Movilidad de cadera",
-      "musculo": "otro",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Movilidad de hombro",
-      "musculo": "otro",
-      "equipo": "peso_corporal"
-    },
-    {
-      "nombre": "Rodillo de espuma",
-      "musculo": "otro",
-      "equipo": "otro"
-    }
+    {"nombre": "Sentadilla", "musculo": "pierna", "equipo": "barra", "pasos": ["Barra sobre los trapecios, pies al ancho de hombros y puntas un poco abiertas.", "Toma aire, aprieta el abdomen y baja llevando la cadera atrás y abajo, rodillas en la dirección de los pies.", "Baja hasta que el muslo quede al menos paralelo al piso.", "Sube empujando el piso con todo el pie, sin soltar el aire hasta pasar la parte difícil."], "ojo": "Que las rodillas no se cierren hacia adentro y que los talones no se despeguen."},
+    {"nombre": "Sentadilla frontal", "musculo": "pierna", "equipo": "barra", "pasos": ["Barra apoyada sobre los hombros delanteros, codos altos y dedos sueltos bajo la barra.", "Pies al ancho de hombros, pecho arriba y abdomen firme.", "Baja recto entre las piernas, manteniendo el torso lo más vertical posible.", "Sube empujando con los codos hacia arriba."], "ojo": "Si los codos caen, la barra rueda hacia adelante: mantenlos altos todo el tiempo."},
+    {"nombre": "Sentadilla con pausa", "musculo": "pierna", "equipo": "barra", "pasos": ["Prepárate igual que en la sentadilla normal.", "Baja controlado hasta tu profundidad habitual.", "Quédate quieto abajo 2-3 segundos sin relajar el abdomen.", "Sube con fuerza desde la pausa, sin rebotar."], "ojo": "Usa menos peso que en la normal: la pausa quita el rebote y la hace mucho más dura."},
+    {"nombre": "Sentadilla en caja", "musculo": "pierna", "equipo": "barra", "pasos": ["Pon una caja o banco detrás, a la altura de la rodilla o un poco más bajo.", "Con la barra en la espalda, lleva la cadera atrás hasta sentarte suave en la caja.", "Sin relajarte del todo, sube empujando con los talones."], "ojo": "Siéntate, no te dejes caer: golpear la caja comprime la espalda."},
+    {"nombre": "Sentadilla Zercher", "musculo": "pierna", "equipo": "barra", "pasos": ["Barra en el pliegue de los codos, brazos doblados y manos juntas frente al pecho.", "Pies un poco más abiertos que los hombros.", "Baja con el torso erguido entre las piernas y sube apretando la barra contra el cuerpo."], "ojo": "Pon una toalla o almohadilla en los brazos si la barra lastima."},
+    {"nombre": "Sentadilla goblet", "musculo": "pierna", "equipo": "mancuernas", "pasos": ["Sostén una mancuerna vertical pegada al pecho, con las dos manos bajo el disco de arriba.", "Pies un poco más abiertos que los hombros.", "Baja entre las piernas con el pecho arriba, que los codos queden por dentro de las rodillas.", "Sube empujando con todo el pie."], "ojo": "Es ideal para aprender la sentadilla: si el pecho se cae, baja menos o usa menos peso."},
+    {"nombre": "Sentadilla goblet con kettlebell", "musculo": "pierna", "equipo": "kettlebell", "pasos": ["Toma la kettlebell por los lados del asa y pégala al pecho.", "Pies un poco más abiertos que los hombros.", "Baja con el torso erguido hasta que los codos rocen las rodillas por dentro.", "Sube sin despegar los talones."], "ojo": "No dejes que la kettlebell se separe del pecho: te tira hacia adelante."},
+    {"nombre": "Sentadilla sumo con mancuerna", "musculo": "pierna", "equipo": "mancuernas", "pasos": ["Pies bien abiertos y puntas hacia afuera, mancuerna colgando entre las piernas con los brazos estirados.", "Baja recto empujando las rodillas hacia afuera.", "Sube apretando glúteos y aductores."], "ojo": "Las rodillas siguen la dirección de las puntas de los pies: no las dejes cerrarse."},
+    {"nombre": "Sentadilla hack", "musculo": "pierna", "equipo": "maquina", "pasos": ["Espalda y hombros bien apoyados en el respaldo, pies al centro de la plataforma.", "Quita los seguros y baja controlado hasta un muslo paralelo o más.", "Sube empujando sin bloquear del todo las rodillas arriba."], "ojo": "Pies más adelante = más glúteo; más atrás = más cuádriceps."},
+    {"nombre": "Sentadilla en Smith", "musculo": "pierna", "equipo": "maquina", "pasos": ["Barra en los trapecios, pies un poco por delante de la barra.", "Gira la barra para quitar los seguros.", "Baja controlado con el abdomen firme y sube empujando el piso."], "ojo": "Pon los seguros a la altura mínima que vayas a bajar, por si te quedas sin fuerza."},
+    {"nombre": "Sentadilla péndulo", "musculo": "pierna", "equipo": "maquina", "pasos": ["Hombros bajo las almohadillas y espalda apoyada, pies a la mitad de la plataforma.", "Suelta el seguro y baja lo más profundo que puedas controlando.", "Sube empujando con todo el pie."], "ojo": "Aprovecha el rango completo: la máquina está hecha para bajar mucho sin cargar la espalda."},
+    {"nombre": "Sentadilla con peso corporal", "musculo": "pierna", "equipo": "peso_corporal", "pasos": ["Pies al ancho de hombros, brazos al frente para equilibrarte.", "Baja llevando la cadera atrás con el pecho arriba.", "Sube apretando glúteos."], "ojo": "Úsala para calentar o aprender: cuando hagas más de 25 seguidas, agrega peso."},
+    {"nombre": "Sentadilla con salto", "musculo": "pierna", "equipo": "peso_corporal", "pasos": ["Haz una sentadilla rápida hasta medio rango.", "Salta explosivo estirando todo el cuerpo.", "Cae suave sobre la parte delantera del pie y baja directo a la siguiente."], "ojo": "Cae en silencio, con las rodillas dobladas: si haces ruido, estás cayendo rígido."},
+    {"nombre": "Sentadilla búlgara", "musculo": "pierna", "equipo": "mancuernas", "pasos": ["Ponte de espaldas a un banco y apoya el empeine del pie de atrás en él.", "Con una mancuerna en cada mano, baja recto hasta que la rodilla de atrás casi toque el piso.", "Sube empujando con el talón de la pierna de adelante.", "Haz todas las reps de un lado y cambia."], "ojo": "Si el talón de adelante se levanta, aleja más el pie del banco."},
+    {"nombre": "Sentadilla búlgara con barra", "musculo": "pierna", "equipo": "barra", "pasos": ["Barra en los trapecios y empeine de atrás apoyado en un banco.", "Baja recto hasta que la rodilla de atrás casi toque el piso.", "Sube empujando con el pie de adelante."], "ojo": "Empieza liviano: el equilibrio con barra es más difícil que con mancuernas."},
+    {"nombre": "Sentadilla búlgara en Smith", "musculo": "pierna", "equipo": "maquina", "pasos": ["Barra en los trapecios, pie de atrás en un banco y pie de adelante un poco por delante de la barra.", "Baja recto hasta casi tocar el piso con la rodilla de atrás.", "Sube con la pierna de adelante."], "ojo": "Ajusta la posición del banco antes de cargar peso: con la Smith no puedes moverte después."},
+    {"nombre": "Sentadilla pistol", "musculo": "pierna", "equipo": "peso_corporal", "pasos": ["De pie en una pierna, la otra estirada al frente.", "Baja lento hasta abajo con los brazos al frente para equilibrarte.", "Sube sin apoyar la otra pierna."], "ojo": "Aprende primero bajando a un banco o agarrado a algo."},
+    {"nombre": "Sentadilla sissy", "musculo": "pierna", "equipo": "peso_corporal", "pasos": ["Sujétate de algo estable y ponte en puntas de pie.", "Lleva las rodillas hacia adelante y el torso atrás, en línea recta de rodillas a cabeza.", "Baja hasta donde controles y vuelve apretando el cuádriceps."], "ojo": "Es dura para las rodillas: empieza con poco rango y súbelo poco a poco."},
+    {"nombre": "Prensa de piernas", "musculo": "pierna", "equipo": "maquina", "pasos": ["Espalda y cadera pegadas al respaldo, pies al ancho de hombros en el centro de la plataforma.", "Quita los seguros y baja hasta que las rodillas lleguen cerca del pecho sin que se levante la cadera.", "Empuja sin bloquear las rodillas arriba."], "ojo": "Si la cola se despega del asiento al bajar, estás bajando de más."},
+    {"nombre": "Prensa horizontal", "musculo": "pierna", "equipo": "maquina", "pasos": ["Siéntate con la espalda apoyada y los pies al ancho de hombros en la plataforma.", "Deja que las rodillas se doblen hasta unos 90°.", "Empuja hasta casi estirar, sin bloquear."], "ojo": "No te agarres de las manijas para despegar la espalda: mantenla pegada."},
+    {"nombre": "Prensa a una pierna", "musculo": "pierna", "equipo": "maquina", "pasos": ["Un pie en el centro de la plataforma y el otro en el piso o apoyado al lado.", "Baja controlado hasta que la rodilla se acerque al pecho.", "Empuja con el talón y cambia de pierna al terminar."], "ojo": "Usa mucho menos de la mitad del peso que mueves con dos piernas."},
+    {"nombre": "Zancadas con mancuernas", "musculo": "pierna", "equipo": "mancuernas", "pasos": ["De pie con una mancuerna en cada mano.", "Da un paso largo al frente y baja hasta que la rodilla de atrás casi toque el piso.", "Empuja con el pie de adelante para volver y alterna."], "ojo": "El torso recto y la rodilla de adelante encima del pie, no hacia adentro."},
+    {"nombre": "Zancadas con barra", "musculo": "pierna", "equipo": "barra", "pasos": ["Barra en los trapecios.", "Da un paso largo al frente y baja recto.", "Vuelve empujando con el pie de adelante y alterna piernas."], "ojo": "Mira al frente: mirar abajo te desequilibra con la barra."},
+    {"nombre": "Zancadas caminando", "musculo": "pierna", "equipo": "mancuernas", "pasos": ["Con una mancuerna en cada mano, da un paso largo y baja.", "En vez de volver, sube y avanza con el otro pie.", "Sigue caminando así por la distancia o reps."], "ojo": "Pasos largos trabajan más glúteo; pasos cortos, más cuádriceps."},
+    {"nombre": "Zancadas inversas", "musculo": "pierna", "equipo": "mancuernas", "pasos": ["De pie con mancuernas, da un paso largo hacia atrás.", "Baja hasta casi tocar el piso con la rodilla de atrás.", "Vuelve empujando con la pierna de adelante."], "ojo": "Son más amables con las rodillas que las zancadas hacia adelante."},
+    {"nombre": "Zancada lateral", "musculo": "pierna", "equipo": "mancuernas", "pasos": ["Da un paso amplio hacia un lado.", "Baja sobre esa pierna llevando la cadera atrás, con la otra pierna estirada.", "Empuja para volver al centro y alterna."], "ojo": "El pie de la pierna que baja, plano y con la punta al frente."},
+    {"nombre": "Zancadas en Smith", "musculo": "pierna", "equipo": "maquina", "pasos": ["Barra en los trapecios, una pierna adelante y otra atrás.", "Baja recto hasta casi tocar el piso con la rodilla de atrás.", "Sube y repite con la misma pierna; luego cambia."], "ojo": "Coloca los pies antes de quitar los seguros."},
+    {"nombre": "Step up con mancuernas", "musculo": "pierna", "equipo": "mancuernas", "pasos": ["Frente a un cajón o banco a la altura de la rodilla, con una mancuerna en cada mano.", "Pon un pie completo arriba y sube empujando con esa pierna.", "Baja controlado y repite."], "ojo": "No te impulses con el pie de abajo: que trabaje la pierna de arriba."},
+    {"nombre": "Step up con barra", "musculo": "pierna", "equipo": "barra", "pasos": ["Barra en los trapecios, frente a un cajón estable.", "Sube con un pie empujando con el talón hasta quedar de pie arriba.", "Baja lento con la misma pierna."], "ojo": "Usa un cajón firme y no muy alto: con barra el equilibrio cuesta más."},
+    {"nombre": "Extensión de cuádriceps", "musculo": "pierna", "equipo": "maquina", "pasos": ["Ajusta el respaldo para que la rodilla quede alineada con el eje de la máquina y el rodillo sobre los tobillos.", "Estira las piernas hasta arriba y aprieta un segundo.", "Baja lento."], "ojo": "Sin patear: el peso se sube con control, no con impulso."},
+    {"nombre": "Extensión de cuádriceps a una pierna", "musculo": "pierna", "equipo": "maquina", "pasos": ["Ajusta la máquina igual que para dos piernas.", "Estira una sola pierna y aprieta arriba.", "Baja lento y cambia al terminar."], "ojo": "Sirve para igualar si una pierna es más fuerte que la otra."},
+    {"nombre": "Curl femoral acostado", "musculo": "pierna", "equipo": "maquina", "pasos": ["Acuéstate boca abajo con las rodillas justo al borde del banco y el rodillo sobre los tobillos.", "Dobla las rodillas llevando el rodillo hacia los glúteos.", "Baja lento sin dejar caer el peso."], "ojo": "Que la cadera no se levante del banco al subir."},
+    {"nombre": "Curl femoral sentado", "musculo": "pierna", "equipo": "maquina", "pasos": ["Siéntate con la rodilla alineada al eje y el rodillo bajo los tobillos; baja la almohadilla sobre los muslos.", "Dobla las rodillas llevando los talones hacia abajo y atrás.", "Vuelve lento."], "ojo": "Inclinar el torso un poco hacia adelante estira más el femoral y lo hace trabajar mejor."},
+    {"nombre": "Curl femoral de pie", "musculo": "pierna", "equipo": "maquina", "pasos": ["De pie, con el rodillo detrás del tobillo de una pierna.", "Dobla la rodilla llevando el talón hacia el glúteo.", "Baja lento y cambia de pierna."], "ojo": "La cadera quieta: no la uses para lanzar el peso."},
+    {"nombre": "Curl femoral con mancuerna", "musculo": "pierna", "equipo": "mancuernas", "pasos": ["Acuéstate boca abajo en un banco y sujeta una mancuerna entre los pies.", "Dobla las rodillas llevando la mancuerna hacia los glúteos.", "Baja lento."], "ojo": "Aprieta bien los pies: la mancuerna no debe resbalar."},
+    {"nombre": "Curl nórdico", "musculo": "pierna", "equipo": "peso_corporal", "pasos": ["De rodillas sobre algo blando, con los tobillos sujetos por un compañero o un soporte.", "Con el cuerpo recto de rodillas a cabeza, déjate caer hacia adelante lo más lento posible.", "Frena con las manos y empuja para volver."], "ojo": "Es muy exigente: empieza solo con la bajada lenta."},
+    {"nombre": "Peso muerto sumo", "musculo": "pierna", "equipo": "barra", "pasos": ["Pies muy abiertos con las puntas afuera, barra pegada a las espinillas.", "Agarra la barra con las manos por dentro de las piernas, pecho arriba y espalda recta.", "Empuja el piso abriendo las rodillas hasta quedar de pie.", "Baja controlado."], "ojo": "Las rodillas abiertas sobre los pies y la barra siempre pegada al cuerpo."},
+    {"nombre": "Peso muerto con piernas rígidas", "musculo": "pierna", "equipo": "barra", "pasos": ["De pie con la barra, rodillas casi estiradas (un poco flojas).", "Baja la barra inclinando el torso con la espalda recta hasta sentir el estiramiento atrás de las piernas.", "Sube apretando glúteos."], "ojo": "Si la espalda se redondea, ese ya es tu límite de bajada."},
+    {"nombre": "Peso muerto con barra hexagonal", "musculo": "pierna", "equipo": "barra", "pasos": ["Párate dentro de la barra con los pies al ancho de cadera.", "Baja y agarra las manijas, espalda recta y pecho arriba.", "Empuja el piso hasta quedar de pie y baja controlado."], "ojo": "Es más fácil para la espalda que con barra recta: buena opción para empezar."},
+    {"nombre": "Buenos días", "musculo": "pierna", "equipo": "barra", "pasos": ["Barra en los trapecios, pies al ancho de cadera y rodillas un poco flojas.", "Inclina el torso llevando la cadera atrás, con la espalda recta.", "Baja hasta casi paralelo al piso o hasta donde la espalda siga recta y vuelve."], "ojo": "Empieza muy liviano: es un ejercicio que se aprende con poco peso."},
+    {"nombre": "Elevación de talones de pie", "musculo": "pierna", "equipo": "maquina", "pasos": ["Hombros bajo las almohadillas y la parte delantera de los pies en el borde.", "Baja los talones lo más que puedas y estira.", "Sube lo más alto posible y aprieta un segundo."], "ojo": "Rango completo y lento: los rebotes cortos casi no sirven."},
+    {"nombre": "Elevación de talones sentado", "musculo": "pierna", "equipo": "maquina", "pasos": ["Siéntate con las rodillas bajo la almohadilla y la parte delantera de los pies en el borde.", "Baja los talones al máximo.", "Sube lo más alto posible y aguanta un segundo."], "ojo": "Sentado trabaja más el sóleo, el músculo de abajo de la pantorrilla."},
+    {"nombre": "Elevación de talones en prensa", "musculo": "pierna", "equipo": "maquina", "pasos": ["En la prensa, apoya solo la parte delantera de los pies en el borde bajo de la plataforma.", "Con las piernas casi estiradas, empuja con las puntas.", "Vuelve dejando que los talones bajen."], "ojo": "Deja puesto el seguro de la prensa: si el pie se resbala, la plataforma no te cae encima."},
+    {"nombre": "Elevación de talones con mancuernas", "musculo": "pierna", "equipo": "mancuernas", "pasos": ["Con una mancuerna en cada mano, pon la punta de los pies en un escalón.", "Baja los talones y sube lo más alto posible.", "Aguanta un segundo arriba."], "ojo": "Apóyate con una mano en la pared si te cuesta el equilibrio."},
+    {"nombre": "Elevación de talones en Smith", "musculo": "pierna", "equipo": "maquina", "pasos": ["Pon un disco o escalón bajo la barra y pisa con la punta de los pies.", "Barra en los trapecios, baja los talones al máximo.", "Sube al máximo y aprieta."], "ojo": "Rango completo, sin rebotes."},
+    {"nombre": "Aductores en máquina", "musculo": "pierna", "equipo": "maquina", "pasos": ["Siéntate con las piernas abiertas contra las almohadillas.", "Cierra las piernas apretando la parte interna del muslo.", "Vuelve lento a la apertura."], "ojo": "No abras más de lo cómodo al empezar: la ingle se lesiona fácil."},
+    {"nombre": "Aducción en polea", "musculo": "pierna", "equipo": "polea", "pasos": ["Tobillera en la pierna más cercana a la polea baja.", "Lleva la pierna cruzando por delante de la otra.", "Vuelve lento."], "ojo": "Sujétate de la máquina y no inclines el torso."},
+    {"nombre": "Thruster", "musculo": "pierna", "equipo": "barra", "pasos": ["Barra apoyada al frente sobre los hombros, como en la sentadilla frontal.", "Baja en sentadilla frontal.", "Al subir, aprovecha el impulso para empujar la barra sobre la cabeza.", "Baja la barra a los hombros y repite."], "ojo": "Es un ejercicio de potencia y cardio: elige un peso con el que mantengas buena técnica aunque estés cansado."},
+    {"nombre": "Hip thrust", "musculo": "gluteo", "equipo": "barra", "pasos": ["Espalda alta apoyada en el borde de un banco, barra sobre la cadera (con almohadilla).", "Pies plantados y separados, rodillas dobladas a unos 90° arriba.", "Sube la cadera apretando los glúteos hasta que el torso quede recto.", "Baja controlado."], "ojo": "Arriba, mentón hacia el pecho y costillas abajo: sin arquear la espalda baja."},
+    {"nombre": "Hip thrust en máquina", "musculo": "gluteo", "equipo": "maquina", "pasos": ["Apoya la espalda alta en el respaldo y el cinturón o almohadilla sobre la cadera.", "Pies firmes en la plataforma.", "Sube la cadera apretando glúteos y baja controlado."], "ojo": "Aprieta arriba un segundo en cada repetición."},
+    {"nombre": "Hip thrust con mancuerna", "musculo": "gluteo", "equipo": "mancuernas", "pasos": ["Espalda alta en el banco y una mancuerna sobre la cadera, sujetada con las manos.", "Sube la cadera apretando glúteos.", "Baja controlado."], "ojo": "Buena opción para empezar o para casa, antes de pasar a la barra."},
+    {"nombre": "Hip thrust a una pierna", "musculo": "gluteo", "equipo": "peso_corporal", "pasos": ["Espalda alta en el banco, un pie en el piso y la otra pierna levantada.", "Sube la cadera con la pierna de apoyo apretando el glúteo.", "Baja sin tocar el piso y cambia al terminar."], "ojo": "La cadera no se tuerce: que los dos lados suban igual."},
+    {"nombre": "Hip thrust en Smith", "musculo": "gluteo", "equipo": "maquina", "pasos": ["Banco perpendicular a la Smith y barra sobre la cadera con almohadilla.", "Pies firmes, sube la cadera apretando glúteos.", "Baja controlado."], "ojo": "Acomoda bien el banco antes: la barra baja siempre en el mismo recorrido."},
+    {"nombre": "Puente de glúteo", "musculo": "gluteo", "equipo": "peso_corporal", "pasos": ["Acostado boca arriba, rodillas dobladas y pies apoyados cerca de la cadera.", "Sube la cadera apretando glúteos hasta formar una línea de rodillas a hombros.", "Baja lento."], "ojo": "Empuja con los talones, no con la punta de los pies."},
+    {"nombre": "Puente de glúteo con barra", "musculo": "gluteo", "equipo": "barra", "pasos": ["Acostado en el piso, barra sobre la cadera con almohadilla.", "Sube la cadera apretando glúteos.", "Baja hasta casi tocar el piso."], "ojo": "Tiene menos rango que el hip thrust: aprieta fuerte arriba."},
+    {"nombre": "Puente de glúteo a una pierna", "musculo": "gluteo", "equipo": "peso_corporal", "pasos": ["Acostado boca arriba, un pie apoyado y la otra pierna estirada al aire.", "Sube la cadera con la pierna de apoyo.", "Baja lento y cambia."], "ojo": "Las caderas a la misma altura todo el tiempo."},
+    {"nombre": "Peso muerto rumano", "musculo": "gluteo", "equipo": "barra", "pasos": ["De pie con la barra frente a los muslos y las rodillas un poco dobladas.", "Lleva la cadera atrás deslizando la barra por las piernas, espalda recta.", "Baja hasta sentir el estiramiento atrás de los muslos (debajo de las rodillas).", "Sube empujando la cadera adelante."], "ojo": "La barra siempre pegada a las piernas, y las rodillas casi no se mueven."},
+    {"nombre": "Peso muerto rumano con mancuernas", "musculo": "gluteo", "equipo": "mancuernas", "pasos": ["Mancuernas frente a los muslos, rodillas un poco dobladas.", "Lleva la cadera atrás bajando las mancuernas por las piernas, espalda recta.", "Sube apretando glúteos."], "ojo": "Piensa en cerrar una puerta con la cola, no en agacharte."},
+    {"nombre": "Peso muerto a una pierna", "musculo": "gluteo", "equipo": "mancuernas", "pasos": ["De pie en una pierna con una mancuerna en la mano contraria.", "Inclínate llevando la pierna libre atrás, en línea con el torso.", "Baja hasta casi paralelo y vuelve apretando el glúteo de apoyo."], "ojo": "La cadera mira al piso: no la abras hacia el costado."},
+    {"nombre": "Patada de glúteo en polea", "musculo": "gluteo", "equipo": "polea", "pasos": ["Tobillera en la polea baja, sujétate de la máquina.", "Lleva la pierna atrás con la rodilla casi estirada, apretando el glúteo.", "Vuelve lento sin tocar el piso."], "ojo": "No arquees la espalda para subir más: el movimiento es solo de la cadera."},
+    {"nombre": "Patada de glúteo en máquina", "musculo": "gluteo", "equipo": "maquina", "pasos": ["Apoya el pecho o los brazos en la máquina y el pie en la plataforma.", "Empuja hacia atrás y arriba apretando el glúteo.", "Vuelve lento."], "ojo": "Abdomen firme para que no trabaje la espalda baja."},
+    {"nombre": "Patada de glúteo en cuadrupedia", "musculo": "gluteo", "equipo": "peso_corporal", "pasos": ["En cuatro apoyos, manos bajo los hombros y rodillas bajo la cadera.", "Sube una pierna doblada llevando el talón al techo.", "Baja sin apoyar y repite; luego cambia."], "ojo": "Puedes agregar una tobillera o banda para hacerlo más difícil."},
+    {"nombre": "Abductores en máquina", "musculo": "gluteo", "equipo": "maquina", "pasos": ["Siéntate con las piernas juntas y las almohadillas por fuera de las rodillas.", "Abre las piernas apretando la parte de afuera de la cadera.", "Vuelve lento."], "ojo": "Inclinarte un poco hacia adelante pone más trabajo en el glúteo."},
+    {"nombre": "Abducción en polea", "musculo": "gluteo", "equipo": "polea", "pasos": ["Tobillera en la pierna más lejana a la polea baja.", "Lleva la pierna hacia afuera, alejándola de la máquina.", "Vuelve lento."], "ojo": "El torso quieto: que no se incline para ayudar."},
+    {"nombre": "Abducción con banda", "musculo": "gluteo", "equipo": "banda", "pasos": ["Banda alrededor de los muslos, justo arriba de las rodillas.", "Sentado o en puente, abre las rodillas contra la banda.", "Vuelve lento."], "ojo": "Buen calentamiento para glúteo antes de sentadillas o hip thrust."},
+    {"nombre": "Caminata lateral con banda", "musculo": "gluteo", "equipo": "banda", "pasos": ["Banda arriba de las rodillas o en los tobillos, semi-sentadilla.", "Da pasos cortos hacia un lado manteniendo la tensión.", "Vuelve hacia el otro lado."], "ojo": "Los pies nunca se juntan del todo: la banda siempre tensa."},
+    {"nombre": "Pull through en polea", "musculo": "gluteo", "equipo": "polea", "pasos": ["De espaldas a la polea baja, cuerda entre las piernas.", "Lleva la cadera atrás dejando que la cuerda pase entre las piernas, espalda recta.", "Empuja la cadera adelante apretando glúteos."], "ojo": "Los brazos solo sujetan: el movimiento es de la cadera."},
+    {"nombre": "Swing con kettlebell", "musculo": "gluteo", "equipo": "kettlebell", "pasos": ["Pies algo más abiertos que los hombros, kettlebell al frente en el piso.", "Llévala atrás entre las piernas llevando la cadera atrás.", "Empuja la cadera adelante con fuerza para que suba hasta la altura del pecho.", "Deja que caiga y repite."], "ojo": "La fuerza sale de la cadera, no de los brazos ni de la espalda."},
+    {"nombre": "Hiperextensión para glúteo", "musculo": "gluteo", "equipo": "maquina", "pasos": ["En el banco de hiperextensiones, almohadilla bajo la cadera y pies un poco abiertos hacia afuera.", "Baja redondeando un poco la espalda alta.", "Sube apretando los glúteos hasta quedar en línea recta."], "ojo": "No subas más allá de la línea recta: arquear la espalda no suma glúteo."},
+    {"nombre": "Press banca", "musculo": "pecho", "equipo": "barra", "pasos": ["Acostado con los ojos bajo la barra, pies firmes en el piso y omóplatos juntos y hacia abajo.", "Agarra la barra un poco más ancho que los hombros y sácala con los brazos estirados.", "Bájala controlada hasta tocar la parte baja del pecho, codos a unos 45° del cuerpo.", "Empuja hacia arriba y un poco hacia atrás."], "ojo": "Si entrenas pesado, usa seguros o pide a alguien que te cuide."},
+    {"nombre": "Press banca con mancuernas", "musculo": "pecho", "equipo": "mancuernas", "pasos": ["Siéntate con las mancuernas en los muslos y acuéstate llevándolas al pecho.", "Empuja hacia arriba hasta que casi se toquen.", "Baja controlado hasta que queden a la altura del pecho."], "ojo": "Para terminar, lleva las mancuernas a los muslos y siéntate: no las sueltes a los lados."},
+    {"nombre": "Press banca en Smith", "musculo": "pecho", "equipo": "maquina", "pasos": ["Banco centrado para que la barra baje a la parte baja del pecho.", "Omóplatos juntos, gira la barra para soltarla.", "Baja controlado y empuja."], "ojo": "Ajusta los seguros justo arriba del pecho."},
+    {"nombre": "Press banca con pausa", "musculo": "pecho", "equipo": "barra", "pasos": ["Prepárate como en el press banca normal.", "Baja la barra al pecho y déjala quieta 1-2 segundos sin rebotar.", "Empuja con fuerza."], "ojo": "Usa menos peso: sin rebote, cuesta más."},
+    {"nombre": "Press inclinado con barra", "musculo": "pecho", "equipo": "barra", "pasos": ["Banco a 30-45°, omóplatos juntos.", "Baja la barra a la parte alta del pecho, bajo la clavícula.", "Empuja recto hacia arriba."], "ojo": "Más de 45° de inclinación lo convierte casi en un press de hombro."},
+    {"nombre": "Press inclinado con mancuernas", "musculo": "pecho", "equipo": "mancuernas", "pasos": ["Banco a 30-45°, mancuernas a la altura del pecho alto.", "Empuja hacia arriba hasta casi juntarlas.", "Baja controlado sintiendo el estiramiento."], "ojo": "Las muñecas rectas, encima de los codos."},
+    {"nombre": "Press inclinado en Smith", "musculo": "pecho", "equipo": "maquina", "pasos": ["Banco inclinado bajo la Smith, la barra baja a la parte alta del pecho.", "Suelta los seguros y baja controlado.", "Empuja hacia arriba."], "ojo": "Revisa dónde toca la barra antes de cargar peso."},
+    {"nombre": "Press inclinado en máquina", "musculo": "pecho", "equipo": "maquina", "pasos": ["Ajusta el asiento para que las manijas queden a la altura del pecho alto.", "Espalda apoyada, empuja hasta casi estirar.", "Vuelve lento."], "ojo": "No despegues los hombros del respaldo al empujar."},
+    {"nombre": "Press declinado con barra", "musculo": "pecho", "equipo": "barra", "pasos": ["Banco declinado con los pies trabados.", "Baja la barra a la parte baja del pecho.", "Empuja hacia arriba."], "ojo": "Pide ayuda para sacar y dejar la barra: en declinado cuesta más."},
+    {"nombre": "Press declinado con mancuernas", "musculo": "pecho", "equipo": "mancuernas", "pasos": ["Banco declinado, pies trabados y mancuernas sobre el pecho.", "Baja controlado a los lados de la parte baja del pecho.", "Empuja hasta casi juntarlas."], "ojo": "Sube y baja las mancuernas con cuidado: en declinado es incómodo."},
+    {"nombre": "Press de pecho en máquina", "musculo": "pecho", "equipo": "maquina", "pasos": ["Ajusta el asiento para que las manijas queden a la mitad del pecho.", "Espalda apoyada y omóplatos atrás.", "Empuja hasta casi estirar y vuelve lento."], "ojo": "Buena opción para llegar cerca del fallo sin riesgo."},
+    {"nombre": "Press de pecho en polea", "musculo": "pecho", "equipo": "polea", "pasos": ["Poleas a la altura del pecho, da un paso adelante.", "Empuja las manijas al frente hasta juntarlas.", "Vuelve lento sintiendo el estiramiento."], "ojo": "Un pie adelante para no perder el equilibrio."},
+    {"nombre": "Press squeeze con mancuernas", "musculo": "pecho", "equipo": "mancuernas", "pasos": ["Acostado, junta las mancuernas sobre el pecho y apriétalas entre sí.", "Baja y sube sin dejar de apretarlas.", "Aguanta arriba un segundo."], "ojo": "La tensión está en apretar: usa poco peso."},
+    {"nombre": "Press de pecho a una mano con mancuerna", "musculo": "pecho", "equipo": "mancuernas", "pasos": ["Acostado, una sola mancuerna y la otra mano sujeta el banco.", "Baja y empuja con un brazo.", "Haz todas las reps y cambia."], "ojo": "El abdomen trabaja para que no te gires: mantén el cuerpo quieto."},
+    {"nombre": "Aperturas con mancuernas", "musculo": "pecho", "equipo": "mancuernas", "pasos": ["Acostado, mancuernas arriba con los codos un poco doblados.", "Ábrelas hacia los lados en arco hasta sentir el estiramiento del pecho.", "Ciérralas por el mismo arco."], "ojo": "Los codos no se doblan ni se estiran durante el movimiento: es un abrazo, no un press."},
+    {"nombre": "Aperturas inclinadas con mancuernas", "musculo": "pecho", "equipo": "mancuernas", "pasos": ["Banco a 30°, mancuernas arriba con codos un poco doblados.", "Abre en arco hasta la altura del pecho.", "Cierra apretando el pecho alto."], "ojo": "No bajes más de lo que tu hombro tolera."},
+    {"nombre": "Aperturas en máquina (pec deck)", "musculo": "pecho", "equipo": "maquina", "pasos": ["Ajusta el asiento para que las manijas queden a la altura del pecho.", "Cierra los brazos al frente apretando el pecho.", "Vuelve lento hasta sentir el estiramiento."], "ojo": "Hombros abajo y atrás, sin encogerlos."},
+    {"nombre": "Aperturas en polea", "musculo": "pecho", "equipo": "polea", "pasos": ["Poleas a la altura del pecho, da un paso al frente.", "Con codos un poco doblados, junta las manos al frente.", "Abre lento hasta sentir el estiramiento."], "ojo": "La polea mantiene tensión todo el recorrido: no tengas prisa."},
+    {"nombre": "Cruce de poleas", "musculo": "pecho", "equipo": "polea", "pasos": ["Poleas altas, un paso al frente con el torso un poco inclinado.", "Lleva las manos hacia abajo y al centro, cruzándolas un poco.", "Vuelve lento."], "ojo": "Varía la altura de las poleas para trabajar distintas partes del pecho."},
+    {"nombre": "Cruce de poleas de abajo hacia arriba", "musculo": "pecho", "equipo": "polea", "pasos": ["Poleas abajo, un paso al frente.", "Sube las manos en arco hasta la altura de la cara, juntándolas.", "Baja lento."], "ojo": "Trabaja más el pecho alto."},
+    {"nombre": "Cruce de poleas de arriba hacia abajo", "musculo": "pecho", "equipo": "polea", "pasos": ["Poleas altas, un paso al frente e inclinado un poco.", "Baja las manos en arco hasta frente a la cadera.", "Vuelve lento."], "ojo": "Trabaja más el pecho bajo."},
+    {"nombre": "Pullover con mancuerna", "musculo": "pecho", "equipo": "mancuernas", "pasos": ["Espalda alta apoyada en un banco y una mancuerna sobre el pecho, sujetada por el disco con las dos manos.", "Con los codos un poco doblados, llévala atrás de la cabeza.", "Vuelve al pecho."], "ojo": "No bajes más de lo que el hombro aguante cómodo."},
+    {"nombre": "Flexiones", "musculo": "pecho", "equipo": "peso_corporal", "pasos": ["Manos un poco más abiertas que los hombros y cuerpo recto de cabeza a pies.", "Baja hasta que el pecho casi toque el piso, codos a 45°.", "Empuja hasta estirar los brazos."], "ojo": "La cadera no se cae ni se sube: aprieta glúteos y abdomen."},
+    {"nombre": "Flexiones inclinadas", "musculo": "pecho", "equipo": "peso_corporal", "pasos": ["Manos en un banco o borde elevado.", "Cuerpo recto, baja el pecho al borde.", "Empuja hasta estirar los brazos."], "ojo": "Más fácil que la normal: ideal si todavía no haces 10 flexiones."},
+    {"nombre": "Flexiones declinadas", "musculo": "pecho", "equipo": "peso_corporal", "pasos": ["Pies en un banco y manos en el piso.", "Cuerpo recto, baja el pecho al piso.", "Empuja hasta estirar los brazos."], "ojo": "Más dura que la normal y trabaja más el pecho alto."},
+    {"nombre": "Flexiones con lastre", "musculo": "pecho", "equipo": "peso_corporal", "pasos": ["Pon un disco sobre la espalda alta o usa un chaleco con peso.", "Haz la flexión normal con el cuerpo recto.", "Baja y empuja controlado."], "ojo": "Pide a alguien que te ponga el disco: es difícil hacerlo solo."},
+    {"nombre": "Flexiones diamante", "musculo": "pecho", "equipo": "peso_corporal", "pasos": ["Manos juntas bajo el pecho formando un diamante con índices y pulgares.", "Baja con los codos pegados al cuerpo.", "Empuja hasta estirar los brazos."], "ojo": "Trabaja mucho tríceps: si duelen las muñecas, separa un poco las manos."},
+    {"nombre": "Fondos en paralelas", "musculo": "pecho", "equipo": "peso_corporal", "pasos": ["Sujétate en las paralelas con los brazos estirados.", "Inclina un poco el torso hacia adelante y baja hasta que los hombros queden a la altura de los codos.", "Empuja hasta estirar."], "ojo": "No bajes de más si te duele el hombro adelante."},
+    {"nombre": "Fondos con lastre", "musculo": "pecho", "equipo": "peso_corporal", "pasos": ["Cinturón con un disco o mancuerna entre las piernas.", "Haz el fondo normal con control.", "Baja hasta los codos a 90° y sube."], "ojo": "Solo cuando ya hagas 12 o más fondos limpios sin peso."},
+    {"nombre": "Fondos asistidos en máquina", "musculo": "pecho", "equipo": "maquina", "pasos": ["Arrodíllate o párate en la plataforma y sujétate de las manijas.", "Baja hasta los codos a 90°.", "Empuja hasta estirar."], "ojo": "Más peso en la máquina = más ayuda. Ve bajándolo con el tiempo."},
+    {"nombre": "Dominadas", "musculo": "espalda", "equipo": "peso_corporal", "pasos": ["Cuélgate de la barra con las palmas al frente, un poco más abierto que los hombros.", "Baja los hombros y sube llevando el pecho hacia la barra.", "Baja controlado hasta estirar los brazos."], "ojo": "Sin balanceo: si necesitas impulso, haz menos reps o usa ayuda."},
+    {"nombre": "Dominadas supinas", "musculo": "espalda", "equipo": "peso_corporal", "pasos": ["Cuélgate con las palmas hacia ti, al ancho de hombros.", "Sube hasta pasar el mentón por encima de la barra.", "Baja lento."], "ojo": "Trabajan más bíceps: suelen ser más fáciles que las normales."},
+    {"nombre": "Dominadas agarre neutro", "musculo": "espalda", "equipo": "peso_corporal", "pasos": ["Cuélgate de las manijas paralelas, palmas enfrentadas.", "Sube llevando el pecho a las manijas.", "Baja estirando del todo."], "ojo": "Es el agarre más cómodo para los hombros."},
+    {"nombre": "Dominadas agarre abierto", "musculo": "espalda", "equipo": "peso_corporal", "pasos": ["Agarra la barra bastante más ancho que los hombros.", "Sube llevando el pecho a la barra con los codos hacia abajo.", "Baja controlado."], "ojo": "Rango más corto pero más dorsal ancho."},
+    {"nombre": "Dominadas con lastre", "musculo": "espalda", "equipo": "peso_corporal", "pasos": ["Cinturón con disco o mancuerna entre los pies.", "Haz la dominada completa.", "Baja controlado hasta estirar."], "ojo": "Solo cuando ya hagas 10 o más limpias sin peso."},
+    {"nombre": "Dominadas asistidas en máquina", "musculo": "espalda", "equipo": "maquina", "pasos": ["Rodillas o pies en la plataforma y manos en la barra.", "Sube llevando el pecho a la barra.", "Baja lento."], "ojo": "Más peso en la máquina = más ayuda. Ve bajándolo."},
+    {"nombre": "Dominadas con banda", "musculo": "espalda", "equipo": "banda", "pasos": ["Engancha una banda a la barra y pon una rodilla o pie en ella.", "Haz la dominada completa.", "Baja lento."], "ojo": "Usa bandas más delgadas a medida que te hagas más fuerte."},
+    {"nombre": "Dominadas negativas", "musculo": "espalda", "equipo": "peso_corporal", "pasos": ["Sube a la barra con un salto o un cajón.", "Baja lo más lento que puedas (3-5 segundos).", "Vuelve a subir con ayuda y repite."], "ojo": "El mejor camino para lograr tu primera dominada."},
+    {"nombre": "Jalón al pecho", "musculo": "espalda", "equipo": "polea", "pasos": ["Ajusta el rodillo para trabar los muslos y agarra la barra un poco más ancho que los hombros.", "Inclina un poco el torso atrás y lleva la barra al pecho alto, codos hacia abajo.", "Sube lento hasta estirar."], "ojo": "No tires con los brazos ni te balancees: piensa en bajar los codos."},
+    {"nombre": "Jalón al pecho agarre cerrado", "musculo": "espalda", "equipo": "polea", "pasos": ["Con un agarre en V o barra estrecha.", "Lleva la manija al pecho con los codos pegados al cuerpo.", "Sube lento."], "ojo": "Estira bien arriba para aprovechar todo el rango."},
+    {"nombre": "Jalón al pecho agarre neutro", "musculo": "espalda", "equipo": "polea", "pasos": ["Con la barra de agarre neutro (palmas enfrentadas).", "Lleva la barra al pecho con los codos hacia abajo.", "Sube lento."], "ojo": "Agarre cómodo para hombros y codos."},
+    {"nombre": "Jalón al pecho supino", "musculo": "espalda", "equipo": "polea", "pasos": ["Barra con palmas hacia ti, al ancho de hombros.", "Lleva la barra al pecho bajo.", "Sube controlado."], "ojo": "Trabaja más bíceps y la parte baja del dorsal."},
+    {"nombre": "Jalón al pecho a una mano", "musculo": "espalda", "equipo": "polea", "pasos": ["Con una manija, siéntate de lado o al centro.", "Lleva el codo hacia la cadera.", "Vuelve lento estirando del todo."], "ojo": "Ideal para sentir el dorsal de cada lado."},
+    {"nombre": "Jalón en máquina", "musculo": "espalda", "equipo": "maquina", "pasos": ["Ajusta el asiento y traba los muslos.", "Tira de las manijas hacia el pecho, codos abajo.", "Vuelve lento."], "ojo": "Sin balanceo del torso."},
+    {"nombre": "Pullover en polea con brazos rectos", "musculo": "espalda", "equipo": "polea", "pasos": ["De pie frente a la polea alta, barra o cuerda con los brazos casi estirados.", "Inclínate un poco y lleva la barra hacia los muslos en arco.", "Vuelve lento."], "ojo": "Los codos no se doblan: es un ejercicio para el dorsal, no para el tríceps."},
+    {"nombre": "Remo con barra", "musculo": "espalda", "equipo": "barra", "pasos": ["De pie, inclina el torso a unos 45° con la espalda recta y rodillas un poco dobladas.", "Agarra la barra un poco más ancho que los hombros.", "Llévala al ombligo juntando los omóplatos.", "Baja controlado."], "ojo": "El torso no sube y baja con cada rep: si pasa, el peso es mucho."},
+    {"nombre": "Remo Pendlay", "musculo": "espalda", "equipo": "barra", "pasos": ["Torso paralelo al piso y barra en el piso.", "Tira la barra explosivo hacia la parte baja del pecho.", "Devuélvela al piso en cada rep."], "ojo": "La espalda recta en cada repetición, especialmente al recoger del piso."},
+    {"nombre": "Remo con barra supino", "musculo": "espalda", "equipo": "barra", "pasos": ["Torso inclinado, agarre con palmas hacia arriba.", "Lleva la barra a la parte baja del abdomen con codos pegados.", "Baja lento."], "ojo": "Trabaja más el dorsal bajo y el bíceps."},
+    {"nombre": "Remo con mancuerna a una mano", "musculo": "espalda", "equipo": "mancuernas", "pasos": ["Rodilla y mano del mismo lado apoyadas en el banco, espalda plana.", "Con la otra mano, lleva la mancuerna hacia la cadera.", "Baja estirando."], "ojo": "Piensa en llevar el codo al bolsillo, no la mano al hombro."},
+    {"nombre": "Remo en banco inclinado con mancuernas", "musculo": "espalda", "equipo": "mancuernas", "pasos": ["Acostado boca abajo en banco inclinado, una mancuerna en cada mano.", "Lleva las mancuernas hacia los costados juntando los omóplatos.", "Baja estirando."], "ojo": "El banco te quita el trabajo de espalda baja: puedes concentrarte en la espalda alta."},
+    {"nombre": "Remo en polea baja", "musculo": "espalda", "equipo": "polea", "pasos": ["Sentado, pies apoyados y rodillas un poco dobladas, torso recto.", "Lleva la manija al abdomen juntando los omóplatos.", "Vuelve estirando los brazos sin redondear la espalda."], "ojo": "No te balancees atrás y adelante para mover el peso."},
+    {"nombre": "Remo en polea a una mano", "musculo": "espalda", "equipo": "polea", "pasos": ["Sentado o de pie, una manija en la polea.", "Lleva el codo atrás pegado al cuerpo.", "Vuelve estirando y deja que el hombro se adelante un poco."], "ojo": "Evita girar el torso para ayudarte."},
+    {"nombre": "Remo en máquina", "musculo": "espalda", "equipo": "maquina", "pasos": ["Pecho apoyado en la almohadilla y manos en las manijas.", "Tira llevando los codos atrás y juntando los omóplatos.", "Vuelve lento."], "ojo": "El pecho no se despega de la almohadilla."},
+    {"nombre": "Remo en máquina a una mano", "musculo": "espalda", "equipo": "maquina", "pasos": ["Pecho apoyado y una sola manija.", "Lleva el codo atrás.", "Vuelve lento y cambia."], "ojo": "Útil para igualar los dos lados."},
+    {"nombre": "Remo en T", "musculo": "espalda", "equipo": "barra", "pasos": ["Montado sobre la barra, torso inclinado y espalda recta.", "Agarra la manija y llévala al pecho bajo.", "Baja controlado."], "ojo": "Rodillas un poco dobladas y la espalda nunca redondeada."},
+    {"nombre": "Remo invertido", "musculo": "espalda", "equipo": "peso_corporal", "pasos": ["Acostado bajo una barra a la altura de la cintura, cuélgate con los brazos estirados y el cuerpo recto.", "Tira llevando el pecho a la barra.", "Baja lento."], "ojo": "Más fácil con las rodillas dobladas; más difícil con los pies elevados."},
+    {"nombre": "Remo en Smith", "musculo": "espalda", "equipo": "maquina", "pasos": ["Torso inclinado frente a la barra de la Smith.", "Lleva la barra al abdomen juntando omóplatos.", "Baja controlado."], "ojo": "Espalda recta todo el tiempo."},
+    {"nombre": "Peso muerto", "musculo": "espalda", "equipo": "barra", "pasos": ["Barra sobre la mitad del pie, pies al ancho de cadera.", "Agarra la barra justo afuera de las piernas, baja la cadera hasta que las espinillas toquen la barra.", "Pecho arriba, espalda recta, toma aire y aprieta el abdomen.", "Empuja el piso con las piernas y sube con la barra pegada al cuerpo hasta quedar de pie.", "Baja controlado por el mismo camino."], "ojo": "Si la espalda se redondea, el peso es mucho: bájalo."},
+    {"nombre": "Peso muerto con déficit", "musculo": "espalda", "equipo": "barra", "pasos": ["Párate sobre un disco o plataforma de 2-5 cm.", "Haz el peso muerto normal desde más abajo.", "Mantén la espalda recta en todo el recorrido."], "ojo": "Requiere buena movilidad: usa menos peso que en el normal."},
+    {"nombre": "Rack pull", "musculo": "espalda", "equipo": "barra", "pasos": ["Barra en los soportes del rack, a la altura de las rodillas o un poco abajo.", "Agarra la barra como en el peso muerto.", "Sube hasta quedar de pie y baja controlado a los soportes."], "ojo": "Al tener menos rango, se mueve más peso: cuida que la espalda siga recta."},
+    {"nombre": "Hiperextensiones", "musculo": "espalda", "equipo": "maquina", "pasos": ["En el banco de hiperextensiones con la almohadilla bajo la cadera.", "Baja el torso con la espalda recta.", "Sube hasta quedar en línea recta con las piernas."], "ojo": "No subas de más arqueando la espalda."},
+    {"nombre": "Encogimientos con barra", "musculo": "espalda", "equipo": "barra", "pasos": ["De pie con la barra frente a los muslos.", "Sube los hombros hacia las orejas.", "Aguanta un segundo y baja lento."], "ojo": "Sube recto: no gires los hombros."},
+    {"nombre": "Encogimientos con mancuernas", "musculo": "espalda", "equipo": "mancuernas", "pasos": ["De pie con una mancuerna a cada lado.", "Sube los hombros hacia las orejas.", "Aguanta y baja lento."], "ojo": "Brazos sueltos: no dobles los codos."},
+    {"nombre": "Encogimientos en máquina", "musculo": "espalda", "equipo": "maquina", "pasos": ["Hombros bajo las almohadillas o manos en las manijas.", "Sube los hombros recto.", "Aguanta y baja lento."], "ojo": "Rango completo: estira bien abajo."},
+    {"nombre": "Press militar", "musculo": "hombro", "equipo": "barra", "pasos": ["De pie, barra al frente sobre los hombros y manos un poco más abiertas que los hombros.", "Aprieta glúteos y abdomen.", "Empuja la barra recta sobre la cabeza, apartando la cara al pasar.", "Baja controlado a los hombros."], "ojo": "No arquees la espalda baja para subir: si pasa, el peso es mucho."},
+    {"nombre": "Press militar sentado", "musculo": "hombro", "equipo": "barra", "pasos": ["Sentado en un banco con respaldo vertical, barra al frente de los hombros.", "Empuja recto sobre la cabeza.", "Baja hasta la barbilla."], "ojo": "Espalda pegada al respaldo."},
+    {"nombre": "Press militar en Smith", "musculo": "hombro", "equipo": "maquina", "pasos": ["Banco con respaldo bajo la barra, que baje frente a la cara.", "Empuja hasta casi estirar y baja a la barbilla."], "ojo": "Revisa la posición del banco antes de cargar."},
+    {"nombre": "Press de hombro con mancuernas", "musculo": "hombro", "equipo": "mancuernas", "pasos": ["Sentado con respaldo, mancuernas a la altura de las orejas.", "Empuja hacia arriba hasta casi juntarlas.", "Baja controlado."], "ojo": "Codos un poco adelante del cuerpo, no totalmente abiertos."},
+    {"nombre": "Press de hombro a una mano", "musculo": "hombro", "equipo": "mancuernas", "pasos": ["De pie o sentado, una mancuerna a la altura del hombro.", "Empuja hacia arriba sin inclinar el torso.", "Baja y cambia de brazo."], "ojo": "El abdomen trabaja para mantenerte recto."},
+    {"nombre": "Press Arnold", "musculo": "hombro", "equipo": "mancuernas", "pasos": ["Sentado, mancuernas al frente de los hombros con las palmas hacia ti.", "Al empujar, gira las palmas hacia el frente.", "Baja girando de vuelta."], "ojo": "Es un movimiento fluido: no lo hagas en dos tiempos."},
+    {"nombre": "Press de hombro en máquina", "musculo": "hombro", "equipo": "maquina", "pasos": ["Ajusta el asiento para que las manijas queden a la altura de los hombros.", "Empuja hasta casi estirar.", "Vuelve lento."], "ojo": "Espalda apoyada todo el tiempo."},
+    {"nombre": "Press landmine", "musculo": "hombro", "equipo": "barra", "pasos": ["Barra con un extremo en una esquina o soporte landmine.", "Sujeta el otro extremo a la altura del hombro.", "Empuja hacia arriba y adelante.", "Baja controlado."], "ojo": "Muy amable con los hombros: buena opción si duele el press militar."},
+    {"nombre": "Push press", "musculo": "hombro", "equipo": "barra", "pasos": ["Barra en los hombros como en el press militar.", "Flexiona un poco las rodillas y extiéndelas rápido.", "Usa ese impulso para empujar la barra arriba.", "Baja controlado."], "ojo": "Las piernas dan el impulso, los brazos terminan."},
+    {"nombre": "Elevaciones laterales", "musculo": "hombro", "equipo": "mancuernas", "pasos": ["De pie, mancuernas a los lados y codos un poco doblados.", "Sube los brazos hacia los lados hasta la altura de los hombros.", "Baja lento."], "ojo": "Sin balanceo: los hombros lideran, no las manos. Pesos ligeros."},
+    {"nombre": "Elevaciones laterales en polea", "musculo": "hombro", "equipo": "polea", "pasos": ["De lado a la polea baja, manija en la mano más lejana.", "Sube el brazo hacia el lado hasta el hombro.", "Baja lento."], "ojo": "La polea da tensión desde abajo: muy buena para la parte baja del rango."},
+    {"nombre": "Elevaciones laterales en máquina", "musculo": "hombro", "equipo": "maquina", "pasos": ["Siéntate con los codos contra las almohadillas.", "Sube los brazos hasta la altura de los hombros.", "Baja lento."], "ojo": "No encojas los hombros al subir."},
+    {"nombre": "Elevaciones laterales inclinado", "musculo": "hombro", "equipo": "mancuernas", "pasos": ["Sujétate de algo e inclínate hacia un lado.", "Con la mano libre, sube la mancuerna hacia el lado.", "Baja lento y cambia."], "ojo": "La inclinación da más tensión abajo del movimiento."},
+    {"nombre": "Elevaciones frontales", "musculo": "hombro", "equipo": "mancuernas", "pasos": ["De pie, mancuernas frente a los muslos.", "Sube los brazos al frente hasta la altura de los ojos.", "Baja lento."], "ojo": "El hombro frontal ya trabaja mucho en los press: pocas series."},
+    {"nombre": "Elevaciones frontales con disco", "musculo": "hombro", "equipo": "otro", "pasos": ["Sujeta un disco por los lados con las dos manos.", "Súbelo al frente hasta la altura de los ojos.", "Baja lento."], "ojo": "Sin echar el torso atrás."},
+    {"nombre": "Elevaciones frontales en polea", "musculo": "hombro", "equipo": "polea", "pasos": ["De espaldas a la polea baja, cuerda o manija entre las piernas.", "Sube al frente hasta los ojos.", "Baja lento."], "ojo": "Abdomen firme para no balancearte."},
+    {"nombre": "Elevaciones en Y", "musculo": "hombro", "equipo": "mancuernas", "pasos": ["Acostado boca abajo en banco inclinado, mancuernas colgando.", "Sube los brazos formando una Y con el cuerpo.", "Baja lento."], "ojo": "Pesos muy ligeros: trabaja la zona entre hombro y espalda alta."},
+    {"nombre": "Pájaros con mancuernas", "musculo": "hombro", "equipo": "mancuernas", "pasos": ["Sentado o de pie inclinado hacia adelante, mancuernas colgando.", "Abre los brazos hacia los lados con los codos un poco doblados.", "Baja lento."], "ojo": "Trabaja el hombro trasero: no juntes los omóplatos de más."},
+    {"nombre": "Pájaros en polea", "musculo": "hombro", "equipo": "polea", "pasos": ["Entre dos poleas a la altura de los hombros, cruza los cables.", "Abre los brazos hacia atrás y los lados.", "Vuelve lento."], "ojo": "Mantén los codos un poco doblados y fijos."},
+    {"nombre": "Aperturas invertidas en máquina", "musculo": "hombro", "equipo": "maquina", "pasos": ["Siéntate de frente al respaldo en el pec deck.", "Agarra las manijas y abre los brazos hacia atrás.", "Vuelve lento."], "ojo": "Hombros abajo: no los subas a las orejas."},
+    {"nombre": "Face pull", "musculo": "hombro", "equipo": "polea", "pasos": ["Polea alta con cuerda, a la altura de la cara.", "Tira de la cuerda hacia la cara separando las manos, codos altos.", "Termina con las manos a los lados de las orejas y vuelve lento."], "ojo": "Excelente para la salud del hombro: hazlo seguido y con poco peso."},
+    {"nombre": "Remo al mentón", "musculo": "hombro", "equipo": "barra", "pasos": ["De pie con la barra frente a los muslos, manos al ancho de hombros.", "Sube la barra pegada al cuerpo hasta el pecho, codos altos.", "Baja lento."], "ojo": "No subas más allá del pecho y usa agarre ancho si duelen los hombros."},
+    {"nombre": "Remo al mentón en polea", "musculo": "hombro", "equipo": "polea", "pasos": ["De pie frente a la polea baja con barra recta o cuerda.", "Sube hasta el pecho con los codos altos.", "Baja lento."], "ojo": "Agarre ancho = más cómodo para el hombro."},
+    {"nombre": "Rotación externa con banda", "musculo": "hombro", "equipo": "banda", "pasos": ["Codo pegado al costado y doblado a 90°, banda enganchada al lado.", "Gira el antebrazo hacia afuera sin despegar el codo.", "Vuelve lento."], "ojo": "Úsala como calentamiento o prevención: muy poca resistencia."},
+    {"nombre": "Rotación externa en polea", "musculo": "hombro", "equipo": "polea", "pasos": ["Polea a la altura del codo, de lado.", "Codo pegado al cuerpo y a 90°, gira el antebrazo hacia afuera.", "Vuelve lento."], "ojo": "Peso mínimo: es un músculo pequeño."},
+    {"nombre": "Curl con barra", "musculo": "brazo", "equipo": "barra", "pasos": ["De pie, barra con palmas hacia arriba al ancho de hombros.", "Sube la barra doblando los codos, sin moverlos de los costados.", "Baja lento hasta estirar."], "ojo": "Sin balancear el cuerpo: si necesitas impulso, baja el peso."},
+    {"nombre": "Curl con barra Z", "musculo": "brazo", "equipo": "barra", "pasos": ["Agarra la barra Z en la parte inclinada.", "Sube doblando los codos.", "Baja lento."], "ojo": "Más cómodo para las muñecas que la barra recta."},
+    {"nombre": "Curl con mancuernas", "musculo": "brazo", "equipo": "mancuernas", "pasos": ["De pie, una mancuerna en cada mano con palmas al frente.", "Sube las dos a la vez doblando los codos.", "Baja lento."], "ojo": "Codos quietos a los costados."},
+    {"nombre": "Curl alterno con mancuernas", "musculo": "brazo", "equipo": "mancuernas", "pasos": ["De pie, mancuernas a los lados.", "Sube una girando la palma hacia arriba.", "Baja y sube la otra."], "ojo": "Que el cuerpo no se balancee de un lado a otro."},
+    {"nombre": "Curl martillo", "musculo": "brazo", "equipo": "mancuernas", "pasos": ["Mancuernas a los lados con las palmas enfrentadas.", "Sube doblando los codos sin girar las muñecas.", "Baja lento."], "ojo": "Trabaja bíceps y antebrazo."},
+    {"nombre": "Curl martillo con cuerda en polea", "musculo": "brazo", "equipo": "polea", "pasos": ["Polea baja con cuerda, palmas enfrentadas.", "Sube doblando los codos.", "Baja lento."], "ojo": "Tensión constante gracias a la polea."},
+    {"nombre": "Curl en banco Scott", "musculo": "brazo", "equipo": "barra", "pasos": ["Brazos apoyados en el atril, axilas en el borde.", "Sube la barra o mancuerna doblando los codos.", "Baja lento hasta casi estirar."], "ojo": "No estires de golpe abajo: el codo queda vulnerable."},
+    {"nombre": "Curl en máquina", "musculo": "brazo", "equipo": "maquina", "pasos": ["Ajusta el asiento para que los codos queden alineados con el eje.", "Sube las manijas doblando los codos.", "Baja lento."], "ojo": "Ideal para llegar cerca del fallo sin hacer trampa."},
+    {"nombre": "Curl en polea", "musculo": "brazo", "equipo": "polea", "pasos": ["Polea baja con barra, palmas hacia arriba.", "Sube doblando los codos.", "Baja lento."], "ojo": "Codos quietos a los costados."},
+    {"nombre": "Curl concentrado", "musculo": "brazo", "equipo": "mancuernas", "pasos": ["Sentado, codo apoyado en la parte interna del muslo.", "Sube la mancuerna hacia el hombro.", "Baja lento y cambia de brazo."], "ojo": "El brazo de arriba no se mueve: solo dobla el codo."},
+    {"nombre": "Curl inclinado con mancuernas", "musculo": "brazo", "equipo": "mancuernas", "pasos": ["Acostado en banco inclinado a 45-60°, brazos colgando.", "Sube las mancuernas sin mover los codos hacia adelante.", "Baja lento hasta estirar del todo."], "ojo": "Gran estiramiento del bíceps: usa menos peso que de pie."},
+    {"nombre": "Curl araña", "musculo": "brazo", "equipo": "mancuernas", "pasos": ["Boca abajo en banco inclinado, brazos colgando al frente.", "Sube las mancuernas doblando los codos.", "Baja lento."], "ojo": "Se pierde el impulso: aprieta arriba."},
+    {"nombre": "Curl Bayesian en polea", "musculo": "brazo", "equipo": "polea", "pasos": ["De espaldas a la polea baja, una manija en la mano y el brazo detrás del cuerpo.", "Da un paso al frente y sube doblando el codo.", "Baja lento."], "ojo": "El brazo queda atrás: estira mucho el bíceps."},
+    {"nombre": "Curl invertido", "musculo": "brazo", "equipo": "barra", "pasos": ["De pie, barra con las palmas hacia abajo al ancho de hombros.", "Sube doblando los codos.", "Baja lento."], "ojo": "Trabaja antebrazo y braquial: usa menos peso."},
+    {"nombre": "Curl de bíceps a una mano en polea", "musculo": "brazo", "equipo": "polea", "pasos": ["Polea baja con una manija.", "Sube doblando el codo y aprieta arriba.", "Baja lento y cambia."], "ojo": "Codo quieto."},
+    {"nombre": "Extensión de tríceps en polea", "musculo": "brazo", "equipo": "polea", "pasos": ["Polea alta con barra, codos pegados al cuerpo.", "Empuja hacia abajo hasta estirar los brazos.", "Sube lento hasta 90°."], "ojo": "Solo se mueven los antebrazos."},
+    {"nombre": "Extensión de tríceps con cuerda", "musculo": "brazo", "equipo": "polea", "pasos": ["Polea alta con cuerda, codos pegados.", "Empuja hacia abajo y separa las manos al final.", "Sube lento."], "ojo": "Abre la cuerda abajo para apretar más el tríceps."},
+    {"nombre": "Extensión de tríceps sobre la cabeza con mancuerna", "musculo": "brazo", "equipo": "mancuernas", "pasos": ["Sentado o de pie, sujeta una mancuerna con las dos manos sobre la cabeza.", "Baja detrás de la cabeza doblando los codos.", "Estira los brazos."], "ojo": "Codos apuntando al techo, no abiertos."},
+    {"nombre": "Extensión de tríceps sobre la cabeza en polea", "musculo": "brazo", "equipo": "polea", "pasos": ["De espaldas a la polea con cuerda, manos sobre la cabeza.", "Estira los brazos hacia adelante.", "Vuelve lento."], "ojo": "Gran estiramiento del tríceps."},
+    {"nombre": "Extensión de tríceps a una mano en polea", "musculo": "brazo", "equipo": "polea", "pasos": ["Polea alta con una manija.", "Empuja hacia abajo con un brazo, codo pegado.", "Sube lento y cambia."], "ojo": "Sirve para igualar los dos lados."},
+    {"nombre": "Extensión de tríceps en máquina", "musculo": "brazo", "equipo": "maquina", "pasos": ["Brazos apoyados en la almohadilla, codos alineados con el eje.", "Empuja hasta estirar.", "Vuelve lento."], "ojo": "Hombros quietos."},
+    {"nombre": "Press francés", "musculo": "brazo", "equipo": "barra", "pasos": ["Acostado, barra Z sobre el pecho con los brazos estirados.", "Dobla los codos bajando la barra hacia la frente.", "Estira los brazos."], "ojo": "Los codos no se abren: mantenlos hacia el techo."},
+    {"nombre": "Press francés con mancuernas", "musculo": "brazo", "equipo": "mancuernas", "pasos": ["Acostado, mancuernas arriba con palmas enfrentadas.", "Dobla los codos bajándolas a los lados de la cabeza.", "Estira los brazos hasta arriba."], "ojo": "Más cómodo para los codos que con barra."},
+    {"nombre": "Patada de tríceps", "musculo": "brazo", "equipo": "mancuernas", "pasos": ["Inclinado con apoyo, brazo pegado al cuerpo y paralelo al piso.", "Estira el codo llevando la mancuerna hacia atrás.", "Vuelve lento."], "ojo": "El brazo de arriba no se mueve."},
+    {"nombre": "Patada de tríceps en polea", "musculo": "brazo", "equipo": "polea", "pasos": ["Inclinado frente a la polea baja, manija en la mano.", "Estira el brazo hacia atrás.", "Vuelve lento."], "ojo": "Tensión constante gracias a la polea."},
+    {"nombre": "Copa de tríceps", "musculo": "brazo", "equipo": "mancuernas", "pasos": ["Sentado, sostén una mancuerna con las dos manos sobre la cabeza.", "Bájala detrás de la cabeza.", "Súbela estirando los brazos."], "ojo": "No arquees la espalda: abdomen firme."},
+    {"nombre": "Fondos en banco", "musculo": "brazo", "equipo": "peso_corporal", "pasos": ["Manos en el borde de un banco detrás de ti y piernas al frente.", "Baja doblando los codos hasta 90°.", "Empuja hasta estirar."], "ojo": "No bajes de más: estresa el hombro."},
+    {"nombre": "Press banca agarre cerrado", "musculo": "brazo", "equipo": "barra", "pasos": ["Acostado, agarre al ancho de hombros.", "Baja la barra a la parte baja del pecho con codos pegados.", "Empuja hasta estirar los brazos sin abrir los codos."], "ojo": "No juntes las manos de más: duelen las muñecas."},
+    {"nombre": "Curl de muñeca", "musculo": "brazo", "equipo": "barra", "pasos": ["Sentado, antebrazos sobre los muslos con palmas arriba y barra en las manos.", "Sube la barra doblando solo las muñecas.", "Baja lento."], "ojo": "Rango corto y controlado."},
+    {"nombre": "Curl de muñeca invertido", "musculo": "brazo", "equipo": "barra", "pasos": ["Sentado, antebrazos sobre los muslos con palmas abajo.", "Sube la barra doblando las muñecas hacia arriba.", "Baja lento."], "ojo": "Muy poco peso: es un músculo pequeño."},
+    {"nombre": "Plancha", "musculo": "core", "equipo": "peso_corporal", "pasos": ["Antebrazos en el piso con los codos bajo los hombros.", "Cuerpo recto de cabeza a pies, apretando glúteos y abdomen.", "Aguanta el tiempo indicado respirando normal."], "ojo": "La cadera no se cae ni se sube."},
+    {"nombre": "Plancha lateral", "musculo": "core", "equipo": "peso_corporal", "pasos": ["De lado, antebrazo apoyado con el codo bajo el hombro.", "Sube la cadera hasta que el cuerpo quede recto.", "Aguanta y cambia de lado."], "ojo": "Más fácil con la rodilla de abajo apoyada."},
+    {"nombre": "Plancha con toque de hombro", "musculo": "core", "equipo": "peso_corporal", "pasos": ["En posición de flexión con los brazos estirados.", "Toca un hombro con la mano contraria y vuelve.", "Alterna sin que la cadera se mueva."], "ojo": "Abre un poco los pies para estar más estable."},
+    {"nombre": "Crunch abdominal", "musculo": "core", "equipo": "peso_corporal", "pasos": ["Acostado, rodillas dobladas y manos a los lados de la cabeza.", "Sube los hombros del piso apretando el abdomen.", "Baja lento."], "ojo": "No jales el cuello con las manos."},
+    {"nombre": "Crunch en polea", "musculo": "core", "equipo": "polea", "pasos": ["De rodillas frente a la polea alta, cuerda a los lados de la cabeza.", "Encorva el torso llevando los codos hacia los muslos.", "Vuelve lento."], "ojo": "La cadera queda quieta: solo se dobla la columna."},
+    {"nombre": "Crunch en máquina", "musculo": "core", "equipo": "maquina", "pasos": ["Siéntate y ajusta las almohadillas.", "Encorva el torso hacia adelante con el abdomen.", "Vuelve lento."], "ojo": "No uses los brazos para jalar."},
+    {"nombre": "Crunch bicicleta", "musculo": "core", "equipo": "peso_corporal", "pasos": ["Acostado, manos a los lados de la cabeza y piernas en el aire.", "Lleva un codo hacia la rodilla contraria mientras estiras la otra pierna.", "Alterna con control."], "ojo": "Lento: rápido se vuelve un movimiento de cuello."},
+    {"nombre": "Crunch inverso", "musculo": "core", "equipo": "peso_corporal", "pasos": ["Acostado con las piernas dobladas en el aire.", "Sube la cadera del piso llevando las rodillas al pecho.", "Baja lento."], "ojo": "Sin impulso de las piernas: la cadera sube por el abdomen."},
+    {"nombre": "Elevación de piernas colgado", "musculo": "core", "equipo": "peso_corporal", "pasos": ["Cuélgate de la barra con los brazos estirados.", "Sube las piernas estiradas hasta la altura de la cadera o más.", "Baja lento sin balancearte."], "ojo": "Si es muy difícil, empieza con las rodillas dobladas."},
+    {"nombre": "Elevación de rodillas colgado", "musculo": "core", "equipo": "peso_corporal", "pasos": ["Cuélgate de la barra con los brazos estirados.", "Sube las rodillas al pecho redondeando la espalda baja.", "Baja lento."], "ojo": "Evita el balanceo."},
+    {"nombre": "Elevación de piernas acostado", "musculo": "core", "equipo": "peso_corporal", "pasos": ["Acostado con las manos bajo la cadera.", "Sube las piernas estiradas hasta 90°.", "Baja lento sin tocar el piso."], "ojo": "La espalda baja pegada al piso: si se despega, no bajes tanto."},
+    {"nombre": "Rueda abdominal", "musculo": "core", "equipo": "otro", "pasos": ["De rodillas con la rueda en el piso frente a ti.", "Rueda hacia adelante estirando el cuerpo hasta donde controles.", "Vuelve apretando el abdomen."], "ojo": "No dejes que la espalda baja se hunda: empieza con poco rango."},
+    {"nombre": "Giros rusos", "musculo": "core", "equipo": "peso_corporal", "pasos": ["Sentado con las rodillas dobladas y el torso inclinado atrás.", "Gira el torso de un lado a otro, con o sin peso.", "Mantén la espalda recta."], "ojo": "Gira el torso, no solo los brazos."},
+    {"nombre": "Pallof press", "musculo": "core", "equipo": "polea", "pasos": ["De lado a la polea a la altura del pecho, manija con las dos manos.", "Empuja la manija al frente sin dejar que el cuerpo gire.", "Vuelve y repite; cambia de lado."], "ojo": "El ejercicio es resistir el giro: aprieta abdomen y glúteos."},
+    {"nombre": "Leñador en polea", "musculo": "core", "equipo": "polea", "pasos": ["De lado a la polea alta, manija con las dos manos.", "Lleva la manija en diagonal hacia la rodilla contraria girando el torso.", "Vuelve lento."], "ojo": "Gira desde el torso y la cadera, con los brazos casi estirados."},
+    {"nombre": "Dead bug", "musculo": "core", "equipo": "peso_corporal", "pasos": ["Acostado, brazos al techo y rodillas dobladas a 90°.", "Estira un brazo atrás y la pierna contraria al frente.", "Vuelve y alterna."], "ojo": "La espalda baja siempre pegada al piso."},
+    {"nombre": "Hollow hold", "musculo": "core", "equipo": "peso_corporal", "pasos": ["Acostado, sube hombros y piernas del piso con brazos estirados atrás.", "Forma una curva tipo banana.", "Aguanta el tiempo indicado sin que la espalda baja se despegue del piso."], "ojo": "Más fácil con las rodillas dobladas o los brazos al frente."},
+    {"nombre": "Abdominales en V", "musculo": "core", "equipo": "peso_corporal", "pasos": ["Acostado con brazos y piernas estirados.", "Sube al mismo tiempo torso y piernas hasta tocar los pies.", "Baja lento."], "ojo": "Exigente: empieza con las rodillas dobladas."},
+    {"nombre": "Toes to bar", "musculo": "core", "equipo": "peso_corporal", "pasos": ["Cuélgate de la barra con las manos al ancho de hombros.", "Sube los pies hasta tocar la barra.", "Baja controlado."], "ojo": "Avanzado: domina primero las elevaciones de piernas."},
+    {"nombre": "Escaladores", "musculo": "core", "equipo": "peso_corporal", "pasos": ["En posición de flexión con brazos estirados.", "Lleva una rodilla al pecho y vuelve, alternando rápido.", "Mantén la cadera baja."], "ojo": "Hombros encima de las manos."},
+    {"nombre": "Superman", "musculo": "core", "equipo": "peso_corporal", "pasos": ["Acostado boca abajo con brazos estirados al frente.", "Sube brazos y piernas del piso a la vez.", "Aguanta un segundo y baja."], "ojo": "Mira al piso para no forzar el cuello."},
+    {"nombre": "Bird dog", "musculo": "core", "equipo": "peso_corporal", "pasos": ["En cuatro apoyos, manos bajo los hombros y rodillas bajo la cadera.", "Estira un brazo al frente y la pierna contraria atrás.", "Aguanta un segundo y alterna."], "ojo": "La espalda quieta, como una mesa: que no se gire."},
+    {"nombre": "Caminadora", "musculo": "cardio", "equipo": "maquina", "pasos": ["Empieza caminando a baja velocidad para calentar.", "Sube la velocidad al ritmo que quieras, con pasos naturales.", "Termina bajando la velocidad poco a poco."], "ojo": "No te agarres de las barandas: te quita trabajo y postura."},
+    {"nombre": "Caminata inclinada en caminadora", "musculo": "cardio", "equipo": "maquina", "pasos": ["Sube la inclinación a 8-15% y velocidad de caminata (4-6 km/h).", "Camina erguido con pasos cortos.", "Mantén el ritmo el tiempo indicado."], "ojo": "Sin agarrarte: si necesitas hacerlo, baja la inclinación."},
+    {"nombre": "Bicicleta estática", "musculo": "cardio", "equipo": "maquina", "pasos": ["Ajusta el asiento para que la rodilla quede un poco doblada abajo.", "Pedalea a ritmo constante.", "Sube la resistencia según tu objetivo."], "ojo": "Si la cadera se mueve de lado a lado, el asiento está muy alto."},
+    {"nombre": "Spinning", "musculo": "cardio", "equipo": "maquina", "pasos": ["Ajusta asiento y manubrio a tu altura.", "Pedalea alternando ritmos y resistencias.", "Puedes pararte en las subidas."], "ojo": "Nunca pedalees sin algo de resistencia: los pedales giran sin control."},
+    {"nombre": "Bicicleta de aire", "musculo": "cardio", "equipo": "maquina", "pasos": ["Ajusta el asiento para que la rodilla quede un poco doblada abajo.", "Empuja y jala con brazos y piernas a la vez.", "La resistencia sube cuanto más rápido vas."], "ojo": "Muy intensa: ideal para intervalos cortos."},
+    {"nombre": "Elíptica", "musculo": "cardio", "equipo": "maquina", "pasos": ["Sube y agarra las manijas.", "Mueve las piernas en círculo empujando y jalando con los brazos.", "Ajusta la resistencia."], "ojo": "Bajo impacto: buena si te duelen las rodillas."},
+    {"nombre": "Escaladora", "musculo": "cardio", "equipo": "maquina", "pasos": ["Sube y empieza a ritmo lento.", "Pisa con todo el pie cada escalón.", "Mantén el torso erguido."], "ojo": "No te recuestes en las barandas."},
+    {"nombre": "Máquina de remo (ergómetro)", "musculo": "cardio", "equipo": "maquina", "pasos": ["Pies trabados y manija en las manos.", "Empuja con las piernas, luego inclina el torso atrás y termina jalando con los brazos.", "Vuelve en orden inverso: brazos, torso, piernas."], "ojo": "La potencia sale de las piernas, no de los brazos."},
+    {"nombre": "Saltar la cuerda", "musculo": "cardio", "equipo": "otro", "pasos": ["Cuerda a tu altura: pisándola, las manijas llegan a las axilas.", "Salta en la punta de los pies, saltos pequeños.", "Gira la cuerda con las muñecas, no con los brazos."], "ojo": "Empieza con series cortas: es más cansado de lo que parece."},
+    {"nombre": "Burpees", "musculo": "cardio", "equipo": "peso_corporal", "pasos": ["De pie, baja y pon las manos en el piso.", "Lleva los pies atrás a posición de flexión.", "Vuelve los pies adelante y salta con los brazos arriba."], "ojo": "Mantén la cadera alineada al llevar los pies atrás."},
+    {"nombre": "Sprints", "musculo": "cardio", "equipo": "peso_corporal", "pasos": ["Calienta bien antes.", "Corre a máxima velocidad de 10 a 30 segundos.", "Descansa caminando y repite."], "ojo": "Calienta siempre: sin calentar es fácil lesionarse el femoral."},
+    {"nombre": "Cuerdas de batalla", "musculo": "cardio", "equipo": "otro", "pasos": ["Pies al ancho de hombros, semi-sentadilla y una cuerda en cada mano.", "Mueve los brazos arriba y abajo rápido, alternando o a la vez.", "Mantén el ritmo el tiempo indicado."], "ojo": "La espalda recta y el abdomen firme."},
+    {"nombre": "Saltos al cajón", "musculo": "cardio", "equipo": "peso_corporal", "pasos": ["Frente a un cajón estable.", "Balancea los brazos y salta cayendo con los dos pies sobre el cajón.", "Baja caminando, no saltando."], "ojo": "Elige una altura segura: es potencia, no ver quién salta más alto."},
+    {"nombre": "Empuje de trineo", "musculo": "cardio", "equipo": "otro", "pasos": ["Brazos en las barras del trineo, cuerpo inclinado.", "Empuja con pasos cortos y fuertes.", "Mantén la espalda recta."], "ojo": "Ve a fondo en distancias cortas."},
+    {"nombre": "Saltos de tijera", "musculo": "cardio", "equipo": "peso_corporal", "pasos": ["De pie con los brazos a los lados.", "Salta abriendo piernas y subiendo los brazos.", "Vuelve a cerrar y repite."], "ojo": "Buen calentamiento para todo el cuerpo."},
+    {"nombre": "Paseo del granjero", "musculo": "otro", "equipo": "mancuernas", "pasos": ["Una mancuerna o kettlebell pesada en cada mano.", "Camina erguido con pasos cortos y hombros abajo.", "Recorre la distancia indicada."], "ojo": "Aprieta fuerte las manijas: trabaja el agarre y el abdomen."},
+    {"nombre": "Colgarse de la barra", "musculo": "otro", "equipo": "peso_corporal", "pasos": ["Cuélgate de la barra con los brazos estirados.", "Hombros activos, sin hundirte.", "Aguanta el tiempo indicado."], "ojo": "Bueno para el agarre y descomprimir la espalda."},
+    {"nombre": "Levantamiento turco", "musculo": "otro", "equipo": "kettlebell", "pasos": ["Acostado con la kettlebell en una mano, brazo estirado al techo.", "Ve levantándote paso a paso hasta quedar de pie, sin dejar de mirar la pesa.", "Vuelve al piso siguiendo los mismos pasos."], "ojo": "Aprende primero sin peso o con un zapato sobre el puño."},
+    {"nombre": "Cargada de potencia", "musculo": "otro", "equipo": "barra", "pasos": ["Barra en el piso como en el peso muerto.", "Sube rápido y, al pasar las rodillas, extiende cadera y piernas con fuerza.", "Recibe la barra sobre los hombros con los codos al frente."], "ojo": "Técnica muy específica: aprende con un entrenador o con barra vacía."},
+    {"nombre": "Arranque", "musculo": "otro", "equipo": "barra", "pasos": ["Barra en el piso con agarre muy ancho.", "Sube explosivo y lleva la barra directo sobre la cabeza en un solo movimiento.", "Recibe la barra en sentadilla con los brazos estirados."], "ojo": "Es el levantamiento más técnico: aprende con un entrenador."},
+    {"nombre": "Estiramientos", "musculo": "otro", "equipo": "peso_corporal", "pasos": ["Haz cada estiramiento sin rebotes, llevando el músculo a una tensión cómoda.", "Aguanta 20-40 segundos respirando.", "Repite en los dos lados."], "ojo": "Mejor al final del entreno que antes."},
+    {"nombre": "Movilidad de cadera", "musculo": "otro", "equipo": "peso_corporal", "pasos": ["Haz movimientos como círculos de cadera, 90/90 o zancadas profundas.", "Mueve la articulación en todo su rango de forma controlada.", "Haz unas 10 repeticiones por lado."], "ojo": "Ideal como calentamiento antes de pierna."},
+    {"nombre": "Movilidad de hombro", "musculo": "otro", "equipo": "peso_corporal", "pasos": ["Haz círculos de brazos, pases con banda o rotaciones.", "Movimientos lentos y controlados en todo el rango.", "Haz unas 10 repeticiones de cada movimiento."], "ojo": "Ideal antes de los días de pecho, espalda u hombro."},
+    {"nombre": "Rodillo de espuma", "musculo": "otro", "equipo": "otro", "pasos": ["Apoya el músculo sobre el rodillo.", "Rueda lento a lo largo del músculo.", "Quédate unos segundos en los puntos tensos."], "ojo": "Nunca sobre huesos ni la espalda baja."}
   ]
 }

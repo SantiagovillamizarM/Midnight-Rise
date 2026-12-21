@@ -16,6 +16,8 @@ window.MRSelector = (() => {
     clave: norm(`${e.n} ${datos.musculos[e.m] ?? ''} ${datos.equipos[e.e] ?? ''}`),
   }));
 
+  const buscar = (nombre) => ej.find((e) => norm(e.n) === norm(nombre));
+
   let musculo = '';
   let alElegir = null;
 
@@ -28,10 +30,10 @@ window.MRSelector = (() => {
     const tuyos = res.filter((e) => e.t);
     const resto = res.filter((e) => !e.t);
     const item = (e) => `
-      <li><button type="button" data-n="${escapar(e.n)}" data-m="${e.m}">
+      <li class="sel-item"><button type="button" class="sel-op" data-n="${escapar(e.n)}" data-m="${e.m}">
         <span class="sel-n">${escapar(e.n)}</span>
         <small>${escapar(datos.musculos[e.m] ?? '')}${e.e ? ' · ' + escapar(datos.equipos[e.e]) : ''}</small>
-      </button></li>`;
+      </button>${e.p ? `<button type="button" class="sel-info" aria-expanded="false" aria-label="Cómo se hace: ${escapar(e.n)}"><svg aria-hidden="true"><use href="#i-info"/></svg></button>` : ''}</li>`;
 
     if (tuyos.length) html += `<li class="sel-grupo">Tus ejercicios</li>` + tuyos.map(item).join('');
     let grupo = null;
@@ -68,7 +70,26 @@ window.MRSelector = (() => {
     pintar();
   });
 
+  // ⓘ: muestra cómo se hace, debajo del ejercicio (sin cerrar el selector)
+  function como(e, conBoton) {
+    return `<ol>${e.p.map((x) => `<li>${escapar(x)}</li>`).join('')}</ol>`
+      + (e.o ? `<p class="como-ojo"><strong>Ojo:</strong> ${escapar(e.o)}</p>` : '')
+      + (conBoton ? `<button type="button" class="sel-usar boton" data-n="${escapar(e.n)}" data-m="${e.m}">Elegir este ejercicio</button>` : '');
+  }
+
   lista.addEventListener('click', (ev) => {
+    const info = ev.target.closest('.sel-info');
+    if (info) {
+      const li = info.closest('.sel-item');
+      const abierto = li.querySelector('.sel-como');
+      if (abierto) { abierto.remove(); info.setAttribute('aria-expanded', 'false'); return; }
+      const e = buscar(li.querySelector('.sel-op').dataset.n);
+      if (!e) return;
+      li.insertAdjacentHTML('beforeend', `<div class="sel-como como">${como(e, true)}</div>`);
+      info.setAttribute('aria-expanded', 'true');
+      return;
+    }
+
     const b = ev.target.closest('button[data-n]');
     if (!b) return;
     const cb = alElegir;
@@ -93,7 +114,12 @@ window.MRSelector = (() => {
     },
     /** Músculo de un ejercicio por su nombre (de la biblioteca o propio). */
     musculoDe(nombre) {
-      return ej.find((e) => norm(e.n) === norm(nombre))?.m ?? null;
+      return buscar(nombre)?.m ?? null;
+    },
+    /** HTML con los pasos y el "ojo" de un ejercicio, o null si no está en la biblioteca. */
+    como(nombre) {
+      const e = buscar(nombre);
+      return e?.p ? como(e, false) : null;
     },
   };
 })();

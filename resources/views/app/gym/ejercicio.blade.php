@@ -63,6 +63,20 @@
         <p class="t-vacio">La gráfica aparece desde el segundo entreno con este ejercicio.</p>
     @endif
 
+    @if ($tecnica)
+        <section class="tarjeta g-como como">
+            <p class="t-titulo">Cómo se hace</p>
+            <ol>
+                @foreach ($tecnica['pasos'] as $paso)
+                    <li>{{ $paso }}</li>
+                @endforeach
+            </ol>
+            @if ($tecnica['ojo'])
+                <p class="como-ojo"><strong>Ojo:</strong> {{ $tecnica['ojo'] }}</p>
+            @endif
+        </section>
+    @endif
+
     @if ($sesiones->isNotEmpty())
         <h2 class="seccion">Historial</h2>
         <ul class="g-lista g-lista-series">

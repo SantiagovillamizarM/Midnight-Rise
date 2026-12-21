@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Exercise;
 use App\Models\WorkoutSet;
 use App\Support\Gym;
+use App\Support\GymEjercicios;
 use App\Support\Zona;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -74,6 +75,7 @@ class ExerciseController extends Controller
             'record' => $record,
             'unaRep' => $sesiones->max('unaRep') ?? 0,
             'grafica' => $this->grafica($sesiones->take(-20)->values()),
+            'tecnica' => GymEjercicios::tecnica($exercise->name),
         ]);
     }
 
