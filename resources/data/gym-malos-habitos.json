@@ -1079,6 +1079,12 @@
       "categoria": "tecnica",
       "titulo": "Si un ejercicio te molesta, cámbialo",
       "mensaje": "No todos los ejercicios le sirven a todos los cuerpos. Si uno te da molestias aunque lo hagas bien, busca una variante (otro agarre, mancuernas, máquina) que trabaje lo mismo sin dolor."
+    },
+    {
+      "id": "entrenar-enfermo",
+      "categoria": "recuperacion",
+      "titulo": "Enfermo, mejor descansa",
+      "mensaje": "Con fiebre, dolor de cuerpo o gripe en el pecho, entrenar te enferma más y tarda más la recuperación (y contagias a los demás). Si es solo un resfriado leve de nariz, un entreno suave puede estar bien. Unos días de descanso no te hacen perder nada."
     }
   ]
 }
