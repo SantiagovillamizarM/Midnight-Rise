@@ -73,10 +73,14 @@
                 <svg class="orbit-guide" viewBox="0 0 100 100">
                     <circle cx="50" cy="50" r="48" />
                 </svg>
+                {{-- Polvo exterior (otra inclinación, gira más lento: da profundidad) --}}
+                <div class="dust"><div class="dust-tilt"><canvas class="dust-spin"></canvas></div></div>
+                {{-- Disco: mitad de atrás, luz curvada por el agujero, agujero, mitad de adelante --}}
+                <span class="halo"></span>
                 <div class="ring ring-back"><div class="ring-tilt"><canvas class="ring-spin"></canvas></div></div>
-                <div class="planet"><span class="planet-glow"></span></div>
+                <canvas class="lens"></canvas>
+                <div class="planet"></div>
                 <div class="ring ring-front"><div class="ring-tilt"><canvas class="ring-spin"></canvas></div></div>
-                <span class="core"></span>
                 <span class="spark s1"></span>
                 <span class="spark s2"></span>
             </div>

@@ -23,13 +23,15 @@
     });
   });
 
-  // ---------- Anillo de partículas ----------
-  // Se dibuja UNA vez en un canvas; después solo gira con CSS (transform),
+  // ---------- Agujero negro: disco, luz curvada y polvo ----------
+  // Todo se dibuja UNA vez en canvas; después solo gira con CSS (transform),
   // así que no cuesta nada mientras está en pantalla.
-  const lienzos = [...document.querySelectorAll('.ring-spin')];
-  if (!lienzos.length) return;
+  const discos = [...document.querySelectorAll('.ring-spin')];
+  const lente = document.querySelector('.lens');
+  const polvo = document.querySelector('.dust-spin');
+  if (!discos.length) return;
 
-  // Aleatorio con semilla: el anillo se ve igual cada vez que abres la app.
+  // Aleatorio con semilla: se ve igual cada vez que abres la app.
   const azar = (semilla) => () => {
     semilla |= 0; semilla = (semilla + 0x6d2b79f5) | 0;
     let t = Math.imul(semilla ^ (semilla >>> 15), 1 | semilla);
@@ -37,84 +39,157 @@
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 
-  let ultimoTamano = 0;
-
-  const dibujar = () => {
-    const S = lienzos[0].clientWidth;
-    if (!S || Math.abs(S - ultimoTamano) < 40) return;
-    ultimoTamano = S;
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const px = Math.round(S * dpr);
-    const base = lienzos[0];
-    base.width = base.height = px;
-    const ctx = base.getContext('2d');
+  // Prepara un canvas a su tamaño en pantalla y da herramientas de dibujo.
+  const preparar = (canvas, dprMax, semilla) => {
+    const S = canvas.clientWidth;
+    const dpr = Math.min(window.devicePixelRatio || 1, dprMax);
+    canvas.width = canvas.height = Math.round(S * dpr);
+    const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const r = azar(7);
-    const gauss = () => Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(2 * Math.PI * r());
-    const c = S / 2;
-    const R = S * 0.4;   // radio medio del anillo
-    const W = S * 0.075; // medio ancho
-    // En pantallas grandes el anillo es más grande: más partículas y un poco más gruesas
-    const k = Math.max(1, S / 300);
-    const cuantas = (n) => Math.round(n * Math.min(Math.pow(k, 1.5), 7));
-    const tam = Math.sqrt(k);
-    // Más densidad en algunas zonas para que no se vea uniforme
-    const densidad = (a) => 0.35 + 0.65 * Math.pow(Math.sin(a * 1.5 + 0.8), 2);
-
-    const punto = (a, rad, tam, color) => {
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(c + Math.cos(a) * rad, c + Math.sin(a) * rad, tam, 0, Math.PI * 2);
-      ctx.fill();
+    const r = azar(semilla);
+    const k = Math.max(1, S / 300);                       // pantallas grandes: más partículas
+    return {
+      S, ctx, r, c: S / 2,
+      tam: Math.sqrt(k),
+      cuantas: (n) => Math.round(n * Math.min(Math.pow(k, 1.5), 4.5)),
+      gauss: () => Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(2 * Math.PI * r()),
+      punto(x, y, t, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, t, 0, Math.PI * 2); ctx.fill(); },
     };
-
-    // 1) Bruma azul (el cuerpo del anillo)
-    for (let i = 0, n = cuantas(5200); i < n; i++) {
-      const a = r() * Math.PI * 2;
-      if (r() > densidad(a)) continue;
-      punto(a, R + gauss() * W * 0.5, (1.4 + r() * 2.8) * tam, `rgba(105, 145, 235, ${0.05 + r() * 0.09})`);
-    }
-
-    // 2) Destellos en los bordes (blanco-azulado, algunos cálidos)
-    for (let i = 0, n = cuantas(2600); i < n; i++) {
-      const a = r() * Math.PI * 2;
-      if (r() > densidad(a) + 0.15) continue;
-      const borde = r() < 0.55 ? R + W * 0.85 : R - W * 0.75;
-      const p = r();
-      const color = p < 0.1 ? '255, 178, 130' : p < 0.17 ? '255, 255, 255' : '190, 212, 255';
-      punto(a, borde + gauss() * W * 0.16, (0.4 + r() * 0.9) * Math.min(tam, 1.5), `rgba(${color}, ${0.35 + r() * 0.65})`);
-    }
-
-    // 3) Unas pocas estrellas brillantes con halo
-    for (let i = 0, n = cuantas(46); i < n; i++) {
-      const a = r() * Math.PI * 2;
-      const rad = R + gauss() * W * 0.9;
-      const x = c + Math.cos(a) * rad;
-      const y = c + Math.sin(a) * rad;
-      const halo = ctx.createRadialGradient(x, y, 0, x, y, 4);
-      const calido = r() < 0.25;
-      halo.addColorStop(0, calido ? 'rgba(255, 196, 150, .95)' : 'rgba(235, 242, 255, .95)');
-      halo.addColorStop(1, 'rgba(160, 190, 255, 0)');
-      ctx.fillStyle = halo;
-      ctx.fillRect(x - 4, y - 4, 8, 8);
-    }
-
-    // La otra mitad del anillo usa la misma imagen
-    lienzos.slice(1).forEach((otro) => {
-      otro.width = otro.height = px;
-      otro.getContext('2d').drawImage(base, 0, 0);
-    });
-    lienzos.forEach((l) => l.classList.add('listo'));
   };
 
+  // Color según la distancia al centro: blanco caliente → azul → índigo
+  const mezclar = (t) => {
+    const a = [228, 234, 255], b = [140, 170, 255], z = [88, 106, 214];
+    const [p, q, u] = t < 0.35 ? [a, b, t / 0.35] : [b, z, (t - 0.35) / 0.65];
+    return p.map((v, i) => Math.round(v + (q[i] - v) * u)).join(', ');
+  };
+
+  // Disco de acreción (se ve inclinado por CSS)
+  const dibujarDisco = () => {
+    const { S, ctx, r, c, tam, cuantas, gauss, punto } = preparar(discos[0], 1.5, 7);
+    const R0 = S * 0.19, R1 = S * 0.49;                  // borde interior y exterior
+    const enRadio = (t) => R0 + t * (R1 - R0);
+    // Brillo: fuerte adentro, se apaga hacia afuera, con huecos oscuros entre bandas
+    const huecos = [[0.27, 0.305], [0.5, 0.545], [0.7, 0.715], [0.84, 0.86]];
+    const brillo = (t) => (huecos.some(([a, b]) => t > a && t < b) ? 0.12 : 1) * (0.12 + 0.88 * Math.pow(1 - t, 1.25));
+    const grumos = (a) => 0.55 + 0.45 * Math.pow(Math.sin(a * 1.5 + 0.8), 2);
+    const xy = (a, rad) => [c + Math.cos(a) * rad, c + Math.sin(a) * rad];
+
+    // 1) Bruma: el cuerpo del disco
+    for (let i = 0, n = cuantas(4600); i < n; i++) {
+      const t = Math.pow(r(), 1.35), a = r() * Math.PI * 2, b = brillo(t) * grumos(a);
+      if (r() > b + 0.08) continue;
+      punto(...xy(a, enRadio(t)), (1.3 + r() * 2.6) * tam, `rgba(${mezclar(t)}, ${(0.04 + r() * 0.08) * (0.5 + b)})`);
+    }
+
+    // 2) Estelas: arcos finos que dan sensación de velocidad
+    ctx.lineCap = 'round';
+    for (let i = 0, n = cuantas(1200); i < n; i++) {
+      const t = Math.pow(r(), 1.25), a = r() * Math.PI * 2, b = brillo(t);
+      if (r() > b + 0.1) continue;
+      ctx.strokeStyle = `rgba(${mezclar(t)}, ${(0.06 + r() * 0.24) * (0.25 + b)})`;
+      ctx.lineWidth = (0.4 + r() * 0.8) * Math.min(tam, 1.4);
+      ctx.beginPath();
+      ctx.arc(c, c, enRadio(t), a, a + (0.015 + r() * 0.1) * Math.pow(1 - t, 1.5));
+      ctx.stroke();
+    }
+
+    // 3) Brazos en espiral cayendo hacia el centro
+    for (let i = 0, n = cuantas(900); i < n; i++) {
+      const brazo = i % 3, s = r();
+      const a = brazo * (Math.PI * 2 / 3) - s * 5.2 + gauss() * 0.05;
+      const t = 0.03 + s * 0.62 + gauss() * 0.012;
+      punto(...xy(a, enRadio(t)), (0.35 + r() * 0.7) * Math.min(tam, 1.4), `rgba(${mezclar(t)}, ${0.25 + r() * 0.5})`);
+    }
+
+    // 4) Destellos (algunos cálidos)
+    for (let i = 0, n = cuantas(2400); i < n; i++) {
+      const t = Math.pow(r(), 1.1), a = r() * Math.PI * 2, b = brillo(t);
+      if (r() > b * grumos(a) + 0.12) continue;
+      const p = r();
+      const color = p < 0.09 ? '255, 178, 130' : p < 0.2 ? '255, 255, 255' : mezclar(t);
+      punto(...xy(a, enRadio(t)), (0.35 + r() * 0.9) * Math.min(tam, 1.5), `rgba(${color}, ${(0.35 + r() * 0.65) * (0.45 + 0.55 * b)})`);
+    }
+
+    // 5) Borde interior al rojo blanco
+    for (let i = 0, n = cuantas(600); i < n; i++) {
+      const a = r() * Math.PI * 2;
+      punto(...xy(a, R0 + Math.abs(gauss()) * S * 0.008), (0.35 + r() * 0.6) * Math.min(tam, 1.3), `rgba(242, 245, 255, ${0.2 + r() * 0.45})`);
+    }
+
+    // 6) Estrellas brillantes con halo
+    for (let i = 0, n = cuantas(40); i < n; i++) {
+      const t = r() * 0.9, [x, y] = xy(r() * Math.PI * 2, enRadio(t));
+      const halo = ctx.createRadialGradient(x, y, 0, x, y, 4 * tam);
+      halo.addColorStop(0, r() < 0.25 ? 'rgba(255, 196, 150, .95)' : 'rgba(238, 244, 255, .95)');
+      halo.addColorStop(1, 'rgba(160, 190, 255, 0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(x - 4 * tam, y - 4 * tam, 8 * tam, 8 * tam);
+    }
+
+    // La otra mitad del disco usa la misma imagen
+    discos.slice(1).forEach((otro) => {
+      otro.width = otro.height = discos[0].width;
+      otro.getContext('2d').drawImage(discos[0], 0, 0);
+    });
+    discos.forEach((d) => d.classList.add('listo'));
+  };
+
+  // Luz curvada: el disco de atrás se ve "doblado" por encima (y un poco por debajo) del agujero
+  const dibujarLente = () => {
+    if (!lente) return;
+    const { S, r, c, tam, cuantas, gauss, punto } = preparar(lente, 1.5, 21);
+    const Rh = S * 0.281;                                  // radio del agujero dentro de este canvas
+    // Arco grueso arriba, uno más fino abajo, casi nada a los lados
+    const peso = (a) => { const y = Math.sin(a); return 0.1 + (y < 0 ? 0.9 * Math.pow(-y, 0.6) : 0.5 * Math.pow(y, 0.8)); };
+    for (let i = 0, n = cuantas(2600); i < n; i++) {
+      const a = r() * Math.PI * 2, w = peso(a);
+      if (r() > w) continue;
+      const d = Math.abs(gauss()) * S * 0.05 * (0.35 + w);
+      punto(c + Math.cos(a) * (Rh * 1.05 + d), c + Math.sin(a) * (Rh * 1.05 + d), (1.2 + r() * 2.2) * tam,
+        `rgba(${mezclar(Math.min(1, d / (S * 0.12)))}, ${(0.06 + r() * 0.1) * (0.4 + w)})`);
+    }
+    for (let i = 0, n = cuantas(3000); i < n; i++) {
+      const a = r() * Math.PI * 2, w = peso(a);
+      if (r() > w) continue;
+      const d = Math.abs(gauss()) * S * 0.04 * (0.3 + w);
+      punto(c + Math.cos(a) * (Rh * 1.04 + d), c + Math.sin(a) * (Rh * 1.04 + d), (0.3 + r() * 0.75) * Math.min(tam, 1.4),
+        `rgba(${r() < 0.07 ? '255, 186, 140' : mezclar(Math.min(1, d / (S * 0.1)))}, ${(0.4 + r() * 0.6) * (0.3 + 0.7 * w)})`);
+    }
+    lente.classList.add('listo');
+  };
+
+  // Polvo exterior: tenue y disperso (resolución normal, no hace falta más)
+  const dibujarPolvo = () => {
+    if (!polvo) return;
+    const { S, r, c, tam, cuantas, gauss, punto } = preparar(polvo, 1, 33);
+    for (let i = 0, n = cuantas(900); i < n; i++) {
+      const a = r() * Math.PI * 2;
+      const rad = S * (0.36 + Math.abs(gauss()) * 0.05) * (r() < 0.25 ? 1.12 : 1);
+      const calido = r() < 0.1;
+      punto(c + Math.cos(a) * rad, c + Math.sin(a) * rad, (0.3 + r() * 0.8) * Math.min(tam, 1.3),
+        `rgba(${calido ? '255, 190, 150' : '175, 195, 255'}, ${0.08 + r() * 0.35})`);
+    }
+    polvo.classList.add('listo');
+  };
+
+  // Cada capa en su propio turno: la página nunca se queda pegada mucho tiempo
   const cuandoPuedas = window.requestIdleCallback || ((fn) => setTimeout(fn, 60));
-  cuandoPuedas(dibujar);
+  const enTurnos = (pasos) => { const p = pasos.shift(); if (p) cuandoPuedas(() => { p(); enTurnos(pasos); }); };
+
+  let ultimoTamano = 0;
+  const dibujarTodo = () => {
+    const S = discos[0].clientWidth;
+    if (!S || Math.abs(S - ultimoTamano) < 40) return;
+    ultimoTamano = S;
+    enTurnos([dibujarDisco, dibujarLente, dibujarPolvo]);
+  };
+
+  dibujarTodo();
 
   let espera;
   window.addEventListener('resize', () => {
     clearTimeout(espera);
-    espera = setTimeout(dibujar, 250);
+    espera = setTimeout(dibujarTodo, 250);
   });
 })();
