@@ -1,0 +1,1186 @@
+{
+  "version": 1,
+  "descripcion": "Biblioteca de ejercicios que se pueden elegir al armar una rutina o en el entreno en vivo. Al elegir uno, se crea en la cuenta del usuario (con su músculo). Los nombres usan palabras que reconoce App\\Support\\GymAlertas (tipos_de_ejercicio en gym-malos-habitos.json) para clasificarlos como compuesto, aislado o unilateral.",
+  "equipos": {
+    "barra": "Barra",
+    "mancuernas": "Mancuernas",
+    "maquina": "Máquina",
+    "polea": "Polea",
+    "peso_corporal": "Peso corporal",
+    "kettlebell": "Kettlebell",
+    "banda": "Banda",
+    "otro": "Otro"
+  },
+  "ejercicios": [
+    {
+      "nombre": "Sentadilla",
+      "musculo": "pierna",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Sentadilla frontal",
+      "musculo": "pierna",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Sentadilla con pausa",
+      "musculo": "pierna",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Sentadilla en caja",
+      "musculo": "pierna",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Sentadilla Zercher",
+      "musculo": "pierna",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Sentadilla goblet",
+      "musculo": "pierna",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Sentadilla goblet con kettlebell",
+      "musculo": "pierna",
+      "equipo": "kettlebell"
+    },
+    {
+      "nombre": "Sentadilla sumo con mancuerna",
+      "musculo": "pierna",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Sentadilla hack",
+      "musculo": "pierna",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Sentadilla en Smith",
+      "musculo": "pierna",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Sentadilla péndulo",
+      "musculo": "pierna",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Sentadilla con peso corporal",
+      "musculo": "pierna",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Sentadilla con salto",
+      "musculo": "pierna",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Sentadilla búlgara",
+      "musculo": "pierna",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Sentadilla búlgara con barra",
+      "musculo": "pierna",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Sentadilla búlgara en Smith",
+      "musculo": "pierna",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Sentadilla pistol",
+      "musculo": "pierna",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Sentadilla sissy",
+      "musculo": "pierna",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Prensa de piernas",
+      "musculo": "pierna",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Prensa horizontal",
+      "musculo": "pierna",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Prensa a una pierna",
+      "musculo": "pierna",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Zancadas con mancuernas",
+      "musculo": "pierna",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Zancadas con barra",
+      "musculo": "pierna",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Zancadas caminando",
+      "musculo": "pierna",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Zancadas inversas",
+      "musculo": "pierna",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Zancada lateral",
+      "musculo": "pierna",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Zancadas en Smith",
+      "musculo": "pierna",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Step up con mancuernas",
+      "musculo": "pierna",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Step up con barra",
+      "musculo": "pierna",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Extensión de cuádriceps",
+      "musculo": "pierna",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Extensión de cuádriceps a una pierna",
+      "musculo": "pierna",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Curl femoral acostado",
+      "musculo": "pierna",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Curl femoral sentado",
+      "musculo": "pierna",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Curl femoral de pie",
+      "musculo": "pierna",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Curl femoral con mancuerna",
+      "musculo": "pierna",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Curl nórdico",
+      "musculo": "pierna",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Peso muerto sumo",
+      "musculo": "pierna",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Peso muerto con piernas rígidas",
+      "musculo": "pierna",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Peso muerto con barra hexagonal",
+      "musculo": "pierna",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Buenos días",
+      "musculo": "pierna",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Elevación de talones de pie",
+      "musculo": "pierna",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Elevación de talones sentado",
+      "musculo": "pierna",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Elevación de talones en prensa",
+      "musculo": "pierna",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Elevación de talones con mancuernas",
+      "musculo": "pierna",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Elevación de talones en Smith",
+      "musculo": "pierna",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Aductores en máquina",
+      "musculo": "pierna",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Aducción en polea",
+      "musculo": "pierna",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Thruster",
+      "musculo": "pierna",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Hip thrust",
+      "musculo": "gluteo",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Hip thrust en máquina",
+      "musculo": "gluteo",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Hip thrust con mancuerna",
+      "musculo": "gluteo",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Hip thrust a una pierna",
+      "musculo": "gluteo",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Hip thrust en Smith",
+      "musculo": "gluteo",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Puente de glúteo",
+      "musculo": "gluteo",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Puente de glúteo con barra",
+      "musculo": "gluteo",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Puente de glúteo a una pierna",
+      "musculo": "gluteo",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Peso muerto rumano",
+      "musculo": "gluteo",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Peso muerto rumano con mancuernas",
+      "musculo": "gluteo",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Peso muerto a una pierna",
+      "musculo": "gluteo",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Patada de glúteo en polea",
+      "musculo": "gluteo",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Patada de glúteo en máquina",
+      "musculo": "gluteo",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Patada de glúteo en cuadrupedia",
+      "musculo": "gluteo",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Abductores en máquina",
+      "musculo": "gluteo",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Abducción en polea",
+      "musculo": "gluteo",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Abducción con banda",
+      "musculo": "gluteo",
+      "equipo": "banda"
+    },
+    {
+      "nombre": "Caminata lateral con banda",
+      "musculo": "gluteo",
+      "equipo": "banda"
+    },
+    {
+      "nombre": "Pull through en polea",
+      "musculo": "gluteo",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Swing con kettlebell",
+      "musculo": "gluteo",
+      "equipo": "kettlebell"
+    },
+    {
+      "nombre": "Hiperextensión para glúteo",
+      "musculo": "gluteo",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Press banca",
+      "musculo": "pecho",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Press banca con mancuernas",
+      "musculo": "pecho",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Press banca en Smith",
+      "musculo": "pecho",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Press banca con pausa",
+      "musculo": "pecho",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Press inclinado con barra",
+      "musculo": "pecho",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Press inclinado con mancuernas",
+      "musculo": "pecho",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Press inclinado en Smith",
+      "musculo": "pecho",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Press inclinado en máquina",
+      "musculo": "pecho",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Press declinado con barra",
+      "musculo": "pecho",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Press declinado con mancuernas",
+      "musculo": "pecho",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Press de pecho en máquina",
+      "musculo": "pecho",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Press de pecho en polea",
+      "musculo": "pecho",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Press squeeze con mancuernas",
+      "musculo": "pecho",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Press de pecho a una mano con mancuerna",
+      "musculo": "pecho",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Aperturas con mancuernas",
+      "musculo": "pecho",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Aperturas inclinadas con mancuernas",
+      "musculo": "pecho",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Aperturas en máquina (pec deck)",
+      "musculo": "pecho",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Aperturas en polea",
+      "musculo": "pecho",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Cruce de poleas",
+      "musculo": "pecho",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Cruce de poleas de abajo hacia arriba",
+      "musculo": "pecho",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Cruce de poleas de arriba hacia abajo",
+      "musculo": "pecho",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Pullover con mancuerna",
+      "musculo": "pecho",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Flexiones",
+      "musculo": "pecho",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Flexiones inclinadas",
+      "musculo": "pecho",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Flexiones declinadas",
+      "musculo": "pecho",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Flexiones con lastre",
+      "musculo": "pecho",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Flexiones diamante",
+      "musculo": "pecho",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Fondos en paralelas",
+      "musculo": "pecho",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Fondos con lastre",
+      "musculo": "pecho",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Fondos asistidos en máquina",
+      "musculo": "pecho",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Dominadas",
+      "musculo": "espalda",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Dominadas supinas",
+      "musculo": "espalda",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Dominadas agarre neutro",
+      "musculo": "espalda",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Dominadas agarre abierto",
+      "musculo": "espalda",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Dominadas con lastre",
+      "musculo": "espalda",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Dominadas asistidas en máquina",
+      "musculo": "espalda",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Dominadas con banda",
+      "musculo": "espalda",
+      "equipo": "banda"
+    },
+    {
+      "nombre": "Dominadas negativas",
+      "musculo": "espalda",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Jalón al pecho",
+      "musculo": "espalda",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Jalón al pecho agarre cerrado",
+      "musculo": "espalda",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Jalón al pecho agarre neutro",
+      "musculo": "espalda",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Jalón al pecho supino",
+      "musculo": "espalda",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Jalón al pecho a una mano",
+      "musculo": "espalda",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Jalón en máquina",
+      "musculo": "espalda",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Pullover en polea con brazos rectos",
+      "musculo": "espalda",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Remo con barra",
+      "musculo": "espalda",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Remo Pendlay",
+      "musculo": "espalda",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Remo con barra supino",
+      "musculo": "espalda",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Remo con mancuerna a una mano",
+      "musculo": "espalda",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Remo en banco inclinado con mancuernas",
+      "musculo": "espalda",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Remo en polea baja",
+      "musculo": "espalda",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Remo en polea a una mano",
+      "musculo": "espalda",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Remo en máquina",
+      "musculo": "espalda",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Remo en máquina a una mano",
+      "musculo": "espalda",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Remo en T",
+      "musculo": "espalda",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Remo invertido",
+      "musculo": "espalda",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Remo en Smith",
+      "musculo": "espalda",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Peso muerto",
+      "musculo": "espalda",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Peso muerto con déficit",
+      "musculo": "espalda",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Rack pull",
+      "musculo": "espalda",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Hiperextensiones",
+      "musculo": "espalda",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Encogimientos con barra",
+      "musculo": "espalda",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Encogimientos con mancuernas",
+      "musculo": "espalda",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Encogimientos en máquina",
+      "musculo": "espalda",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Press militar",
+      "musculo": "hombro",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Press militar sentado",
+      "musculo": "hombro",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Press militar en Smith",
+      "musculo": "hombro",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Press de hombro con mancuernas",
+      "musculo": "hombro",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Press de hombro a una mano",
+      "musculo": "hombro",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Press Arnold",
+      "musculo": "hombro",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Press de hombro en máquina",
+      "musculo": "hombro",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Press landmine",
+      "musculo": "hombro",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Push press",
+      "musculo": "hombro",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Elevaciones laterales",
+      "musculo": "hombro",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Elevaciones laterales en polea",
+      "musculo": "hombro",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Elevaciones laterales en máquina",
+      "musculo": "hombro",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Elevaciones laterales inclinado",
+      "musculo": "hombro",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Elevaciones frontales",
+      "musculo": "hombro",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Elevaciones frontales con disco",
+      "musculo": "hombro",
+      "equipo": "otro"
+    },
+    {
+      "nombre": "Elevaciones frontales en polea",
+      "musculo": "hombro",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Elevaciones en Y",
+      "musculo": "hombro",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Pájaros con mancuernas",
+      "musculo": "hombro",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Pájaros en polea",
+      "musculo": "hombro",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Aperturas invertidas en máquina",
+      "musculo": "hombro",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Face pull",
+      "musculo": "hombro",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Remo al mentón",
+      "musculo": "hombro",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Remo al mentón en polea",
+      "musculo": "hombro",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Rotación externa con banda",
+      "musculo": "hombro",
+      "equipo": "banda"
+    },
+    {
+      "nombre": "Rotación externa en polea",
+      "musculo": "hombro",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Curl con barra",
+      "musculo": "brazo",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Curl con barra Z",
+      "musculo": "brazo",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Curl con mancuernas",
+      "musculo": "brazo",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Curl alterno con mancuernas",
+      "musculo": "brazo",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Curl martillo",
+      "musculo": "brazo",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Curl martillo con cuerda en polea",
+      "musculo": "brazo",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Curl en banco Scott",
+      "musculo": "brazo",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Curl en máquina",
+      "musculo": "brazo",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Curl en polea",
+      "musculo": "brazo",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Curl concentrado",
+      "musculo": "brazo",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Curl inclinado con mancuernas",
+      "musculo": "brazo",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Curl araña",
+      "musculo": "brazo",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Curl Bayesian en polea",
+      "musculo": "brazo",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Curl invertido",
+      "musculo": "brazo",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Curl de bíceps a una mano en polea",
+      "musculo": "brazo",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Extensión de tríceps en polea",
+      "musculo": "brazo",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Extensión de tríceps con cuerda",
+      "musculo": "brazo",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Extensión de tríceps sobre la cabeza con mancuerna",
+      "musculo": "brazo",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Extensión de tríceps sobre la cabeza en polea",
+      "musculo": "brazo",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Extensión de tríceps a una mano en polea",
+      "musculo": "brazo",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Extensión de tríceps en máquina",
+      "musculo": "brazo",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Press francés",
+      "musculo": "brazo",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Press francés con mancuernas",
+      "musculo": "brazo",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Patada de tríceps",
+      "musculo": "brazo",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Patada de tríceps en polea",
+      "musculo": "brazo",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Copa de tríceps",
+      "musculo": "brazo",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Fondos en banco",
+      "musculo": "brazo",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Press banca agarre cerrado",
+      "musculo": "brazo",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Curl de muñeca",
+      "musculo": "brazo",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Curl de muñeca invertido",
+      "musculo": "brazo",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Plancha",
+      "musculo": "core",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Plancha lateral",
+      "musculo": "core",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Plancha con toque de hombro",
+      "musculo": "core",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Crunch abdominal",
+      "musculo": "core",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Crunch en polea",
+      "musculo": "core",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Crunch en máquina",
+      "musculo": "core",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Crunch bicicleta",
+      "musculo": "core",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Crunch inverso",
+      "musculo": "core",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Elevación de piernas colgado",
+      "musculo": "core",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Elevación de rodillas colgado",
+      "musculo": "core",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Elevación de piernas acostado",
+      "musculo": "core",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Rueda abdominal",
+      "musculo": "core",
+      "equipo": "otro"
+    },
+    {
+      "nombre": "Giros rusos",
+      "musculo": "core",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Pallof press",
+      "musculo": "core",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Leñador en polea",
+      "musculo": "core",
+      "equipo": "polea"
+    },
+    {
+      "nombre": "Dead bug",
+      "musculo": "core",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Hollow hold",
+      "musculo": "core",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Abdominales en V",
+      "musculo": "core",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Toes to bar",
+      "musculo": "core",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Escaladores",
+      "musculo": "core",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Superman",
+      "musculo": "core",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Bird dog",
+      "musculo": "core",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Caminadora",
+      "musculo": "cardio",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Caminata inclinada en caminadora",
+      "musculo": "cardio",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Bicicleta estática",
+      "musculo": "cardio",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Spinning",
+      "musculo": "cardio",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Bicicleta de aire",
+      "musculo": "cardio",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Elíptica",
+      "musculo": "cardio",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Escaladora",
+      "musculo": "cardio",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Máquina de remo (ergómetro)",
+      "musculo": "cardio",
+      "equipo": "maquina"
+    },
+    {
+      "nombre": "Saltar la cuerda",
+      "musculo": "cardio",
+      "equipo": "otro"
+    },
+    {
+      "nombre": "Burpees",
+      "musculo": "cardio",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Sprints",
+      "musculo": "cardio",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Cuerdas de batalla",
+      "musculo": "cardio",
+      "equipo": "otro"
+    },
+    {
+      "nombre": "Saltos al cajón",
+      "musculo": "cardio",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Empuje de trineo",
+      "musculo": "cardio",
+      "equipo": "otro"
+    },
+    {
+      "nombre": "Saltos de tijera",
+      "musculo": "cardio",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Paseo del granjero",
+      "musculo": "otro",
+      "equipo": "mancuernas"
+    },
+    {
+      "nombre": "Colgarse de la barra",
+      "musculo": "otro",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Levantamiento turco",
+      "musculo": "otro",
+      "equipo": "kettlebell"
+    },
+    {
+      "nombre": "Cargada de potencia",
+      "musculo": "otro",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Arranque",
+      "musculo": "otro",
+      "equipo": "barra"
+    },
+    {
+      "nombre": "Estiramientos",
+      "musculo": "otro",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Movilidad de cadera",
+      "musculo": "otro",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Movilidad de hombro",
+      "musculo": "otro",
+      "equipo": "peso_corporal"
+    },
+    {
+      "nombre": "Rodillo de espuma",
+      "musculo": "otro",
+      "equipo": "otro"
+    }
+  ]
+}

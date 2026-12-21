@@ -21,6 +21,11 @@
     {{-- Agregar un ejercicio al entreno --}}
     <form id="nuevo-ejercicio" class="e-nuevo tarjeta" autocomplete="off">
         <p class="t-titulo">Agregar ejercicio</p>
+        <button type="button" class="e-elegir" id="elegir-ejercicio">
+            <svg aria-hidden="true"><use href="#i-buscar"/></svg>
+            <span>Elegir de la lista <small>{{ count(\App\Support\GymEjercicios::lista()['ejercicios']) }} ejercicios</small></span>
+        </button>
+        <p class="e-o">o escríbelo</p>
         <div class="e-nuevo-campos">
             <input type="text" name="nombre" list="catalogo" maxlength="80" placeholder="Ej: Hip thrust" required aria-label="Nombre del ejercicio">
             <select name="musculo" aria-label="Grupo muscular">
@@ -51,16 +56,13 @@
         </div>
     </div>
 
-    <datalist id="catalogo">
-        @foreach ($datos['catalogo'] as $e)
-            <option value="{{ $e->name }}" data-musculo="{{ $e->muscle }}"></option>
-        @endforeach
-    </datalist>
+    @include('app.gym._selector')
 
     <script type="application/json" id="datos-entreno">@json($datos)</script>
 @endsection
 
 @push('scripts')
     <script src="@v('/js/gym-alertas.js')"></script>
+    <script src="@v('/js/gym-selector.js')"></script>
     <script src="@v('/js/gym-entreno.js')"></script>
 @endpush

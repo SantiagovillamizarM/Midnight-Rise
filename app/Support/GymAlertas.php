@@ -195,7 +195,7 @@ class GymAlertas
     }
 
     /** 'aislado', 'compuesto' o null (no se sabe) según el nombre del ejercicio. */
-    private static function tipo(string $nombre): ?string
+    public static function tipo(string $nombre): ?string
     {
         $tipos = self::lista()['tipos_de_ejercicio'];
 
@@ -206,7 +206,7 @@ class GymAlertas
         };
     }
 
-    private static function unilateral(string $nombre): bool
+    public static function unilateral(string $nombre): bool
     {
         return self::coincide($nombre, self::lista()['tipos_de_ejercicio']['unilaterales']);
     }

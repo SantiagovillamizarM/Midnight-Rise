@@ -77,6 +77,7 @@
 
         <button type="button" class="r-agregar" id="agregar">
             <svg aria-hidden="true"><use href="#i-sumar"/></svg> Agregar ejercicio
+            <small>{{ count(\App\Support\GymEjercicios::lista()['ejercicios']) }} ejercicios para elegir</small>
         </button>
 
         <div class="r-acciones">
@@ -98,13 +99,10 @@
         @include('app.gym._fila', ['i' => '__i__', 'f' => ['nombre' => '', 'musculo' => '', 'series' => 3, 'reps' => '8-12']])
     </template>
 
-    <datalist id="catalogo">
-        @foreach ($catalogo as $e)
-            <option value="{{ $e->name }}" data-musculo="{{ $e->muscle }}"></option>
-        @endforeach
-    </datalist>
+    @include('app.gym._selector')
 @endsection
 
 @push('scripts')
+    <script src="@v('/js/gym-selector.js')"></script>
     <script src="@v('/js/gym-rutina.js')"></script>
 @endpush

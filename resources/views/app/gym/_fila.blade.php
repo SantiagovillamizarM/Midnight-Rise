@@ -2,8 +2,13 @@
 <li class="r-fila">
     <span class="r-num" aria-hidden="true"></span>
     <div class="r-ej">
-        <input type="text" name="ejercicios[{{ $i }}][nombre]" value="{{ $f['nombre'] }}" list="catalogo" maxlength="80"
-               placeholder="Ej: Sentadilla" required aria-label="Ejercicio" autocomplete="off">
+        <div class="r-nombre">
+            <input type="text" name="ejercicios[{{ $i }}][nombre]" value="{{ $f['nombre'] }}" list="catalogo" maxlength="80"
+                   placeholder="Ej: Sentadilla" required aria-label="Ejercicio" autocomplete="off">
+            <button type="button" class="r-elegir" data-elegir aria-label="Elegir de la lista de ejercicios">
+                <svg aria-hidden="true"><use href="#i-buscar"/></svg>
+            </button>
+        </div>
         <select name="ejercicios[{{ $i }}][musculo]" aria-label="Grupo muscular">
             <option value="">Músculo…</option>
             @foreach (\App\Models\Exercise::MUSCULOS as $k => $m)

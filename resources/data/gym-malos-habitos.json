@@ -8,8 +8,8 @@
   },
   "tipos_de_ejercicio": {
     "_nota": "Palabras clave (sin importar tildes ni mayúsculas) para clasificar ejercicios por su nombre. Primero se revisan los aislados, así 'press francés' o 'curl de pierna' no cuentan como compuestos.",
-    "aislados": ["curl", "extension", "frances", "pushdown", "skull", "copa", "patada", "kickback", "elevacion", "laterales", "frontales", "pajaro", "apertura", "fly", "cruce", "crossover", "pec deck", "contractor", "pullover", "face pull", "gemelo", "pantorrilla", "calf", "aductor", "abductor", "encogimiento", "shrug"],
-    "compuestos": ["sentadilla", "squat", "peso muerto", "deadlift", "rumano", "rdl", "press", "bench", "remo", "dominada", "pull up", "pull-up", "pullup", "chin", "jalon", "pulldown", "fondo", "dip", "prensa", "leg press", "hip thrust", "puente", "zancada", "estocada", "lunge", "bulgara", "step up", "hack", "buenos dias", "flexiones", "push up", "lagartija", "cargada", "clean", "arranque", "snatch", "thruster"],
+    "aislados": ["curl", "extension", "frances", "pushdown", "skull", "copa", "patada", "kickback", "elevacion", "laterales", "frontales", "pajaro", "apertura", "fly", "cruce", "crossover", "pec deck", "contractor", "pullover", "face pull", "gemelo", "pantorrilla", "calf", "aductor", "abductor", "aduccion", "abduccion", "caminata lateral", "rotacion", "encogimiento", "shrug"],
+    "compuestos": ["sentadilla", "squat", "peso muerto", "deadlift", "rumano", "rdl", "press", "bench", "remo", "dominada", "pull up", "pull-up", "pullup", "chin", "jalon", "pulldown", "fondo", "dip", "prensa", "leg press", "hip thrust", "puente", "zancada", "estocada", "lunge", "bulgara", "step up", "hack", "buenos dias", "flexiones", "push up", "lagartija", "cargada", "clean", "arranque", "snatch", "thruster", "rack pull", "pull through", "swing"],
     "unilaterales": ["unilateral", "una mano", "un brazo", "una pierna", "a una", "bulgara", "zancada", "estocada", "lunge", "step up", "pistol", "single", "alterno", "alterna", "concentrado", "serrucho", "remo con mancuerna"]
   },
   "alertas": [
@@ -602,12 +602,12 @@
       "parametros": {
         "cantidad": 4,
         "patrones": [
-          { "nombre": "curl de bíceps", "claves": ["curl"], "excluir": ["pierna", "femoral", "leg curl", "nordico"] },
+          { "nombre": "curl de bíceps", "claves": ["curl"], "excluir": ["pierna", "femoral", "leg curl", "nordico", "muneca"] },
           { "nombre": "press de pecho", "claves": ["press banca", "press de banca", "press plano", "press inclinado", "press declinado", "press de pecho", "bench", "chest press"], "excluir": [] },
           { "nombre": "tríceps", "claves": ["triceps", "frances", "pushdown", "skull", "copa"], "excluir": [] },
           { "nombre": "elevaciones de hombro", "claves": ["elevacion", "laterales", "frontales"], "excluir": ["talon", "cadera", "pierna"] },
           { "nombre": "aperturas", "claves": ["apertura", "fly", "cruce", "crossover", "pec deck", "contractor"], "excluir": [] },
-          { "nombre": "remo", "claves": ["remo"], "excluir": [] },
+          { "nombre": "remo", "claves": ["remo"], "excluir": ["ergometro", "menton"] },
           { "nombre": "jalón vertical", "claves": ["jalon", "dominada", "pulldown", "pull up", "pull-up", "pullup", "chin"], "excluir": [] },
           { "nombre": "sentadilla y prensa", "claves": ["sentadilla", "squat", "prensa", "leg press", "hack"], "excluir": ["bulgara"] }
         ]

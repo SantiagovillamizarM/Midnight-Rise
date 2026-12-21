@@ -221,31 +221,39 @@
   // ---------- Agregar ejercicio ----------
   const nuevo = document.getElementById('nuevo-ejercicio');
   const delCatalogo = (nombre) => datos.catalogo.find((x) => x.name.toLowerCase() === nombre.trim().toLowerCase());
+  const musculoDe = (nombre) => delCatalogo(nombre)?.muscle ?? window.MRSelector?.musculoDe(nombre) ?? null;
   nuevo.nombre.addEventListener('change', () => {
-    const c = delCatalogo(nuevo.nombre.value);
-    if (c && !nuevo.musculo.value) nuevo.musculo.value = c.muscle;
+    const m = musculoDe(nuevo.nombre.value);
+    if (m && !nuevo.musculo.value) nuevo.musculo.value = m;
   });
-  nuevo.addEventListener('submit', (ev) => {
-    ev.preventDefault();
-    const nombre = nuevo.nombre.value.trim().replace(/\s+/g, ' ');
+
+  function agregarEjercicio(nombreEscrito, musculoElegido) {
+    const nombre = nombreEscrito.trim().replace(/\s+/g, ' ');
     if (!nombre) return;
-    const c = delCatalogo(nombre);
+    const c = delCatalogo(nombre); // ya es suyo: se usa su id
     const posicion = e.ejercicios.reduce((m, x) => Math.max(m, x.posicion + 1), 0);
     e.ejercicios.push({
       id: c?.id ?? null,
       nombre: c?.name ?? nombre,
-      musculo: nuevo.musculo.value || c?.muscle || 'otro',
+      musculo: musculoElegido || musculoDe(nombre) || 'otro',
       posicion,
       series: [serieNueva()],
     });
-    if (!c) {
-      datos.catalogo.push({ id: null, name: nombre, muscle: nuevo.musculo.value || 'otro' });
-      document.getElementById('catalogo').insertAdjacentHTML('beforeend', `<option value="${escapar(nombre)}"></option>`);
-    }
+    if (!c) datos.catalogo.push({ id: null, name: nombre, muscle: musculoElegido || 'otro' });
     dibujar();
     guardar();
-    nuevo.reset();
     lista.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  nuevo.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    agregarEjercicio(nuevo.nombre.value, nuevo.musculo.value);
+    nuevo.reset();
+  });
+
+  // Elegir de la biblioteca (funciona sin señal: la lista viene en la página)
+  document.getElementById('elegir-ejercicio').addEventListener('click', () => {
+    window.MRSelector?.abrir(({ nombre, musculo }) => agregarEjercicio(nombre, musculo));
   });
 
   // ---------- Terminar / descartar ----------

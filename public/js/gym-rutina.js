@@ -30,14 +30,31 @@
     return li;
   }
 
+  // Pone el ejercicio elegido en la fila (con su músculo)
+  function llenar(li, { nombre, musculo }) {
+    li.querySelector('[name$="[nombre]"]').value = nombre;
+    if (musculo) li.querySelector('[name$="[musculo]"]').value = musculo;
+  }
+
+  // "Agregar ejercicio": abre la lista; lo elegido va en la fila vacía (si hay) o en una nueva
   document.getElementById('agregar').addEventListener('click', () => {
-    nuevaFila().querySelector('input').focus();
+    if (!window.MRSelector) return nuevaFila().querySelector('input').focus();
+    window.MRSelector.abrir((elegido) => {
+      const vacia = [...lista.children].find((li) => !li.querySelector('[name$="[nombre]"]').value.trim());
+      llenar(vacia ?? nuevaFila(), elegido);
+    });
   });
 
   lista.addEventListener('click', (e) => {
     const boton = e.target.closest('button');
     if (!boton) return;
     const li = boton.closest('li');
+
+    // Lupa de cada fila: cambiar el ejercicio eligiéndolo de la lista
+    if (boton.hasAttribute('data-elegir')) {
+      window.MRSelector?.abrir((elegido) => llenar(li, elegido));
+      return;
+    }
 
     if (boton.hasAttribute('data-quitar')) {
       if (lista.children.length === 1) {

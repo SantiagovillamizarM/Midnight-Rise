@@ -54,8 +54,7 @@ class RoutineController extends Controller
     {
         return view('app.gym.rutina', [
             'actual' => 'gym',
-            'rutina' => $routine,
-            'catalogo' => $user->exercises()->orderBy('name')->get(['id', 'name', 'muscle']),
+            'rutina' => $routine, // el catálogo de ejercicios lo pone el partial _selector
         ]);
     }
 
