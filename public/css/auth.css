@@ -234,6 +234,11 @@ html:has(.auth) { background: #000; }
 .dust-spin { display: block; width: 100%; height: 100%; animation: girar 280s linear infinite; opacity: 0; transition: opacity 1.4s; }
 .dust-spin.listo { opacity: 1; }
 
+/* Volumen: grosor del disco (arriba y abajo de su plano), dibujado ya en perspectiva */
+.vol { position: absolute; inset: -34%; width: 168%; height: 168%; pointer-events: none; opacity: 0; transition: opacity 1.4s; }
+.vol.listo { opacity: 1; }
+.vol-front { z-index: 2; }
+
 /* Luz del disco de atrás curvada por encima y por debajo del agujero */
 .lens {
   position: absolute; left: 50%; top: 50%; width: 64%; aspect-ratio: 1; translate: -50% -50%;
@@ -347,6 +352,7 @@ html:has(.auth) { background: #000; }
 .entrada .orbit-guide { animation: girar 120s linear infinite, e-fade 1.4s .7s backwards; }
 .entrada .planet { animation: e-planeta 1.2s .5s cubic-bezier(.2, .8, .2, 1) backwards; }
 .entrada .lens { animation: e-fade 1.4s 1.1s backwards; }
+.entrada .vol { animation: e-anillo 1.6s .8s cubic-bezier(.2, .8, .2, 1) backwards; }
 .entrada .dust { animation: e-anillo 2s .9s cubic-bezier(.2, .8, .2, 1) backwards; }
 .entrada .ring { animation: e-anillo 1.6s .75s cubic-bezier(.2, .8, .2, 1) backwards; }
 .entrada .spark.s1 { animation: e-pop .6s 1.5s backwards, titilar 4s 2.1s ease-in-out infinite; }

@@ -75,11 +75,11 @@
     const grumos = (a) => 0.55 + 0.45 * Math.pow(Math.sin(a * 1.5 + 0.8), 2);
     const xy = (a, rad) => [c + Math.cos(a) * rad, c + Math.sin(a) * rad];
 
-    // 1) Bruma: el cuerpo del disco
+    // 1) Bruma: el cuerpo del disco (borde interior difuso, no un óvalo nítido)
     for (let i = 0, n = cuantas(4600); i < n; i++) {
       const t = Math.pow(r(), 1.35), a = r() * Math.PI * 2, b = brillo(t) * grumos(a);
       if (r() > b + 0.08) continue;
-      punto(...xy(a, enRadio(t)), (1.3 + r() * 2.6) * tam, `rgba(${mezclar(t)}, ${(0.04 + r() * 0.08) * (0.5 + b)})`);
+      punto(...xy(a, enRadio(t) - Math.abs(gauss()) * S * 0.012 * (1 - t)), (1.3 + r() * 2.6) * tam, `rgba(${mezclar(t)}, ${(0.04 + r() * 0.08) * (0.5 + b)})`);
     }
 
     // 2) Estelas: arcos finos que dan sensación de velocidad
@@ -111,11 +111,6 @@
       punto(...xy(a, enRadio(t)), (0.35 + r() * 0.9) * Math.min(tam, 1.5), `rgba(${color}, ${(0.35 + r() * 0.65) * (0.45 + 0.55 * b)})`);
     }
 
-    // 5) Borde interior al rojo blanco
-    for (let i = 0, n = cuantas(600); i < n; i++) {
-      const a = r() * Math.PI * 2;
-      punto(...xy(a, R0 + Math.abs(gauss()) * S * 0.008), (0.35 + r() * 0.6) * Math.min(tam, 1.3), `rgba(242, 245, 255, ${0.2 + r() * 0.45})`);
-    }
 
     // 6) Estrellas brillantes con halo
     for (let i = 0, n = cuantas(40); i < n; i++) {
@@ -133,6 +128,48 @@
       otro.getContext('2d').drawImage(discos[0], 0, 0);
     });
     discos.forEach((d) => d.classList.add('listo'));
+  };
+
+  // Volumen: el disco tiene grosor. Se dibuja en perspectiva (misma inclinación que el CSS:
+  // rotate(-14deg) scaleY(.22)) con partículas que se separan por encima y por debajo del plano,
+  // más hinchado cerca del agujero. La mitad lejana va detrás del agujero y la cercana delante.
+  const vols = { back: document.querySelector('.vol-back'), front: document.querySelector('.vol-front') };
+  const dibujarVolumen = () => {
+    if (!vols.back || !vols.front) return;
+    const capas = { back: preparar(vols.back, 1.5, 51), front: preparar(vols.front, 1.5, 52) };
+    const { S, r, c, tam, cuantas, gauss } = capas.back;
+    const giro = -14 * Math.PI / 180, aplastar = 0.22;
+    const cos = Math.cos(giro), sin = Math.sin(giro);
+    const R0 = S * 0.19, R1 = S * 0.49;
+    // Punto del disco (ángulo, radio) + altura sobre el plano → pantalla
+    const pantalla = (a, rad, alto) => {
+      const x = Math.cos(a) * rad, y = Math.sin(a) * rad * aplastar - alto;
+      return [c + x * cos - y * sin, c + x * sin + y * cos];
+    };
+    const dibujar = (capa, x, y, t, color) => { capa.ctx.fillStyle = color; capa.ctx.beginPath(); capa.ctx.arc(x, y, t, 0, Math.PI * 2); capa.ctx.fill(); };
+
+    // Bruma hinchada (la "dona" caliente alrededor del agujero)
+    for (let i = 0, n = cuantas(1400); i < n; i++) {
+      const t = Math.pow(r(), 2.4), a = r() * Math.PI * 2;
+      const rad = R0 + t * (R1 - R0) * 0.5;
+      const grosor = S * 0.011 * Math.pow(1 - t, 1.6) + S * 0.002;
+      const [x, y] = pantalla(a, rad, gauss() * grosor);
+      const capa = Math.sin(a) < 0 ? capas.back : capas.front;
+      dibujar(capa, x, y, (0.8 + r() * 1.5) * Math.min(tam, 1.5), `rgba(${mezclar(t)}, ${(0.03 + r() * 0.05) * (1.2 - t)})`);
+    }
+    // Chispas con altura: lo que hace que se vea en 3D
+    for (let i = 0, n = cuantas(1500); i < n; i++) {
+      const t = Math.pow(r(), 1.8), a = r() * Math.PI * 2;
+      const rad = R0 + t * (R1 - R0) * 0.6;
+      const grosor = S * 0.009 * Math.pow(1 - t, 1.4) + S * 0.0015;
+      const [x, y] = pantalla(a, rad, gauss() * grosor);
+      const capa = Math.sin(a) < 0 ? capas.back : capas.front;
+      const p = r();
+      const color = p < 0.08 ? '255, 182, 136' : p < 0.25 ? '255, 255, 255' : mezclar(t);
+      dibujar(capa, x, y, (0.3 + r() * 0.65) * Math.min(tam, 1.3), `rgba(${color}, ${(0.25 + r() * 0.55) * (1.1 - t * 0.7)})`);
+    }
+    vols.back.classList.add('listo');
+    vols.front.classList.add('listo');
   };
 
   // Luz curvada: el disco de atrás se ve "doblado" por encima (y un poco por debajo) del agujero
@@ -182,7 +219,7 @@
     const S = discos[0].clientWidth;
     if (!S || Math.abs(S - ultimoTamano) < 40) return;
     ultimoTamano = S;
-    enTurnos([dibujarDisco, dibujarLente, dibujarPolvo]);
+    enTurnos([dibujarDisco, dibujarVolumen, dibujarLente, dibujarPolvo]);
   };
 
   dibujarTodo();

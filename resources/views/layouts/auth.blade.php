@@ -78,9 +78,11 @@
                 {{-- Disco: mitad de atrás, luz curvada por el agujero, agujero, mitad de adelante --}}
                 <span class="halo"></span>
                 <div class="ring ring-back"><div class="ring-tilt"><canvas class="ring-spin"></canvas></div></div>
+                <canvas class="vol vol-back"></canvas>
                 <canvas class="lens"></canvas>
                 <div class="planet"></div>
                 <div class="ring ring-front"><div class="ring-tilt"><canvas class="ring-spin"></canvas></div></div>
+                <canvas class="vol vol-front"></canvas>
                 <span class="spark s1"></span>
                 <span class="spark s2"></span>
             </div>
