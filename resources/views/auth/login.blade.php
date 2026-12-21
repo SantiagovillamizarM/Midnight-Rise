@@ -6,6 +6,8 @@
 @section('sub', 'Entra para continuar tu protocolo.')
 
 @section('content')
+    @include('auth._google')
+
     <form method="POST" action="/app/entrar" class="auth-form" novalidate>
         @csrf
 

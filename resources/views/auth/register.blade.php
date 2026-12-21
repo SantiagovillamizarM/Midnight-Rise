@@ -6,6 +6,8 @@
 @section('sub', 'Crea tu cuenta para guardar tu progreso en todos tus dispositivos.')
 
 @section('content')
+    @include('auth._google')
+
     <form method="POST" action="/app/registro" class="auth-form" novalidate>
         @csrf
 

@@ -23,6 +23,22 @@
     });
   });
 
+  // Google: evita doble clic mientras abre su pantalla
+  const google = document.querySelector('[data-google]');
+  if (google) {
+    google.addEventListener('click', () => {
+      google.classList.add('yendo');
+      google.querySelector('span').textContent = 'Abriendo Google…';
+    });
+    // Si vuelve con el botón "atrás", el botón queda usable otra vez
+    addEventListener('pageshow', (e) => {
+      if (e.persisted) {
+        google.classList.remove('yendo');
+        google.querySelector('span').textContent = 'Continuar con Google';
+      }
+    });
+  }
+
   // ---------- Agujero negro en 3D (WebGL) ----------
   // Cada partícula es un punto en el espacio (radio, ángulo, altura) que gira a su
   // propia velocidad: las de adentro más rápido. La tarjeta gráfica calcula:

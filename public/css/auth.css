@@ -129,6 +129,29 @@ html:has(.auth) { background: #000; }
 .auth .btn-primary:active { transform: scale(.985); }
 .auth .btn-primary:disabled { opacity: .6; cursor: progress; }
 
+/* Continuar con Google */
+.btn-google {
+  display: flex; align-items: center; justify-content: center; gap: .7rem;
+  width: 100%; height: 54px; font-weight: 600; font-size: .98rem; color: var(--text); text-decoration: none;
+  background: var(--field); border: 1px solid rgba(255, 255, 255, .12); border-radius: 12px;
+  transition: border-color .2s, background .2s, transform .2s, opacity .2s;
+}
+.btn-google svg { width: 20px; height: 20px; flex: none; }
+.btn-google:hover { border-color: rgba(255, 255, 255, .3); background: #10121a; }
+.btn-google:active { transform: scale(.985); }
+.btn-google:focus-visible { outline: 2px solid rgba(255, 255, 255, .6); outline-offset: 2px; }
+.btn-google.yendo { opacity: .6; pointer-events: none; }
+
+/* Separador "o con tu correo" */
+.auth-o { display: flex; align-items: center; gap: .9rem; margin: 1.4rem 0; color: var(--faint); font-size: .8rem; }
+.auth-o::before, .auth-o::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+/* Aviso arriba del formulario (p. ej. si Google falló) */
+.auth-alert {
+  margin: 0 0 1rem; padding: .8rem 1rem; border-radius: 12px; font-size: .88rem; color: var(--error);
+  background: rgba(255, 155, 138, .07); border: 1px solid rgba(255, 155, 138, .22);
+}
+
 .auth-switch { margin: 1.6rem 0 0; text-align: center; color: var(--muted); font-size: .92rem; }
 .auth-switch a { color: #fff; font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, .35); padding-bottom: 1px; }
 .auth-switch a:hover { border-color: #fff; }
@@ -348,12 +371,14 @@ html:has(.auth) { background: #000; }
 .entrada .auth-main > *, .entrada .auth-form > * { animation: e-subir .7s calc(.2s + var(--i, 0) * .07s) cubic-bezier(.2, .8, .2, 1) backwards; }
 .entrada .auth-main > :nth-child(2) { --i: 1; }
 .entrada .auth-main > :nth-child(3) { --i: 2; }
-.entrada .auth-form > :nth-child(2) { --i: 3; }  /* el 1.º es el token oculto */
-.entrada .auth-form > :nth-child(3) { --i: 4; }
-.entrada .auth-form > :nth-child(4) { --i: 5; }
-.entrada .auth-form > :nth-child(5) { --i: 6; }
-.entrada .auth-form > :nth-child(6) { --i: 7; }
-.entrada .auth-main > .auth-switch { --i: 8; }
+.entrada .auth-main > .btn-google { --i: 3; }
+.entrada .auth-main > .auth-o { --i: 4; }
+.entrada .auth-form > :nth-child(2) { --i: 5; }  /* el 1.º es el token oculto */
+.entrada .auth-form > :nth-child(3) { --i: 6; }
+.entrada .auth-form > :nth-child(4) { --i: 7; }
+.entrada .auth-form > :nth-child(5) { --i: 8; }
+.entrada .auth-form > :nth-child(6) { --i: 9; }
+.entrada .auth-main > .auth-switch { --i: 10; }
 .entrada .auth-foot { animation: e-fade 1s 1s backwards; }
 
 @keyframes e-fade { from { opacity: 0; } }

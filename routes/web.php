@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\TaskController;
@@ -43,6 +44,10 @@ Route::middleware('guest')->prefix('app')->group(function () {
 
     Route::get('/registro', [RegisterController::class, 'create'])->name('register');
     Route::post('/registro', [RegisterController::class, 'store'])->middleware('throttle:10,1');
+
+    // Entrar con Google
+    Route::get('/google', [GoogleController::class, 'redirect'])->name('google')->middleware('throttle:20,1');
+    Route::get('/google/vuelta', [GoogleController::class, 'callback'])->middleware('throttle:20,1');
 });
 
 // Todo lo demás de la app exige sesión iniciada

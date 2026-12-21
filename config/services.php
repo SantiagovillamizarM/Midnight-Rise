@@ -28,6 +28,14 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Entrar con Google (credenciales de Google Cloud Console → Credenciales → ID de cliente OAuth)
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        // Ruta relativa: se completa con el dominio desde el que se abrió la app
+        'redirect' => env('GOOGLE_REDIRECT_URI', '/app/google/vuelta'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
