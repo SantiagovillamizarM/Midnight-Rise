@@ -169,6 +169,37 @@ class GymAlertas
         return (float) ($p['kg_por_defecto'] ?? 50);
     }
 
+    /** ¿El nombre del ejercicio contiene alguna de las palabras clave? (sin tildes ni mayúsculas) */
+    private static function coincide(string $nombre, array $claves): bool
+    {
+        $nombre = Str::lower(Str::ascii($nombre));
+        foreach ($claves as $clave) {
+            if (str_contains($nombre, Str::lower(Str::ascii($clave)))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Series hechas (con su ejercicio y fecha) de los entrenos de los últimos días. */
+    private static function seriesRecientes(User $user, int $dias): Collection
+    {
+        return WorkoutSet::query()
+            ->join('workouts', 'workouts.id', '=', 'workout_sets.workout_id')
+            ->where('workouts.user_id', $user->id)
+            ->where('workouts.started_at', '>=', now()->subDays($dias))
+            ->where('workout_sets.done', true)
+            ->with('exercise')
+            ->get(['workout_sets.*', 'workouts.started_at as fecha']);
+    }
+
+    /** Lista bonita: "A, B y C". */
+    private static function enumerar(Collection $cosas): string
+    {
+        return $cosas->count() > 1 ? $cosas->slice(0, -1)->implode(', ').' y '.$cosas->last() : (string) $cosas->first();
+    }
+
     private static function plural(int $n, string $uno, string $varios): string
     {
         return $n === 1 ? $uno : $varios;
@@ -359,18 +390,31 @@ class GymAlertas
     private static function estancado(User $user, Workout $w, array $p, array $c): ?array
     {
         foreach ($w->sets()->where('done', true)->with('exercise')->get()->groupBy('exercise_id') as $ejercicio => $series) {
-            // Mejor peso de cada uno de los últimos N entrenos con este ejercicio (incluye el de hoy)
-            $mejores = self::historial($user)
+            // Los últimos N entrenos con este ejercicio (incluye el de hoy, ya terminado)
+            $ids = self::historial($user)
                 ->where('workout_sets.exercise_id', $ejercicio)
                 ->groupBy('workouts.id')
                 ->orderByDesc(\Illuminate\Support\Facades\DB::raw('max(workouts.started_at)'))
                 ->limit($p['sesiones'])
-                ->selectRaw('max(workout_sets.weight) as mejor')
-                ->pluck('mejor')
-                ->map(fn ($v) => (float) $v);
+                ->pluck('workouts.id');
+            if ($ids->count() < $p['sesiones']) {
+                continue;
+            }
 
-            if ($mejores->count() === $p['sesiones'] && $mejores->first() > 0 && $mejores->unique()->count() === 1) {
-                return ['ejercicio' => $series->first()->exercise->name, 'sesiones' => $p['sesiones'], 'peso' => $mejores->first()];
+            // De cada uno: mejor peso y la serie con más repeticiones a ese peso
+            $sesiones = WorkoutSet::whereIn('workout_id', $ids)->where('exercise_id', $ejercicio)->where('done', true)->get()
+                ->groupBy('workout_id')
+                ->map(function ($s) {
+                    $mejor = (float) $s->max('weight');
+
+                    return ['peso' => $mejor, 'reps' => (int) $s->filter(fn ($x) => (float) $x->weight === $mejor)->max('reps')];
+                });
+
+            // Estancado = mismo peso en todos y las repeticiones no subieron (subir reps también es progresar)
+            $pesos = $sesiones->pluck('peso')->unique();
+            $reps = $ids->map(fn ($id) => $sesiones[$id]['reps']); // de la más reciente a la más vieja
+            if ($pesos->count() === 1 && $pesos->first() > 0 && $reps->first() <= $reps->last()) {
+                return ['ejercicio' => $series->first()->exercise->name, 'sesiones' => $p['sesiones'], 'peso' => $pesos->first()];
             }
         }
 
@@ -385,5 +429,145 @@ class GymAlertas
         return $musculo && $m[$musculo] > $p['series']
             ? ['musculo' => Str::lower(Exercise::MUSCULOS[$musculo] ?? $musculo), 'series' => $m[$musculo]]
             : null;
+    }
+
+    // ---------- Agregados de la segunda lista ----------
+
+    /** Serie: 3 o más básicos pesados (pocas reps) el mismo día. */
+    private static function basicosPesadosMismoDia(User $user, Workout $w, array $p, array $c): ?array
+    {
+        $nombres = $w->sets()->where('done', true)->where('weight', '>', 0)->whereBetween('reps', [1, $p['max_reps']])
+            ->with('exercise')->get()
+            ->pluck('exercise.name')->unique()
+            ->filter(fn ($n) => self::coincide($n, $p['basicos']))
+            ->values();
+
+        return $nombres->count() >= $p['cantidad'] ? ['ejercicios' => self::enumerar($nombres)] : null;
+    }
+
+    /** Serie: más de la mitad de los descansos (entre series del mismo ejercicio) pasan de X minutos. */
+    private static function descansosEternos(User $user, Workout $w, array $p, array $c): ?array
+    {
+        $pausas = $w->sets()->where('done', true)->whereNotNull('done_at')->reorder('done_at')->get()
+            ->groupBy('exercise_id')
+            ->flatMap(function ($series) {
+                $t = $series->pluck('done_at')->values();
+
+                return $t->slice(1)->values()->map(fn ($x, $i) => $t[$i]->diffInSeconds($x, true));
+            })
+            // Pausas de más de media hora no cuentan: seguramente anotó después
+            ->filter(fn ($s) => $s <= $p['max_minutos'] * 60);
+
+        if ($pausas->count() < $p['min_pausas']) {
+            return null;
+        }
+        $largas = $pausas->filter(fn ($s) => $s > $p['minutos'] * 60)->count();
+
+        return $largas > $pausas->count() / 2 ? ['minutos' => $p['minutos']] : null;
+    }
+
+    /** Final: mucha espalda pero ningún jalón vertical. */
+    private static function sinJalonVertical(User $user, Workout $w, array $p, array $c): ?array
+    {
+        $espalda = self::seriesRecientes($user, $p['dias'])->filter(fn ($s) => $s->exercise->muscle === 'espalda');
+        if ($espalda->count() < $p['min_series_espalda']) {
+            return null;
+        }
+
+        return $espalda->contains(fn ($s) => self::coincide($s->exercise->name, $p['verticales']))
+            ? null
+            : ['dias' => $p['dias'], 'series' => $espalda->count()];
+    }
+
+    /** Final: casi todas las series del mes en sábado o domingo. */
+    private static function soloFinesDeSemana(User $user, Workout $w, array $p, array $c): ?array
+    {
+        if ($user->workouts()->whereNotNull('finished_at')->where('started_at', '>=', now()->subDays($p['dias']))->count() < $p['min_entrenos']) {
+            return null;
+        }
+        $series = self::seriesRecientes($user, $p['dias']);
+        $tz = Zona::actual();
+        $finde = $series->filter(fn ($s) => \Illuminate\Support\Carbon::parse($s->fecha, 'UTC')->setTimezone($tz)->isWeekend())->count();
+        $porcentaje = $series->count() ? (int) round($finde / $series->count() * 100) : 0;
+
+        return $porcentaje >= $p['porcentaje'] ? ['porcentaje' => $porcentaje] : null;
+    }
+
+    /** Final: varias semanas sin una sola serie de brazo. */
+    private static function saltarseBrazo(User $user, Workout $w, array $p, array $c): ?array
+    {
+        $desde = now()->subDays($p['dias']);
+        if ($user->workouts()->whereNotNull('finished_at')->where('started_at', '>=', $desde)->count() < $p['min_entrenos']) {
+            return null;
+        }
+        $m = self::seriesPorMusculo($user, $desde);
+        $torso = ($m['pecho'] ?? 0) + ($m['espalda'] ?? 0) + ($m['hombro'] ?? 0);
+
+        return ($m['brazo'] ?? 0) === 0 && $torso >= $p['min_series_torso'] ? ['dias' => $p['dias']] : null;
+    }
+
+    /** Final: bajó mucho el peso respecto al entreno anterior del mismo ejercicio. */
+    private static function bajonDePeso(User $user, Workout $w, array $p, array $c): ?array
+    {
+        foreach ($w->sets()->where('done', true)->with('exercise')->get()->groupBy('exercise_id') as $ejercicio => $series) {
+            $hoy = (float) $series->max('weight');
+            $anterior = self::historial($user, $w)
+                ->where('workout_sets.exercise_id', $ejercicio)
+                ->where('workouts.started_at', '<', $w->started_at)
+                ->where('workouts.started_at', '>=', $w->started_at->copy()->subDays($p['dias']))
+                ->groupBy('workouts.id')
+                ->orderByDesc(\Illuminate\Support\Facades\DB::raw('max(workouts.started_at)'))
+                ->selectRaw('max(workout_sets.weight) as mejor')
+                ->value('mejor');
+
+            if ($anterior && $anterior >= $p['min_kg'] && $hoy > 0 && $hoy < $anterior * (1 - $p['porcentaje'] / 100)) {
+                return ['ejercicio' => $series->first()->exercise->name, 'antes' => (float) $anterior, 'ahora' => $hoy];
+            }
+        }
+
+        return null;
+    }
+
+    /** Final: semanas con todas las series en el mismo rango estrecho de repeticiones. */
+    private static function mismoRangoReps(User $user, Workout $w, array $p, array $c): ?array
+    {
+        if ($user->workouts()->whereNotNull('finished_at')->where('started_at', '>=', now()->subDays($p['dias']))->count() < $p['min_entrenos']) {
+            return null;
+        }
+        $reps = self::seriesRecientes($user, $p['dias'])
+            ->filter(fn ($s) => $s->weight > 0 && $s->reps > 0 && ! in_array($s->exercise->muscle, $p['excluir_musculos'] ?? [], true))
+            ->pluck('reps');
+
+        return $reps->isNotEmpty() && $reps->max() - $reps->min() <= $p['ancho'] ? ['min' => $reps->min(), 'max' => $reps->max()] : null;
+    }
+
+    /** Final: las últimas veces que hizo esta rutina quedaron series sin hacer. */
+    private static function seriesIncompletas(User $user, Workout $w, array $p, array $c): ?array
+    {
+        $rutina = $w->routine()->with('exercises')->first();
+        if (! $rutina || $rutina->exercises->isEmpty()) {
+            return null;
+        }
+        $plan = $rutina->exercises->mapWithKeys(fn ($e) => [$e->id => $e->pivot->sets]);
+
+        $ultimos = $user->workouts()->where('routine_id', $rutina->id)->whereNotNull('finished_at')
+            ->latest('started_at')->limit($p['veces'])->with('sets')->get();
+        if ($ultimos->count() < $p['veces']) {
+            return null;
+        }
+
+        $incompleto = fn ($entreno) => $plan->contains(fn ($series, $ejercicio) => $entreno->sets->where('exercise_id', $ejercicio)->where('done', true)->count() < $series);
+
+        return $ultimos->every($incompleto) ? ['veces' => $p['veces'], 'rutina' => $rutina->name] : null;
+    }
+
+    /** Final: mucho cuádriceps y nada de femoral o glúteo. */
+    private static function sinTrenPosterior(User $user, Workout $w, array $p, array $c): ?array
+    {
+        $series = self::seriesRecientes($user, $p['dias']);
+        $posterior = $series->contains(fn ($s) => $s->exercise->muscle === 'gluteo' || self::coincide($s->exercise->name, $p['posterior']));
+        $cuadriceps = $series->filter(fn ($s) => self::coincide($s->exercise->name, $p['cuadriceps']))->count();
+
+        return ! $posterior && $cuadriceps >= $p['min_series_cuadriceps'] ? ['dias' => $p['dias'], 'series' => $cuadriceps] : null;
     }
 }

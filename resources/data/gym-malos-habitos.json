@@ -1,13 +1,11 @@
 {
   "version": 1,
   "descripcion": "Malos hábitos del gym. 'alertas' son los que la app detecta con los datos del usuario (cada uno usa un 'detector' programado en App\\Support\\GymAlertas y sus 'parametros' se pueden ajustar aquí sin tocar código). 'consejos' son los que no se pueden detectar con datos: se muestran como consejo del día. En los mensajes, {variable} se reemplaza con datos reales.",
-
   "niveles": {
     "alto": "Riesgo de lesión: conviene parar y revisar.",
     "medio": "Te frena o te puede lastimar con el tiempo.",
     "bajo": "Detalle para entrenar mejor."
   },
-
   "alertas": [
     {
       "id": "principiante-mucho-peso",
@@ -19,17 +17,86 @@
         "max_entrenos": 6,
         "kg_por_defecto": 50,
         "limites": [
-          { "nombres": ["sentadilla", "squat"], "kg": 50 },
-          { "nombres": ["peso muerto", "deadlift"], "kg": 60 },
-          { "nombres": ["press banca", "press de banca", "bench"], "kg": 40 },
-          { "nombres": ["press militar", "press de hombro", "overhead"], "kg": 25 },
-          { "nombres": ["remo"], "kg": 40 },
-          { "nombres": ["prensa", "leg press"], "kg": 100 },
-          { "nombres": ["hip thrust", "puente"], "kg": 60 },
-          { "nombres": ["curl"], "kg": 15 },
-          { "nombres": ["lateral", "elevacion", "elevación"], "kg": 8 },
-          { "nombres": ["extension", "extensión", "triceps", "tríceps"], "kg": 25 },
-          { "nombres": ["dominada", "fondo"], "kg": 10 }
+          {
+            "nombres": [
+              "sentadilla",
+              "squat"
+            ],
+            "kg": 50
+          },
+          {
+            "nombres": [
+              "peso muerto",
+              "deadlift"
+            ],
+            "kg": 60
+          },
+          {
+            "nombres": [
+              "press banca",
+              "press de banca",
+              "bench"
+            ],
+            "kg": 40
+          },
+          {
+            "nombres": [
+              "press militar",
+              "press de hombro",
+              "overhead"
+            ],
+            "kg": 25
+          },
+          {
+            "nombres": [
+              "remo"
+            ],
+            "kg": 40
+          },
+          {
+            "nombres": [
+              "prensa",
+              "leg press"
+            ],
+            "kg": 100
+          },
+          {
+            "nombres": [
+              "hip thrust",
+              "puente"
+            ],
+            "kg": 60
+          },
+          {
+            "nombres": [
+              "curl"
+            ],
+            "kg": 15
+          },
+          {
+            "nombres": [
+              "lateral",
+              "elevacion",
+              "elevación"
+            ],
+            "kg": 8
+          },
+          {
+            "nombres": [
+              "extension",
+              "extensión",
+              "triceps",
+              "tríceps"
+            ],
+            "kg": 25
+          },
+          {
+            "nombres": [
+              "dominada",
+              "fondo"
+            ],
+            "kg": 10
+          }
         ]
       },
       "titulo": "Mucho peso para empezar",
@@ -42,7 +109,10 @@
       "nivel": "medio",
       "momento": "serie",
       "detector": "salto_de_peso",
-      "parametros": { "porcentaje": 15, "min_kg": 7.5 },
+      "parametros": {
+        "porcentaje": 15,
+        "min_kg": 7.5
+      },
       "titulo": "Subiste mucho de golpe",
       "mensaje": "En {ejercicio} tu mejor peso era {anterior} kg y ahora pusiste {peso} kg (+{porcentaje}%). Los saltos grandes rompen la técnica y es cuando más se lesiona la gente.",
       "consejo": "Sube de a 2,5 kg en tren superior y de a 5 kg en pierna. Si las repeticiones salen fáciles, sube en el siguiente entreno, no en el mismo."
@@ -53,7 +123,11 @@
       "nivel": "alto",
       "momento": "serie",
       "detector": "maximos_principiante",
-      "parametros": { "max_entrenos": 12, "max_reps": 3, "min_kg": 20 },
+      "parametros": {
+        "max_entrenos": 12,
+        "max_reps": 3,
+        "min_kg": 20
+      },
       "titulo": "Máximos muy pronto",
       "mensaje": "Hiciste {reps} {reps_texto} con {peso} kg en {ejercicio} y llevas {entrenos} entrenos. Probar tu máximo cuando aún estás aprendiendo el movimiento es la forma más común de lesionarse.",
       "consejo": "Los primeros meses trabaja entre 6 y 12 repeticiones. Los máximos déjalos para cuando la técnica salga sola."
@@ -64,7 +138,10 @@
       "nivel": "medio",
       "momento": "serie",
       "detector": "pausa_peso_completo",
-      "parametros": { "dias_pausa": 14, "porcentaje_seguro": 85 },
+      "parametros": {
+        "dias_pausa": 14,
+        "porcentaje_seguro": 85
+      },
       "titulo": "Vuelves de una pausa con todo",
       "mensaje": "Llevabas {dias} días sin entrenar y pusiste {peso} kg en {ejercicio}, casi tu mejor marca ({anterior} kg). Después de una pausa la fuerza vuelve rápido, pero el cuerpo necesita re-acostumbrarse.",
       "consejo": "La primera semana de vuelta usa entre el 70 y el 80% de lo que movías. En dos o tres entrenos vuelves a tu nivel sin arriesgarte."
@@ -75,7 +152,10 @@
       "nivel": "bajo",
       "momento": "serie",
       "detector": "sin_calentar",
-      "parametros": { "porcentaje": 90, "min_kg": 40 },
+      "parametros": {
+        "porcentaje": 90,
+        "min_kg": 40
+      },
       "titulo": "¿Calentaste?",
       "mensaje": "Tu primera serie de hoy en {ejercicio} fue con {peso} kg, casi tu peso fuerte. Entrar en frío a un peso pesado es pedirle mucho a las articulaciones.",
       "consejo": "Haz 2 o 3 series de aproximación: una con la barra sola, otra al 50% y otra al 75%, con pocas repeticiones. No cansan y preparan el cuerpo."
@@ -86,7 +166,13 @@
       "nivel": "bajo",
       "momento": "serie",
       "detector": "reps_muy_altas",
-      "parametros": { "min_reps": 30, "excluir_musculos": ["core", "cardio"] },
+      "parametros": {
+        "min_reps": 30,
+        "excluir_musculos": [
+          "core",
+          "cardio"
+        ]
+      },
       "titulo": "Ese peso ya te queda corto",
       "mensaje": "Hiciste {reps} repeticiones en {ejercicio}. Con tantas repeticiones el peso ya no es un reto suficiente para ganar fuerza ni músculo.",
       "consejo": "Sube el peso hasta quedar entre 8 y 15 repeticiones bien hechas."
@@ -97,7 +183,10 @@
       "nivel": "bajo",
       "momento": "serie",
       "detector": "descanso_muy_corto",
-      "parametros": { "segundos": 30, "veces": 4 },
+      "parametros": {
+        "segundos": 30,
+        "veces": 4
+      },
       "titulo": "Descansas muy poco",
       "mensaje": "Entre varias de tus series pasaron menos de {segundos} segundos. Sin descanso llegas cansado a la siguiente, haces menos repeticiones y la técnica se cae.",
       "consejo": "Descansa 1 a 2 minutos en ejercicios pesados y unos 60 a 90 segundos en los livianos. Si estás anotando todo al final, ignora este aviso."
@@ -108,7 +197,9 @@
       "nivel": "medio",
       "momento": "serie",
       "detector": "demasiadas_series",
-      "parametros": { "series": 30 },
+      "parametros": {
+        "series": 30
+      },
       "titulo": "Entreno muy largo en series",
       "mensaje": "Ya vas en {series} series hoy. Pasado cierto punto, más series no dan más resultados: solo más cansancio y más tiempo de recuperación.",
       "consejo": "Un buen entreno suele tener entre 12 y 25 series efectivas. Mejor calidad que cantidad."
@@ -119,7 +210,9 @@
       "nivel": "bajo",
       "momento": "serie",
       "detector": "entreno_eterno",
-      "parametros": { "minutos": 120 },
+      "parametros": {
+        "minutos": 120
+      },
       "titulo": "Llevas más de {minutos} minutos",
       "mensaje": "Este entreno ya pasa de las {horas}. Entrenos tan largos suelen ser señal de descansos eternos o de demasiado volumen.",
       "consejo": "Apunta a 45-75 minutos de trabajo real. Si se alarga, revisa los descansos y el celular entre series."
@@ -130,7 +223,10 @@
       "nivel": "medio",
       "momento": "inicio",
       "detector": "sin_dias_de_descanso",
-      "parametros": { "dias": 7, "entrenos": 6 },
+      "parametros": {
+        "dias": 7,
+        "entrenos": 6
+      },
       "titulo": "Casi sin días de descanso",
       "mensaje": "Entrenaste {entrenos} de los últimos {dias} días. El músculo crece mientras descansas, no mientras entrenas.",
       "consejo": "Deja al menos 1 o 2 días de descanso a la semana. Si quieres moverte, camina o estira suave."
@@ -141,7 +237,16 @@
       "nivel": "medio",
       "momento": "inicio",
       "detector": "mismo_musculo_seguido",
-      "parametros": { "horas": 36, "min_series": 6, "musculos": ["pierna", "gluteo", "pecho", "espalda"] },
+      "parametros": {
+        "horas": 36,
+        "min_series": 6,
+        "musculos": [
+          "pierna",
+          "gluteo",
+          "pecho",
+          "espalda"
+        ]
+      },
       "titulo": "Ese músculo no ha descansado",
       "mensaje": "Hace menos de {horas} horas hiciste {series} series de {musculo} y hoy toca otra vez. Un músculo grande necesita unas 48 horas para recuperarse.",
       "consejo": "Alterna grupos musculares (por ejemplo empuje, jalón y pierna) o deja un día de por medio."
@@ -152,7 +257,9 @@
       "nivel": "bajo",
       "momento": "inicio",
       "detector": "vuelta_tras_pausa",
-      "parametros": { "dias": 14 },
+      "parametros": {
+        "dias": 14
+      },
       "titulo": "Bienvenido de vuelta",
       "mensaje": "Llevabas {dias} días sin entrenar. Qué bueno que volviste.",
       "consejo": "Hoy usa entre el 70 y el 80% de tus pesos de antes. En dos o tres entrenos recuperas tu nivel sin lesionarte."
@@ -163,7 +270,11 @@
       "nivel": "medio",
       "momento": "final",
       "detector": "saltarse_pierna",
-      "parametros": { "dias": 21, "min_entrenos": 4, "min_series_torso": 20 },
+      "parametros": {
+        "dias": 21,
+        "min_entrenos": 4,
+        "min_series_torso": 20
+      },
       "titulo": "Te estás saltando la pierna",
       "mensaje": "En los últimos {dias} días hiciste {series_torso} series de torso y ninguna de pierna. Además de verse desproporcionado, la pierna es la base de casi todo movimiento y te protege la espalda y las rodillas.",
       "consejo": "Agrega al menos un día de pierna a la semana: sentadilla o prensa, peso muerto rumano y gemelos."
@@ -174,7 +285,11 @@
       "nivel": "medio",
       "momento": "final",
       "detector": "empuje_sin_jalon",
-      "parametros": { "dias": 28, "proporcion": 2, "min_series_empuje": 12 },
+      "parametros": {
+        "dias": 28,
+        "proporcion": 2,
+        "min_series_empuje": 12
+      },
       "titulo": "Mucho pecho, poca espalda",
       "mensaje": "En las últimas semanas hiciste {empuje} series de pecho y hombro, y solo {jalon} de espalda. Ese desequilibrio tira los hombros hacia adelante y es causa común de dolor de hombro.",
       "consejo": "Por cada serie de empuje, haz al menos una de jalón: remos, dominadas, jalón al pecho, face pull."
@@ -185,10 +300,12 @@
       "nivel": "bajo",
       "momento": "final",
       "detector": "estancado",
-      "parametros": { "sesiones": 4 },
+      "parametros": {
+        "sesiones": 4
+      },
       "titulo": "Estancado en {ejercicio}",
-      "mensaje": "Llevas {sesiones} entrenos seguidos con el mismo mejor peso en {ejercicio} ({peso} kg). Hacer siempre lo mismo deja de dar resultados.",
-      "consejo": "Prueba una de estas: sube 1 o 2 repeticiones antes de subir peso, agrega una serie, o cambia unas semanas a una variante del ejercicio. Y revisa si estás durmiendo y comiendo suficiente."
+      "mensaje": "Llevas {sesiones} entrenos seguidos en {ejercicio} sin subir ni el peso ({peso} kg) ni las repeticiones. Hacer siempre lo mismo deja de dar resultados.",
+      "consejo": "Busca sumar 1 o 2 repeticiones por serie con el mismo peso; cuando llegues al tope del rango, sube el peso. Si aun así no avanzas, agrega una serie o cambia unas semanas a una variante. Y revisa si estás durmiendo y comiendo suficiente."
     },
     {
       "id": "volumen-semanal-excesivo",
@@ -196,43 +313,442 @@
       "nivel": "medio",
       "momento": "final",
       "detector": "volumen_semanal_excesivo",
-      "parametros": { "dias": 7, "series": 25 },
+      "parametros": {
+        "dias": 7,
+        "series": 25
+      },
       "titulo": "Demasiado volumen de {musculo}",
       "mensaje": "Esta semana llevas {series} series de {musculo}. Por encima de unas 20 series semanales por músculo casi no hay beneficio extra, pero sí más fatiga y riesgo.",
       "consejo": "Reparte mejor el trabajo entre grupos musculares o baja algunas series de {musculo}."
+    },
+    {
+      "id": "basicos-pesados-mismo-dia",
+      "categoria": "volumen",
+      "nivel": "medio",
+      "momento": "serie",
+      "detector": "basicos_pesados_mismo_dia",
+      "parametros": {
+        "cantidad": 3,
+        "max_reps": 6,
+        "basicos": [
+          "sentadilla",
+          "peso muerto",
+          "press banca",
+          "press de banca",
+          "press militar",
+          "remo con barra",
+          "hip thrust",
+          "squat",
+          "deadlift",
+          "bench"
+        ]
+      },
+      "titulo": "Demasiados básicos pesados hoy",
+      "mensaje": "Hoy ya hiciste series pesadas (6 repeticiones o menos) de {ejercicios}. Meter tantos básicos pesados el mismo día agota el sistema nervioso: llegas fundido y con peor técnica a los últimos.",
+      "consejo": "Combina un básico pesado por día con accesorios más controlados, o reparte los básicos en días distintos."
+    },
+    {
+      "id": "sin-jalon-vertical",
+      "categoria": "equilibrio",
+      "nivel": "bajo",
+      "momento": "final",
+      "detector": "sin_jalon_vertical",
+      "parametros": {
+        "dias": 28,
+        "min_series_espalda": 12,
+        "verticales": [
+          "dominada",
+          "jalon",
+          "jalón",
+          "pull up",
+          "pull-up",
+          "pullup",
+          "pulldown",
+          "chin"
+        ]
+      },
+      "titulo": "Te falta el jalón vertical",
+      "mensaje": "En los últimos {dias} días hiciste {series} series de espalda y ninguna de jalón vertical. Solo con remos dejas huecos en el desarrollo de la espalda y el hombro pierde ángulos de trabajo.",
+      "consejo": "Alterna los remos con dominadas o jalón al pecho a lo largo de la semana."
+    },
+    {
+      "id": "solo-fines-de-semana",
+      "categoria": "planificacion",
+      "nivel": "medio",
+      "momento": "final",
+      "detector": "solo_fines_de_semana",
+      "parametros": {
+        "dias": 28,
+        "min_entrenos": 4,
+        "porcentaje": 80
+      },
+      "titulo": "Todo el gym en el fin de semana",
+      "mensaje": "El {porcentaje}% de tus series del último mes fueron sábado o domingo. Meter todo el volumen en dos días seguidos dispara la sobrecarga en articulaciones y las agujetas, y la señal de crecimiento se apaga rápido el resto de la semana.",
+      "consejo": "Si solo puedes ir dos días, haz cuerpo completo con volumen moderado en cada uno. Y si puedes, separa los días (por ejemplo miércoles y sábado)."
+    },
+    {
+      "id": "saltarse-brazo",
+      "categoria": "equilibrio",
+      "nivel": "bajo",
+      "momento": "final",
+      "detector": "saltarse_brazo",
+      "parametros": {
+        "dias": 21,
+        "min_entrenos": 4,
+        "min_series_torso": 20
+      },
+      "titulo": "Los brazos se están quedando atrás",
+      "mensaje": "En los últimos {dias} días no hiciste ninguna serie de bíceps ni tríceps. Los básicos los trabajan un poco, pero sin trabajo directo suelen quedarse atrás frente al torso.",
+      "consejo": "Agrega 2 o 3 series cortas de bíceps y de tríceps al final de un par de entrenos a la semana."
+    },
+    {
+      "id": "descansos-eternos",
+      "categoria": "recuperacion",
+      "nivel": "bajo",
+      "momento": "serie",
+      "detector": "descansos_eternos",
+      "parametros": {
+        "minutos": 5,
+        "max_minutos": 30,
+        "min_pausas": 4
+      },
+      "titulo": "Descansos muy largos",
+      "mensaje": "Más de la mitad de tus descansos de hoy pasaron de {minutos} minutos. Tanto tiempo parado enfría las articulaciones, alarga el entreno y no te da más fuerza.",
+      "consejo": "Descansa de 3 a 5 minutos solo en básicos muy pesados, y de 1 a 2 minutos en los demás. Usa el temporizador de descanso."
+    },
+    {
+      "id": "bajon-de-peso",
+      "categoria": "progreso",
+      "nivel": "bajo",
+      "momento": "final",
+      "detector": "bajon_de_peso",
+      "parametros": {
+        "porcentaje": 20,
+        "dias": 14,
+        "min_kg": 20
+      },
+      "titulo": "Bajaste mucho el peso",
+      "mensaje": "En {ejercicio} pasaste de {antes} kg la vez pasada a {ahora} kg hoy. Recortar tanto por una sesión floja frena tu progreso y tu confianza.",
+      "consejo": "Mantén tu plan y, si un día no te sientes bien, baja solo un 5-10%. Si estás en semana de descarga a propósito, ignora este aviso."
+    },
+    {
+      "id": "mismo-rango-reps",
+      "categoria": "progreso",
+      "nivel": "bajo",
+      "momento": "final",
+      "detector": "mismo_rango_reps",
+      "parametros": {
+        "dias": 42,
+        "min_entrenos": 12,
+        "ancho": 2,
+        "excluir_musculos": [
+          "core",
+          "cardio"
+        ]
+      },
+      "titulo": "Siempre el mismo rango de repeticiones",
+      "mensaje": "En las últimas 6 semanas todas tus series fueron de {min} a {max} repeticiones. Vivir en un solo rango limita lo que ganas en fuerza y en resistencia.",
+      "consejo": "Combina rangos: básicos pesados de 5 a 8 repeticiones y accesorios de 10 a 15."
+    },
+    {
+      "id": "series-incompletas",
+      "categoria": "planificacion",
+      "nivel": "bajo",
+      "momento": "final",
+      "detector": "series_incompletas",
+      "parametros": {
+        "veces": 3
+      },
+      "titulo": "Siempre dejas series sin hacer",
+      "mensaje": "Las últimas {veces} veces que hiciste {rutina} terminaste con menos series de las planeadas. Así el historial no refleja tu plan y no sabes si progresas o solo picoteas.",
+      "consejo": "Si vas corto de tiempo, ajusta la rutina antes de empezar (menos ejercicios o menos series) en vez de cortarla a la mitad."
+    },
+    {
+      "id": "sin-tren-posterior",
+      "categoria": "equilibrio",
+      "nivel": "medio",
+      "momento": "final",
+      "detector": "sin_tren_posterior",
+      "parametros": {
+        "dias": 21,
+        "min_series_cuadriceps": 9,
+        "cuadriceps": [
+          "sentadilla",
+          "prensa",
+          "extension de cuadriceps",
+          "extensión de cuádriceps",
+          "extension de pierna",
+          "zancada",
+          "estocada",
+          "hack",
+          "bulgara",
+          "búlgara",
+          "squat",
+          "leg press",
+          "lunge"
+        ],
+        "posterior": [
+          "femoral",
+          "rumano",
+          "peso muerto",
+          "hip thrust",
+          "puente",
+          "buenos dias",
+          "buenos días",
+          "gluteo",
+          "glúteo",
+          "curl de pierna",
+          "leg curl",
+          "deadlift",
+          "rdl",
+          "patada"
+        ]
+      },
+      "titulo": "Olvidas femoral y glúteo",
+      "mensaje": "En los últimos {dias} días hiciste {series} series de cuádriceps y ninguna de femoral o glúteo. Ese desequilibrio le quita a la rodilla su freno natural y afecta la postura de la cadera.",
+      "consejo": "Incluye al menos un ejercicio de femoral o cadera en cada día de pierna: peso muerto rumano, curl femoral o hip thrust."
     }
   ],
-
   "consejos": [
-    { "id": "ego-lifting", "categoria": "tecnica", "titulo": "Deja el ego en la puerta", "mensaje": "Cargar más peso del que controlas para impresionar (o porque el de al lado lo hace) es la causa número uno de lesiones. El músculo no sabe cuántos kilos hay en la barra: sabe qué tan bien lo trabajaste." },
-    { "id": "rango-completo", "categoria": "tecnica", "titulo": "Recorrido completo", "mensaje": "Medias repeticiones con mucho peso dan menos resultados que repeticiones completas con un poco menos. Baja hasta donde tu movilidad lo permita sin perder la postura." },
-    { "id": "rebotar", "categoria": "tecnica", "titulo": "No rebotes la barra", "mensaje": "Rebotar la barra en el pecho o la sentadilla abajo quita trabajo al músculo y castiga articulaciones y costillas. Controla la bajada (2 a 3 segundos) y empuja con fuerza." },
-    { "id": "impulso", "categoria": "tecnica", "titulo": "Sin balanceos", "mensaje": "Si para subir el curl tienes que mover la espalda, el peso es demasiado. El impulso hace que trabaje la espalda baja en vez del bíceps." },
-    { "id": "espalda-redonda", "categoria": "tecnica", "titulo": "Espalda neutra en el peso muerto", "mensaje": "Levantar del piso con la espalda redondeada es de las formas más rápidas de lastimarse la zona lumbar. Pecho arriba, cadera atrás, barra pegada a las piernas." },
-    { "id": "rodillas-hacia-adentro", "categoria": "tecnica", "titulo": "Rodillas hacia afuera", "mensaje": "En sentadillas y prensa, si las rodillas se van hacia adentro al subir, baja el peso. Empuja las rodillas en la dirección de los pies." },
-    { "id": "respiracion", "categoria": "tecnica", "titulo": "Respira bien", "mensaje": "Contener la respiración en ejercicios pesados (maniobra de Valsalva) sirve, pero solo por la repetición. Toma aire antes de bajar, aprieta el abdomen, sube y suelta. Nunca la sostengas varias repeticiones seguidas." },
-    { "id": "copiar-rutinas", "categoria": "planificacion", "titulo": "Esa rutina no es para ti", "mensaje": "La rutina de un culturista profesional de redes sociales está hecha para alguien con años de entreno (y a veces otras ayudas). Empieza con algo simple: pocos ejercicios básicos, bien hechos, con progresión." },
-    { "id": "cambiar-rutina", "categoria": "planificacion", "titulo": "No cambies la rutina cada semana", "mensaje": "Si cambias todo cada semana nunca sabes si estás progresando. Mantén la base al menos 6 a 8 semanas y anota todo (para eso está esta app)." },
-    { "id": "no-anotar", "categoria": "planificacion", "titulo": "Lo que no se anota, no mejora", "mensaje": "Entrenar sin anotar es adivinar. Saber qué hiciste la vez pasada es lo que te permite subir poco a poco." },
-    { "id": "solo-maquinas-espejo", "categoria": "planificacion", "titulo": "No solo los músculos del espejo", "mensaje": "Pecho, brazos y abdomen se ven en el espejo; espalda, glúteo y femoral no. Los que no ves son los que te sostienen la postura y te protegen de lesiones." },
-    { "id": "cardio-antes", "categoria": "planificacion", "titulo": "Cardio después, no antes", "mensaje": "Si tu objetivo es fuerza o músculo, hacer mucho cardio antes de las pesas te deja sin energía para lo importante. Un calentamiento de 5 a 10 minutos está bien; el cardio largo, al final o en otro momento." },
-    { "id": "dormir", "categoria": "recuperacion", "titulo": "El músculo crece durmiendo", "mensaje": "Dormir menos de 7 horas frena la recuperación, la fuerza y hasta las ganas de entrenar. Es el suplemento más barato que existe." },
-    { "id": "entrenar-con-dolor", "categoria": "recuperacion", "titulo": "Dolor no es lo mismo que agujetas", "mensaje": "El dolor muscular un día después es normal. Un dolor punzante en una articulación durante el ejercicio no: para, cambia el ejercicio y si sigue, consulta. Entrenar encima de una lesión la vuelve crónica." },
-    { "id": "hidratacion", "categoria": "nutricion", "titulo": "Toma agua", "mensaje": "Perder un poco de agua ya baja tu rendimiento. Lleva botella y toma entre series, sobre todo si sudas mucho." },
-    { "id": "proteina", "categoria": "nutricion", "titulo": "Sin proteína no hay músculo", "mensaje": "Entrenar duro sin comer suficiente proteína es desperdiciar el esfuerzo. Una referencia común es 1,6 a 2 g por kilo de peso al día, repartidos en las comidas." },
-    { "id": "comer-poco", "categoria": "nutricion", "titulo": "Entrenar en ayunas eternas", "mensaje": "Llegar al gym sin haber comido en muchas horas suele terminar en mareo y en un entreno flojo. Come algo 1 a 3 horas antes." },
-    { "id": "suplementos-primero", "categoria": "nutricion", "titulo": "Los suplementos van de último", "mensaje": "Ningún suplemento compensa dormir mal, comer mal o entrenar sin constancia. Primero lo básico; después, si quieres, creatina y proteína son lo que más respaldo tiene." },
-    { "id": "celular-entre-series", "categoria": "etiqueta", "titulo": "El celular alarga todo", "mensaje": "Cinco minutos de redes entre series y el músculo ya se enfrió. Usa el temporizador de descanso y vuelve a la serie cuando suene." },
-    { "id": "acaparar-maquinas", "categoria": "etiqueta", "titulo": "Comparte las máquinas", "mensaje": "Sentarse en una máquina a ver el celular mientras otros esperan es de lo más molesto del gym. Si alguien espera, ofrécele turnarse entre series." },
-    { "id": "guardar-discos", "categoria": "etiqueta", "titulo": "Guarda los discos", "mensaje": "Dejar la barra cargada o las mancuernas tiradas es incómodo y peligroso (alguien se puede tropezar). Si lo usaste, lo devuelves." },
-    { "id": "limpiar", "categoria": "etiqueta", "titulo": "Limpia lo que usas", "mensaje": "Pasa una toalla o papel por la banca o máquina después de usarla. Lleva siempre una toalla." },
-    { "id": "soltar-pesas", "categoria": "etiqueta", "titulo": "No sueltes las pesas", "mensaje": "Dejar caer las mancuernas desde arriba daña el equipo y el piso, y puede lastimar a alguien. Bájalas con control." },
-    { "id": "consejos-no-pedidos", "categoria": "etiqueta", "titulo": "Consejos que nadie pidió", "mensaje": "Corregir a desconocidos sin que lo pidan suele caer mal. Si ves algo peligroso, avisa con respeto; si no, cada quien a lo suyo." },
-    { "id": "sin-seguro", "categoria": "seguridad", "titulo": "Usa los seguros", "mensaje": "Sin los seguros (clips) en la barra, un disco se puede deslizar a mitad de serie y desbalancear todo. Ponerlos toma dos segundos." },
-    { "id": "banca-sin-spotter", "categoria": "seguridad", "titulo": "Press banca pesado sin apoyo", "mensaje": "Si vas a acercarte a tu límite en press banca, pide a alguien que te asista o usa los soportes de seguridad. Quedar atrapado bajo la barra es peligroso." },
-    { "id": "cinturon-siempre", "categoria": "seguridad", "titulo": "El cinturón no es para todo", "mensaje": "El cinturón ayuda en series muy pesadas de sentadilla o peso muerto. Usarlo siempre, hasta en ejercicios livianos, no deja que tu abdomen aprenda a estabilizar por sí solo." },
-    { "id": "compararse", "categoria": "mentalidad", "titulo": "Compárate contigo", "mensaje": "Siempre habrá alguien más fuerte. La única comparación que importa es con lo que hacías hace un mes, y esa la tienes en la gráfica de cada ejercicio." },
-    { "id": "resultados-rapidos", "categoria": "mentalidad", "titulo": "Paciencia", "mensaje": "Los cambios visibles toman semanas o meses. La mayoría abandona justo antes de empezar a verlos. Constancia gana a intensidad." },
-    { "id": "todo-o-nada", "categoria": "mentalidad", "titulo": "Un entreno corto vale", "mensaje": "Si hoy solo tienes 30 minutos, hazlos. Saltarse el entreno porque no da tiempo para el completo es peor que hacer la mitad." }
+    {
+      "id": "ego-lifting",
+      "categoria": "tecnica",
+      "titulo": "Deja el ego en la puerta",
+      "mensaje": "Cargar más peso del que controlas para impresionar (o porque el de al lado lo hace) es la causa número uno de lesiones. El músculo no sabe cuántos kilos hay en la barra: sabe qué tan bien lo trabajaste."
+    },
+    {
+      "id": "rango-completo",
+      "categoria": "tecnica",
+      "titulo": "Recorrido completo",
+      "mensaje": "Medias repeticiones con mucho peso dan menos resultados que repeticiones completas con un poco menos. Baja hasta donde tu movilidad lo permita sin perder la postura."
+    },
+    {
+      "id": "rebotar",
+      "categoria": "tecnica",
+      "titulo": "No rebotes la barra",
+      "mensaje": "Rebotar la barra en el pecho o la sentadilla abajo quita trabajo al músculo y castiga articulaciones y costillas. Controla la bajada (2 a 3 segundos) y empuja con fuerza."
+    },
+    {
+      "id": "impulso",
+      "categoria": "tecnica",
+      "titulo": "Sin balanceos",
+      "mensaje": "Si para subir el curl tienes que mover la espalda, el peso es demasiado. El impulso hace que trabaje la espalda baja en vez del bíceps."
+    },
+    {
+      "id": "espalda-redonda",
+      "categoria": "tecnica",
+      "titulo": "Espalda neutra en el peso muerto",
+      "mensaje": "Levantar del piso con la espalda redondeada es de las formas más rápidas de lastimarse la zona lumbar. Pecho arriba, cadera atrás, barra pegada a las piernas."
+    },
+    {
+      "id": "rodillas-hacia-adentro",
+      "categoria": "tecnica",
+      "titulo": "Rodillas hacia afuera",
+      "mensaje": "En sentadillas y prensa, si las rodillas se van hacia adentro al subir, baja el peso. Empuja las rodillas en la dirección de los pies."
+    },
+    {
+      "id": "respiracion",
+      "categoria": "tecnica",
+      "titulo": "Respira bien",
+      "mensaje": "Contener la respiración en ejercicios pesados (maniobra de Valsalva) sirve, pero solo por la repetición. Toma aire antes de bajar, aprieta el abdomen, sube y suelta. Nunca la sostengas varias repeticiones seguidas."
+    },
+    {
+      "id": "copiar-rutinas",
+      "categoria": "planificacion",
+      "titulo": "Esa rutina no es para ti",
+      "mensaje": "La rutina de un culturista profesional de redes sociales está hecha para alguien con años de entreno (y a veces otras ayudas). Empieza con algo simple: pocos ejercicios básicos, bien hechos, con progresión."
+    },
+    {
+      "id": "cambiar-rutina",
+      "categoria": "planificacion",
+      "titulo": "No cambies la rutina cada semana",
+      "mensaje": "Si cambias todo cada semana nunca sabes si estás progresando. Mantén la base al menos 6 a 8 semanas y anota todo (para eso está esta app)."
+    },
+    {
+      "id": "no-anotar",
+      "categoria": "planificacion",
+      "titulo": "Lo que no se anota, no mejora",
+      "mensaje": "Entrenar sin anotar es adivinar. Saber qué hiciste la vez pasada es lo que te permite subir poco a poco."
+    },
+    {
+      "id": "solo-maquinas-espejo",
+      "categoria": "planificacion",
+      "titulo": "No solo los músculos del espejo",
+      "mensaje": "Pecho, brazos y abdomen se ven en el espejo; espalda, glúteo y femoral no. Los que no ves son los que te sostienen la postura y te protegen de lesiones."
+    },
+    {
+      "id": "cardio-antes",
+      "categoria": "planificacion",
+      "titulo": "Cardio después, no antes",
+      "mensaje": "Si tu objetivo es fuerza o músculo, hacer mucho cardio antes de las pesas te deja sin energía para lo importante. Un calentamiento de 5 a 10 minutos está bien; el cardio largo, al final o en otro momento."
+    },
+    {
+      "id": "dormir",
+      "categoria": "recuperacion",
+      "titulo": "El músculo crece durmiendo",
+      "mensaje": "Dormir menos de 7 horas frena la recuperación, la fuerza y hasta las ganas de entrenar. Es el suplemento más barato que existe."
+    },
+    {
+      "id": "entrenar-con-dolor",
+      "categoria": "recuperacion",
+      "titulo": "Dolor no es lo mismo que agujetas",
+      "mensaje": "El dolor muscular un día después es normal. Un dolor punzante en una articulación durante el ejercicio no: para, cambia el ejercicio y si sigue, consulta. Entrenar encima de una lesión la vuelve crónica."
+    },
+    {
+      "id": "hidratacion",
+      "categoria": "nutricion",
+      "titulo": "Toma agua",
+      "mensaje": "Perder un poco de agua ya baja tu rendimiento. Lleva botella y toma entre series, sobre todo si sudas mucho."
+    },
+    {
+      "id": "proteina",
+      "categoria": "nutricion",
+      "titulo": "Sin proteína no hay músculo",
+      "mensaje": "Entrenar duro sin comer suficiente proteína es desperdiciar el esfuerzo. Una referencia común es 1,6 a 2 g por kilo de peso al día, repartidos en las comidas."
+    },
+    {
+      "id": "comer-poco",
+      "categoria": "nutricion",
+      "titulo": "Entrenar en ayunas eternas",
+      "mensaje": "Llegar al gym sin haber comido en muchas horas suele terminar en mareo y en un entreno flojo. Come algo 1 a 3 horas antes."
+    },
+    {
+      "id": "suplementos-primero",
+      "categoria": "nutricion",
+      "titulo": "Los suplementos van de último",
+      "mensaje": "Ningún suplemento compensa dormir mal, comer mal o entrenar sin constancia. Primero lo básico; después, si quieres, creatina y proteína son lo que más respaldo tiene."
+    },
+    {
+      "id": "celular-entre-series",
+      "categoria": "etiqueta",
+      "titulo": "El celular alarga todo",
+      "mensaje": "Cinco minutos de redes entre series y el músculo ya se enfrió. Usa el temporizador de descanso y vuelve a la serie cuando suene."
+    },
+    {
+      "id": "acaparar-maquinas",
+      "categoria": "etiqueta",
+      "titulo": "Comparte las máquinas",
+      "mensaje": "Sentarse en una máquina a ver el celular mientras otros esperan es de lo más molesto del gym. Si alguien espera, ofrécele turnarse entre series."
+    },
+    {
+      "id": "guardar-discos",
+      "categoria": "etiqueta",
+      "titulo": "Guarda los discos",
+      "mensaje": "Dejar la barra cargada o las mancuernas tiradas es incómodo y peligroso (alguien se puede tropezar). Si lo usaste, lo devuelves."
+    },
+    {
+      "id": "limpiar",
+      "categoria": "etiqueta",
+      "titulo": "Limpia lo que usas",
+      "mensaje": "Pasa una toalla o papel por la banca o máquina después de usarla. Lleva siempre una toalla."
+    },
+    {
+      "id": "soltar-pesas",
+      "categoria": "etiqueta",
+      "titulo": "No sueltes las pesas",
+      "mensaje": "Dejar caer las mancuernas desde arriba daña el equipo y el piso, y puede lastimar a alguien. Bájalas con control."
+    },
+    {
+      "id": "consejos-no-pedidos",
+      "categoria": "etiqueta",
+      "titulo": "Consejos que nadie pidió",
+      "mensaje": "Corregir a desconocidos sin que lo pidan suele caer mal. Si ves algo peligroso, avisa con respeto; si no, cada quien a lo suyo."
+    },
+    {
+      "id": "sin-seguro",
+      "categoria": "seguridad",
+      "titulo": "Usa los seguros",
+      "mensaje": "Sin los seguros (clips) en la barra, un disco se puede deslizar a mitad de serie y desbalancear todo. Ponerlos toma dos segundos."
+    },
+    {
+      "id": "banca-sin-spotter",
+      "categoria": "seguridad",
+      "titulo": "Press banca pesado sin apoyo",
+      "mensaje": "Si vas a acercarte a tu límite en press banca, pide a alguien que te asista o usa los soportes de seguridad. Quedar atrapado bajo la barra es peligroso."
+    },
+    {
+      "id": "cinturon-siempre",
+      "categoria": "seguridad",
+      "titulo": "El cinturón no es para todo",
+      "mensaje": "El cinturón ayuda en series muy pesadas de sentadilla o peso muerto. Usarlo siempre, hasta en ejercicios livianos, no deja que tu abdomen aprenda a estabilizar por sí solo."
+    },
+    {
+      "id": "compararse",
+      "categoria": "mentalidad",
+      "titulo": "Compárate contigo",
+      "mensaje": "Siempre habrá alguien más fuerte. La única comparación que importa es con lo que hacías hace un mes, y esa la tienes en la gráfica de cada ejercicio."
+    },
+    {
+      "id": "resultados-rapidos",
+      "categoria": "mentalidad",
+      "titulo": "Paciencia",
+      "mensaje": "Los cambios visibles toman semanas o meses. La mayoría abandona justo antes de empezar a verlos. Constancia gana a intensidad."
+    },
+    {
+      "id": "todo-o-nada",
+      "categoria": "mentalidad",
+      "titulo": "Un entreno corto vale",
+      "mensaje": "Si hoy solo tienes 30 minutos, hazlos. Saltarse el entreno porque no da tiempo para el completo es peor que hacer la mitad."
+    },
+    {
+      "id": "hora-del-dia",
+      "categoria": "planificacion",
+      "titulo": "Tu fuerza cambia con la hora",
+      "mensaje": "Si cambias de horario (muy temprano o muy tarde), es normal rendir distinto. No fuerces tus marcas ese día: baja un poco la exigencia y fíjate cómo responde tu cuerpo."
+    },
+    {
+      "id": "fallo-siempre",
+      "categoria": "tecnica",
+      "titulo": "No llegues al fallo en todo",
+      "mensaje": "Llevar cada serie al límite absoluto acumula fatiga y empeora la técnica en las siguientes. Deja 1 o 2 repeticiones en reserva en la mayoría de series y guarda el fallo para la última, si acaso."
+    },
+    {
+      "id": "agarre",
+      "categoria": "tecnica",
+      "titulo": "Un agarre por bloque",
+      "mensaje": "Cambiar de agarre (prono, neutro, abierto, cerrado) en cada serie confunde tus referencias de fuerza y puede irritar codos y muñecas. Mantén el mismo varias semanas para saber qué mejora de verdad."
+    },
+    {
+      "id": "orden-ejercicios",
+      "categoria": "planificacion",
+      "titulo": "Rota el ejercicio que va primero",
+      "mensaje": "El ejercicio que haces primero es el que mejor rinde. Si uno importante siempre te llega cansado, ponlo de primero durante unas semanas y verás cómo sube."
+    },
+    {
+      "id": "asimetria",
+      "categoria": "tecnica",
+      "titulo": "Iguala ambos lados",
+      "mensaje": "En ejercicios a una mano o una pierna, haz el mismo peso y las mismas repeticiones con los dos lados, empezando por el más débil. Si no, el desbalance crece y aparecen compensaciones."
+    },
+    {
+      "id": "variantes-iguales",
+      "categoria": "planificacion",
+      "titulo": "Variantes que hacen lo mismo",
+      "mensaje": "Press banca plano, press plano con mancuernas y press plano en máquina el mismo día trabajan casi igual. Elige una variante por ángulo y usa las series que sobran en otro ángulo o músculo."
+    },
+    {
+      "id": "calzado",
+      "categoria": "seguridad",
+      "titulo": "Suela firme para la pierna",
+      "mensaje": "Las zapatillas muy acolchonadas hacen inestable la sentadilla y el peso muerto. Para los básicos de pie usa suela plana y firme, o zapatillas de levantamiento."
+    },
+    {
+      "id": "poleas",
+      "categoria": "tecnica",
+      "titulo": "Estabilidad en las poleas",
+      "mensaje": "Tirar de la polea en posturas incómodas hace que la espalda baja compense. Ajusta la altura, afirma los pies y apóyate en un banco cuando se pueda."
+    },
+    {
+      "id": "descarga",
+      "categoria": "recuperacion",
+      "titulo": "La semana de descarga es para descargar",
+      "mensaje": "Si toca bajar la carga para recuperarte, no aproveches para buscar récords: solo alargas el cansancio. Los intentos máximos van después."
+    },
+    {
+      "id": "superseries-basicos",
+      "categoria": "seguridad",
+      "titulo": "Superseries, solo en accesorios",
+      "mensaje": "Encadenar dos ejercicios pesados sin pausa (por ejemplo sentadilla y peso muerto) dispara la fatiga y el riesgo de perder la técnica. Deja las superseries para brazos, hombro o abdomen."
+    }
   ]
 }

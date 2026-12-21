@@ -243,6 +243,128 @@ class GymAlertasTest extends TestCase
         $this->get("/app/gym/entrenos/{$w->id}?listo=1")->assertSee('Estancado en Press militar');
     }
 
+    /** Termina el entreno y devuelve el HTML del resumen (con las alertas del final). */
+    private function terminar(Workout $w): string
+    {
+        $this->post("/app/gym/entrenos/{$w->id}/terminar");
+
+        return $this->get("/app/gym/entrenos/{$w->id}?listo=1")->getContent();
+    }
+
+    public function test_subir_repeticiones_con_el_mismo_peso_no_es_estancarse(): void
+    {
+        $e = $this->ejercicio('Press militar', 'hombro');
+        $this->pasado(12, $e, 40, 6);
+        $this->pasado(8, $e, 40, 7);
+        $this->pasado(4, $e, 40, 8);
+        [$w] = $this->empezar();
+        $this->serie($w, $e, 40, 9);
+
+        $this->assertStringNotContainsString('Estancado', $this->terminar($w));
+    }
+
+    public function test_demasiados_basicos_pesados_el_mismo_dia(): void
+    {
+        [$w] = $this->empezar();
+        $this->assertNotContains('basicos-pesados-mismo-dia', $this->ids($this->serie($w, $this->ejercicio('Sentadilla'), 40, 5)));
+        $this->serie($w, $this->ejercicio('Peso muerto', 'espalda'), 40, 5);
+        $alertas = $this->serie($w, $this->ejercicio('Press banca', 'pecho'), 30, 5);
+
+        $a = collect($alertas)->firstWhere('id', 'basicos-pesados-mismo-dia');
+        $this->assertStringContainsString('Sentadilla, Peso muerto y Press banca', $a['mensaje']);
+    }
+
+    public function test_descansos_eternos(): void
+    {
+        [$w] = $this->empezar();
+        $e = $this->ejercicio('Curl', 'brazo');
+        $ids = [];
+        foreach (range(0, 5) as $i) {
+            $this->travel(7)->minutes();
+            $ids = [...$ids, ...$this->ids($this->serie($w, $e, 10, 12))];
+        }
+
+        $this->assertContains('descansos-eternos', $ids);
+    }
+
+    public function test_sin_jalon_vertical_y_sin_tren_posterior(): void
+    {
+        $remo = $this->ejercicio('Remo con barra', 'espalda');
+        $prensa = $this->ejercicio('Prensa');
+        foreach ([15, 10, 5] as $d) {
+            $this->pasado($d, $remo, 40, 10, 4);
+            $this->pasado($d, $prensa, 80, 10, 3);
+        }
+        [$w] = $this->empezar();
+        $this->serie($w, $remo, 40, 10);
+        $html = $this->terminar($w);
+
+        $this->assertStringContainsString('Te falta el jalón vertical', $html);
+        $this->assertStringContainsString('Olvidas femoral y glúteo', $html);
+    }
+
+    public function test_con_dominadas_y_peso_muerto_rumano_no_alerta(): void
+    {
+        $remo = $this->ejercicio('Remo con barra', 'espalda');
+        $prensa = $this->ejercicio('Prensa');
+        foreach ([15, 10, 5] as $d) {
+            $this->pasado($d, $remo, 40, 10, 4);
+            $this->pasado($d, $prensa, 80, 10, 3);
+        }
+        $this->pasado(3, $this->ejercicio('Dominadas', 'espalda'), 0, 8);
+        $this->pasado(3, $this->ejercicio('Peso muerto rumano', 'gluteo'), 50, 8);
+        [$w] = $this->empezar();
+        $this->serie($w, $remo, 40, 10);
+        $html = $this->terminar($w);
+
+        $this->assertStringNotContainsString('Te falta el jalón vertical', $html);
+        $this->assertStringNotContainsString('Olvidas femoral', $html);
+    }
+
+    public function test_bajar_mucho_el_peso_de_un_entreno_a_otro(): void
+    {
+        $e = $this->ejercicio('Sentadilla');
+        foreach ([20, 16, 12, 8, 4] as $d) {
+            $this->pasado($d, $e, 100);
+        }
+        [$w] = $this->empezar();
+        $this->serie($w, $e, 70, 8);
+
+        $this->assertStringContainsString('pasaste de 100 kg la vez pasada a 70 kg hoy', $this->terminar($w));
+    }
+
+    public function test_series_incompletas_tres_veces_seguidas(): void
+    {
+        $sentadilla = $this->ejercicio('Sentadilla');
+        $rutina = $this->user->routines()->create(['name' => 'Pierna']);
+        $rutina->exercises()->attach($sentadilla->id, ['position' => 0, 'sets' => 4, 'reps' => '8']);
+
+        foreach (range(1, 3) as $vez) {
+            $this->post('/app/gym/entrenos', ['rutina' => $rutina->id]);
+            $w = $this->user->workouts()->whereNull('finished_at')->first();
+            foreach ($w->sets()->take(2)->get() as $s) {
+                $this->patchJson("/app/gym/series/{$s->id}", ['peso' => 30, 'reps' => 8, 'hecha' => true]);
+            }
+            $html = $this->terminar($w);
+            $this->travel(3)->days();
+        }
+
+        $this->assertStringContainsString('Las últimas 3 veces que hiciste Pierna', $html);
+    }
+
+    public function test_solo_fines_de_semana(): void
+    {
+        $this->travelTo(now()->next('Sunday')->setTime(15, 0));
+        $e = $this->ejercicio('Sentadilla');
+        foreach ([1, 7, 8, 14] as $d) {
+            $this->pasado($d, $e, 40); // sábados y domingos
+        }
+        [$w] = $this->empezar();
+        $this->serie($w, $e, 40, 8);
+
+        $this->assertStringContainsString('Todo el gym en el fin de semana', $this->terminar($w));
+    }
+
     public function test_el_gym_muestra_un_consejo_del_dia(): void
     {
         $consejo = GymAlertas::consejoDelDia();
