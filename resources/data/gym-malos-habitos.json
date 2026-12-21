@@ -6,6 +6,12 @@
     "medio": "Te frena o te puede lastimar con el tiempo.",
     "bajo": "Detalle para entrenar mejor."
   },
+  "tipos_de_ejercicio": {
+    "_nota": "Palabras clave (sin importar tildes ni mayúsculas) para clasificar ejercicios por su nombre. Primero se revisan los aislados, así 'press francés' o 'curl de pierna' no cuentan como compuestos.",
+    "aislados": ["curl", "extension", "frances", "pushdown", "skull", "copa", "patada", "kickback", "elevacion", "laterales", "frontales", "pajaro", "apertura", "fly", "cruce", "crossover", "pec deck", "contractor", "pullover", "face pull", "gemelo", "pantorrilla", "calf", "aductor", "abductor", "encogimiento", "shrug"],
+    "compuestos": ["sentadilla", "squat", "peso muerto", "deadlift", "rumano", "rdl", "press", "bench", "remo", "dominada", "pull up", "pull-up", "pullup", "chin", "jalon", "pulldown", "fondo", "dip", "prensa", "leg press", "hip thrust", "puente", "zancada", "estocada", "lunge", "bulgara", "step up", "hack", "buenos dias", "flexiones", "push up", "lagartija", "cargada", "clean", "arranque", "snatch", "thruster"],
+    "unilaterales": ["unilateral", "una mano", "un brazo", "una pierna", "a una", "bulgara", "zancada", "estocada", "lunge", "step up", "pistol", "single", "alterno", "alterna", "concentrado", "serrucho", "remo con mancuerna"]
+  },
   "alertas": [
     {
       "id": "principiante-mucho-peso",
@@ -507,6 +513,108 @@
       "titulo": "Olvidas femoral y glúteo",
       "mensaje": "En los últimos {dias} días hiciste {series} series de cuádriceps y ninguna de femoral o glúteo. Ese desequilibrio le quita a la rodilla su freno natural y afecta la postura de la cadera.",
       "consejo": "Incluye al menos un ejercicio de femoral o cadera en cada día de pierna: peso muerto rumano, curl femoral o hip thrust."
+    },
+    {
+      "id": "aislado-antes-de-compuesto",
+      "categoria": "planificacion",
+      "nivel": "bajo",
+      "momento": "serie",
+      "detector": "aislado_antes_de_compuesto",
+      "parametros": {
+        "min_series": 3,
+        "_nota": "Por músculo del ejercicio compuesto: palabras de los ejercicios aislados que lo cansan antes de tiempo.",
+        "cansan": {
+          "pecho": ["triceps", "frances", "pushdown", "skull", "copa", "apertura", "fly", "cruce", "crossover", "pec deck", "contractor", "frontales"],
+          "hombro": ["triceps", "frances", "pushdown", "skull", "copa", "elevacion", "laterales", "frontales"],
+          "espalda": ["curl de biceps", "curl con", "curl martillo", "martillo", "biceps", "bicep", "pullover", "face pull", "pajaro"],
+          "pierna": ["extension de cuadriceps", "extension de pierna", "leg extension", "curl femoral", "curl de pierna", "leg curl", "aductor", "abductor"],
+          "gluteo": ["patada", "abductor", "curl femoral", "curl de pierna", "leg curl"]
+        }
+      },
+      "titulo": "¿Quieres revisar el orden?",
+      "mensaje": "Antes de {ejercicio} ya hiciste {series} series de {aislados}. Si cansas primero los músculos pequeños, rindes menos en el ejercicio grande.",
+      "consejo": "Si tu prioridad es subir en {ejercicio}, hazlo primero y deja los aislados para el final. Si lo haces a propósito (preagotamiento), ignora este aviso."
+    },
+    {
+      "id": "sin-compuestos",
+      "categoria": "planificacion",
+      "nivel": "medio",
+      "momento": "final",
+      "detector": "sin_compuestos",
+      "parametros": {
+        "dias": 28,
+        "min_entrenos": 6,
+        "min_series": 40,
+        "excluir_musculos": ["core", "cardio"]
+      },
+      "titulo": "Solo ejercicios aislados",
+      "mensaje": "En los últimos {dias} días hiciste {series} series de ejercicios aislados y ninguna de un ejercicio compuesto (sentadilla, press, remo, dominadas…). Así desaprovechas los movimientos que trabajan varios músculos a la vez.",
+      "consejo": "Arma cada entreno con 1 o 2 compuestos al principio y los aislados después. Si estás en rehabilitación o es a propósito, ignora este aviso."
+    },
+    {
+      "id": "sin-unilaterales",
+      "categoria": "equilibrio",
+      "nivel": "bajo",
+      "momento": "final",
+      "detector": "sin_unilaterales",
+      "parametros": {
+        "dias": 28,
+        "min_entrenos": 8
+      },
+      "titulo": "Nada a una pierna o un brazo",
+      "mensaje": "Llevas {entrenos} entrenos en las últimas 4 semanas y ningún ejercicio unilateral. Con todo a dos manos, el lado fuerte compensa al débil sin que lo notes.",
+      "consejo": "Agrega algún ejercicio a una pierna o un brazo: zancadas, sentadilla búlgara, remo con mancuerna a una mano o press a un brazo."
+    },
+    {
+      "id": "ejercicio-abandonado",
+      "categoria": "planificacion",
+      "nivel": "bajo",
+      "momento": "final",
+      "detector": "ejercicio_abandonado",
+      "parametros": {
+        "veces": 3
+      },
+      "titulo": "Dejaste de hacer {ejercicio}",
+      "mensaje": "{ejercicio} sigue en tu rutina {rutina}, lo hacías antes, pero te lo saltaste las últimas {veces} veces. Dejar de lado lo que cuesta suele dejar huecos.",
+      "consejo": "Si te cuesta mucho, cámbialo por una versión más fácil y ve subiendo. Si no lo puedes hacer (lesión, falta de equipo), sácalo de la rutina para que el plan sea real."
+    },
+    {
+      "id": "orden-cambiado",
+      "categoria": "planificacion",
+      "nivel": "bajo",
+      "momento": "final",
+      "detector": "orden_cambiado",
+      "parametros": {
+        "veces": 3,
+        "min_ejercicios": 3,
+        "porcentaje": 50
+      },
+      "titulo": "Cambias el orden cada vez",
+      "mensaje": "Las últimas {veces} veces que hiciste {rutina} cambiaste de lugar la mayoría de los ejercicios. Si el orden cambia siempre, cuesta comparar tu rendimiento entre sesiones.",
+      "consejo": "Si te gusta más otro orden, edita la rutina para que quede así. Si cambias porque las máquinas están ocupadas, no pasa nada: ignora este aviso."
+    },
+    {
+      "id": "variantes-repetidas",
+      "categoria": "planificacion",
+      "nivel": "bajo",
+      "momento": "serie",
+      "detector": "variantes_repetidas",
+      "parametros": {
+        "cantidad": 4,
+        "patrones": [
+          { "nombre": "curl de bíceps", "claves": ["curl"], "excluir": ["pierna", "femoral", "leg curl", "nordico"] },
+          { "nombre": "press de pecho", "claves": ["press banca", "press de banca", "press plano", "press inclinado", "press declinado", "press de pecho", "bench", "chest press"], "excluir": [] },
+          { "nombre": "tríceps", "claves": ["triceps", "frances", "pushdown", "skull", "copa"], "excluir": [] },
+          { "nombre": "elevaciones de hombro", "claves": ["elevacion", "laterales", "frontales"], "excluir": ["talon", "cadera", "pierna"] },
+          { "nombre": "aperturas", "claves": ["apertura", "fly", "cruce", "crossover", "pec deck", "contractor"], "excluir": [] },
+          { "nombre": "remo", "claves": ["remo"], "excluir": [] },
+          { "nombre": "jalón vertical", "claves": ["jalon", "dominada", "pulldown", "pull up", "pull-up", "pullup", "chin"], "excluir": [] },
+          { "nombre": "sentadilla y prensa", "claves": ["sentadilla", "squat", "prensa", "leg press", "hack"], "excluir": ["bulgara"] }
+        ]
+      },
+      "titulo": "Muchas variantes de lo mismo",
+      "mensaje": "Hoy llevas {cantidad} variantes de {patron}: {ejercicios}. Trabajan casi igual, así que las últimas aportan poco.",
+      "consejo": "Quédate con 2 o 3 variantes y usa el tiempo que sobra en otro movimiento o músculo."
     }
   ],
   "consejos": [
@@ -749,6 +857,108 @@
       "categoria": "seguridad",
       "titulo": "Superseries, solo en accesorios",
       "mensaje": "Encadenar dos ejercicios pesados sin pausa (por ejemplo sentadilla y peso muerto) dispara la fatiga y el riesgo de perder la técnica. Deja las superseries para brazos, hombro o abdomen."
+    },
+    {
+      "id": "bloquear-articulaciones",
+      "categoria": "tecnica",
+      "titulo": "No trabes codos ni rodillas",
+      "mensaje": "Estirar de golpe los codos o las rodillas al final de la repetición, con el peso encima, pasa la carga del músculo a la articulación. Llega arriba controlado, sin golpear el final del movimiento."
+    },
+    {
+      "id": "girar-cargado",
+      "categoria": "seguridad",
+      "titulo": "No gires con peso encima",
+      "mensaje": "Girar la cintura mientras sostienes algo pesado (por ejemplo al sacar o dejar la barra) es una forma clásica de lastimarse la espalda. Gira moviendo los pies, no el tronco."
+    },
+    {
+      "id": "talones",
+      "categoria": "tecnica",
+      "titulo": "Talones en el piso",
+      "mensaje": "Si en la sentadilla se te levantan los talones, el peso se va a las rodillas y pierdes el equilibrio. Baja solo hasta donde puedas con los talones apoyados y trabaja la movilidad del tobillo."
+    },
+    {
+      "id": "arco-en-el-press",
+      "categoria": "tecnica",
+      "titulo": "Sin arquear de más",
+      "mensaje": "Arquear mucho la espalda baja para sacar un press (de banca o militar) es señal de que el peso te queda grande. Aprieta abdomen y glúteos y mantén las costillas abajo."
+    },
+    {
+      "id": "equilibrio-unilateral",
+      "categoria": "seguridad",
+      "titulo": "Apóyate en los ejercicios a una pierna",
+      "mensaje": "Si en zancadas o búlgaras pierdes el equilibrio a cada rato, la serie se vuelve un movimiento descontrolado. Sujétate de algo firme con una mano mientras ganas estabilidad."
+    },
+    {
+      "id": "agarre-firme",
+      "categoria": "seguridad",
+      "titulo": "Agarra la barra con todo",
+      "mensaje": "Una barra agarrada sin el pulgar se puede resbalar a mitad de serie, y en press banca eso termina en el pecho o el cuello. Envuelve la barra con todos los dedos."
+    },
+    {
+      "id": "base-estable",
+      "categoria": "tecnica",
+      "titulo": "Primero los pies",
+      "mensaje": "Antes de cada serie, acomoda los pies y busca una base firme. En sentadilla, zancadas o prensa, una posición rara de los pies cambia todo el movimiento."
+    },
+    {
+      "id": "ajustar-maquinas",
+      "categoria": "seguridad",
+      "titulo": "Ajusta la máquina a ti",
+      "mensaje": "El asiento y los apoyos de las máquinas se regulan por algo. Usarla con la altura de la persona anterior te deja en posiciones raras para las articulaciones. Ajustarla toma 10 segundos."
+    },
+    {
+      "id": "estabilizadores",
+      "categoria": "planificacion",
+      "titulo": "El core también se entrena",
+      "mensaje": "Plancha, pallof press o caminar cargando mancuernas entrenan los músculos que te estabilizan. Los básicos ya los trabajan, pero un poco de trabajo directo te ayuda a controlar mejor lo pesado."
+    },
+    {
+      "id": "poca-intensidad",
+      "categoria": "tecnica",
+      "titulo": "Las últimas repeticiones deben costar",
+      "mensaje": "Si terminas cada serie como si nada, el músculo no tiene motivo para cambiar. Busca que las últimas 2 o 3 repeticiones cuesten de verdad, sin perder la técnica."
+    },
+    {
+      "id": "objetivo",
+      "categoria": "planificacion",
+      "titulo": "Entrena para tu objetivo",
+      "mensaje": "Ganar fuerza, ganar músculo o ganar resistencia piden pesos, repeticiones y descansos distintos. Ten claro qué buscas y arma la rutina para eso."
+    },
+    {
+      "id": "no-solo-pesas",
+      "categoria": "planificacion",
+      "titulo": "No solo pesas",
+      "mensaje": "La fuerza es una parte. Un poco de cardio, movilidad y agilidad te hacen rendir mejor dentro y fuera del gym."
+    },
+    {
+      "id": "fuerza-de-agarre",
+      "categoria": "planificacion",
+      "titulo": "Si fallan las manos, entrena el agarre",
+      "mensaje": "Si en dominadas, remos o peso muerto lo primero que se rinde son las manos, agrega colgarte de la barra o caminar con mancuernas pesadas. Las correas ayudan, pero no las uses en todo."
+    },
+    {
+      "id": "adaptar-al-equipo",
+      "categoria": "planificacion",
+      "titulo": "Sin la máquina, una variante",
+      "mensaje": "Si la máquina de tu rutina está ocupada o no existe en tu gym, no improvises algo raro: usa una variante del mismo movimiento (mancuernas en vez de barra, por ejemplo) y anótala igual."
+    },
+    {
+      "id": "rotadores",
+      "categoria": "seguridad",
+      "titulo": "Cuida los rotadores del hombro",
+      "mensaje": "Unas pocas series a la semana de rotación externa con banda o polea liviana ayudan a mantener sanos los hombros, sobre todo si haces mucho press."
+    },
+    {
+      "id": "explosividad",
+      "categoria": "planificacion",
+      "titulo": "Un poco de explosividad",
+      "mensaje": "Si haces deporte o quieres más potencia, agrega saltos o lanzamientos de balón medicinal, con pocas repeticiones y bien descansado. Entrenar siempre lento no la desarrolla."
+    },
+    {
+      "id": "movilidad",
+      "categoria": "recuperacion",
+      "titulo": "Movilidad donde la necesitas",
+      "mensaje": "Si un ejercicio no te sale bien porque no llegas (sentadilla profunda, brazos arriba de la cabeza), trabaja esa movilidad en concreto unos minutos antes de entrenar. No hace falta una hora de estiramientos."
     }
   ]
 }

@@ -194,6 +194,28 @@ class GymAlertas
             ->get(['workout_sets.*', 'workouts.started_at as fecha']);
     }
 
+    /** 'aislado', 'compuesto' o null (no se sabe) según el nombre del ejercicio. */
+    private static function tipo(string $nombre): ?string
+    {
+        $tipos = self::lista()['tipos_de_ejercicio'];
+
+        return match (true) {
+            self::coincide($nombre, $tipos['aislados']) => 'aislado',
+            self::coincide($nombre, $tipos['compuestos']) => 'compuesto',
+            default => null,
+        };
+    }
+
+    private static function unilateral(string $nombre): bool
+    {
+        return self::coincide($nombre, self::lista()['tipos_de_ejercicio']['unilaterales']);
+    }
+
+    private static function entrenosDesde(User $user, int $dias): int
+    {
+        return $user->workouts()->whereNotNull('finished_at')->where('started_at', '>=', now()->subDays($dias))->count();
+    }
+
     /** Lista bonita: "A, B y C". */
     private static function enumerar(Collection $cosas): string
     {
@@ -548,13 +570,15 @@ class GymAlertas
         if (! $rutina || $rutina->exercises->isEmpty()) {
             return null;
         }
-        $plan = $rutina->exercises->mapWithKeys(fn ($e) => [$e->id => $e->pivot->sets]);
-
         $ultimos = $user->workouts()->where('routine_id', $rutina->id)->whereNotNull('finished_at')
             ->latest('started_at')->limit($p['veces'])->with('sets')->get();
         if ($ultimos->count() < $p['veces']) {
             return null;
         }
+
+        // Los ejercicios que se saltó todas las veces los avisa "ejercicio-abandonado", no esta
+        $plan = $rutina->exercises->mapWithKeys(fn ($e) => [$e->id => $e->pivot->sets])
+            ->filter(fn ($series, $ejercicio) => $ultimos->contains(fn ($x) => $x->sets->where('exercise_id', $ejercicio)->where('done', true)->isNotEmpty()));
 
         $incompleto = fn ($entreno) => $plan->contains(fn ($series, $ejercicio) => $entreno->sets->where('exercise_id', $ejercicio)->where('done', true)->count() < $series);
 
@@ -569,5 +593,132 @@ class GymAlertas
         $cuadriceps = $series->filter(fn ($s) => self::coincide($s->exercise->name, $p['cuadriceps']))->count();
 
         return ! $posterior && $cuadriceps >= $p['min_series_cuadriceps'] ? ['dias' => $p['dias'], 'series' => $cuadriceps] : null;
+    }
+
+    // ---------- Agregados de la tercera lista ----------
+
+    /** Serie: primera serie de un compuesto después de varias series de aislados que lo cansan. */
+    private static function aisladoAntesDeCompuesto(User $user, Workout $w, array $p, array $c): ?array
+    {
+        $s = $c['serie'];
+        $cansan = $p['cansan'][$s->exercise->muscle] ?? [];
+        if (! $cansan || self::tipo($s->exercise->name) !== 'compuesto') {
+            return null;
+        }
+        $antes = $w->sets()->where('done', true)->where('id', '!=', $s->id)->with('exercise')->get();
+        if ($antes->contains('exercise_id', $s->exercise_id)) {
+            return null; // solo en la primera serie del compuesto
+        }
+
+        $aislados = $antes->filter(fn ($x) => self::tipo($x->exercise->name) === 'aislado' && self::coincide($x->exercise->name, $cansan));
+
+        return $aislados->count() >= $p['min_series']
+            ? ['ejercicio' => $s->exercise->name, 'series' => $aislados->count(), 'aislados' => self::enumerar($aislados->pluck('exercise.name')->unique()->values())]
+            : null;
+    }
+
+    /** Final: un mes de puros aislados, ningún compuesto. */
+    private static function sinCompuestos(User $user, Workout $w, array $p, array $c): ?array
+    {
+        if (self::entrenosDesde($user, $p['dias']) < $p['min_entrenos']) {
+            return null;
+        }
+        $tipos = self::seriesRecientes($user, $p['dias'])
+            ->reject(fn ($s) => in_array($s->exercise->muscle, $p['excluir_musculos'] ?? [], true))
+            ->map(fn ($s) => self::tipo($s->exercise->name));
+        $aislados = $tipos->filter(fn ($t) => $t === 'aislado')->count();
+
+        return ! $tipos->contains('compuesto') && $aislados >= $p['min_series'] ? ['dias' => $p['dias'], 'series' => $aislados] : null;
+    }
+
+    /** Final: muchos entrenos y ningún ejercicio a una pierna o un brazo. */
+    private static function sinUnilaterales(User $user, Workout $w, array $p, array $c): ?array
+    {
+        $entrenos = self::entrenosDesde($user, $p['dias']);
+        if ($entrenos < $p['min_entrenos']) {
+            return null;
+        }
+
+        return self::seriesRecientes($user, $p['dias'])->contains(fn ($s) => self::unilateral($s->exercise->name))
+            ? null
+            : ['entrenos' => $entrenos];
+    }
+
+    /** Final: un ejercicio de la rutina que antes hacía y se saltó las últimas N veces. */
+    private static function ejercicioAbandonado(User $user, Workout $w, array $p, array $c): ?array
+    {
+        $rutina = $w->routine()->with('exercises')->first();
+        if (! $rutina) {
+            return null;
+        }
+        $entrenos = $user->workouts()->where('routine_id', $rutina->id)->whereNotNull('finished_at')
+            ->latest('started_at')->with('sets')->get();
+        $ultimos = $entrenos->take($p['veces']);
+        $antes = $entrenos->slice($p['veces']);
+        if ($ultimos->count() < $p['veces'] || $antes->isEmpty()) {
+            return null;
+        }
+
+        $hecho = fn ($entreno, $id) => $entreno->sets->where('exercise_id', $id)->where('done', true)->isNotEmpty();
+        foreach ($rutina->exercises as $e) {
+            if (! $ultimos->contains(fn ($x) => $hecho($x, $e->id)) && $antes->contains(fn ($x) => $hecho($x, $e->id))) {
+                return ['ejercicio' => $e->name, 'rutina' => $rutina->name, 'veces' => $p['veces']];
+            }
+        }
+
+        return null;
+    }
+
+    /** Final: las últimas N veces de la rutina, la mayoría de ejercicios en otro orden. */
+    private static function ordenCambiado(User $user, Workout $w, array $p, array $c): ?array
+    {
+        $rutina = $w->routine()->with('exercises')->first();
+        if (! $rutina) {
+            return null;
+        }
+        $plan = $rutina->exercises->pluck('id');
+        $ultimos = $user->workouts()->where('routine_id', $rutina->id)->whereNotNull('finished_at')
+            ->latest('started_at')->limit($p['veces'])->with('sets')->get();
+        if ($ultimos->count() < $p['veces']) {
+            return null;
+        }
+
+        $desordenado = function ($entreno) use ($plan, $p) {
+            $hechas = $entreno->sets->where('done', true);
+            if ($hechas->contains(fn ($s) => $s->done_at === null)) {
+                return false; // sin horas no se sabe el orden
+            }
+            // Orden real: por la hora de la primera serie de cada ejercicio. Plan: el de la rutina con esos mismos ejercicios.
+            $real = $hechas->groupBy('exercise_id')->map(fn ($s) => $s->min(fn ($x) => $x->done_at->getTimestamp()))->sort()->keys()->intersect($plan)->values();
+            $esperado = $plan->intersect($real)->values();
+            if ($real->count() < $p['min_ejercicios']) {
+                return false;
+            }
+            $movidos = $real->filter(fn ($id, $i) => $esperado[$i] !== $id)->count();
+
+            return $movidos / $real->count() * 100 > $p['porcentaje'];
+        };
+
+        return $ultimos->every($desordenado) ? ['veces' => $p['veces'], 'rutina' => $rutina->name] : null;
+    }
+
+    /** Serie: 4 o más variantes del mismo movimiento hoy. */
+    private static function variantesRepetidas(User $user, Workout $w, array $p, array $c): ?array
+    {
+        $nombres = $w->sets()->where('done', true)->with('exercise')->get()->pluck('exercise.name')->unique();
+        $actual = $c['serie']->exercise->name;
+
+        foreach ($p['patrones'] as $patron) {
+            $es = fn ($n) => self::coincide($n, $patron['claves']) && ! self::coincide($n, $patron['excluir'] ?? []);
+            if (! $es($actual)) {
+                continue;
+            }
+            $variantes = $nombres->filter($es)->values();
+            if ($variantes->count() >= $p['cantidad']) {
+                return ['cantidad' => $variantes->count(), 'patron' => $patron['nombre'], 'ejercicios' => self::enumerar($variantes)];
+            }
+        }
+
+        return null;
     }
 }

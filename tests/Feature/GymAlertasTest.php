@@ -365,6 +365,125 @@ class GymAlertasTest extends TestCase
         $this->assertStringContainsString('Todo el gym en el fin de semana', $this->terminar($w));
     }
 
+    public function test_aislados_antes_del_compuesto(): void
+    {
+        [$w] = $this->empezar();
+        $triceps = $this->ejercicio('Extensión de tríceps', 'brazo');
+        foreach (range(1, 3) as $i) {
+            $this->serie($w, $triceps, 15, 12);
+        }
+        $a = collect($this->serie($w, $this->ejercicio('Press banca', 'pecho'), 30, 8))->firstWhere('id', 'aislado-antes-de-compuesto');
+
+        $this->assertStringContainsString('Antes de Press banca ya hiciste 3 series de Extensión de tríceps', $a['mensaje']);
+    }
+
+    public function test_compuesto_primero_y_aislados_despues_no_alerta(): void
+    {
+        [$w] = $this->empezar();
+        $ids = $this->ids($this->serie($w, $this->ejercicio('Press banca', 'pecho'), 30, 8));
+        foreach (range(1, 3) as $i) {
+            $ids = [...$ids, ...$this->ids($this->serie($w, $this->ejercicio('Extensión de tríceps', 'brazo'), 15, 12))];
+        }
+        $this->assertNotContains('aislado-antes-de-compuesto', $ids);
+    }
+
+    public function test_un_mes_sin_ejercicios_compuestos(): void
+    {
+        $curl = $this->ejercicio('Curl de bíceps', 'brazo');
+        $laterales = $this->ejercicio('Elevaciones laterales', 'hombro');
+        foreach ([25, 21, 17, 13, 9, 5] as $d) {
+            $this->pasado($d, $curl, 10, 12, 4);
+            $this->pasado($d, $laterales, 6, 15, 4);
+        }
+        [$w] = $this->empezar();
+        $this->serie($w, $curl, 10, 12);
+
+        $this->assertStringContainsString('Solo ejercicios aislados', $this->terminar($w));
+    }
+
+    public function test_sin_ejercicios_unilaterales(): void
+    {
+        $sentadilla = $this->ejercicio('Sentadilla');
+        foreach ([24, 21, 18, 15, 12, 9, 6, 3] as $d) {
+            $this->pasado($d, $sentadilla, 40);
+        }
+        [$w] = $this->empezar();
+        $this->serie($w, $sentadilla, 40, 8);
+        $this->assertStringContainsString('Nada a una pierna o un brazo', $this->terminar($w));
+
+        // Con una búlgara ya no
+        [$w] = $this->empezar();
+        $this->serie($w, $this->ejercicio('Sentadilla búlgara'), 10, 10);
+        $this->assertStringNotContainsString('Nada a una pierna', $this->terminar($w));
+    }
+
+    /** Hace la rutina marcando las series de los ejercicios dados (en ese orden, con un minuto entre cada una). */
+    private function hacerRutina($rutina, array $ejercicios): string
+    {
+        $this->post('/app/gym/entrenos', ['rutina' => $rutina->id]);
+        $w = $this->user->workouts()->whereNull('finished_at')->first();
+        foreach ($ejercicios as $e) {
+            foreach ($w->sets()->where('exercise_id', $e->id)->get() as $s) {
+                $this->travel(1)->minutes();
+                $this->patchJson("/app/gym/series/{$s->id}", ['peso' => 30, 'reps' => 8, 'hecha' => true]);
+            }
+        }
+        $html = $this->terminar($w);
+        $this->travel(3)->days();
+
+        return $html;
+    }
+
+    public function test_ejercicio_abandonado_de_la_rutina(): void
+    {
+        $sentadilla = $this->ejercicio('Sentadilla');
+        $femoral = $this->ejercicio('Curl femoral');
+        $rutina = $this->user->routines()->create(['name' => 'Pierna']);
+        $rutina->exercises()->attach($sentadilla->id, ['position' => 0, 'sets' => 2, 'reps' => '8']);
+        $rutina->exercises()->attach($femoral->id, ['position' => 1, 'sets' => 2, 'reps' => '10']);
+
+        $this->hacerRutina($rutina, [$sentadilla, $femoral]);
+        foreach (range(1, 3) as $vez) {
+            $html = $this->hacerRutina($rutina, [$sentadilla]);
+        }
+
+        $this->assertStringContainsString('Curl femoral sigue en tu rutina Pierna', $html);
+        $this->assertStringNotContainsString('Siempre dejas series sin hacer', $html); // no avisa dos veces lo mismo
+    }
+
+    public function test_cambiar_el_orden_de_la_rutina_cada_vez(): void
+    {
+        $a = $this->ejercicio('Sentadilla');
+        $b = $this->ejercicio('Prensa');
+        $c = $this->ejercicio('Curl femoral');
+        $rutina = $this->user->routines()->create(['name' => 'Pierna']);
+        foreach ([$a, $b, $c] as $i => $e) {
+            $rutina->exercises()->attach($e->id, ['position' => $i, 'sets' => 1, 'reps' => '8']);
+        }
+
+        $this->assertStringNotContainsString('Cambias el orden', $this->hacerRutina($rutina, [$a, $b, $c]));
+        foreach (range(1, 3) as $vez) {
+            $html = $this->hacerRutina($rutina, [$c, $b, $a]);
+        }
+
+        $this->assertStringContainsString('Cambias el orden cada vez', $html);
+    }
+
+    public function test_muchas_variantes_del_mismo_ejercicio(): void
+    {
+        [$w] = $this->empezar();
+        $ids = [];
+        foreach (['Curl con barra', 'Curl martillo', 'Curl de pierna'] as $n) {
+            $ids = [...$ids, ...$this->ids($this->serie($w, $this->ejercicio($n, 'brazo'), 10, 10))];
+        }
+        $this->assertNotContains('variantes-repetidas', $ids); // el curl de pierna no cuenta
+
+        $this->serie($w, $this->ejercicio('Curl en polea', 'brazo'), 10, 10);
+        $a = collect($this->serie($w, $this->ejercicio('Curl concentrado', 'brazo'), 10, 10))->firstWhere('id', 'variantes-repetidas');
+
+        $this->assertStringContainsString('4 variantes de curl de bíceps: Curl con barra, Curl martillo, Curl en polea y Curl concentrado', $a['mensaje']);
+    }
+
     public function test_el_gym_muestra_un_consejo_del_dia(): void
     {
         $consejo = GymAlertas::consejoDelDia();
