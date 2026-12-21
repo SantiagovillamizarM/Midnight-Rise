@@ -100,7 +100,6 @@
                 <span class="chip-bar"><i></i></span>
             </div>
 
-            <p class="scene-caption">Después de la medianoche,<br><span>viene tu amanecer.</span></p>
         </aside>
     </div>
 
