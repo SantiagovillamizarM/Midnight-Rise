@@ -108,6 +108,26 @@
 
 .g-libre { margin: 1rem 0 0; }
 
+/* Recomendación al tocar "Entreno libre" */
+.g-dialogo {
+  width: min(420px, calc(100% - 2rem)); padding: 1.6rem 1.5rem 1.3rem; border-radius: 20px;
+  color: var(--text); background: #0c0d13; border: 1px solid rgba(255, 255, 255, .1);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .7), 0 0 0 1px rgba(154, 166, 255, .06);
+}
+.g-dialogo[open] { animation: aparecer .2s ease-out; }
+.g-dialogo::backdrop { background: rgba(0, 0, 0, .65); backdrop-filter: blur(4px); }
+.g-dialogo .icono { margin-bottom: .9rem; }
+.g-dialogo h2 { margin: 0 0 .5rem; font-size: 1.25rem; letter-spacing: -.01em; }
+.g-dialogo p { margin: 0 0 1.3rem; color: var(--muted); font-size: .92rem; line-height: 1.55; }
+.g-dialogo-botones { display: grid; gap: .55rem; }
+.g-dialogo-botones .g-boton svg { width: 18px; height: 18px; }
+.g-dialogo-botones .boton { width: 100%; justify-content: center; }
+.g-dialogo-check {
+  display: flex; align-items: center; justify-content: center; gap: .5rem; margin-top: 1rem;
+  font-size: .8rem; color: var(--faint); cursor: pointer;
+}
+.g-dialogo-check input { accent-color: var(--accent); }
+
 /* ---------- Listas (últimos entrenos, historial, ejercicios) ---------- */
 .g-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; max-width: 760px; }
 .g-lista a {

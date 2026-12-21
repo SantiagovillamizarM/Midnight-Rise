@@ -146,6 +146,28 @@
                 Entreno libre (sin rutina)
             </button>
         </form>
+
+        {{-- Al tocar "Entreno libre": recomienda organizarse con una rutina (gym-inicio.js) --}}
+        <dialog id="g-libre-aviso" class="g-dialogo" aria-labelledby="g-libre-titulo">
+            <span class="icono"><svg aria-hidden="true"><use href="#i-bombillo"/></svg></span>
+            <h2 id="g-libre-titulo">Mejor con una rutina</h2>
+            <p>
+                Con una rutina sabes qué toca cada día, ves lo que hiciste la vez pasada y la app puede avisarte
+                si te saltas músculos o dejas de progresar.
+                @if ($rutinas->isEmpty())
+                    Armarla toma un minuto y hay plantillas para empezar rápido.
+                @else
+                    Puedes empezar una de tus rutinas o armar una nueva.
+                @endif
+            </p>
+            <div class="g-dialogo-botones">
+                <a href="/app/gym/rutinas/nueva" class="g-boton">
+                    <svg aria-hidden="true"><use href="#i-sumar"/></svg> Crear rutina
+                </a>
+                <button type="button" class="boton" data-libre="igual">Empezar libre igual</button>
+            </div>
+            <label class="g-dialogo-check"><input type="checkbox" data-libre="no-mostrar"> No volver a recomendarlo</label>
+        </dialog>
     @endunless
 
     {{-- Últimos entrenos --}}

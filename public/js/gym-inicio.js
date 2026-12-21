@@ -16,6 +16,19 @@
     document.querySelectorAll('form[data-empezar], .g-hoy:not(#g-local)').forEach((el) => { el.hidden = true; });
   }
 
+  // "Entreno libre": antes recomienda organizarse con una rutina (se puede apagar)
+  const aviso = document.getElementById('g-libre-aviso');
+  const NO_RECOMENDAR = 'mr-gym-libre-sin-aviso';
+  let libreConfirmado = false;
+  aviso?.querySelector('[data-libre="igual"]').addEventListener('click', () => {
+    if (aviso.querySelector('[data-libre="no-mostrar"]').checked) localStorage.setItem(NO_RECOMENDAR, '1');
+    libreConfirmado = true;
+    aviso.close();
+    document.querySelector('form.g-libre').requestSubmit();
+  });
+  // Tocar fuera de la ventana la cierra
+  aviso?.addEventListener('click', (ev) => { if (ev.target === aviso) aviso.close(); });
+
   // Empezar: con rutina (o libre) → se arma el entreno y se va a la pantalla en vivo
   document.addEventListener('submit', (ev) => {
     const form = ev.target.closest('form[data-empezar]');
@@ -24,6 +37,12 @@
 
     if (G.activo() || activoServidor) {
       location.href = '/app/gym/en-vivo';
+      return;
+    }
+
+    const libre = !form.elements.rutina;
+    if (libre && aviso && !libreConfirmado && localStorage.getItem(NO_RECOMENDAR) !== '1') {
+      aviso.showModal();
       return;
     }
 

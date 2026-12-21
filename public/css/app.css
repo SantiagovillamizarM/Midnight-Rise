@@ -279,7 +279,8 @@ a.tarjeta:hover .t-ir { transform: translateX(3px); color: var(--text); }
 .boton {
   display: inline-flex; align-items: center; gap: .55rem; height: 48px; padding: 0 1.3rem;
   border-radius: 12px; border: 1px solid rgba(255, 255, 255, .14); background: var(--card);
-  font-weight: 600; font-size: .93rem; color: var(--text); text-decoration: none; transition: border-color .2s, transform .2s;
+  font-family: inherit; font-weight: 600; font-size: .93rem; color: var(--text); text-decoration: none; cursor: pointer;
+  transition: border-color .2s, transform .2s;
 }
 .boton svg { width: 18px; height: 18px; }
 .boton:hover { border-color: rgba(255, 255, 255, .3); }

@@ -211,6 +211,17 @@ class GymSincronizarTest extends TestCase
             ->assertSee('data-empezar', false);
     }
 
+    public function test_entreno_libre_recomienda_hacer_una_rutina(): void
+    {
+        $this->get('/app/gym')->assertOk()
+            ->assertSee('id="g-libre-aviso"', false)
+            ->assertSee('Mejor con una rutina')
+            ->assertSee('Armarla toma un minuto'); // aún no tiene rutinas
+
+        $this->user->routines()->create(['name' => 'Pierna']);
+        $this->get('/app/gym')->assertSee('Puedes empezar una de tus rutinas');
+    }
+
     public function test_token_nuevo(): void
     {
         $this->getJson('/app/gym/token')->assertOk()->assertJsonStructure(['token']);
