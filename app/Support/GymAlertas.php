@@ -728,6 +728,26 @@ class GymAlertas
         return null;
     }
 
+    /** Serie: saltos repetidos entre dos compuestos distintos casi sin pausa. */
+    private static function superseriesPesadas(User $user, Workout $w, array $p, array $c): ?array
+    {
+        $hechas = $w->sets()->where('done', true)->whereNotNull('done_at')->reorder('done_at')->with('exercise')->get()->values();
+        $saltos = $hechas->slice(1)->filter(function ($s, $i) use ($hechas, $p) {
+            $antes = $hechas[$i - 1];
+
+            return $antes->exercise_id !== $s->exercise_id
+                && $antes->done_at->diffInSeconds($s->done_at, true) < $p['segundos']
+                && self::tipo($antes->exercise->name) === 'compuesto'
+                && self::tipo($s->exercise->name) === 'compuesto';
+        });
+        if ($saltos->count() < $p['veces']) {
+            return null;
+        }
+        $ultimo = $saltos->keys()->last();
+
+        return ['a' => $hechas[$ultimo - 1]->exercise->name, 'b' => $hechas[$ultimo]->exercise->name, 'segundos' => $p['segundos']];
+    }
+
     // ---------- Agregados de la cuarta lista ----------
 
     /** Final: un músculo con algo de trabajo pero muy poco, varias semanas seguidas (con cero lo avisan otras). */

@@ -617,6 +617,20 @@
       "consejo": "Quédate con 2 o 3 variantes y usa el tiempo que sobra en otro movimiento o músculo."
     },
     {
+      "id": "superseries-pesadas",
+      "categoria": "seguridad",
+      "nivel": "medio",
+      "momento": "serie",
+      "detector": "superseries_pesadas",
+      "parametros": {
+        "segundos": 20,
+        "veces": 2
+      },
+      "titulo": "Superseries con ejercicios pesados",
+      "mensaje": "Varias veces hoy pasaste de {a} a {b} en menos de {segundos} segundos. Encadenar dos ejercicios compuestos sin pausa dispara la fatiga y es cuando se pierde la técnica.",
+      "consejo": "Deja las superseries para brazos, hombro o abdomen. Si estás anotando todo al final, ignora este aviso."
+    },
+    {
       "id": "volumen-insuficiente",
       "categoria": "volumen",
       "nivel": "bajo",

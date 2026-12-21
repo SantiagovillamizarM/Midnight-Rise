@@ -576,6 +576,36 @@ class GymAlertasTest extends TestCase
         $this->assertStringNotContainsString('en un solo día', $this->terminar($w));
     }
 
+    public function test_superseries_con_basicos_pesados(): void
+    {
+        [$w] = $this->empezar();
+        $sentadilla = $this->ejercicio('Sentadilla');
+        $muerto = $this->ejercicio('Peso muerto', 'espalda');
+        $ids = [];
+        foreach (range(1, 3) as $i) {
+            $this->travel(2)->minutes();
+            $ids = [...$ids, ...$this->ids($this->serie($w, $sentadilla, 40, 8))];
+            $this->travel(10)->seconds();
+            $ids = [...$ids, ...$this->ids($this->serie($w, $muerto, 50, 8))];
+        }
+
+        $this->assertContains('superseries-pesadas', $ids);
+    }
+
+    public function test_superseries_de_accesorios_no_alertan(): void
+    {
+        [$w] = $this->empezar();
+        $ids = [];
+        foreach (range(1, 3) as $i) {
+            $this->travel(2)->minutes();
+            $ids = [...$ids, ...$this->ids($this->serie($w, $this->ejercicio('Curl de bíceps', 'brazo'), 10, 12))];
+            $this->travel(10)->seconds();
+            $ids = [...$ids, ...$this->ids($this->serie($w, $this->ejercicio('Extensión de tríceps', 'brazo'), 10, 12))];
+        }
+
+        $this->assertNotContains('superseries-pesadas', $ids);
+    }
+
     public function test_el_gym_muestra_un_consejo_del_dia(): void
     {
         $consejo = GymAlertas::consejoDelDia();
