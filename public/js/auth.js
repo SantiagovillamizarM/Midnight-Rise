@@ -35,6 +35,9 @@
   const orbita = document.querySelector('.orbit');
   if (!escena || !lienzo || !orbita) return;
 
+  // Todo el 3D arranca DESPUÉS del primer pintado: el formulario aparece al instante
+  // y el agujero negro tiene tiempo de prepararse antes de su animación de entrada.
+  const iniciar = () => {
   const gl = lienzo.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
   if (!gl) { lienzo.remove(); return; } // sin WebGL queda la sombra del agujero, sin disco
 
@@ -123,22 +126,20 @@
       gl_FragColor = vec4(vCol * a, a);
     }`;
 
-  const compilar = (tipo, fuente) => {
-    const sh = gl.createShader(tipo);
-    gl.shaderSource(sh, fuente);
-    gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
-    return sh;
-  };
-  let prog;
-  try {
-    prog = gl.createProgram();
-    gl.attachShader(prog, compilar(gl.VERTEX_SHADER, VERT));
-    gl.attachShader(prog, compilar(gl.FRAGMENT_SHADER, FRAG));
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-  } catch (e) {
-    console.warn('Agujero negro 3D no disponible:', e);
+  // Se compila en segundo plano (KHR_parallel_shader_compile) y se revisa cuando esté listo,
+  // en vez de quedarse esperando: antes eso congelaba la página ~300 ms al abrir.
+  const vs = gl.createShader(gl.VERTEX_SHADER), fs = gl.createShader(gl.FRAGMENT_SHADER);
+  gl.shaderSource(vs, VERT); gl.compileShader(vs);
+  gl.shaderSource(fs, FRAG); gl.compileShader(fs);
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  const paralelo = gl.getExtension('KHR_parallel_shader_compile');
+
+  const continuar = () => {
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    console.warn('Agujero negro 3D no disponible:', gl.getShaderInfoLog(vs) || gl.getShaderInfoLog(fs) || gl.getProgramInfoLog(prog));
     lienzo.remove();
     return;
   }
@@ -159,7 +160,10 @@
   const A = new Float32Array((nDisco + nPolvo) * 4), B = new Float32Array((nDisco + nPolvo) * 4);
   let k = 0;
   const poner = (a0, a1, a2, a3, b0, b1, b2, b3) => {
-    A.set([a0, a1, a2, a3], k * 4); B.set([b0, b1, b2, b3], k * 4); k++;
+    const i = k * 4;
+    A[i] = a0; A[i + 1] = a1; A[i + 2] = a2; A[i + 3] = a3;
+    B[i] = b0; B[i + 1] = b1; B[i + 2] = b2; B[i + 3] = b3;
+    k++;
   };
   while (k < nDisco) {
     const t = Math.pow(r(), 1.9);
@@ -223,21 +227,22 @@
   let yaw = 0.6, pitch = BASE_PITCH;    // ángulo de la cámara
   let yawVel = 0, pitchVel = 0;
   let mx = 0, my = 0, hx = 0, hy = 0;   // mouse (objetivo / suavizado)
+  let tx = 0, ty = 0;                   // última posición aplicada a las tarjetas
   let arrastrando = false, ux = 0, uy = 0, recorrido = 0, soltadoEn = 0;
   let tiempo = 0, impulso = 0, ultimo = performance.now();
   const tarjetas = [...document.querySelectorAll('.chip')];
   const agujero = document.querySelector('.planet');
 
+  const matriz = new Float32Array(9); // se reutiliza cada cuadro
   const vista = () => {
     const cy = Math.cos(yaw + hx * 0.25), sy = Math.sin(yaw + hx * 0.25);
     const p = pitch + hy * 0.12;
     const cp = Math.cos(p), sp = Math.sin(p);
     // Rx(p) · Ry(yaw), en columnas (como lo espera WebGL)
-    return new Float32Array([
-      cy, sp * sy, -cp * sy,
-      0, cp, sp,
-      sy, -sp * cy, cp * cy,
-    ]);
+    matriz[0] = cy; matriz[1] = sp * sy; matriz[2] = -cp * sy;
+    matriz[3] = 0; matriz[4] = cp; matriz[5] = sp;
+    matriz[6] = sy; matriz[7] = -sp * cy; matriz[8] = cp * cy;
+    return matriz;
   };
 
   const dibujar = (ahora) => {
@@ -266,7 +271,11 @@
     gl.uniform1f(U.uPass, 1);
     gl.drawArrays(gl.POINTS, 0, k);
 
-    tarjetas.forEach((t, i) => { t.style.translate = `${(hx * (14 + i * 5)).toFixed(1)}px ${(hy * (10 + i * 4)).toFixed(1)}px`; });
+    // Tarjetas: solo se tocan si se movieron (evita recalcular estilos en cada cuadro)
+    if (Math.abs(hx - tx) > 0.002 || Math.abs(hy - ty) > 0.002) {
+      tx = hx; ty = hy;
+      tarjetas.forEach((t, i) => { t.style.translate = `${(hx * (14 + i * 5)).toFixed(1)}px ${(hy * (10 + i * 4)).toFixed(1)}px`; });
+    }
   };
 
   // Solo dibuja cuando la escena está en pantalla y la pestaña visible
@@ -370,4 +379,15 @@
       setTimeout(() => { tragando = false; }, 1000);
     }, 3200);
   };
+  };
+
+  // Esperar a que la tarjeta gráfica termine de compilar sin congelar la página
+  const esperar = () => {
+    if (paralelo && !gl.getProgramParameter(prog, paralelo.COMPLETION_STATUS_KHR)) { requestAnimationFrame(esperar); return; }
+    continuar();
+  };
+  esperar();
+  };
+
+  requestAnimationFrame(() => setTimeout(iniciar, 0));
 })();

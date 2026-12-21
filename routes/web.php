@@ -28,7 +28,11 @@ Route::get('/manifest.json', fn () => response()->json([
         ['src' => '/app-icons/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
         ['src' => '/app-icons/icon-maskable-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
     ],
-], 200, ['Content-Type' => 'application/manifest+json'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))->name('manifest');
+], 200, [
+    'Content-Type' => 'application/manifest+json',
+    // Casi nunca cambia: el navegador lo guarda un día en vez de pedirlo en cada visita
+    'Cache-Control' => 'public, max-age=86400',
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))->name('manifest');
 
 // ===== App (lo que se abre al tocar el ícono instalado) =====
 
