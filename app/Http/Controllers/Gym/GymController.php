@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Gym;
 
 use App\Http\Controllers\Controller;
+use App\Support\GymRacha;
 use App\Support\Zona;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 /** Pantalla principal del gym e historial. */
@@ -55,8 +58,82 @@ class GymController extends Controller
                 'dias' => $semana->map(fn ($w) => Zona::local($w->started_at)->dayOfWeekIso)->unique()->values()->all(),
             ],
             'hoyDia' => $hoy->dayOfWeekIso,
+            'racha' => GymRacha::calcular($user),
             'recientes' => $user->workouts()->whereNotNull('finished_at')->latest('started_at')->with('sets')->limit(3)->get(),
         ]);
+    }
+
+    /**
+     * Calendario de un mes: días entrenados (más intenso con más series), días que toca
+     * rutina, cifras del mes y la racha.
+     */
+    public function calendario(Request $request): View
+    {
+        $user = $request->user();
+        $tz = Zona::actual();
+        $hoy = Zona::ahora();
+        $mes = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', (string) $request->query('mes')) ? $request->query('mes') : $hoy->format('Y-m');
+        $inicio = Carbon::createFromFormat('Y-m-d H:i:s', "{$mes}-01 00:00:00", $tz)->locale('es');
+        if ($inicio->gt($hoy)) {
+            $inicio = $hoy->copy()->startOfMonth();
+        }
+        $fin = $inicio->copy()->endOfMonth();
+
+        $entrenos = $user->workouts()->whereNotNull('finished_at')
+            ->whereBetween('started_at', [$inicio->copy()->utc(), $fin->copy()->utc()])
+            ->with('sets.exercise')->orderBy('started_at')->get();
+        $porDia = $entrenos->groupBy(fn ($w) => Zona::local($w->started_at)->format('Y-m-d'));
+
+        $rutinas = $user->routines()->get(['id', 'name', 'days']);
+        $dias = [];
+        $dia = $inicio->copy()->startOfWeek(Carbon::MONDAY);
+        $ultimo = $fin->copy()->endOfWeek(Carbon::SUNDAY);
+        while ($dia->lte($ultimo)) {
+            $clave = $dia->format('Y-m-d');
+            $delDia = $porDia[$clave] ?? collect();
+            $series = $delDia->sum(fn ($w) => $w->sets->where('done', true)->where('warmup', false)->count());
+            $toca = $delDia->isEmpty() && $clave >= $hoy->format('Y-m-d')
+                ? $rutinas->filter(fn ($r) => $r->tocaEl($dia->dayOfWeekIso))->pluck('name')->all()
+                : [];
+            $dias[] = [
+                'fecha' => $clave,
+                'n' => $dia->day,
+                'delMes' => $dia->month === $inicio->month,
+                'hoy' => $clave === $hoy->format('Y-m-d'),
+                'futuro' => $clave > $hoy->format('Y-m-d'),
+                'entrenos' => $delDia->pluck('name')->all(),
+                'nivel' => $delDia->isEmpty() ? 0 : ($series >= 20 ? 3 : ($series >= 10 ? 2 : 1)),
+                'series' => $series,
+                'toca' => $toca,
+            ];
+            $dia->addDay();
+        }
+
+        return view('app.gym.calendario', [
+            'actual' => 'gym',
+            'mes' => $inicio,
+            'anterior' => $inicio->copy()->subMonth()->format('Y-m'),
+            'siguiente' => $inicio->copy()->addMonth()->lte($hoy) ? $inicio->copy()->addMonth()->format('Y-m') : null,
+            'semanas' => array_chunk($dias, 7),
+            'porDia' => $porDia,
+            'cifras' => [
+                'dias' => $porDia->count(),
+                'entrenos' => $entrenos->count(),
+                'series' => $entrenos->sum(fn ($w) => $w->sets->where('done', true)->where('warmup', false)->count()),
+                'volumen' => $entrenos->sum(fn ($w) => $w->volumen()),
+            ],
+            'racha' => GymRacha::calcular($user),
+            'metaElegida' => $user->gym_goal,
+        ]);
+    }
+
+    /** Cambiar la meta de días por semana (0 = automática, según las rutinas). */
+    public function meta(Request $request): RedirectResponse
+    {
+        $d = $request->validate(['meta' => ['required', 'integer', 'between:0,7']]);
+        $request->user()->update(['gym_goal' => $d['meta'] ?: null]);
+
+        return back()->with('aviso', 'Meta guardada.');
     }
 
     public function historial(Request $request): View

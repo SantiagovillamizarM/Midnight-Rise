@@ -731,3 +731,56 @@
 .descanso-pedir [data-aviso="si"] { color: #000; background: var(--accent); }
 .e-aviso-nota { max-width: 420px; margin: 0; font-size: .78rem; line-height: 1.45; color: var(--error); text-align: left; }
 .e-final .e-rir-pref, .e-final .e-aviso-nota { justify-self: stretch; max-width: none; }
+
+/* ---------- Racha ---------- */
+.g-racha { display: grid; gap: .55rem; margin-bottom: .8rem; padding: 1.1rem 1.2rem; }
+.g-racha-cifra { display: flex; align-items: center; gap: .7rem; }
+.g-racha-cifra svg { flex: none; width: 34px; height: 34px; color: var(--faint); }
+.g-racha.viva .g-racha-cifra svg { color: #ff9f5a; filter: drop-shadow(0 0 10px rgba(255, 159, 90, .45)); }
+.g-racha-cifra p { margin: 0; }
+.g-racha-cifra strong { font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.g-racha-cifra span { font-size: .95rem; color: var(--muted); }
+.g-racha-semana { display: flex; align-items: center; gap: .3rem; }
+.g-racha-semana i { width: 22px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .08); }
+.g-racha-semana i.si { background: #ff9f5a; }
+.g-racha-semana small { margin-left: .4rem; font-size: .78rem; color: var(--faint); }
+.g-racha-estado { margin: 0; font-size: .9rem; color: var(--text); }
+.g-racha.riesgo .g-racha-estado { color: #f5c46b; }
+.g-racha-pie { margin: 0; font-size: .78rem; color: var(--faint); }
+.g-racha-pie a { color: var(--accent); text-decoration: none; }
+
+/* ---------- Calendario ---------- */
+.cal-meta { display: flex; align-items: center; gap: .6rem; max-width: 760px; margin: 0 0 1rem; font-size: .85rem; color: var(--muted); }
+.cal-meta select { flex: 1; min-width: 0; height: 42px; padding: 0 .8rem; font: inherit; font-size: .88rem; color: var(--text); background: var(--card); border: 1px solid rgba(255, 255, 255, .1); border-radius: 11px; }
+.cal-meta option { background: #0c0d13; }
+.cal { max-width: 760px; padding: 1rem 1rem 1.1rem; }
+.cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: .8rem; }
+.cal-nav h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
+.cal-nav a, .cal-nav-vacio { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; color: var(--muted); }
+.cal-nav a:hover { color: var(--text); background: rgba(255, 255, 255, .05); }
+.cal-nav svg { width: 18px; height: 18px; }
+.cal-grilla { display: grid; gap: .35rem; }
+.cal-fila { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .35rem; }
+.cal-titulos span { text-align: center; font: 500 .62rem var(--mono); letter-spacing: .12em; color: var(--faint); }
+.cal-dia {
+  display: grid; place-items: center; aspect-ratio: 1; max-height: 64px; border-radius: 10px;
+  font-size: .85rem; font-variant-numeric: tabular-nums; color: var(--muted); text-decoration: none;
+  background: rgba(255, 255, 255, .025); border: 1px solid transparent;
+}
+.cal-dia.fuera { opacity: .25; }
+.cal-dia.futuro { color: var(--faint); background: none; }
+.cal-dia.nivel-1 { color: var(--text); background: rgba(154, 166, 255, .22); }
+.cal-dia.nivel-2 { color: #000; background: rgba(154, 166, 255, .55); font-weight: 600; }
+.cal-dia.nivel-3 { color: #000; background: var(--accent); font-weight: 600; }
+.cal-dia.toca { border: 1px dashed rgba(154, 166, 255, .55); }
+.cal-dia.hoy { box-shadow: 0 0 0 2px #fff inset; }
+a.cal-dia:hover { filter: brightness(1.15); }
+.cal-leyenda { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: .9rem 0 0; font-size: .72rem; color: var(--faint); }
+.cal-leyenda i.cal-dia { width: 14px; height: 14px; aspect-ratio: auto; border-radius: 4px; }
+.cal-leyenda i.toca { margin-left: .8rem; background: none; }
+.cal-cifras { max-width: 760px; margin-top: .8rem; }
+.g-lista li:target a { border-color: var(--accent); }
+.g-racha { max-width: 680px; }
+.cal-cifras { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 520px) { .cal-cifras { grid-template-columns: repeat(2, 1fr); } }
+.cal-meta, .cal, .cal-cifras { max-width: 680px; }

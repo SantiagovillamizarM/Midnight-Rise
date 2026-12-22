@@ -85,6 +85,7 @@
 
     {{-- Esta semana --}}
     <h2 class="seccion">Esta semana</h2>
+    @include('app.gym._racha', ['racha' => $racha, 'enlace' => true])
     <div class="g-semana tarjeta">
         <div class="g-dias" aria-label="Días que entrenaste esta semana">
             @foreach (Routine::DIAS as $n => $dia)

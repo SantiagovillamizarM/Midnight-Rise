@@ -69,6 +69,8 @@ Route::middleware('auth')->group(function () {
     Route::prefix('app/gym')->group(function () {
         Route::get('/', [GymController::class, 'index'])->name('gym');
         Route::get('/historial', [GymController::class, 'historial']);
+        Route::get('/calendario', [GymController::class, 'calendario']);
+        Route::put('/meta', [GymController::class, 'meta']);
 
         Route::get('/rutinas/nueva', [RoutineController::class, 'create']);
         Route::post('/rutinas', [RoutineController::class, 'store']);
