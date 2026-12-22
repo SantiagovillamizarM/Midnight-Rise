@@ -821,3 +821,53 @@ a.cal-dia:hover { filter: brightness(1.15); }
 .p-lista button { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 9px; cursor: pointer; color: var(--faint); background: none; }
 .p-lista button:hover { color: var(--error); background: rgba(255, 155, 138, .08); }
 .p-lista button svg { width: 16px; height: 16px; }
+
+/* ---------- Calculadora de discos ---------- */
+.g-discos { width: 100%; font: inherit; text-align: left; cursor: pointer; }
+.dsc { position: relative; width: min(460px, calc(100% - 1.5rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; }
+.dsc-cabeza { padding-right: 2.8rem; margin-bottom: 1rem; }
+.dsc-cabeza h2 { margin: 0 0 .2rem; }
+.dsc-cabeza small { font-size: .76rem; color: var(--faint); }
+.dsc-series { display: flex; gap: .4rem; overflow-x: auto; margin: 0 0 1rem; padding-bottom: .2rem; }
+.dsc-series button {
+  flex: none; display: grid; gap: .1rem; min-width: 70px; padding: .45rem .6rem; border-radius: 10px; cursor: pointer; text-align: left;
+  font: inherit; color: var(--text); background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08);
+}
+.dsc-series small { font-size: .66rem; color: var(--faint); }
+.dsc-series b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.dsc-series [aria-pressed="true"] { border-color: var(--accent); background: rgba(154, 166, 255, .12); }
+.dsc-peso { display: flex; align-items: center; gap: .6rem; margin-bottom: 1.1rem; font-size: .85rem; color: var(--muted); }
+.dsc-peso input {
+  flex: 1; min-width: 0; height: 52px; padding: 0 .9rem; font: inherit; font-size: 1.4rem; font-weight: 600; text-align: center;
+  color: var(--text); background: var(--card); border: 1px solid rgba(255, 255, 255, .12); border-radius: 12px; outline: none;
+}
+.dsc-peso input:focus { border-color: rgba(154, 166, 255, .55); box-shadow: 0 0 0 4px rgba(154, 166, 255, .1); }
+.dsc-barra-dibujo { position: relative; display: flex; align-items: center; height: 120px; padding: 0 .4rem; border-radius: 14px; background: rgba(255, 255, 255, .02); overflow: hidden; }
+.dsc-barra-dibujo::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 8px; margin-top: -4px; background: linear-gradient(#8b8fa3, #5d6072); }
+.dsc-manga { position: relative; width: 26px; height: 8px; flex: none; }
+.dsc-tope { position: relative; flex: none; width: 8px; height: 30px; margin-right: 2px; border-radius: 2px; background: #6c7083; }
+.dsc-punta { flex: 1; }
+.dsc-plato {
+  position: relative; flex: none; display: grid; place-items: center; width: var(--w); height: var(--h); margin-right: 2px;
+  border-radius: 3px; background: var(--c); box-shadow: inset -2px 0 0 rgba(0, 0, 0, .25);
+}
+.dsc-plato b { writing-mode: vertical-rl; transform: rotate(180deg); font: 700 .56rem var(--mono); color: rgba(0, 0, 0, .65); }
+.dsc-resultado { display: grid; gap: .2rem; min-height: 2.8rem; margin: .9rem 0 0; font-size: .92rem; }
+.dsc-resultado small { font-size: .8rem; color: var(--faint); }
+.dsc-cerca { display: flex; gap: .5rem; margin-top: .5rem; }
+.dsc-cerca[hidden] { display: none; }
+.dsc-cerca button { flex: 1; height: 44px; border: 0; border-radius: 11px; cursor: pointer; font: inherit; font-weight: 600; color: #000; background: var(--accent); }
+.dsc-cerca small { font-weight: 400; color: rgba(0, 0, 0, .6); }
+.dsc-ajustes { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.dsc-ajustes summary { cursor: pointer; font-size: .85rem; color: var(--muted); }
+.dsc-eti { margin: .9rem 0 .45rem; font-size: .78rem; color: var(--faint); }
+.dsc-chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+.dsc-chips button {
+  height: 34px; padding: 0 .7rem; border-radius: 9px; cursor: pointer; font: inherit; font-size: .8rem;
+  color: var(--faint); background: none; border: 1px dashed rgba(255, 255, 255, .14);
+}
+.dsc-chips [aria-checked="true"] { color: #000; background: var(--accent); border: 1px solid var(--accent); }
+.dsc-chips [aria-pressed="true"] { color: var(--text); background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .14); box-shadow: inset 3px 0 0 var(--c); }
+.dsc .dsc-resultado { color: var(--text); font-size: .95rem; }
+.dsc .dsc-resultado strong { color: var(--text); }
+.dsc .dsc-eti { margin: .9rem 0 .45rem; font-size: .78rem; color: var(--faint); }

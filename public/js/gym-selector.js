@@ -116,6 +116,10 @@ window.MRSelector = (() => {
     musculoDe(nombre) {
       return buscar(nombre)?.m ?? null;
     },
+    /** Equipo (barra, mancuernas…) por su nombre; si no está en la biblioteca, se adivina por el nombre. */
+    equipoDe(nombre) {
+      return buscar(nombre)?.e ?? (/\bbarra\b/i.test(nombre) ? 'barra' : null);
+    },
     /** HTML con los pasos y el "ojo" de un ejercicio, o null si no está en la biblioteca. */
     como(nombre) {
       const e = buscar(nombre);

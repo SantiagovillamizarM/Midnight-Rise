@@ -225,6 +225,7 @@
             ${sup ? `<span class="super-tag" title="Superserie">${sup}</span>` : ''}${nombre}
             <small>${escapar(datos.musculos[ej.musculo] ?? '')}${objetivo ? ` · objetivo ${escapar(objetivo)} reps` : ''}</small>
           </div>
+          ${window.MRDiscos && window.MRSelector?.equipoDe(ej.nombre) === 'barra' ? `<button type="button" class="e-como-boton e-nota-boton" data-accion="discos" aria-label="Discos para ${escapar(ej.nombre)}">${icono('disco')}</button>` : ''}
           <button type="button" class="e-como-boton e-nota-boton ${ej.nota || fijaDe(ej) ? 'tiene' : ''}" data-accion="nota" aria-expanded="${notaAbierta.has(ej.posicion)}" aria-label="Notas de ${escapar(ej.nombre)}">${icono('apunte')}</button>
           ${como ? `<button type="button" class="e-como-boton" data-accion="como" aria-expanded="${abierto}" aria-label="Cómo se hace ${escapar(ej.nombre)}">${icono('info')}</button>` : ''}
           <span class="e-ej-cuenta">${hechas}/${deTrabajo.length}</span>
@@ -373,6 +374,31 @@
       dibujar();
       lista.querySelector(`[data-pos="${ej.posicion}"] .unir`)?.focus();
       guardar();
+      return;
+    }
+
+    if (accion.dataset.accion === 'discos') {
+      // Series que faltan, con el peso escrito o el que se ve en gris (sugerencia, rampa…)
+      const tarjeta = lista.querySelector(`[data-pos="${ej.posicion}"]`);
+      let nC = 0;
+      let nT = 0;
+      const series = ej.series.map((s) => {
+        const etiqueta = s.calentamiento ? `Calent. ${++nC}` : `Serie ${++nT}`;
+        if (s.hecha) return null;
+        const input = tarjeta.querySelector(`[data-uid="${CSS.escape(s.uid)}"] .e-peso`);
+        return { uid: s.uid, etiqueta, peso: s.peso ?? numero(input?.placeholder) };
+      }).filter(Boolean);
+      window.MRDiscos.abrir({
+        titulo: ej.nombre,
+        series,
+        alUsar: (uid, peso) => {
+          const r = buscar(uid);
+          if (!r) return;
+          r.s.peso = peso;
+          redibujarBloque(r.ej);
+          guardar();
+        },
+      });
       return;
     }
 

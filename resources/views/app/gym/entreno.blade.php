@@ -76,6 +76,7 @@
     </div>
 
     @include('app.gym._selector')
+    @include('app.gym._discos')
 
     <script type="application/json" id="datos-entreno">@json($datos)</script>
 @endsection
@@ -83,6 +84,7 @@
 @push('scripts')
     <script src="@v('/js/gym-alertas.js')"></script>
     <script src="@v('/js/gym-selector.js')"></script>
+    <script src="@v('/js/gym-discos.js')"></script>
     <script src="@v('/js/gym-superseries.js')"></script>
     <script src="@v('/js/gym-entreno.js')"></script>
 @endpush

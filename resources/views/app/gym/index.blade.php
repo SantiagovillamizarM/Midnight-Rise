@@ -237,9 +237,21 @@
         <svg class="t-ir" aria-hidden="true"><use href="#i-flecha"/></svg>
     </a>
 
+    <button type="button" class="tarjeta g-progreso g-peso g-discos" id="abrir-discos">
+        <span class="icono"><svg aria-hidden="true"><use href="#i-disco"/></svg></span>
+        <span>
+            <strong>Calculadora de discos</strong>
+            <small>Qué discos poner a cada lado de la barra.</small>
+        </span>
+        <svg class="t-ir" aria-hidden="true"><use href="#i-flecha"/></svg>
+    </button>
+    @include('app.gym._discos')
+
     <script type="application/json" id="datos-gym">@json($offline)</script>
 @endsection
 
 @push('scripts')
     <script src="@v('/js/gym-inicio.js')"></script>
+    <script src="@v('/js/gym-discos.js')"></script>
+    <script>document.getElementById('abrir-discos').addEventListener('click', () => window.MRDiscos?.abrir());</script>
 @endpush
