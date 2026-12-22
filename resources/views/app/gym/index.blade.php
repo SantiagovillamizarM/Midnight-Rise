@@ -10,15 +10,19 @@
     // Órbita: avance de la semana (días entrenados / meta) y los 7 días alrededor
     $avance = $r['meta'] ? min(1, $r['semana'] / $r['meta']) : 0;
     $nodos = collect(Routine::DIAS)->map(function ($nombre, $n) use ($semana, $hoyDia) {
-        $ang = deg2rad(-90 + ($n - 1) * 360 / 7);
+        $centro = -90 + ($n - 1) * 360 / 7;
+        $punto = fn ($grados, $radio) => round(cos(deg2rad($grados)) * $radio, 2).' '.round(sin(deg2rad($grados)) * $radio, 2);
+        $tx = cos(deg2rad($centro)) * 176;
+        $ty = sin(deg2rad($centro)) * 176;
 
         return [
             'letra' => mb_substr($nombre, 0, 1),
             'nombre' => $nombre,
-            'x' => round(cos($ang) * 118, 2), 'y' => round(sin($ang) * 118, 2),
-            'tx' => round(cos($ang) * 97, 2), 'ty' => round(sin($ang) * 97, 2),
+            'arco' => 'M '.$punto($centro - 22, 152).' A 152 152 0 0 1 '.$punto($centro + 22, 152),
+            'tx' => round($tx, 2), 'ty' => round($ty, 2),
             'hecho' => in_array($n, $semana['dias']),
             'hoy' => $n === $hoyDia,
+            'i' => $n - 1,
         ];
     });
 
@@ -132,57 +136,48 @@
         <div class="g-orbita" role="img" aria-label="Esta semana: {{ $r['semana'] }} de {{ $r['meta'] }} días entrenados. Racha de {{ $r['actual'] }} {{ $r['actual'] === 1 ? 'semana' : 'semanas' }}.">
             <svg viewBox="-200 -200 400 400" aria-hidden="true">
                 <defs>
-                    <radialGradient id="g-halo" cx="0" cy="0" r="150" gradientUnits="userSpaceOnUse">
-                        <stop offset=".38" stop-color="#fff" stop-opacity=".75"/>
-                        <stop offset=".46" stop-color="#d6dbff" stop-opacity=".32"/>
-                        <stop offset=".7" stop-color="#9aa6ff" stop-opacity=".08"/>
+                    <radialGradient id="g-halo" cx="0" cy="0" r="130" gradientUnits="userSpaceOnUse">
+                        <stop offset=".5" stop-color="#fff" stop-opacity=".7"/>
+                        <stop offset=".6" stop-color="#d6dbff" stop-opacity=".28"/>
+                        <stop offset=".8" stop-color="#9aa6ff" stop-opacity=".07"/>
                         <stop offset="1" stop-color="#9aa6ff" stop-opacity="0"/>
                     </radialGradient>
-                    <linearGradient id="g-arco" x1="0" y1="-170" x2="0" y2="170" gradientUnits="userSpaceOnUse">
+                    <linearGradient id="g-arco" x1="0" y1="-136" x2="0" y2="136" gradientUnits="userSpaceOnUse">
                         <stop offset="0" stop-color="#fff"/>
                         <stop offset="1" stop-color="#9aa6ff"/>
                     </linearGradient>
                 </defs>
                 <g class="g-orb-cruz">
-                    <line x1="-200" y1="0" x2="200" y2="0"/>
-                    <line x1="0" y1="-200" x2="0" y2="200"/>
-                    @foreach ([-182, -176, -160, 160, 176, 182] as $p)
-                        <circle cx="{{ $p }}" cy="0" r="{{ abs($p) === 176 ? 2.6 : 1.6 }}"/>
-                        <circle cx="0" cy="{{ $p }}" r="1.6"/>
-                    @endforeach
+                    <line x1="-200" y1="0" x2="-74" y2="0"/><line x1="74" y1="0" x2="200" y2="0"/>
+                    <line x1="0" y1="-200" x2="0" y2="-74"/><line x1="0" y1="74" x2="0" y2="200"/>
                 </g>
-                <circle class="g-orb-halo" r="150" fill="url(#g-halo)"/>
+                <circle class="g-orb-halo" r="130" fill="url(#g-halo)"/>
                 <g class="g-orb-gira">
-                    <circle class="g-orb-punteada" r="190"/>
-                    <circle class="g-orb-luz" cx="0" cy="-190" r="3"/>
-                    <circle class="g-orb-luz" cx="164.5" cy="95" r="2"/>
+                    <circle class="g-orb-punteada" r="194"/>
+                    <circle class="g-orb-luz" cx="0" cy="-194" r="3"/>
                 </g>
                 <g class="g-orb-ticks">
-                    @for ($i = 0; $i < 72; $i++)
-                        @php($a = deg2rad($i * 5))
-                        <line x1="{{ round(cos($a) * 146, 2) }}" y1="{{ round(sin($a) * 146, 2) }}"
-                              x2="{{ round(cos($a) * ($i % 6 ? 151 : 157), 2) }}" y2="{{ round(sin($a) * ($i % 6 ? 151 : 157), 2) }}"/>
+                    @for ($i = 0; $i < 84; $i++)
+                        @php($a = deg2rad(-90 + $i * 360 / 84))
+                        @php($largo = $i % 12 === 0 ? 126 : 122)
+                        <line @class(['largo' => $i % 12 === 0]) x1="{{ round(cos($a) * 117, 2) }}" y1="{{ round(sin($a) * 117, 2) }}"
+                              x2="{{ round(cos($a) * $largo, 2) }}" y2="{{ round(sin($a) * $largo, 2) }}"/>
                     @endfor
                 </g>
-                <circle class="g-orb-pista" r="170"/>
-                <circle class="g-orb-arco" r="170" pathLength="100" transform="rotate(-90)" style="--p: {{ round($avance * 100) }}"/>
-                <g class="g-orb-satelite"><circle cx="0" cy="-170" r="4"/></g>
+                <circle class="g-orb-pista" r="136"/>
+                <circle class="g-orb-arco" r="136" pathLength="100" transform="rotate(-90)" style="--p: {{ round($avance * 100) }}"/>
                 @foreach ($nodos as $nodo)
-                    <circle @class(['g-orb-dia', 'hecho' => $nodo['hecho'], 'hoy' => $nodo['hoy']]) cx="{{ $nodo['x'] }}" cy="{{ $nodo['y'] }}" r="{{ $nodo['hoy'] ? 7 : 5.5 }}">
+                    <path @class(['g-orb-dia', 'hecho' => $nodo['hecho'], 'hoy' => $nodo['hoy']]) d="{{ $nodo['arco'] }}" style="--i: {{ $nodo['i'] }}">
                         <title>{{ $nodo['nombre'] }}{{ $nodo['hecho'] ? ': entrenaste' : '' }}</title>
-                    </circle>
-                    <text @class(['g-orb-letra', 'hoy' => $nodo['hoy']]) x="{{ $nodo['tx'] }}" y="{{ $nodo['ty'] }}">{{ $nodo['letra'] }}</text>
+                    </path>
+                    <text @class(['g-orb-letra', 'hecho' => $nodo['hecho'], 'hoy' => $nodo['hoy']]) x="{{ $nodo['tx'] }}" y="{{ $nodo['ty'] }}">{{ $nodo['letra'] }}</text>
                 @endforeach
-                <circle class="g-orb-nucleo" r="62"/>
+                <circle class="g-orb-nucleo" r="70"/>
             </svg>
             <div class="g-orb-centro">
                 <strong>{{ $r['semana'] }}<small>/{{ $r['meta'] }}</small></strong>
                 <span>días esta semana</span>
             </div>
-            <span class="g-orb-eti arriba">Semana</span>
-            <span class="g-orb-eti abajo">Meta {{ $r['meta'] }}</span>
-            <span class="g-orb-eti izq">{{ $semana['series'] }} series</span>
-            <span class="g-orb-eti der">{{ Gym::miles($semana['volumen']) }} kg</span>
         </div>
     </section>
 

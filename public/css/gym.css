@@ -159,7 +159,7 @@
 }
 .mr::after {
   content: ""; position: fixed; z-index: -1; pointer-events: none;
-  width: 150vmax; height: 150vmax; top: calc(300px - 75vmax); left: calc(77vw - 150vmax);
+  width: 150vmax; height: 150vmax; top: calc(var(--orb-y, 300px) - 75vmax); left: calc(var(--orb-x, 77vw) - 150vmax);
   /* el borde iluminado pasa por el centro de la órbita, como un eclipse */
   border-radius: 50%; background: radial-gradient(circle at 70% 50%, #07080c, #000 70%);
   box-shadow:
@@ -230,42 +230,41 @@
 .g-orbita { position: relative; width: 100%; max-width: 470px; aspect-ratio: 1; justify-self: center; }
 .g-orbita > svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .g-orbita svg * { transform-box: view-box; }
-.g-orb-cruz line { stroke: rgba(255, 255, 255, .14); stroke-width: .8; }
-.g-orb-cruz circle { fill: rgba(255, 255, 255, .7); stroke: none; }
-.g-orb-halo { stroke: none; animation: halo-orb 5s ease-in-out infinite; transform-origin: 0 0; }
-@keyframes halo-orb { 50% { opacity: .72; transform: scale(.96); } }
-.g-orb-gira { animation: girar 80s linear infinite; transform-origin: 0 0; }
-.g-orb-punteada { fill: none; stroke: rgba(255, 255, 255, .18); stroke-width: .8; stroke-dasharray: 2 6; }
-.g-orb-luz { fill: #fff; stroke: none; filter: drop-shadow(0 0 4px #fff); }
-.g-orb-ticks { animation: girar 160s linear infinite reverse; transform-origin: 0 0; }
-.g-orb-ticks line { stroke: rgba(255, 255, 255, .22); stroke-width: 1; }
-.g-orb-pista { fill: none; stroke: rgba(255, 255, 255, .07); stroke-width: 3; }
+.g-orb-cruz line { stroke: rgba(255, 255, 255, .12); stroke-width: .8; }
+.g-orb-halo { stroke: none; animation: halo-orb 6s ease-in-out infinite; transform-origin: 0 0; }
+@keyframes halo-orb { 50% { opacity: .75; } }
+.g-orb-gira { animation: girar 60s linear infinite; transform-origin: 0 0; }
+.g-orb-punteada { fill: none; stroke: rgba(255, 255, 255, .16); stroke-width: .8; stroke-dasharray: 2 6; }
+.g-orb-luz { fill: #fff; stroke: none; filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px var(--accent)); }
+.g-orb-ticks line { stroke: rgba(255, 255, 255, .16); stroke-width: 1; }
+.g-orb-ticks line.largo { stroke: rgba(255, 255, 255, .45); }
+.g-orb-pista { fill: none; stroke: rgba(255, 255, 255, .06); stroke-width: 2; }
 .g-orb-arco {
-  fill: none; stroke: url(#g-arco); stroke-width: 3.5; stroke-linecap: round;
+  fill: none; stroke: url(#g-arco); stroke-width: 2.5; stroke-linecap: round;
   stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p, 0));
-  filter: drop-shadow(0 0 6px rgba(200, 208, 255, .7));
+  filter: drop-shadow(0 0 5px rgba(200, 208, 255, .7));
   animation: arco 1.6s var(--e) .3s backwards;
 }
 @keyframes arco { from { stroke-dashoffset: 100; } }
-.g-orb-satelite { animation: girar 12s linear infinite; transform-origin: 0 0; }
-.g-orb-satelite circle { fill: #fff; stroke: none; filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px var(--accent)); }
-.g-orb-dia { fill: #000; stroke: rgba(255, 255, 255, .35); stroke-width: 1.2; }
-.g-orb-dia.hecho { fill: #fff; stroke: #fff; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .9)) drop-shadow(0 0 14px var(--accent)); }
-.g-orb-dia.hoy { stroke: var(--accent); stroke-width: 2; animation: latir 2s ease-in-out infinite; }
-.g-orb-letra { fill: rgba(255, 255, 255, .4); stroke: none; font: 600 10px var(--mono); text-anchor: middle; dominant-baseline: central; }
-.g-orb-letra.hoy { fill: #fff; }
-.g-orb-nucleo { fill: #000; stroke: rgba(255, 255, 255, .28); stroke-width: 1; }
-.g-orb-centro {
-  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .15rem; pointer-events: none; text-align: center;
+/* Un segmento por día de la semana */
+.g-orb-dia {
+  fill: none; stroke: rgba(255, 255, 255, .1); stroke-width: 9; stroke-linecap: round;
+  animation: aparecer .6s var(--e) backwards; animation-delay: calc(.4s + var(--i) * 70ms);
 }
-.g-orb-centro strong { font-size: clamp(1.9rem, 4vw, 2.5rem); line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.g-orb-dia.hecho { stroke: #fff; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .75)) drop-shadow(0 0 16px var(--accent)); }
+.g-orb-dia.hoy:not(.hecho) { stroke: var(--accent); animation: aparecer .6s var(--e) backwards, hoy-dia 2.4s ease-in-out 1.2s infinite; animation-delay: calc(.4s + var(--i) * 70ms), 1.2s; }
+@keyframes hoy-dia { 50% { stroke-opacity: .35; } }
+@keyframes aparecer { from { opacity: 0; } }
+.g-orb-letra { fill: rgba(255, 255, 255, .35); stroke: none; font: 600 11px var(--mono); text-anchor: middle; dominant-baseline: central; }
+.g-orb-letra.hecho { fill: rgba(255, 255, 255, .85); }
+.g-orb-letra.hoy { fill: var(--accent); }
+.g-orb-nucleo { fill: #000; stroke: rgba(255, 255, 255, .22); stroke-width: 1; }
+.g-orb-centro {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .2rem; pointer-events: none; text-align: center;
+}
+.g-orb-centro strong { font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
 .g-orb-centro strong small { font-size: .5em; color: var(--faint); letter-spacing: 0; }
-.g-orb-centro span { max-width: 8.5em; line-height: 1.35; font: 500 .55rem/1.35 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--faint); }
-.g-orb-eti { position: absolute; font: 500 .6rem/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 255, 255, .5); white-space: nowrap; }
-.g-orb-eti.arriba { top: 0; left: 50%; transform: translate(-50%, -140%); }
-.g-orb-eti.abajo { bottom: 0; left: 50%; transform: translate(-50%, 140%); }
-.g-orb-eti.izq { left: 0; top: 50%; transform: translate(-30%, -280%); }
-.g-orb-eti.der { right: 0; top: 50%; transform: translate(30%, -280%); }
+.g-orb-centro span { max-width: 8.5em; font: 500 .55rem/1.35 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--faint); }
 @keyframes girar { to { transform: rotate(360deg); } }
 
 /* ---------- Mosaico ---------- */
@@ -1289,7 +1288,7 @@ a.cal-dia:hover { transform: scale(1.08); filter: brightness(1.15); }
 
   /* En el celular el planeta queda abajo: su borde es un horizonte que pasa por el centro de la órbita */
   .mr::after {
-    width: 320vw; height: 320vw; left: -110vw; top: 205px;
+    width: 320vw; height: 320vw; left: -110vw; top: var(--orb-y, 205px);
     background: radial-gradient(circle at 50% 30%, #07080c, #000 60%);
     box-shadow:
       inset 0 1.5px 1px rgba(255, 255, 255, .55),
@@ -1297,7 +1296,6 @@ a.cal-dia:hover { transform: scale(1.08); filter: brightness(1.15); }
       inset 0 60px 120px rgba(154, 166, 255, .06),
       0 0 60px rgba(154, 166, 255, .12), 0 0 160px rgba(110, 122, 255, .08);
   }
-  .g-orb-eti { display: none; }
   .g-portada { grid-template-columns: 1fr; gap: 1.4rem; min-height: 0; margin-top: 0; }
   .g-orbita { order: -1; max-width: 270px; margin: .4rem auto 0; }
   .g-hoy .g-boton { flex: 1; }

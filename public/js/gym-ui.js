@@ -43,4 +43,17 @@
     }
   }, { rootMargin: '0px 0px -8% 0px' });
   revelar.forEach((el) => obs.observe(el));
+
+  // ---------- El borde del planeta pasa por el centro de la órbita ----------
+  const orbita = document.querySelector('.g-orbita');
+  if (orbita) {
+    const ubicar = () => {
+      const r = orbita.getBoundingClientRect();
+      const raiz = document.documentElement.style;
+      raiz.setProperty('--orb-x', `${Math.round(r.left + r.width / 2)}px`);
+      raiz.setProperty('--orb-y', `${Math.round(r.top + window.scrollY + r.height / 2)}px`);
+    };
+    ubicar();
+    addEventListener('resize', ubicar);
+  }
 })();
