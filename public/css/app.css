@@ -43,6 +43,8 @@ html:has(.mr) { background: #000; }
     linear-gradient(90deg, rgba(0, 0, 0, .1), rgba(0, 0, 0, .32) 32%, transparent 60%),
     url('/img/galaxia.webp') 62% 40% / cover no-repeat,
     #000;
+  /* discreto: más oscuro y menos saturado para que no canse la vista (filtro fijo, se pinta una vez) */
+  filter: brightness(.5) saturate(.7);
 }
 /* Unas estrellas brillantes que titilan encima (solo opacidad: barato) */
 .mr::after {
@@ -59,9 +61,10 @@ html:has(.mr) { background: #000; }
     radial-gradient(1.5px 1.5px at 24% 68%, #fff, transparent 70%),
     radial-gradient(1.5px 1.5px at 56% 88%, #fff, transparent 70%),
     radial-gradient(1.5px 1.5px at 84% 62%, #fff, transparent 70%);
+  opacity: .55;
   animation: titilar 5s ease-in-out infinite alternate;
 }
-@keyframes titilar { 50% { opacity: .4; } }
+@keyframes titilar { 50% { opacity: .25; } }
 
 /* ---------- Logo ---------- */
 .marca { display: flex; align-items: center; gap: .6rem; font-weight: 600; letter-spacing: -.01em; color: var(--text); text-decoration: none; }
