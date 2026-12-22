@@ -2,7 +2,7 @@
 // CSS y JS llevan ?v=<fecha del archivo> (lo pone @v() en Blade), así que NO hace falta
 // tocar este archivo cuando cambian: una URL nueva = descarga nueva.
 // Sube VERSION solo si cambias la lógica de este archivo o la lista de abajo.
-const VERSION = 'v32';
+const VERSION = 'v33';
 const CACHE = `midnight-rise-${VERSION}`;
 // Páginas del gym (para usarlo sin señal). Se borran al cerrar sesión (auth.js).
 const PAGINAS = 'mr-paginas';
@@ -60,6 +60,9 @@ self.addEventListener('fetch', (event) => {
 
   // La API siempre va a internet (datos frescos)
   if (url.pathname.startsWith('/api/')) return;
+
+  // Descargas (CSV): siempre de internet, nunca se guardan
+  if (url.pathname.startsWith('/app/gym/exportar/')) return;
 
   // Gym: funciona sin señal (ver public/js/gym-sync.js)
   if (req.mode === 'navigate' && /^\/app\/gym(\/|$)/.test(url.pathname)) {

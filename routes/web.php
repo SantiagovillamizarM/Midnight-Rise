@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Gym\BodyWeightController;
 use App\Http\Controllers\Gym\ExerciseController;
+use App\Http\Controllers\Gym\ExportController;
 use App\Http\Controllers\Gym\GymController;
 use App\Http\Controllers\Gym\RoutineController;
 use App\Http\Controllers\Gym\WorkoutController;
@@ -72,6 +73,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/historial', [GymController::class, 'historial']);
         Route::get('/calendario', [GymController::class, 'calendario']);
         Route::put('/meta', [GymController::class, 'meta']);
+        Route::get('/exportar/series.csv', [ExportController::class, 'series']);
+        Route::get('/exportar/peso.csv', [ExportController::class, 'peso']);
         Route::get('/peso', [BodyWeightController::class, 'index']);
         Route::post('/peso', [BodyWeightController::class, 'store']);
         Route::delete('/peso/{bodyWeight}', [BodyWeightController::class, 'destroy']);

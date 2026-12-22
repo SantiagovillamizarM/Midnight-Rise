@@ -125,5 +125,6 @@
         @if ($total > 30)
             <p class="t-vacio">Se muestran los últimos 30 de {{ $total }} registros.</p>
         @endif
+        <p class="p-exportar"><a href="/app/gym/exportar/peso.csv" download><svg aria-hidden="true"><use href="#i-descargar"/></svg> Descargar todo en CSV (Excel)</a></p>
     @endif
 @endsection

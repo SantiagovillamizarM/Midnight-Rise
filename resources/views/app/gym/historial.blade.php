@@ -20,6 +20,18 @@
         <p class="sub">{{ $entrenos->total() }} {{ $entrenos->total() === 1 ? 'entreno' : 'entrenos' }} en total.</p>
     </header>
 
+    @if ($entrenos->isNotEmpty())
+        <div class="tarjeta g-exportar">
+            <span class="icono"><svg aria-hidden="true"><use href="#i-descargar"/></svg></span>
+            <div>
+                <strong>Descargar mis datos</strong>
+                <small>Archivo CSV para Excel o Google Sheets: una fila por serie, con peso, reps, RIR y notas.</small>
+            </div>
+            <a href="/app/gym/exportar/series.csv" class="boton" download>Entrenos</a>
+            <a href="/app/gym/exportar/peso.csv" class="boton" download>Peso corporal</a>
+        </div>
+    @endif
+
     @if ($entrenos->isEmpty())
         <p class="t-vacio">Aún no has terminado ningún entreno.</p>
     @else

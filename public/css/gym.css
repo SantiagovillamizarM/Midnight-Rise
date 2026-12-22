@@ -871,3 +871,19 @@ a.cal-dia:hover { filter: brightness(1.15); }
 .dsc .dsc-resultado { color: var(--text); font-size: .95rem; }
 .dsc .dsc-resultado strong { color: var(--text); }
 .dsc .dsc-eti { margin: .9rem 0 .45rem; font-size: .78rem; color: var(--faint); }
+
+/* ---------- Exportar ---------- */
+.g-exportar { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: .9rem; max-width: 760px; margin-bottom: 1.4rem; padding: 1rem 1.1rem; }
+.g-exportar div { display: grid; gap: .15rem; }
+.g-exportar strong { font-size: .95rem; }
+.g-exportar small { font-size: .8rem; color: var(--faint); }
+.g-exportar .boton { white-space: nowrap; }
+@media (max-width: 620px) {
+  .g-exportar { grid-template-columns: 1fr 1fr; }
+  .g-exportar .icono { display: none; }
+  .g-exportar div { grid-column: 1 / -1; }
+  .g-exportar .boton { justify-content: center; }
+}
+.p-exportar { max-width: 680px; margin: 1rem 0 0; font-size: .85rem; }
+.p-exportar a { display: inline-flex; align-items: center; gap: .4rem; color: var(--accent); text-decoration: none; }
+.p-exportar svg { width: 16px; height: 16px; }
