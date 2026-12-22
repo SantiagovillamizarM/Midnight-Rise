@@ -36,7 +36,7 @@
 
     <dl class="g-cifras g-cifras-grandes tarjeta">
         <div><dt>Duración</dt><dd>{{ $entreno->minutos() }}<small> min</small></dd></div>
-        <div><dt>Series</dt><dd>{{ $hechas->count() }}</dd></div>
+        <div><dt>Series</dt><dd>{{ $hechas->where('warmup', false)->count() }}</dd></div>
         <div><dt>Volumen</dt><dd>{{ Gym::miles($entreno->volumen()) }}<small> kg</small></dd></div>
     </dl>
 
@@ -70,7 +70,7 @@
                 </div>
                 <ol class="r-series">
                     @foreach ($series as $s)
-                        <li @class(['top' => isset($records[$ej->id]) && (float) $s->weight === $records[$ej->id]])>
+                        <li @class(['calent' => $s->warmup, 'top' => ! $s->warmup && isset($records[$ej->id]) && (float) $s->weight === $records[$ej->id]])>
                             {{ Gym::serie($s->weight, $s->reps) }}
                         </li>
                     @endforeach

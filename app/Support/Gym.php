@@ -66,7 +66,7 @@ class Gym
             ->whereNotNull('workouts.finished_at')
             ->when($excepto, fn ($q) => $q->where('workouts.id', '!=', $excepto))
             ->whereIn('workout_sets.exercise_id', $ejercicios)
-            ->where('workout_sets.done', true)
+            ->where('workout_sets.done', true)->where('workout_sets.warmup', false)
             ->groupBy('workout_sets.exercise_id')
             ->selectRaw('workout_sets.exercise_id, max(workouts.finished_at) as ultimo')
             ->pluck('ultimo', 'exercise_id');
@@ -78,7 +78,7 @@ class Gym
                 ->where('workouts.user_id', $user->id)
                 ->where('workouts.finished_at', $cuando)
                 ->where('workout_sets.exercise_id', $ejercicio)
-                ->where('workout_sets.done', true)
+                ->where('workout_sets.done', true)->where('workout_sets.warmup', false)
                 ->orderBy('workout_sets.id')
                 ->get(['workout_sets.weight', 'workout_sets.reps']);
         }
@@ -101,7 +101,7 @@ class Gym
             ->whereNotNull('workouts.finished_at')
             ->where('workouts.finished_at', '>=', now()->subYear())
             ->when($excepto, fn ($q) => $q->where('workouts.id', '!=', $excepto))
-            ->where('workout_sets.done', true)
+            ->where('workout_sets.done', true)->where('workout_sets.warmup', false)
             ->orderByDesc('workouts.finished_at')
             ->orderBy('workout_sets.id')
             ->get(['workout_sets.exercise_id', 'workout_sets.workout_id', 'workout_sets.weight', 'workout_sets.reps']);
@@ -127,7 +127,7 @@ class Gym
     {
         $records = [];
 
-        foreach ($workout->sets->where('done', true)->groupBy('exercise_id') as $ejercicio => $series) {
+        foreach ($workout->sets->where('done', true)->where('warmup', false)->groupBy('exercise_id') as $ejercicio => $series) {
             $mejor = (float) $series->max('weight');
             if ($mejor <= 0) {
                 continue;
@@ -140,7 +140,7 @@ class Gym
                 ->where('workouts.id', '!=', $workout->id)
                 ->where('workouts.started_at', '<', $workout->started_at)
                 ->where('workout_sets.exercise_id', $ejercicio)
-                ->where('workout_sets.done', true)
+                ->where('workout_sets.done', true)->where('workout_sets.warmup', false)
                 ->max('workout_sets.weight');
 
             // Si es la primera vez que lo hace, no cuenta como récord (no hay con qué comparar)

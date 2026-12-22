@@ -11,7 +11,13 @@
 
   function numerar() {
     bloques.querySelectorAll('.ed-ej').forEach((b) => {
-      b.querySelectorAll('.ed-serie').forEach((s, i) => { s.querySelector('.ed-n').textContent = i + 1; });
+      let n = 0;
+      b.querySelectorAll('.ed-serie').forEach((s) => {
+        const calent = s.classList.contains('calentamiento');
+        const boton = s.querySelector('.ed-n');
+        boton.textContent = calent ? 'C' : ++n;
+        boton.setAttribute('aria-label', calent ? 'Calentamiento. Toca para volverla serie normal' : `Serie ${n}. Toca para marcarla como calentamiento`);
+      });
     });
   }
 
@@ -54,6 +60,11 @@
 
     if (ev.target.closest('[data-cambiar]')) {
       window.MRSelector.abrir((elegido) => ponerEjercicio(bloque, elegido));
+    } else if (ev.target.closest('[data-tipo]')) {
+      const serie = ev.target.closest('.ed-serie');
+      const calent = serie.classList.toggle('calentamiento');
+      serie.querySelector('[data-calentamiento]').value = calent ? '1' : '0';
+      numerar();
     } else if (ev.target.closest('[data-mas]')) {
       nuevaSerie(bloque).querySelector('[name$="[reps]"]').focus();
     } else if (ev.target.closest('[data-quitar-serie]')) {

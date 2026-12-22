@@ -37,7 +37,8 @@ class Workout extends Model
 
     public function sets(): HasMany
     {
-        return $this->hasMany(WorkoutSet::class)->orderBy('position')->orderBy('id');
+        // Dentro de cada ejercicio, los calentamientos primero
+        return $this->hasMany(WorkoutSet::class)->orderBy('position')->orderByDesc('warmup')->orderBy('id');
     }
 
     public function enCurso(): bool
@@ -54,6 +55,6 @@ class Workout extends Model
     /** Kilos totales levantados: suma de peso × repeticiones de las series hechas. */
     public function volumen(): float
     {
-        return (float) $this->sets->where('done', true)->sum(fn ($s) => (float) $s->weight * (int) $s->reps);
+        return (float) $this->sets->where('done', true)->where('warmup', false)->sum(fn ($s) => (float) $s->weight * (int) $s->reps);
     }
 }

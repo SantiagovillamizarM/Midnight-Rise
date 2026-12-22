@@ -45,6 +45,7 @@ class WorkoutEditController extends Controller
                     'id' => $s->id,
                     'peso' => $s->weight === null ? '' : rtrim(rtrim(number_format($s->weight, 2, ',', ''), '0'), ','),
                     'reps' => $s->reps,
+                    'calentamiento' => $s->warmup ? 1 : 0,
                 ])->values()->all(),
             ])->values()->all(),
         ]);
@@ -79,6 +80,7 @@ class WorkoutEditController extends Controller
             'ejercicios.*.musculo' => ['nullable', Rule::in(array_keys(Exercise::MUSCULOS))],
             'ejercicios.*.series' => ['sometimes', 'array', 'max:40'],
             'ejercicios.*.series.*.id' => ['nullable', 'integer'],
+            'ejercicios.*.series.*.calentamiento' => ['nullable', 'boolean'],
             'ejercicios.*.series.*.peso' => ['nullable', 'numeric', 'min:0', 'max:1000'],
             'ejercicios.*.series.*.reps' => ['nullable', 'integer', 'min:1', 'max:500', 'required_with:ejercicios.*.series.*.peso'],
         ], [
@@ -106,8 +108,8 @@ class WorkoutEditController extends Controller
             'series' => collect($e['series'] ?? [])->filter(fn ($s) => ($s['reps'] ?? null) !== null)->values(),
         ])->filter(fn ($b) => $b['series']->isNotEmpty())->values();
 
-        if ($bloques->isEmpty()) {
-            throw ValidationException::withMessages(['ejercicios' => 'Deja al menos una serie con repeticiones, o elimina el entreno.']);
+        if ($bloques->every(fn ($b) => $b['series']->every(fn ($s) => ! empty($s['calentamiento'])))) {
+            throw ValidationException::withMessages(['ejercicios' => 'Deja al menos una serie (que no sea de calentamiento) con repeticiones, o elimina el entreno.']);
         }
 
         DB::transaction(function () use ($workout, $user, $d, $inicio, $fin, $bloques) {
@@ -132,6 +134,7 @@ class WorkoutEditController extends Controller
                         'weight' => $s['peso'] === null || $s['peso'] === '' ? null : round((float) $s['peso'], 2),
                         'reps' => (int) $s['reps'],
                         'done' => true,
+                        'warmup' => (bool) ($s['calentamiento'] ?? false),
                         'done_at' => $hecha->max($inicio)->min($fin),
                     ]);
                     $workout->sets()->save($serie);

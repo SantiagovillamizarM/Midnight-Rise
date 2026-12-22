@@ -112,6 +112,7 @@
           reps: s.reps ?? null,
           objetivo: s.objetivo ?? null,
           hecha: !!s.hecha,
+          calentamiento: !!s.calentamiento,
           hecha_en: s.hecha_en ?? null,
         })),
       })),

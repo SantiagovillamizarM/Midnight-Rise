@@ -42,6 +42,10 @@ class GymAlertas
 
     public static function alMarcarSerie(WorkoutSet $set): array
     {
+        if ($set->warmup) {
+            return []; // un calentamiento no dice nada de cómo entrenas
+        }
+
         return self::revisar('serie', $set->workout, ['serie' => $set]);
     }
 
@@ -118,7 +122,7 @@ class GymAlertas
             ->where('workouts.user_id', $user->id)
             ->whereNotNull('workouts.finished_at')
             ->when($excepto, fn ($q) => $q->where('workouts.id', '!=', $excepto->id))
-            ->where('workout_sets.done', true);
+            ->where('workout_sets.done', true)->where('workout_sets.warmup', false);
     }
 
     private static function entrenosTerminados(User $user, Workout $actual): int
@@ -147,7 +151,7 @@ class GymAlertas
             ->join('exercises', 'exercises.id', '=', 'workout_sets.exercise_id')
             ->where('workouts.user_id', $user->id)
             ->where('workouts.started_at', '>=', $desde)
-            ->where('workout_sets.done', true)
+            ->where('workout_sets.done', true)->where('workout_sets.warmup', false)
             ->groupBy('exercises.muscle')
             ->selectRaw('exercises.muscle, count(*) as series')
             ->pluck('series', 'muscle')
@@ -189,7 +193,7 @@ class GymAlertas
             ->join('workouts', 'workouts.id', '=', 'workout_sets.workout_id')
             ->where('workouts.user_id', $user->id)
             ->where('workouts.started_at', '>=', now()->subDays($dias))
-            ->where('workout_sets.done', true)
+            ->where('workout_sets.done', true)->where('workout_sets.warmup', false)
             ->with('exercise')
             ->get(['workout_sets.*', 'workouts.started_at as fecha']);
     }
@@ -315,7 +319,7 @@ class GymAlertas
 
     private static function descansoMuyCorto(User $user, Workout $w, array $p, array $c): ?array
     {
-        $tiempos = $w->sets()->where('done', true)->whereNotNull('done_at')->reorder('done_at')->pluck('done_at');
+        $tiempos = $w->sets()->where('done', true)->where('warmup', false)->whereNotNull('done_at')->reorder('done_at')->pluck('done_at');
         $cortos = 0;
         for ($i = 1; $i < $tiempos->count(); $i++) {
             if ($tiempos[$i - 1]->diffInSeconds($tiempos[$i], true) < $p['segundos']) {
@@ -328,7 +332,7 @@ class GymAlertas
 
     private static function demasiadasSeries(User $user, Workout $w, array $p, array $c): ?array
     {
-        $n = $w->sets()->where('done', true)->count();
+        $n = $w->sets()->where('done', true)->where('warmup', false)->count();
 
         return $n >= $p['series'] ? ['series' => $n] : null;
     }
@@ -417,7 +421,7 @@ class GymAlertas
 
     private static function estancado(User $user, Workout $w, array $p, array $c): ?array
     {
-        foreach ($w->sets()->where('done', true)->with('exercise')->get()->groupBy('exercise_id') as $ejercicio => $series) {
+        foreach ($w->sets()->where('done', true)->where('warmup', false)->with('exercise')->get()->groupBy('exercise_id') as $ejercicio => $series) {
             // Los últimos N entrenos con este ejercicio (incluye el de hoy, ya terminado)
             $ids = self::historial($user)
                 ->where('workout_sets.exercise_id', $ejercicio)
@@ -430,7 +434,7 @@ class GymAlertas
             }
 
             // De cada uno: mejor peso y la serie con más repeticiones a ese peso
-            $sesiones = WorkoutSet::whereIn('workout_id', $ids)->where('exercise_id', $ejercicio)->where('done', true)->get()
+            $sesiones = WorkoutSet::whereIn('workout_id', $ids)->where('exercise_id', $ejercicio)->where('done', true)->where('warmup', false)->get()
                 ->groupBy('workout_id')
                 ->map(function ($s) {
                     $mejor = (float) $s->max('weight');
@@ -464,7 +468,7 @@ class GymAlertas
     /** Serie: 3 o más básicos pesados (pocas reps) el mismo día. */
     private static function basicosPesadosMismoDia(User $user, Workout $w, array $p, array $c): ?array
     {
-        $nombres = $w->sets()->where('done', true)->where('weight', '>', 0)->whereBetween('reps', [1, $p['max_reps']])
+        $nombres = $w->sets()->where('done', true)->where('warmup', false)->where('weight', '>', 0)->whereBetween('reps', [1, $p['max_reps']])
             ->with('exercise')->get()
             ->pluck('exercise.name')->unique()
             ->filter(fn ($n) => self::coincide($n, $p['basicos']))
@@ -537,7 +541,7 @@ class GymAlertas
     /** Final: bajó mucho el peso respecto al entreno anterior del mismo ejercicio. */
     private static function bajonDePeso(User $user, Workout $w, array $p, array $c): ?array
     {
-        foreach ($w->sets()->where('done', true)->with('exercise')->get()->groupBy('exercise_id') as $ejercicio => $series) {
+        foreach ($w->sets()->where('done', true)->where('warmup', false)->with('exercise')->get()->groupBy('exercise_id') as $ejercicio => $series) {
             $hoy = (float) $series->max('weight');
             $anterior = self::historial($user, $w)
                 ->where('workout_sets.exercise_id', $ejercicio)
@@ -584,9 +588,9 @@ class GymAlertas
 
         // Los ejercicios que se saltó todas las veces los avisa "ejercicio-abandonado", no esta
         $plan = $rutina->exercises->mapWithKeys(fn ($e) => [$e->id => $e->pivot->sets])
-            ->filter(fn ($series, $ejercicio) => $ultimos->contains(fn ($x) => $x->sets->where('exercise_id', $ejercicio)->where('done', true)->isNotEmpty()));
+            ->filter(fn ($series, $ejercicio) => $ultimos->contains(fn ($x) => $x->sets->where('exercise_id', $ejercicio)->where('done', true)->where('warmup', false)->isNotEmpty()));
 
-        $incompleto = fn ($entreno) => $plan->contains(fn ($series, $ejercicio) => $entreno->sets->where('exercise_id', $ejercicio)->where('done', true)->count() < $series);
+        $incompleto = fn ($entreno) => $plan->contains(fn ($series, $ejercicio) => $entreno->sets->where('exercise_id', $ejercicio)->where('done', true)->where('warmup', false)->count() < $series);
 
         return $ultimos->every($incompleto) ? ['veces' => $p['veces'], 'rutina' => $rutina->name] : null;
     }
@@ -611,7 +615,7 @@ class GymAlertas
         if (! $cansan || self::tipo($s->exercise->name) !== 'compuesto') {
             return null;
         }
-        $antes = $w->sets()->where('done', true)->where('id', '!=', $s->id)->with('exercise')->get();
+        $antes = $w->sets()->where('done', true)->where('warmup', false)->where('id', '!=', $s->id)->with('exercise')->get();
         if ($antes->contains('exercise_id', $s->exercise_id)) {
             return null; // solo en la primera serie del compuesto
         }
@@ -665,7 +669,7 @@ class GymAlertas
             return null;
         }
 
-        $hecho = fn ($entreno, $id) => $entreno->sets->where('exercise_id', $id)->where('done', true)->isNotEmpty();
+        $hecho = fn ($entreno, $id) => $entreno->sets->where('exercise_id', $id)->where('done', true)->where('warmup', false)->isNotEmpty();
         foreach ($rutina->exercises as $e) {
             if (! $ultimos->contains(fn ($x) => $hecho($x, $e->id)) && $antes->contains(fn ($x) => $hecho($x, $e->id))) {
                 return ['ejercicio' => $e->name, 'rutina' => $rutina->name, 'veces' => $p['veces']];
@@ -711,7 +715,7 @@ class GymAlertas
     /** Serie: 4 o más variantes del mismo movimiento hoy. */
     private static function variantesRepetidas(User $user, Workout $w, array $p, array $c): ?array
     {
-        $nombres = $w->sets()->where('done', true)->with('exercise')->get()->pluck('exercise.name')->unique();
+        $nombres = $w->sets()->where('done', true)->where('warmup', false)->with('exercise')->get()->pluck('exercise.name')->unique();
         $actual = $c['serie']->exercise->name;
 
         foreach ($p['patrones'] as $patron) {
@@ -731,7 +735,7 @@ class GymAlertas
     /** Serie: saltos repetidos entre dos compuestos distintos casi sin pausa. */
     private static function superseriesPesadas(User $user, Workout $w, array $p, array $c): ?array
     {
-        $hechas = $w->sets()->where('done', true)->whereNotNull('done_at')->reorder('done_at')->with('exercise')->get()->values();
+        $hechas = $w->sets()->where('done', true)->where('warmup', false)->whereNotNull('done_at')->reorder('done_at')->with('exercise')->get()->values();
         $saltos = $hechas->slice(1)->filter(function ($s, $i) use ($hechas, $p) {
             $antes = $hechas[$i - 1];
 
@@ -794,7 +798,7 @@ class GymAlertas
     /** Final: la fuerza estimada (1RM) bajó en cada una de las últimas sesiones del ejercicio. */
     private static function rendimientoEnBajada(User $user, Workout $w, array $p, array $c): ?array
     {
-        foreach ($w->sets()->where('done', true)->with('exercise')->get()->groupBy('exercise_id') as $ejercicio => $series) {
+        foreach ($w->sets()->where('done', true)->where('warmup', false)->with('exercise')->get()->groupBy('exercise_id') as $ejercicio => $series) {
             $ids = self::historial($user)
                 ->where('workout_sets.exercise_id', $ejercicio)
                 ->groupBy('workouts.id')
@@ -805,7 +809,7 @@ class GymAlertas
                 continue;
             }
 
-            $rm = WorkoutSet::whereIn('workout_id', $ids)->where('exercise_id', $ejercicio)->where('done', true)->get()
+            $rm = WorkoutSet::whereIn('workout_id', $ids)->where('exercise_id', $ejercicio)->where('done', true)->where('warmup', false)->get()
                 ->groupBy('workout_id')
                 ->map(fn ($s) => $s->max(fn ($x) => Gym::unaRep($x->weight, $x->reps)));
             $linea = $ids->reverse()->map(fn ($id) => $rm[$id])->values(); // de la más vieja a la de hoy

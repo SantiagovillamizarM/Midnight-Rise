@@ -54,7 +54,8 @@
   function sugerencia(ej) {
     const s = ej.id && datos.sugerencias?.[ej.id];
     if (!s) return null;
-    return s[ej.series[0]?.objetivo ?? ''] ?? s[''] ?? null;
+    const objetivo = ej.series.find((x) => !x.calentamiento && x.objetivo)?.objetivo ?? '';
+    return s[objetivo] ?? s[''] ?? null;
   }
 
   // Meta de reps para hoy: 1 más que la vez pasada si repite el peso; el rango si sube o baja
@@ -81,41 +82,63 @@
   }
 
   // ---------- Dibujar ----------
+  // Calentamientos: rampa al 50, 70 y 85 % del peso de hoy, con menos reps
+  const RAMPA = [[0.5, 8], [0.7, 5], [0.85, 3]];
+  const redondear = (n) => (n >= 20 ? Math.round(n / 2.5) * 2.5 : Math.round(n));
+
   function fila(ej, s, i) {
-    const ant = anterior(ej, i);
-    const antTexto = anteriores(ej)[i] ? (ant.peso ? `${kg(ant.peso)} × ${ant.reps}` : `${ant.reps} reps`) : '—';
     const sug = sugerencia(ej);
-    const phPeso = sug?.peso ? kg(sug.peso) : ant?.peso ? kg(ant.peso) : 'kg';
-    const phReps = metaReps(sug, ant) ?? ant?.reps ?? s.objetivo ?? 'reps';
+    // Las de calentamiento no tienen número ni "anterior": se numeran solo las de trabajo
+    const n = ej.series.slice(0, i).filter((x) => x.calentamiento === s.calentamiento).length;
+    let antTexto = '—';
+    let phPeso;
+    let phReps;
+    let nombre;
+    if (s.calentamiento) {
+      const base = sug?.peso ?? anterior(ej, 0)?.peso;
+      const [pct, reps] = RAMPA[Math.min(n, RAMPA.length - 1)];
+      phPeso = base ? kg(redondear(base * pct)) : 'kg';
+      phReps = reps;
+      nombre = `Calentamiento ${n + 1}`;
+    } else {
+      const ant = anterior(ej, n);
+      antTexto = anteriores(ej)[n] ? (ant.peso ? `${kg(ant.peso)} × ${ant.reps}` : `${ant.reps} reps`) : '—';
+      phPeso = sug?.peso ? kg(sug.peso) : ant?.peso ? kg(ant.peso) : 'kg';
+      phReps = metaReps(sug, ant) ?? ant?.reps ?? s.objetivo ?? 'reps';
+      nombre = `Serie ${n + 1}`;
+    }
     return `
-      <div class="e-fila ${s.hecha ? 'hecha' : ''}" data-uid="${escapar(s.uid)}">
-        <span class="e-n">${i + 1}</span>
+      <div class="e-fila ${s.hecha ? 'hecha' : ''} ${s.calentamiento ? 'calentamiento' : ''}" data-uid="${escapar(s.uid)}">
+        <button type="button" class="e-n" data-tipo aria-label="${nombre}. Toca para marcarla como ${s.calentamiento ? 'serie de trabajo' : 'calentamiento'}" title="${s.calentamiento ? 'Calentamiento (toca para volverla serie normal)' : 'Toca para marcarla como calentamiento'}">${s.calentamiento ? 'C' : n + 1}</button>
         <span class="e-ant">${antTexto}</span>
-        <input class="e-peso" type="text" inputmode="decimal" value="${kg(s.peso)}" placeholder="${escapar(phPeso)}" aria-label="Peso en kg, serie ${i + 1}">
-        <input class="e-reps" type="text" inputmode="numeric" value="${s.reps ?? ''}" placeholder="${escapar(phReps)}" aria-label="Repeticiones, serie ${i + 1}">
-        <button type="button" class="e-check" aria-pressed="${s.hecha}" aria-label="Serie ${i + 1} hecha">${icono('chulo')}</button>
+        <input class="e-peso" type="text" inputmode="decimal" value="${kg(s.peso)}" placeholder="${escapar(phPeso)}" aria-label="Peso en kg, ${nombre.toLowerCase()}">
+        <input class="e-reps" type="text" inputmode="numeric" value="${s.reps ?? ''}" placeholder="${escapar(phReps)}" aria-label="Repeticiones, ${nombre.toLowerCase()}">
+        <button type="button" class="e-check" aria-pressed="${s.hecha}" aria-label="${nombre} hecha">${icono('chulo')}</button>
       </div>`;
   }
+
+  const trabajo = (series) => series.filter((s) => !s.calentamiento);
 
   const comoAbierto = new Set(); // ejercicios con "Cómo se hace" desplegado (por posición)
 
   function bloque(ej) {
-    const hechas = ej.series.filter((s) => s.hecha).length;
+    const deTrabajo = trabajo(ej.series);
+    const hechas = deTrabajo.filter((s) => s.hecha).length;
     const nombre = ej.id
       ? `<a href="/app/gym/ejercicios/${ej.id}" class="e-ej-nombre">${escapar(ej.nombre)}</a>`
       : `<span class="e-ej-nombre">${escapar(ej.nombre)}</span>`;
-    const objetivo = ej.series[0]?.objetivo;
+    const objetivo = deTrabajo[0]?.objetivo;
     const como = window.MRSelector?.como(ej.nombre);
     const abierto = como && comoAbierto.has(ej.posicion);
     return `
-      <section class="e-ej tarjeta ${hechas === ej.series.length && hechas ? 'completo' : ''}" data-pos="${ej.posicion}">
+      <section class="e-ej tarjeta ${hechas === deTrabajo.length && hechas ? 'completo' : ''}" data-pos="${ej.posicion}">
         <header class="e-ej-cabeza">
           <div>
             ${nombre}
             <small>${escapar(datos.musculos[ej.musculo] ?? '')}${objetivo ? ` · objetivo ${escapar(objetivo)} reps` : ''}</small>
           </div>
           ${como ? `<button type="button" class="e-como-boton" data-accion="como" aria-expanded="${abierto}" aria-label="Cómo se hace ${escapar(ej.nombre)}">${icono('info')}</button>` : ''}
-          <span class="e-ej-cuenta">${hechas}/${ej.series.length}</span>
+          <span class="e-ej-cuenta">${hechas}/${deTrabajo.length}</span>
         </header>
         ${abierto ? `<div class="e-como como"><p class="e-como-titulo">Cómo se hace</p>${como}</div>` : ''}
         ${bloqueSugerencia(ej)}
@@ -125,7 +148,8 @@
         </div>
         <footer class="e-ej-pie">
           <button type="button" data-accion="mas">${icono('sumar')} Serie</button>
-          <button type="button" data-accion="menos">${icono('menos')} Quitar serie</button>
+          <button type="button" data-accion="calentar">${icono('sumar')} Calentamiento</button>
+          <button type="button" data-accion="menos">${icono('menos')} Quitar</button>
         </footer>
       </section>`;
   }
@@ -138,7 +162,7 @@
   }
 
   function contar() {
-    const todas = e.ejercicios.flatMap((x) => x.series);
+    const todas = trabajo(e.ejercicios.flatMap((x) => x.series));
     const hechas = todas.filter((s) => s.hecha).length;
     progreso.textContent = todas.length
       ? `${hechas} de ${todas.length} series hechas.`
@@ -188,6 +212,23 @@
     const check = ev.target.closest('.e-check');
     if (check) return marcar(check);
 
+    const tipo = ev.target.closest('[data-tipo]');
+    if (tipo) {
+      const r = buscar(tipo.closest('.e-fila').dataset.uid);
+      if (!r) return;
+      r.s.calentamiento = !r.s.calentamiento;
+      // Los calentamientos van arriba: se mueve al borde entre calentamientos y series de trabajo
+      r.ej.series = [...r.ej.series.filter((x) => x !== r.s)];
+      const borde = r.ej.series.findIndex((x) => !x.calentamiento);
+      r.ej.series.splice(borde < 0 ? r.ej.series.length : borde, 0, r.s);
+      if (r.s.calentamiento) r.s.objetivo = null;
+      else r.s.objetivo ??= trabajo(r.ej.series).find((x) => x !== r.s && x.objetivo)?.objetivo ?? null;
+      redibujarBloque(r.ej);
+      lista.querySelector(`[data-uid="${CSS.escape(r.s.uid)}"] [data-tipo]`)?.focus();
+      guardar();
+      return;
+    }
+
     const accion = ev.target.closest('[data-accion]');
     if (!accion) return;
     const ej = e.ejercicios.find((x) => x.posicion === +accion.closest('.e-ej').dataset.pos);
@@ -203,14 +244,23 @@
     if (accion.dataset.accion === 'usar') {
       const peso = sugerencia(ej)?.peso;
       if (!peso) return;
-      ej.series.forEach((x) => { if (!x.hecha && x.peso === null) x.peso = peso; });
+      ej.series.forEach((x) => { if (!x.hecha && !x.calentamiento && x.peso === null) x.peso = peso; });
+      redibujarBloque(ej);
+      guardar();
+      return;
+    }
+
+    if (accion.dataset.accion === 'calentar') {
+      // Va arriba, después de los otros calentamientos
+      const donde = ej.series.findIndex((x) => !x.calentamiento);
+      ej.series.splice(donde < 0 ? ej.series.length : donde, 0, { ...serieNueva(), calentamiento: true });
       redibujarBloque(ej);
       guardar();
       return;
     }
 
     if (accion.dataset.accion === 'mas') {
-      ej.series.push(serieNueva(ej.series[ej.series.length - 1]?.objetivo ?? null));
+      ej.series.push(serieNueva(trabajo(ej.series).at(-1)?.objetivo ?? null));
       redibujarBloque(ej);
       guardar();
     }

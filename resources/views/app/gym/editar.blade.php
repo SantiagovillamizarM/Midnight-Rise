@@ -20,7 +20,7 @@
     <header class="cabeza">
         <p class="eyebrow"><span class="pulso"></span>Editar entreno</p>
         <h1>{{ $entreno->name }}</h1>
-        <p class="sub">Corrige pesos, repeticiones o ejercicios. Las series en blanco no se guardan.</p>
+        <p class="sub">Corrige pesos, repeticiones o ejercicios. Las series en blanco no se guardan. Toca el número de una serie para marcarla como calentamiento (C).</p>
     </header>
 
     @if ($errors->any())

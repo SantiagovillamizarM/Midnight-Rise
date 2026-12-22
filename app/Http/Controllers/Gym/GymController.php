@@ -49,7 +49,7 @@ class GymController extends Controller
             'hoyToca' => $rutinas->filter(fn ($r) => $r->tocaEl($hoy->dayOfWeekIso))->values(),
             'semana' => [
                 'entrenos' => $semana->count(),
-                'series' => $semana->sum(fn ($w) => $w->sets->where('done', true)->count()),
+                'series' => $semana->sum(fn ($w) => $w->sets->where('done', true)->where('warmup', false)->count()),
                 'volumen' => $semana->sum(fn ($w) => $w->volumen()),
                 'dias' => $semana->map(fn ($w) => Zona::local($w->started_at)->dayOfWeekIso)->unique()->values()->all(),
             ],

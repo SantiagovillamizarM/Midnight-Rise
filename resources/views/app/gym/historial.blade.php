@@ -33,7 +33,7 @@
                         </span>
                         <span class="g-lista-txt">
                             <strong>{{ $w->name }}</strong>
-                            <small>{{ $w->minutos() }} min · {{ $w->sets->count() }} series · {{ Gym::miles($w->volumen()) }} kg</small>
+                            <small>{{ $w->minutos() }} min · {{ $w->sets->where('warmup', false)->count() }} series · {{ Gym::miles($w->volumen()) }} kg</small>
                             <small class="g-lista-ej">{{ $w->sets->pluck('exercise.name')->unique()->implode(' · ') }}</small>
                         </span>
                         <svg class="t-ir" aria-hidden="true"><use href="#i-flecha"/></svg>
