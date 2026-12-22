@@ -32,13 +32,13 @@
 
   // ---------- Al entrar en pantalla ----------
   const revelar = document.querySelectorAll('.g-revelar, .g-cifras, .g-racha, .r-resumen .r-bloque, .g-vol, .g-mbarra');
-  revelar.forEach((el) => el.classList.add('g-espera'));
+  // El estado "antes de verse" lo pone el CSS desde el inicio (html.js): aquí solo se marca al verse
   const obs = new IntersectionObserver((entradas) => {
     for (const en of entradas) {
       if (!en.isIntersecting) continue;
       const el = en.target;
       obs.unobserve(el);
-      el.classList.replace('g-espera', 'g-visto');
+      el.classList.add('g-visto');
       el.querySelectorAll('dd, .g-racha-cifra strong').forEach(contar);
     }
   }, { rootMargin: '0px 0px -8% 0px' });

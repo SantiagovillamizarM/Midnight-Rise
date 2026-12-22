@@ -108,7 +108,7 @@
 /* Barra de colores por músculo y su leyenda */
 .g-mbarra { display: flex; gap: 3px; height: 6px; margin: 0 0 .9rem; border-radius: 99px; overflow: hidden; }
 .g-mbarra i { min-width: 6px; border-radius: 99px; background: var(--m); transform-origin: left; transition: transform .8s var(--e); }
-.g-mbarra.g-espera i { transform: scaleX(0); }
+.js .g-mbarra:not(.g-visto) i { transform: scaleX(0); }
 .g-mbarra.g-visto i { transform: none; }
 .g-mbarra.g-visto i:nth-child(2) { transition-delay: .08s; }
 .g-mbarra.g-visto i:nth-child(3) { transition-delay: .16s; }
@@ -131,46 +131,6 @@
 @keyframes latir { 50% { opacity: .3; transform: scale(.8); } }
 
 /* =========================================================
-   Fondo del gym: un paisaje galáctico.
-     .mr::before  la galaxia (imagen fija, se mueve muy despacio)
-     .mr::after   unas estrellas brillantes que titilan encima
-   ========================================================= */
-/* El body es transparente para que se vean las capas (el negro lo pone html) */
-.mr { background: transparent; }
-.mr::before {
-  inset: -4%;
-  background:
-    /* oscurece un poco la izquierda, donde va el texto */
-    linear-gradient(90deg, rgba(0, 0, 0, .1), rgba(0, 0, 0, .32) 32%, transparent 60%),
-    url('/img/galaxia.webp') 62% 40% / cover no-repeat,
-    #000;
-  animation: deriva 120s ease-in-out infinite alternate;
-}
-@keyframes deriva { to { transform: scale(1.06) translate(-1.2%, .8%); } }
-
-.mr::after {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(2px 2px at 14% 12%, #fff, transparent 70%),
-    radial-gradient(10px 10px at 14% 12%, rgba(190, 200, 255, .35), transparent 70%),
-    radial-gradient(2px 2px at 71% 7%, #fff, transparent 70%),
-    radial-gradient(12px 12px at 71% 7%, rgba(190, 200, 255, .3), transparent 70%),
-    radial-gradient(1.6px 1.6px at 38% 34%, #fff, transparent 70%),
-    radial-gradient(9px 9px at 38% 34%, rgba(255, 230, 200, .25), transparent 70%),
-    radial-gradient(1.8px 1.8px at 93% 27%, #fff, transparent 70%),
-    radial-gradient(10px 10px at 93% 27%, rgba(190, 200, 255, .3), transparent 70%),
-    radial-gradient(1.5px 1.5px at 24% 68%, #fff, transparent 70%),
-    radial-gradient(1.5px 1.5px at 56% 88%, #fff, transparent 70%),
-    radial-gradient(1.5px 1.5px at 84% 62%, #fff, transparent 70%);
-  animation: titilar 5s ease-in-out infinite alternate;
-}
-@keyframes titilar { 50% { opacity: .4; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .mr::before, .mr::after { animation: none; }
-}
-
-/* =========================================================
    Inicio del gym
    ========================================================= */
 .contenido > .g-inicio { max-width: none; }
@@ -189,9 +149,11 @@
 .g-brillo {
   background: linear-gradient(100deg, #fff 20%, #c9cfff 45%, #fff 70%) 0 0 / 220% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: brillo-txt 6s ease-in-out infinite;
+  /* una sola pasada al entrar (repetirlo sin fin obligaría a repintar el título en cada cuadro) */
+  background-position: 100% 0;
+  animation: brillo-txt 2.4s ease-in-out .4s backwards;
 }
-@keyframes brillo-txt { 50% { background-position: 100% 0; } }
+@keyframes brillo-txt { from { background-position: 0 0; } }
 .g-hoy .g-mbarra, .g-hoy .g-mleyenda { width: 100%; max-width: 420px; }
 .g-hoy .g-mleyenda { margin: -.4rem 0 0; }
 .g-hoy .g-boton { width: auto; min-width: 230px; }
@@ -228,11 +190,10 @@
 /* ---------- La órbita ---------- */
 .g-orbita { position: relative; width: 100%; max-width: 470px; aspect-ratio: 1; justify-self: center; }
 .g-orbita > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.g-orbita > .g-orb-gira { position: absolute; inset: 0; will-change: transform; animation: girar 60s linear infinite; }
 .g-orbita svg * { transform-box: view-box; }
 .g-orb-cruz line { stroke: rgba(255, 255, 255, .12); stroke-width: .8; }
-.g-orb-halo { stroke: none; animation: halo-orb 6s ease-in-out infinite; transform-origin: 0 0; }
-@keyframes halo-orb { 50% { opacity: .75; } }
-.g-orb-gira { animation: girar 60s linear infinite; transform-origin: 0 0; }
+.g-orb-halo { stroke: none; }
 .g-orb-punteada { fill: none; stroke: rgba(255, 255, 255, .16); stroke-width: .8; stroke-dasharray: 2 6; }
 .g-orb-luz { fill: #fff; stroke: none; filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px var(--accent)); }
 .g-orb-ticks line { stroke: rgba(255, 255, 255, .16); stroke-width: 1; }
@@ -251,8 +212,7 @@
   animation: aparecer .6s var(--e) backwards; animation-delay: calc(.4s + var(--i) * 70ms);
 }
 .g-orb-dia.hecho { stroke: #fff; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .75)) drop-shadow(0 0 16px var(--accent)); }
-.g-orb-dia.hoy:not(.hecho) { stroke: var(--accent); animation: aparecer .6s var(--e) backwards, hoy-dia 2.4s ease-in-out 1.2s infinite; animation-delay: calc(.4s + var(--i) * 70ms), 1.2s; }
-@keyframes hoy-dia { 50% { stroke-opacity: .35; } }
+.g-orb-dia.hoy:not(.hecho) { stroke: var(--accent); }
 @keyframes aparecer { from { opacity: 0; } }
 .g-orb-letra { fill: rgba(255, 255, 255, .35); stroke: none; font: 600 11px var(--mono); text-anchor: middle; dominant-baseline: central; }
 .g-orb-letra.hecho { fill: rgba(255, 255, 255, .85); }
@@ -267,6 +227,10 @@
 @keyframes girar { to { transform: rotate(360deg); } }
 
 /* ---------- Mosaico ---------- */
+/* Las tarjetas de abajo no se dibujan hasta que te acercas a ellas (entrar a la página es más liviano) */
+.g-rutinas-celda, .g-peso-celda, .g-recientes, .g-herramientas, .g-consejo {
+  content-visibility: auto; contain-intrinsic-size: auto 320px;
+}
 .g-bento {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem;
   grid-template-areas:
@@ -287,6 +251,8 @@
 
 .g-celda {
   position: relative; display: block; min-width: 0; padding: 1.25rem; border-radius: 24px;
+  /* lo que cambia dentro de una tarjeta (contadores, barras) no recalcula el resto de la página */
+  contain: layout style;
   color: var(--text); text-decoration: none;
   background: linear-gradient(180deg, rgba(255, 255, 255, .035), transparent 40%), rgba(8, 9, 14, .86);
   border: 1px solid rgba(255, 255, 255, .07);
@@ -363,7 +329,7 @@ a.g-celda:hover .t-ir { transform: translateX(3px); color: var(--text); }
   stroke: var(--fuego); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p, 0));
   filter: drop-shadow(0 0 6px rgba(255, 159, 90, .5)); transition: stroke-dashoffset 1.2s var(--e) .15s;
 }
-.g-racha.g-espera .g-anillo-v { stroke-dashoffset: 100; }
+.js .g-racha:not(.g-visto) .g-anillo-v { stroke-dashoffset: 100; }
 .g-anillo .g-llama { position: static; width: 24px; height: 24px; transform: none; color: var(--faint); }
 .g-racha.viva .g-llama { color: var(--fuego); filter: drop-shadow(0 0 8px rgba(255, 159, 90, .6)); animation: llama 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
 @keyframes llama { 50% { transform: scale(1.08) rotate(-3deg); } }
@@ -488,7 +454,7 @@ a.g-celda:hover .t-ir { transform: translateX(3px); color: var(--text); }
   display: block; height: 100%; border-radius: inherit; transform-origin: left; transform: scaleX(var(--v, 0));
   background: linear-gradient(90deg, rgba(154, 166, 255, .45), var(--accent)); transition: transform 1s var(--e) .1s;
 }
-.g-vol.g-espera i { transform: scaleX(0); }
+.js .g-vol:not(.g-visto) i { transform: scaleX(0); }
 .g-vol.g-visto i { transform: scaleX(var(--v, 0)); }
 
 /* Lista de ejercicios: el ícono toma el color del músculo */
@@ -528,8 +494,8 @@ a.g-celda:hover .t-ir { transform: translateX(3px); color: var(--text); }
 .r-form select, .e-nuevo select, .campos select, .cal-meta select { color: var(--muted); cursor: pointer; }
 .r-form option, .e-nuevo option, .campos option, .cal-meta option { background: #0c0d13; color: var(--text); }
 .r-form input::placeholder, .e-nuevo input::placeholder, .campos input::placeholder { color: var(--faint); }
-:is(.r-form, .e-nuevo, .campos) :is(input, select):hover, .cal-meta select:hover { border-color: rgba(255, 255, 255, .16); }
-:is(.r-form, .e-nuevo, .campos) :is(input, select):focus, .cal-meta select:focus { border-color: var(--foco); box-shadow: 0 0 0 4px rgba(154, 166, 255, .1); background: #0d0f17; }
+.r-form input:hover, .r-form select:hover, .e-nuevo input:hover, .e-nuevo select:hover, .campos input:hover, .campos select:hover, .cal-meta select:hover { border-color: rgba(255, 255, 255, .16); }
+.r-form input:focus, .r-form select:focus, .e-nuevo input:focus, .e-nuevo select:focus, .campos input:focus, .campos select:focus, .cal-meta select:focus { border-color: var(--foco); box-shadow: 0 0 0 4px rgba(154, 166, 255, .1); background: #0d0f17; }
 .r-form input:user-invalid { border-color: rgba(255, 155, 138, .5); }
 
 .e-notas textarea, .e-nota-entreno textarea, .campos textarea {
@@ -947,7 +913,7 @@ a.e-ej-nombre:hover { color: var(--accent); }
   background: radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--m) 10%, transparent), transparent 60%), var(--card);
   transition: opacity .5s var(--e), transform .5s var(--e);
 }
-.r-resumen .r-bloque.g-espera { opacity: 0; transform: translate3d(0, 12px, 0); }
+.js .r-resumen .r-bloque:not(.g-visto) { opacity: 0; transform: translate3d(0, 12px, 0); }
 .r-resumen .r-bloque.g-visto { opacity: 1; transform: none; }
 .r-resumen .r-bloque.en-super { box-shadow: inset 3px 0 0 var(--accent); }
 .r-resumen .t-cabeza { margin-bottom: .9rem; flex-wrap: wrap; gap: .5rem; }
@@ -972,7 +938,7 @@ a.e-ej-nombre:hover { color: var(--accent); }
   background: linear-gradient(90deg, color-mix(in srgb, var(--m) 22%, transparent), color-mix(in srgb, var(--m) 6%, transparent));
   transform: scaleX(var(--w, 0)); transition: transform .9s var(--e) .2s;
 }
-.r-resumen .r-bloque.g-espera .r-series li::after { transform: scaleX(0); }
+.js .r-resumen .r-bloque:not(.g-visto) .r-series li::after { transform: scaleX(0); }
 .r-resumen .r-series li::before { content: counter(s); width: 1.1em; color: var(--faint); }
 .r-resumen .r-series li.top { color: #ffd59a; }
 .r-resumen .r-series li.top::after { background: linear-gradient(90deg, rgba(255, 184, 107, .28), rgba(255, 184, 107, .06)); }
@@ -1001,7 +967,7 @@ a.e-ej-nombre:hover { color: var(--accent); }
 .grafica-puntos span:last-child { background: var(--accent); box-shadow: 0 0 0 4px rgba(154, 166, 255, .2), 0 0 14px var(--accent); }
 .grafica-ejes { display: flex; justify-content: space-between; margin-top: .8rem; font: 500 .66rem var(--mono); letter-spacing: .08em; color: var(--faint); }
 /* Se dibuja de izquierda a derecha al aparecer */
-.g-revelar.g-espera :is(.grafica-svg, .grafica-puntos) { clip-path: inset(-20px 100% -20px -20px); }
+.js .g-revelar:not(.g-visto) .grafica-svg, .js .g-revelar:not(.g-visto) .grafica-puntos { clip-path: inset(-20px 100% -20px -20px); }
 .g-revelar.g-visto :is(.grafica-svg, .grafica-puntos) { clip-path: inset(-20px -20px -20px -20px); transition: clip-path 1.4s var(--e); }
 
 /* =========================================================
@@ -1285,13 +1251,6 @@ a.cal-dia:hover { transform: scale(1.08); filter: brightness(1.15); }
   .g-cifras-grandes > div + div { padding-left: .8rem; }
   .g-vol { width: 40px; }
 
-  /* En el celular el núcleo de la galaxia queda detrás de la órbita y abajo se oscurece para leer */
-  .mr::before {
-    background:
-      linear-gradient(180deg, transparent 38%, rgba(0, 0, 0, .55) 62%, rgba(0, 0, 0, .35)),
-      url('/img/galaxia.webp') 59% 62% / auto 140% no-repeat,
-      #000;
-  }
   .g-portada { grid-template-columns: 1fr; gap: 1.4rem; min-height: 0; margin-top: 0; }
   .g-orbita { order: -1; max-width: 270px; margin: .4rem auto 0; }
   .g-hoy .g-boton { flex: 1; }

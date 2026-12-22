@@ -14,8 +14,9 @@
     @include('partials.pwa-head', ['themeColor' => '#000000'])
     <title>@yield('title') — {{ \App\Support\Pwa::nombre() }}</title>
     <meta name="mr-usuario" content="{{ $usuario->id }}">
-    {{-- La barra lateral recuerda si la dejaste contraída (antes de pintar, para que no salte) --}}
-    <script>try { if (localStorage.getItem('mr-lado') === 'cerrado') document.documentElement.classList.add('lado-cerrado'); } catch (e) {}</script>
+    {{-- Antes de pintar: marca que hay JS (animaciones de entrada sin saltos) y si la barra lateral quedó contraída --}}
+    <script>document.documentElement.classList.add('js'); try { if (localStorage.getItem('mr-lado') === 'cerrado') document.documentElement.classList.add('lado-cerrado'); } catch (e) {}</script>
+    <link rel="preload" href="/img/galaxia.webp" as="image" type="image/webp" fetchpriority="high">
     <link rel="stylesheet" href="@v('/css/app.css')">
     @stack('styles')
     {{-- Zona horaria del dispositivo, para que "hoy" sea tu hoy y no el del servidor --}}

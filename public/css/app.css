@@ -26,24 +26,42 @@ html:has(.mr) { background: #000; }
   color: var(--text); background: #000;
   -webkit-font-smoothing: antialiased;
 }
-.mr ::selection { background: #fff; color: #000; }
+/* Sin ".mr ::selection": con el ancestro, el navegador lo revisaba en cada elemento (caro) */
+::selection { background: #fff; color: #000; }
 .mr [hidden] { display: none !important; }
 .mr svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .mr svg.luna { stroke: none; }
 
-/* Fondo: brillo índigo y estrellas fijas (una sola capa, sin animar) */
+/* Fondo: un paisaje galáctico fijo (la misma imagen en toda la app, así no cambia al pasar de
+   pantalla). El body es transparente para que se vea; el negro de base lo pone html.
+   Sin animaciones en la galaxia: una animación se reiniciaría en cada página y el fondo saltaría. */
+.mr { background: transparent; }
 .mr::before {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, .5), transparent 60%),
-    radial-gradient(1px 1px at 78% 12%, rgba(255, 255, 255, .4), transparent 60%),
-    radial-gradient(1px 1px at 62% 64%, rgba(255, 255, 255, .3), transparent 60%),
-    radial-gradient(1px 1px at 88% 82%, rgba(255, 255, 255, .35), transparent 60%),
-    radial-gradient(1px 1px at 34% 88%, rgba(255, 255, 255, .25), transparent 60%),
-    radial-gradient(1.5px 1.5px at 46% 30%, rgba(255, 255, 255, .45), transparent 60%),
-    radial-gradient(60% 45% at 100% 0%, rgba(110, 122, 255, .09), transparent 70%),
-    radial-gradient(50% 40% at 30% 110%, rgba(110, 122, 255, .07), transparent 70%);
+    /* oscurece un poco la zona del texto */
+    linear-gradient(90deg, rgba(0, 0, 0, .1), rgba(0, 0, 0, .32) 32%, transparent 60%),
+    url('/img/galaxia.webp') 62% 40% / cover no-repeat,
+    #000;
 }
+/* Unas estrellas brillantes que titilan encima (solo opacidad: barato) */
+.mr::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(2px 2px at 14% 12%, #fff, transparent 70%),
+    radial-gradient(10px 10px at 14% 12%, rgba(190, 200, 255, .35), transparent 70%),
+    radial-gradient(2px 2px at 71% 7%, #fff, transparent 70%),
+    radial-gradient(12px 12px at 71% 7%, rgba(190, 200, 255, .3), transparent 70%),
+    radial-gradient(1.6px 1.6px at 38% 34%, #fff, transparent 70%),
+    radial-gradient(9px 9px at 38% 34%, rgba(255, 230, 200, .25), transparent 70%),
+    radial-gradient(1.8px 1.8px at 93% 27%, #fff, transparent 70%),
+    radial-gradient(10px 10px at 93% 27%, rgba(190, 200, 255, .3), transparent 70%),
+    radial-gradient(1.5px 1.5px at 24% 68%, #fff, transparent 70%),
+    radial-gradient(1.5px 1.5px at 56% 88%, #fff, transparent 70%),
+    radial-gradient(1.5px 1.5px at 84% 62%, #fff, transparent 70%);
+  animation: titilar 5s ease-in-out infinite alternate;
+}
+@keyframes titilar { 50% { opacity: .4; } }
 
 /* ---------- Logo ---------- */
 .marca { display: flex; align-items: center; gap: .6rem; font-weight: 600; letter-spacing: -.01em; color: var(--text); text-decoration: none; }
@@ -58,7 +76,6 @@ html:has(.mr) { background: #000; }
   border-right: 1px solid rgba(255, 255, 255, .07);
   background: linear-gradient(180deg, rgba(14, 15, 26, .28), rgba(4, 5, 10, .38));
   -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
-  view-transition-name: lado;
   transition: padding .35s cubic-bezier(.22, 1, .36, 1);
 }
 .lado-cabeza { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: 1.6rem; }
@@ -367,13 +384,18 @@ a.tarjeta:hover .t-ir { transform: translateX(3px); color: var(--text); }
 @media (max-width: 900px) {
   .mr { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .lado { display: none; }
+  .mr::before {
+    background:
+      linear-gradient(180deg, transparent 38%, rgba(0, 0, 0, .55) 62%, rgba(0, 0, 0, .35)),
+      url('/img/galaxia.webp') 59% 62% / auto 140% no-repeat,
+      #000;
+  }
 
   .arriba {
     position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between;
     padding: calc(.7rem + env(safe-area-inset-top)) 1.1rem .7rem;
     background: rgba(0, 0, 0, .5); border-bottom: 1px solid rgba(255, 255, 255, .07);
     -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
-    view-transition-name: arriba;
   }
   .arriba-avatar { padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; }
 
@@ -385,7 +407,6 @@ a.tarjeta:hover .t-ir { transform: translateX(3px); color: var(--text); }
     padding: .4rem .3rem calc(.4rem + env(safe-area-inset-bottom));
     background: rgba(5, 6, 11, .6); border-top: 1px solid rgba(255, 255, 255, .07);
     -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
-    view-transition-name: abajo;
   }
   .abajo a, .abajo button {
     position: relative; display: grid; justify-items: center; gap: .25rem; padding: .45rem 0 .35rem;
@@ -410,8 +431,10 @@ a.tarjeta:hover .t-ir { transform: translateX(3px); color: var(--text); }
   .cifra strong { font-size: 2.8rem; }
 }
 
-/* ---------- Al cambiar de página: el contenido entra suave, las barras se quedan quietas ---------- */
-@view-transition { navigation: auto; }
+/* ---------- Al cambiar de página ----------
+   Sin fundido entre páginas: hacía capturas y recálculos completos justo al cambiar y en el celular
+   se trababa. Chrome deja la página anterior hasta que la nueva está lista y cambia de una vez. */
+@view-transition { navigation: none; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
 
 .contenido > * { animation: e-subir .55s calc(var(--i, 0) * .06s) cubic-bezier(.2, .8, .2, 1) backwards; }
@@ -422,6 +445,7 @@ a.tarjeta:hover .t-ir { transform: translateX(3px); color: var(--text); }
 @keyframes e-subir { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
 
 @media (prefers-reduced-motion: reduce) {
+  .mr::after { animation: none; }
   .mr *, .mr *::before, .mr *::after { animation: none !important; transition: none !important; }
   @view-transition { navigation: none; }
 }

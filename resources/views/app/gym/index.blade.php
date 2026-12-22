@@ -134,6 +134,11 @@
 
         {{-- Órbita: anillo = días de la meta, nodos = días de la semana --}}
         <div class="g-orbita" role="img" aria-label="Esta semana: {{ $r['semana'] }} de {{ $r['meta'] }} días entrenados. Racha de {{ $r['actual'] }} {{ $r['actual'] === 1 ? 'semana' : 'semanas' }}.">
+            {{-- El anillo que gira va en su propia capa: lo mueve la GPU sin redibujar el resto --}}
+            <svg class="g-orb-gira" viewBox="-200 -200 400 400" aria-hidden="true">
+                <circle class="g-orb-punteada" r="194"/>
+                <circle class="g-orb-luz" cx="0" cy="-194" r="3"/>
+            </svg>
             <svg viewBox="-200 -200 400 400" aria-hidden="true">
                 <defs>
                     <radialGradient id="g-halo" cx="0" cy="0" r="130" gradientUnits="userSpaceOnUse">
@@ -152,10 +157,6 @@
                     <line x1="0" y1="-200" x2="0" y2="-74"/><line x1="0" y1="74" x2="0" y2="200"/>
                 </g>
                 <circle class="g-orb-halo" r="130" fill="url(#g-halo)"/>
-                <g class="g-orb-gira">
-                    <circle class="g-orb-punteada" r="194"/>
-                    <circle class="g-orb-luz" cx="0" cy="-194" r="3"/>
-                </g>
                 <g class="g-orb-ticks">
                     @for ($i = 0; $i < 84; $i++)
                         @php($a = deg2rad(-90 + $i * 360 / 84))
