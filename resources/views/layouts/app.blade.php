@@ -22,6 +22,7 @@
     <script>document.cookie = 'tz=' + encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone) + ';path=/;max-age=31536000;samesite=lax';</script>
 </head>
 <body class="mr">
+    @include('partials.app-cielo')
     @include('partials.app-iconos')
 
     {{-- ===== Barra lateral (PC) ===== --}}
