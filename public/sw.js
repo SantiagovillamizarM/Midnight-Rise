@@ -2,7 +2,7 @@
 // CSS y JS llevan ?v=<fecha del archivo> (lo pone @v() en Blade), así que NO hace falta
 // tocar este archivo cuando cambian: una URL nueva = descarga nueva.
 // Sube VERSION solo si cambias la lógica de este archivo o la lista de abajo.
-const VERSION = 'v31';
+const VERSION = 'v32';
 const CACHE = `midnight-rise-${VERSION}`;
 // Páginas del gym (para usarlo sin señal). Se borran al cerrar sesión (auth.js).
 const PAGINAS = 'mr-paginas';
@@ -134,3 +134,64 @@ async function paginaGym(event) {
   const limite = new Promise((ok) => setTimeout(() => ok(guardada), 3500));
   return Promise.race([red, limite]).catch(() => guardada);
 }
+
+// ---------- Aviso del fin del descanso (gym) ----------
+// Con el celular bloqueado la página se congela y no puede sonar ni vibrar. La página le dice
+// aquí a qué hora termina el descanso y este service worker muestra la notificación a esa hora.
+// Cada mensaje nuevo reemplaza al anterior ({ fin: 0 } = cancelar). El navegador deja vivo
+// un evento unos 5 minutos como mucho: la página lo vuelve a mandar al bloquear el celular,
+// así que el límite cuenta desde ahí.
+let descanso = null; // { id, soltar }
+self.addEventListener('message', (event) => {
+  const d = event.data;
+  if (!d || d.tipo !== 'descanso') return;
+  descanso?.soltar();
+  descanso = null;
+  if (!d.fin || d.fin <= Date.now()) return;
+
+  const id = Math.random();
+  event.waitUntil(new Promise((soltar) => {
+    const reloj = setTimeout(async () => {
+      if (descanso?.id === id) descanso = null;
+      try {
+        if (!(await entrenoALaVista())) await avisarDescanso(d);
+      } finally {
+        soltar();
+      }
+    }, Math.min(d.fin - Date.now(), 5 * 60 * 1000));
+    descanso = { id, soltar: () => { clearTimeout(reloj); soltar(); } };
+  }));
+});
+
+// Si el entreno está abierto y a la vista, la página misma avisa (sin notificación)
+async function entrenoALaVista() {
+  const ventanas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  return ventanas.some((c) => c.visibilityState === 'visible' && new URL(c.url).pathname === '/app/gym/en-vivo');
+}
+
+function avisarDescanso(d) {
+  return self.registration.showNotification('¡A darle! Terminó el descanso', {
+    body: d.siguiente ? `Sigue: ${d.siguiente}` : 'Vuelve al entreno.',
+    tag: 'mr-descanso',
+    renotify: true,
+    vibrate: [300, 120, 300, 120, 300],
+    icon: '/app-icons/icon-192.png',
+    badge: '/app-icons/icon-192.png',
+    data: { url: '/app/gym/en-vivo' },
+  });
+}
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = event.notification.data?.url || '/app/gym';
+  event.waitUntil((async () => {
+    const ventanas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const abierta = ventanas.find((c) => new URL(c.url).pathname === url) ?? ventanas[0];
+    if (abierta) {
+      await abierta.focus();
+      if (new URL(abierta.url).pathname !== url) await abierta.navigate(url).catch(() => {});
+      return;
+    }
+    await self.clients.openWindow(url);
+  })());
+});

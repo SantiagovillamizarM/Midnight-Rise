@@ -473,6 +473,7 @@
       if (rirPendiente) saltoPendiente = siguiente.posicion;
       else irA(siguiente);
     } else {
+      ejDescanso = ej;
       empezarDescanso();
     }
     guardar(); // las alertas de malos hábitos llegan cuando se sube (ver abajo)
@@ -614,6 +615,8 @@
     fin = Date.now() + total * 1000;
     localStorage.setItem('mr-descanso-fin', fin);
     correr();
+    avisarAlServicio();
+    ofrecerAviso();
   }
 
   function correr() {
@@ -634,10 +637,13 @@
   function terminarDescanso(sono) {
     clearInterval(reloj);
     localStorage.removeItem('mr-descanso-fin');
+    if (!sono) { fin = 0; avisarAlServicio(); } // saltó el descanso: ya no hay que avisar
+    pedir.hidden = true;
     if (sono) {
       caja.classList.add('listo');
       texto.textContent = '¡A darle!';
       if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      if (document.visibilityState === 'visible') pitido();
       setTimeout(() => { caja.hidden = true; }, 2000);
     } else {
       caja.hidden = true;
@@ -654,10 +660,120 @@
     localStorage.setItem('mr-descanso', total);
     localStorage.setItem('mr-descanso-fin', fin);
     pintar();
+    avisarAlServicio();
   });
 
+  // ---------- Aviso con el celular bloqueado ----------
+  // Con la pantalla apagada la página se congela: el service worker (public/sw.js) muestra
+  // una notificación a la hora en que termina el descanso.
+  const pedir = document.getElementById('descanso-pedir');
+  const casillaAviso = document.getElementById('aviso-pref');
+  const notaAviso = document.getElementById('aviso-nota');
+  const sePuedeAvisar = 'Notification' in window && 'serviceWorker' in navigator;
+  const AVISO = 'mr-descanso-aviso'; // '1' sí, '0' no (lo eligió); sin valor = no ha decidido
+  const avisoActivo = () => sePuedeAvisar && Notification.permission === 'granted' && localStorage.getItem(AVISO) !== '0';
+
+  // Siguiente serie que toca (para el texto de la notificación): primero el ejercicio en que
+  // va (o su superserie), si no, el primero con series pendientes
+  let ejDescanso = null;
+  function siguienteSerie() {
+    const actual = ejDescanso && e.ejercicios.includes(ejDescanso) ? (grupoDe(ejDescanso).length ? grupoDe(ejDescanso) : [ejDescanso]) : [];
+    for (const ej of [...actual, ...e.ejercicios]) {
+      const series = trabajo(ej.series);
+      const n = series.findIndex((s) => !s.hecha);
+      if (n >= 0) return `${ej.nombre} · serie ${n + 1}`;
+    }
+    return '';
+  }
+
+  async function avisarAlServicio() {
+    if (!sePuedeAvisar) return;
+    const mensaje = { tipo: 'descanso', fin: avisoActivo() && fin > Date.now() ? fin : 0, siguiente: siguienteSerie() };
+    try {
+      const sw = navigator.serviceWorker.controller ?? (await navigator.serviceWorker.ready).active;
+      sw?.postMessage(mensaje);
+    } catch {}
+  }
+
+  function mostrarNotaAviso(t) {
+    notaAviso.textContent = t;
+    notaAviso.hidden = !t;
+  }
+
+  async function activarAviso() {
+    let permiso = Notification.permission;
+    if (permiso === 'default') permiso = await Notification.requestPermission();
+    if (permiso !== 'granted') {
+      localStorage.setItem(AVISO, '0');
+      mostrarNotaAviso('El navegador tiene bloqueados los avisos de esta app. Actívalos en los ajustes del sitio (el candado junto a la dirección) y vuelve a marcar la casilla.');
+      casillaAviso.checked = false;
+      return false;
+    }
+    localStorage.setItem(AVISO, '1');
+    mostrarNotaAviso('');
+    casillaAviso.checked = true;
+    avisarAlServicio(); // si hay un descanso corriendo, que ya quede programado
+    return true;
+  }
+
+  // La primera vez que descansa: ofrecerlo (pedir el permiso necesita que la persona toque algo)
+  function ofrecerAviso() {
+    pedir.hidden = !(sePuedeAvisar && Notification.permission === 'default' && localStorage.getItem(AVISO) === null);
+  }
+
+  pedir.addEventListener('click', async (ev) => {
+    const b = ev.target.closest('[data-aviso]');
+    if (!b) return;
+    pedir.hidden = true;
+    if (b.dataset.aviso === 'si') await activarAviso();
+    else {
+      localStorage.setItem(AVISO, '0');
+      casillaAviso.checked = false;
+    }
+  });
+
+  if (sePuedeAvisar) {
+    document.getElementById('aviso-pref-campo').hidden = false;
+    casillaAviso.checked = avisoActivo();
+    casillaAviso.addEventListener('change', async () => {
+      if (casillaAviso.checked) await activarAviso();
+      else {
+        localStorage.setItem(AVISO, '0');
+        mostrarNotaAviso('');
+        avisarAlServicio(); // cancela el que estaba programado
+      }
+    });
+  }
+
+  // Al bloquear el celular o cambiar de app: se manda otra vez (el service worker tiene
+  // unos 5 minutos de vida por mensaje, así cuentan desde aquí)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && fin > Date.now()) avisarAlServicio();
+  });
+
+  // Pitido corto al terminar (con la app abierta). El audio se habilita al tocar algo.
+  let audio = null;
+  addEventListener('pointerdown', () => {
+    try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {}
+  }, { passive: true });
+  function pitido() {
+    if (!audio || audio.state !== 'running') return;
+    const t = audio.currentTime;
+    [0, 0.18, 0.36].forEach((d, i) => {
+      const o = audio.createOscillator();
+      const g = audio.createGain();
+      o.frequency.value = i === 2 ? 1175 : 880;
+      g.gain.setValueAtTime(0.0001, t + d);
+      g.gain.exponentialRampToValueAtTime(0.25, t + d + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.15);
+      o.connect(g).connect(audio.destination);
+      o.start(t + d);
+      o.stop(t + d + 0.16);
+    });
+  }
+
   // Si recargó la app en medio de un descanso, sigue donde iba
-  if (fin > Date.now()) correr();
+  if (fin > Date.now()) { correr(); avisarAlServicio(); }
 
   // ---------- Pantalla siempre encendida mientras entrena ----------
   let candado = null;

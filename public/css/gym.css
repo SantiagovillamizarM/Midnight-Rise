@@ -721,3 +721,13 @@
 .e-ej-cabeza > div small { display: block; margin-top: .15rem; }
 .e-ej.toca { animation: super-toca 1.2s ease; }
 @keyframes super-toca { 0%, 40% { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent), 0 0 0 4px rgba(154, 166, 255, .18); } }
+
+/* ---------- Aviso del descanso con el celular bloqueado ---------- */
+.descanso-pedir { display: flex; align-items: center; gap: .55rem; padding: .6rem .8rem .7rem 1rem; border-top: 1px solid var(--line); }
+.descanso-pedir[hidden] { display: none; }
+.descanso-pedir svg { flex: none; width: 17px; height: 17px; color: #f5c46b; }
+.descanso-pedir span { flex: 1; font-size: .8rem; line-height: 1.35; color: var(--muted); }
+.descanso-pedir button { flex: none; height: 32px; padding: 0 .7rem; border: 0; border-radius: 9px; cursor: pointer; font: inherit; font-size: .8rem; color: var(--muted); background: rgba(255, 255, 255, .06); }
+.descanso-pedir [data-aviso="si"] { color: #000; background: var(--accent); }
+.e-aviso-nota { max-width: 420px; margin: 0; font-size: .78rem; line-height: 1.45; color: var(--error); text-align: left; }
+.e-final .e-rir-pref, .e-final .e-aviso-nota { justify-self: stretch; max-width: none; }

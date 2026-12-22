@@ -49,6 +49,11 @@
             <input type="checkbox" id="rir-pref" checked>
             Preguntar las reps en reserva (RIR) al marcar cada serie
         </label>
+        <label class="e-rir-pref" id="aviso-pref-campo" hidden>
+            <input type="checkbox" id="aviso-pref">
+            Avisarme cuando termine el descanso, aunque el celular esté bloqueado
+        </label>
+        <p class="e-aviso-nota" id="aviso-nota" hidden></p>
     </div>
 
     {{-- Descanso entre series --}}
@@ -61,6 +66,12 @@
             <button type="button" data-descanso="-15">−15</button>
             <button type="button" data-descanso="15">+15</button>
             <button type="button" data-descanso="saltar" class="saltar">Saltar</button>
+        </div>
+        <div class="descanso-pedir" id="descanso-pedir" hidden>
+            <svg aria-hidden="true"><use href="#i-campana"/></svg>
+            <span>¿Te aviso cuando termine, aunque bloquees el celular?</span>
+            <button type="button" data-aviso="si">Sí, avísame</button>
+            <button type="button" data-aviso="no" aria-label="No, gracias">No</button>
         </div>
     </div>
 
