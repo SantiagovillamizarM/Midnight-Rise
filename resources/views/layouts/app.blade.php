@@ -14,6 +14,8 @@
     @include('partials.pwa-head', ['themeColor' => '#000000'])
     <title>@yield('title') — {{ \App\Support\Pwa::nombre() }}</title>
     <meta name="mr-usuario" content="{{ $usuario->id }}">
+    {{-- La barra lateral recuerda si la dejaste contraída (antes de pintar, para que no salte) --}}
+    <script>try { if (localStorage.getItem('mr-lado') === 'cerrado') document.documentElement.classList.add('lado-cerrado'); } catch (e) {}</script>
     <link rel="stylesheet" href="@v('/css/app.css')">
     @stack('styles')
     {{-- Zona horaria del dispositivo, para que "hoy" sea tu hoy y no el del servidor --}}
@@ -24,10 +26,15 @@
 
     {{-- ===== Barra lateral (PC) ===== --}}
     <nav class="lado" aria-label="Módulos">
-        <a href="/app" class="marca">
-            @include('partials.app-luna')
-            <span>{{ config('app.name') }}</span>
-        </a>
+        <div class="lado-cabeza">
+            <a href="/app" class="marca" title="{{ config('app.name') }}">
+                @include('partials.app-luna')
+                <span>{{ config('app.name') }}</span>
+            </a>
+            <button type="button" class="lado-plegar" id="lado-plegar" aria-label="Contraer la barra lateral" aria-expanded="true" title="Contraer la barra lateral">
+                <svg aria-hidden="true"><use href="#i-panel"/></svg>
+            </button>
+        </div>
 
         @foreach (Modulos::GRUPOS as $grupo => $titulo)
             <p class="lado-grupo">{{ $titulo }}</p>
@@ -35,7 +42,7 @@
                 @foreach ($modulos as $slug => $m)
                     @continue($m['grupo'] !== $grupo)
                     <li>
-                        <a href="{{ Modulos::url($slug) }}" class="lado-link" @if ($slug === $actual) aria-current="page" @endif>
+                        <a href="{{ Modulos::url($slug) }}" class="lado-link" title="{{ $m['nombre'] }}" @if ($slug === $actual) aria-current="page" @endif>
                             <svg aria-hidden="true"><use href="#i-{{ $m['icono'] }}"/></svg>
                             <span>{{ $m['nombre'] }}</span>
                             @unless ($m['listo']) <small class="pronto">Pronto</small> @endunless
@@ -45,7 +52,7 @@
             </ul>
         @endforeach
 
-        <button type="button" class="cuenta" popovertarget="menu-cuenta">
+        <button type="button" class="cuenta" popovertarget="menu-cuenta" title="Tu cuenta">
             @include('partials.app-avatar')
             <span class="cuenta-txt">
                 <strong>{{ $usuario->name }}</strong>
@@ -54,6 +61,25 @@
             <svg class="cuenta-mas" aria-hidden="true"><use href="#i-mas"/></svg>
         </button>
     </nav>
+    <script>
+        (() => {
+            const boton = document.getElementById('lado-plegar');
+            const raiz = document.documentElement;
+            const pintar = () => {
+                const cerrado = raiz.classList.contains('lado-cerrado');
+                const texto = cerrado ? 'Expandir la barra lateral' : 'Contraer la barra lateral';
+                boton.setAttribute('aria-expanded', String(!cerrado));
+                boton.setAttribute('aria-label', texto);
+                boton.title = texto;
+            };
+            pintar();
+            boton.addEventListener('click', () => {
+                raiz.classList.toggle('lado-cerrado');
+                try { localStorage.setItem('mr-lado', raiz.classList.contains('lado-cerrado') ? 'cerrado' : 'abierto'); } catch (e) {}
+                pintar();
+            });
+        })();
+    </script>
 
     {{-- ===== Barra de arriba (celular) ===== --}}
     <header class="arriba">

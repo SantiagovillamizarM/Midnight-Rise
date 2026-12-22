@@ -141,7 +141,7 @@
   inset: -4%;
   background:
     /* oscurece un poco la izquierda, donde va el texto */
-    linear-gradient(90deg, rgba(0, 0, 0, .45), transparent 55%),
+    linear-gradient(90deg, rgba(0, 0, 0, .1), rgba(0, 0, 0, .32) 32%, transparent 60%),
     url('/img/galaxia.webp') 62% 40% / cover no-repeat,
     #000;
   animation: deriva 120s ease-in-out infinite alternate;
