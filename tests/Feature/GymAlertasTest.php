@@ -608,7 +608,7 @@ class GymAlertasTest extends TestCase
 
     public function test_el_gym_muestra_un_consejo_del_dia(): void
     {
-        $consejo = GymAlertas::consejoDelDia();
+        $consejo = GymAlertas::consejoDelDia($this->user);
 
         $this->get('/app/gym')->assertOk()->assertSee('Consejo del día')->assertSee($consejo['titulo']);
     }

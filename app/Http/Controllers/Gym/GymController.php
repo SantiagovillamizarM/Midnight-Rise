@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Gym;
 
 use App\Http\Controllers\Controller;
 use App\Support\GymPeso;
+use App\Support\GymPerfil;
 use App\Support\GymRacha;
 use App\Support\Zona;
 use Illuminate\Http\RedirectResponse;
@@ -14,9 +15,13 @@ use Illuminate\View\View;
 /** Pantalla principal del gym e historial. */
 class GymController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $user = $request->user();
+        // Sin perfil no hay cómo aconsejar bien: primero se lo pedimos
+        if (! GymPerfil::completo($user)) {
+            return redirect('/app/gym/perfil');
+        }
         $hoy = Zona::ahora();
 
         $rutinas = $user->routines()->with('exercises')->orderBy('name')->get();

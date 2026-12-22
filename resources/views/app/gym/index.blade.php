@@ -69,6 +69,19 @@
     @if (session('aviso'))
         <p class="nota" role="status">{{ session('aviso') }}</p>
     @endif
+    @if (session('perfil'))
+        <aside class="g-bienvenida" role="status">
+            <span class="icono"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
+            <div>
+                <strong>{{ session('perfilNuevo') ? '¡Listo! La app ya te conoce' : 'Perfil actualizado' }}</strong>
+                <ul>
+                    @foreach (session('perfil') as $ajuste)
+                        <li>{{ $ajuste }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        </aside>
+    @endif
 
     {{-- ================= Portada: lo de hoy + la órbita de la semana ================= --}}
     <section class="g-portada">
@@ -354,10 +367,15 @@
                 <strong>Calculadora de discos</strong>
                 <small>Qué poner a cada lado de la barra.</small>
             </button>
+            <a href="/app/gym/perfil" class="g-celda g-herramienta">
+                <span class="icono"><svg aria-hidden="true"><use href="#i-apunte"/></svg></span>
+                <strong>Tu perfil</strong>
+                <small>Edad, peso, objetivo y molestias.</small>
+            </a>
         </div>
 
         {{-- Consejo del día (malos hábitos que la app no puede detectar sola) --}}
-        @php($consejo = \App\Support\GymAlertas::consejoDelDia())
+        @php($consejo = \App\Support\GymAlertas::consejoDelDia(auth()->user()))
         <aside class="g-celda g-consejo">
             <span class="icono"><svg aria-hidden="true"><use href="#i-bombillo"/></svg></span>
             <div>

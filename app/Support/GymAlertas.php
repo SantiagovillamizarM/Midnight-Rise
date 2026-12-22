@@ -32,12 +32,24 @@ class GymAlertas
         return self::$lista ??= json_decode(file_get_contents(resource_path(self::ARCHIVO)), true, flags: JSON_THROW_ON_ERROR);
     }
 
-    /** Consejo del día (cambia cada día, igual para todo el día). */
-    public static function consejoDelDia(): array
+    /**
+     * Consejo del día (cambia cada día, igual para todo el día). Con el perfil del gym lleno,
+     * día por medio sale uno pensado para esa persona (su edad, objetivo, nivel o limitaciones).
+     */
+    public static function consejoDelDia(?User $user = null): array
     {
-        $consejos = self::lista()['consejos'];
+        $todos = self::lista()['consejos'];
+        $generales = array_values(array_filter($todos, fn ($c) => empty($c['para'])));
+        $dia = Zona::ahora()->dayOfYear;
 
-        return $consejos[Zona::ahora()->dayOfYear % count($consejos)];
+        if ($user && GymPerfil::completo($user)) {
+            $suyos = array_values(array_filter($todos, fn ($c) => ! empty($c['para']) && GymPerfil::aplica($c['para'], $user)));
+            if ($suyos && $dia % 2 === 0) {
+                return $suyos[intdiv($dia, 2) % count($suyos)];
+            }
+        }
+
+        return $generales[$dia % count($generales)];
     }
 
     public static function alMarcarSerie(WorkoutSet $set): array
@@ -242,10 +254,101 @@ class GymAlertas
     // y devuelve null (todo bien) o los datos para el mensaje.
     // =====================================================================
 
+    // ---------- Con el perfil del gym (edad, limitaciones, objetivo) ----------
+
+    /** Menor de edad con más peso del recomendable (fracción de su peso corporal). */
+    private static function menorPesoAlto(User $user, Workout $w, array $p, array $c): ?array
+    {
+        $s = $c['serie'];
+        $tope = $s->weight ? GymPerfil::topeMenor($user, $s->exercise->name) : null;
+        if (! $tope || $s->weight <= $tope) {
+            return null;
+        }
+
+        return ['edad' => GymPerfil::edad($user), 'peso' => (float) $s->weight, 'ejercicio' => $s->exercise->name, 'tope' => $tope];
+    }
+
+    /** Menor de edad haciendo series de 1 a 3 reps con peso considerable (intentos de máximo). */
+    private static function menorMaximos(User $user, Workout $w, array $p, array $c): ?array
+    {
+        $s = $c['serie'];
+        if (! GymPerfil::esMenor($user) || ! $s->reps || $s->reps > $p['max_reps'] || ! $s->weight) {
+            return null;
+        }
+        $tope = GymPerfil::topeMenor($user, $s->exercise->name);
+        if ($tope && $s->weight < $tope * $p['porcentaje_tope'] / 100) {
+            return null;
+        }
+
+        return ['reps' => $s->reps, 'reps_texto' => self::plural($s->reps, 'repetición', 'repeticiones'), 'peso' => (float) $s->weight, 'ejercicio' => $s->exercise->name, 'edad' => GymPerfil::edad($user)];
+    }
+
+    /** 60 años o más con series de 1 a 3 reps en un compuesto. */
+    private static function mayorMaximos(User $user, Workout $w, array $p, array $c): ?array
+    {
+        $s = $c['serie'];
+        $edad = GymPerfil::edad($user);
+        if ($edad === null || $edad < $p['edad_min'] || ! $s->reps || $s->reps > $p['max_reps'] || ! $s->weight || self::tipo($s->exercise->name) !== 'compuesto') {
+            return null;
+        }
+
+        return ['reps' => $s->reps, 'reps_texto' => self::plural($s->reps, 'repetición', 'repeticiones'), 'peso' => (float) $s->weight, 'ejercicio' => $s->exercise->name];
+    }
+
+    /** Ejercicio que carga una zona que la persona marcó como sensible. */
+    private static function limitacionEjercicio(User $user, Workout $w, array $p, array $c): ?array
+    {
+        $s = $c['serie'];
+        foreach (GymPerfil::limitaciones($user) as $limitacion) {
+            $z = $p['zonas'][$limitacion] ?? null;
+            if ($z && self::coincide($s->exercise->name, $z['nombres'])) {
+                return ['ejercicio' => $s->exercise->name, 'zona' => $z['zona'], 'cuidado' => $z['cuidado'], 'alternativa' => $z['alternativa']];
+            }
+        }
+
+        return null;
+    }
+
+    /** Recordatorio por una condición de salud: en el primer entreno y luego cada N. */
+    private static function condicionSalud(User $user, Workout $w, array $p, array $c): ?array
+    {
+        if (! GymPerfil::tiene($user, $p['limitacion'])) {
+            return null;
+        }
+
+        return self::entrenosTerminados($user, $w) % $p['cada_entrenos'] === 0 ? [] : null;
+    }
+
+    /** Al terminar: la mayoría de las series no va con el objetivo (fuerza con reps altas, músculo con reps muy bajas). */
+    private static function objetivoReps(User $user, Workout $w, array $p, array $c): ?array
+    {
+        if ($user->gym_objective !== $p['objetivo']) {
+            return null;
+        }
+        $reps = $w->sets()->where('done', true)->where('warmup', false)->where('reps', '>', 0)
+            ->whereHas('exercise', fn ($q) => $q->whereNotIn('muscle', ['cardio', 'core', 'otro']))
+            ->pluck('reps');
+        if ($reps->count() < $p['min_series']) {
+            return null;
+        }
+        $fuera = isset($p['reps_desde'])
+            ? $reps->filter(fn ($r) => $r >= $p['reps_desde'])
+            : $reps->filter(fn ($r) => $r <= $p['reps_hasta']);
+        $porcentaje = (int) round($fuera->count() / $reps->count() * 100);
+
+        return $porcentaje >= $p['porcentaje']
+            ? ['porcentaje' => $porcentaje, 'reps_desde' => $p['reps_desde'] ?? '', 'reps_hasta' => $p['reps_hasta'] ?? '']
+            : null;
+    }
+
     // ---------- Al marcar una serie ----------
 
     private static function principiantePesoAlto(User $user, Workout $w, array $p, array $c): ?array
     {
+        // Con experiencia no es principiante; a un menor lo cuida "menor-mucho-peso" (más preciso)
+        if (GymPerfil::conExperiencia($user) || GymPerfil::esMenor($user)) {
+            return null;
+        }
         $s = $c['serie'];
         $entrenos = self::entrenosTerminados($user, $w) + 1; // contando el de hoy
         if ($entrenos > $p['max_entrenos'] || ! $s->weight || $s->weight <= self::limite($s->exercise->name, $p)) {
@@ -268,6 +371,9 @@ class GymAlertas
 
     private static function maximosPrincipiante(User $user, Workout $w, array $p, array $c): ?array
     {
+        if (GymPerfil::conExperiencia($user) || GymPerfil::esMenor($user)) {
+            return null;
+        }
         $s = $c['serie'];
         $entrenos = self::entrenosTerminados($user, $w) + 1;
         if ($entrenos > $p['max_entrenos'] || ! $s->reps || $s->reps > $p['max_reps'] || (float) $s->weight < $p['min_kg']) {

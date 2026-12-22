@@ -1253,6 +1253,144 @@ a.cal-dia:hover { transform: scale(1.08); filter: brightness(1.15); }
 .avisos-final { display: grid; gap: .7rem; margin-bottom: .4rem; }
 
 /* =========================================================
+   Perfil del gym (asistente por pasos)
+   ========================================================= */
+.pf { max-width: 680px; scroll-margin-top: 5.5rem; }
+.pf-cabeza { max-width: 680px; }
+.pf-paso { margin: 0 0 1rem; padding: 1.5rem; min-width: 0; }
+.pf-paso[hidden] { display: none; }
+.pf-titulo { float: left; width: 100%; display: flex; align-items: baseline; gap: .7rem; margin: 0 0 .5rem; padding: 0; font-size: 1.2rem; font-weight: 600; letter-spacing: -.02em; }
+.pf-titulo + * { clear: both; }
+.pf-num { font: 500 .68rem/1 var(--mono); letter-spacing: .14em; color: var(--accent); }
+.pf-por-que { margin: 0 0 1.3rem; font-size: .88rem; line-height: 1.55; color: var(--muted); }
+.pf-par { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+.pf-par .r-campo { margin-bottom: .6rem; }
+.pf-dato { margin: 0; font-size: .8rem; line-height: 1.45; color: var(--accent); min-height: 1.1em; }
+.pf-dato:empty { min-height: 0; }
+.pf-nada { margin-top: 1rem; color: var(--faint); }
+.pf-error { color: var(--error); font-size: .8rem; }
+.pf [aria-invalid] { border-color: rgba(255, 155, 138, .55) !important; }
+
+/* Progreso: barra + puntos con el nombre del paso (solo con JS) */
+.pf-progreso { display: none; }
+.pf-js .pf-progreso { display: block; margin: 0 0 1.1rem; }
+.pf-barra { height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .07); overflow: hidden; }
+.pf-barra span {
+  display: block; height: 100%; transform-origin: left; transform: scaleX(0);
+  background: linear-gradient(90deg, rgba(154, 166, 255, .6), #fff); box-shadow: 0 0 12px rgba(154, 166, 255, .6);
+  transition: transform .7s var(--entra);
+}
+.pf-puntos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .3rem; margin: .8rem 0 0; padding: 0; list-style: none; }
+.pf-puntos li { display: grid; justify-items: center; gap: .35rem; min-width: 0; color: var(--faint); font-size: .68rem; text-align: center; transition: color .3s; }
+.pf-puntos span {
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  font: 500 .7rem/1 var(--mono); border: 1px solid var(--borde); background: rgba(255, 255, 255, .02);
+  transition: background .35s var(--e), border-color .35s, color .35s, box-shadow .35s, transform .35s var(--e);
+}
+.pf-puntos small { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; font-size: inherit; }
+.pf-puntos .pf-puede { cursor: pointer; }
+.pf-puntos .pf-puede:hover { color: var(--muted); }
+.pf-puntos .pf-hecho span { color: #000; background: rgba(236, 239, 255, .85); border-color: transparent; }
+.pf-puntos .pf-aqui { color: var(--text); }
+.pf-puntos .pf-aqui span { color: #000; background: #fff; border-color: #fff; transform: scale(1.12); box-shadow: 0 0 0 4px rgba(154, 166, 255, .16), 0 0 18px rgba(154, 166, 255, .45); }
+
+/* Al cambiar de paso, el nuevo entra suave */
+.pf-js .pf-actual { animation: pf-entra .6s var(--entra) both; }
+.pf-js .pf-actual .pf-cartas > *, .pf-js .pf-actual .pf-chips > * { animation: pf-entra .55s calc(.12s + var(--i, 0) * .05s) var(--entra) both; }
+@keyframes pf-entra { from { opacity: 0; transform: translateY(10px); } }
+
+/* Chips (opción única o varias) */
+.pf-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pf-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.pf-chip { position: relative; cursor: pointer; }
+.pf-chip[hidden] { display: none; }
+.pf-chip input, .pf-carta input { position: absolute; opacity: 0; pointer-events: none; }
+.pf-chip span {
+  display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; padding: 0 1rem;
+  font-size: .9rem; color: var(--muted); border: 1px solid var(--borde); border-radius: 12px; background: var(--card);
+  transition: color .2s, background .25s, border-color .25s, box-shadow .25s, transform .2s var(--e);
+}
+.pf-chip:hover span { border-color: rgba(255, 255, 255, .2); color: var(--text); }
+.pf-chip:active span { transform: scale(.97); }
+.pf-chip input:checked + span { color: #000; background: #fff; border-color: #fff; box-shadow: 0 6px 22px rgba(160, 172, 255, .25); }
+.pf-chip input:focus-visible + span, .pf-carta input:focus-visible ~ strong { outline: 2px solid var(--foco); outline-offset: 3px; }
+.pf-salud .pf-chip input:checked + span { color: #1a0f00; background: #ffc978; border-color: #ffc978; box-shadow: 0 6px 22px rgba(255, 201, 120, .2); }
+.pf-salud .pf-chip input:checked + span::before { content: "✓"; font-weight: 700; }
+
+/* Cartas grandes (experiencia, objetivo) */
+.pf-cartas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+.pf-carta {
+  position: relative; display: grid; grid-template-columns: auto 1fr; column-gap: .85rem; row-gap: .15rem; align-items: center;
+  padding: 1rem 1.1rem; cursor: pointer; border: 1px solid var(--borde); border-radius: 16px; background: rgba(255, 255, 255, .015);
+  transition: border-color .25s, background .3s, box-shadow .3s, transform .2s var(--e);
+}
+.pf-carta .icono, .pf-carta .pf-nivel { grid-row: 1 / span 2; grid-column: 1; }
+.pf-carta strong, .pf-carta small { grid-column: 2; padding-right: 1.4rem; }
+.pf-carta strong { font-size: .95rem; }
+.pf-carta small { font-size: .8rem; color: var(--faint); line-height: 1.4; }
+.pf-carta:hover { border-color: rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .035); }
+.pf-carta:active { transform: scale(.985); }
+.pf-carta:has(input:checked) {
+  border-color: rgba(154, 166, 255, .7); background: radial-gradient(120% 120% at 0% 0%, rgba(154, 166, 255, .16), transparent 70%), rgba(255, 255, 255, .03);
+  box-shadow: 0 0 0 1px rgba(154, 166, 255, .35), 0 10px 30px rgba(110, 122, 255, .14);
+}
+.pf-carta:has(input:checked)::after {
+  content: "✓"; position: absolute; top: .7rem; right: .8rem; display: grid; place-items: center; width: 20px; height: 20px;
+  border-radius: 50%; font-size: .7rem; font-weight: 700; color: #000; background: #fff; animation: pop .35s var(--e);
+}
+.pf-carta .icono { transition: transform .3s var(--e); }
+.pf-carta:has(input:checked) .icono { transform: scale(1.08); color: #fff; background: rgba(154, 166, 255, .25); }
+/* Barritas de nivel (1 a 4) */
+.pf-nivel { display: flex; align-items: flex-end; gap: 3px; width: 36px; height: 36px; padding: 8px 7px; border-radius: 10px; background: var(--accent-bg); box-shadow: inset 0 0 0 1px rgba(154, 166, 255, .14); }
+.pf-nivel i { flex: 1; border-radius: 2px; background: rgba(154, 166, 255, .22); transition: background .3s; }
+.pf-nivel i:nth-child(1) { height: 30%; } .pf-nivel i:nth-child(2) { height: 55%; } .pf-nivel i:nth-child(3) { height: 78%; } .pf-nivel i:nth-child(4) { height: 100%; }
+.pf-nivel[data-n="1"] i:nth-child(-n+1), .pf-nivel[data-n="2"] i:nth-child(-n+2),
+.pf-nivel[data-n="3"] i:nth-child(-n+3), .pf-nivel[data-n="4"] i { background: var(--accent); }
+.pf-carta:has(input:checked) .pf-nivel { background: rgba(154, 166, 255, .25); }
+.pf-carta:has(input:checked) .pf-nivel[data-n="1"] i:nth-child(-n+1), .pf-carta:has(input:checked) .pf-nivel[data-n="2"] i:nth-child(-n+2),
+.pf-carta:has(input:checked) .pf-nivel[data-n="3"] i:nth-child(-n+3), .pf-carta:has(input:checked) .pf-nivel[data-n="4"] i { background: #fff; }
+
+/* Botones de abajo */
+.pf-acciones { display: flex; gap: .7rem; align-items: center; margin-top: 1.2rem; }
+.pf-acciones .g-boton { flex: 1; }
+.pf-acciones .g-boton[hidden] { display: none; }
+.pf-atras {
+  display: inline-flex; align-items: center; gap: .45rem; height: 54px; padding: 0 1.2rem; font: inherit; font-size: .92rem;
+  color: var(--muted); background: transparent; border: 1px solid var(--borde); border-radius: 14px; cursor: pointer;
+  transition: color .2s, border-color .2s, opacity .2s;
+}
+.pf-atras svg { width: 16px; height: 16px; }
+.pf-atras:hover:not(:disabled) { color: var(--text); border-color: rgba(255, 255, 255, .22); }
+.pf-atras:disabled { opacity: .35; cursor: default; }
+.pf-atras[hidden] { display: none; }
+.pf-enviando { opacity: .7; pointer-events: none; }
+/* Sin JS: todos los pasos uno debajo del otro y solo el botón de guardar */
+.pf:not(.pf-js) .pf-siguiente { display: none; }
+
+/* Inicio: aviso de lo que se ajustó con el perfil */
+.g-bienvenida {
+  display: flex; gap: 1rem; align-items: flex-start; margin: 0 0 1.4rem; padding: 1.2rem 1.3rem;
+  border-radius: 20px; border: 1px solid rgba(154, 166, 255, .25);
+  background: radial-gradient(90% 140% at 0% 0%, rgba(154, 166, 255, .14), transparent 65%), rgba(8, 9, 14, .86);
+  animation: pf-entra .8s var(--entra) both;
+}
+.g-bienvenida strong { display: block; margin-bottom: .4rem; font-size: 1rem; }
+.g-bienvenida ul { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.g-bienvenida li { position: relative; padding-left: 1.1rem; font-size: .86rem; line-height: 1.5; color: var(--muted); }
+.g-bienvenida li::before { content: ""; position: absolute; left: 0; top: .6em; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.g-herramientas .g-herramienta:nth-child(4) .icono { color: #c9b6ff; background: rgba(201, 182, 255, .1); box-shadow: inset 0 0 0 1px rgba(201, 182, 255, .18); }
+
+@media (max-width: 620px) {
+  .pf-paso { padding: 1.2rem; }
+  .pf-cartas { grid-template-columns: 1fr; }
+  .pf-puntos small { display: none; }
+  .pf-dias .pf-chip span { padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-js .pf-actual, .pf-js .pf-actual .pf-cartas > *, .pf-js .pf-actual .pf-chips > *, .g-bienvenida { animation: none; }
+}
+
+/* =========================================================
    Celular
    ========================================================= */
 @media (max-width: 900px) {

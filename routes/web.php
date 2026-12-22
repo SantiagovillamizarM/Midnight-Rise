@@ -8,6 +8,7 @@ use App\Http\Controllers\Gym\BodyWeightController;
 use App\Http\Controllers\Gym\ExerciseController;
 use App\Http\Controllers\Gym\ExportController;
 use App\Http\Controllers\Gym\GymController;
+use App\Http\Controllers\Gym\GymPerfilController;
 use App\Http\Controllers\Gym\RoutineController;
 use App\Http\Controllers\Gym\WorkoutController;
 use App\Http\Controllers\Gym\WorkoutEditController;
@@ -73,6 +74,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/historial', [GymController::class, 'historial']);
         Route::get('/calendario', [GymController::class, 'calendario']);
         Route::put('/meta', [GymController::class, 'meta']);
+        Route::get('/perfil', [GymPerfilController::class, 'edit']);
+        Route::put('/perfil', [GymPerfilController::class, 'update']);
         Route::get('/exportar/series.csv', [ExportController::class, 'series']);
         Route::get('/exportar/peso.csv', [ExportController::class, 'peso']);
         Route::get('/peso', [BodyWeightController::class, 'index']);

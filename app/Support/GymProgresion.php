@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
  * - Quedó dentro del rango → mismo peso, 1 rep más por serie.
  * - No llegó al mínimo ni en su mejor serie → baja ~10 %.
  * Sin peso (dominadas, fondos…): más reps y, al llegar al tope, lastre o una variante más difícil.
+ * Menores de edad (con $topeMenor): suben de a medio paso y nunca por encima del tope para su edad.
  */
 class GymProgresion
 {
@@ -22,9 +23,10 @@ class GymProgresion
 
     /**
      * @param  list<array{peso: ?float, reps: ?int, rir?: ?int}>  $series  lo que hizo la última vez, en orden
+     * @param  ?float  $topeMenor  tope de peso para un menor de edad (GymPerfil::topeMenor), null si es adulto
      * @return array{accion: string, peso: ?float, reps: string, titulo: string, porque: string}|null
      */
-    public static function sugerir(array $series, ?string $objetivo, string $musculo, string $nombre): ?array
+    public static function sugerir(array $series, ?string $objetivo, string $musculo, string $nombre, ?float $topeMenor = null): ?array
     {
         if (in_array($musculo, ['cardio', 'otro'], true)) {
             return null; // minutos, movilidad… no van por peso × reps
@@ -59,23 +61,35 @@ class GymProgresion
         $hizo = self::lista($reps);
         $equipo = GymEjercicios::equipo($nombre);
         $paso = self::paso($tope, $musculo, $tipo, $equipo);
+        if ($topeMenor !== null) {
+            $paso = max(1, $paso / 2); // a su edad, de a poco
+        }
+
+        // Subir, sin pasar el tope de un menor de edad
+        $subir = function (string $porque) use ($tope, $paso, $rango, $topeMenor) {
+            $peso = self::redondear($tope + $paso, $tope);
+            if ($topeMenor !== null && $peso > $topeMenor) {
+                if ($tope >= $topeMenor) {
+                    return self::r('mantener', $tope, $rango, 'Quédate en '.Gym::kg($tope).' kg',
+                        'Por tu edad, lo recomendable es no pasar de '.Gym::kg($topeMenor).' kg en este ejercicio. Sigue progresando con más repeticiones o una serie más.');
+                }
+                $peso = $topeMenor;
+                $porque .= ' (Por tu edad, el tope recomendado aquí es '.Gym::kg($topeMenor).' kg.)';
+            }
+
+            return self::r('subir', $peso, $rango, 'Sube a '.Gym::kg($peso).' kg', $porque);
+        };
 
         if (min($reps) >= $max) {
-            $peso = self::redondear($tope + $paso, $tope);
-
-            return self::r('subir', $peso, $rango, 'Sube a '.Gym::kg($peso).' kg',
-                count($reps) === 1
-                    ? "La vez pasada hiciste {$hizo} con ".Gym::kg($tope).' kg: ya pasaste el rango de '.$rango.' reps.'
-                    : 'La vez pasada llegaste a '.$max.' reps o más en todas las series con '.Gym::kg($tope).' kg.');
+            return $subir(count($reps) === 1
+                ? "La vez pasada hiciste {$hizo} con ".Gym::kg($tope).' kg: ya pasaste el rango de '.$rango.' reps.'
+                : 'La vez pasada llegaste a '.$max.' reps o más en todas las series con '.Gym::kg($tope).' kg.');
         }
 
         // Con RIR: si en todas le sobraban 3 o más reps, el peso le queda liviano aunque no llegara al tope
         $rir = array_column($trabajo, 'rir');
         if (count($rir) === count($trabajo) && ! in_array(null, $rir, true) && min($rir) >= 3 && min($reps) >= $min) {
-            $peso = self::redondear($tope + $paso, $tope);
-
-            return self::r('subir', $peso, $rango, 'Sube a '.Gym::kg($peso).' kg',
-                'La vez pasada te quedaban 3 o más reps en reserva en todas las series con '.Gym::kg($tope).' kg: el peso te queda liviano.');
+            return $subir('La vez pasada te quedaban 3 o más reps en reserva en todas las series con '.Gym::kg($tope).' kg: el peso te queda liviano.');
         }
 
         if (max($reps) < $min) {
@@ -111,14 +125,16 @@ class GymProgresion
             ->get(['routine_exercise.exercise_id', 'routine_exercise.reps'])
             ->groupBy('exercise_id');
 
+        $menor = GymPerfil::esMenor($user);
         $resultado = [];
         foreach ($anteriores as $id => $series) {
             $e = $ejercicios[$id] ?? null;
             if (! $e) {
                 continue;
             }
+            $topeMenor = $menor ? GymPerfil::topeMenor($user, $e->name) : null;
             foreach (['', ...($objetivos[$id] ?? collect())->pluck('reps')->unique()] as $objetivo) {
-                if ($s = self::sugerir($series, $objetivo === '' ? null : $objetivo, $e->muscle, $e->name)) {
+                if ($s = self::sugerir($series, $objetivo === '' ? null : $objetivo, $e->muscle, $e->name, $topeMenor)) {
                     $resultado[$id][$objetivo] = $s;
                 }
             }
@@ -143,7 +159,8 @@ class GymProgresion
 
         return self::sugerir(
             $series->map(fn ($s) => ['peso' => $s->weight === null ? null : (float) $s->weight, 'reps' => $s->reps, 'rir' => $s->rir])->all(),
-            $objetivo, $ejercicio->muscle, $ejercicio->name
+            $objetivo, $ejercicio->muscle, $ejercicio->name,
+            GymPerfil::esMenor($user) ? GymPerfil::topeMenor($user, $ejercicio->name) : null
         );
     }
 

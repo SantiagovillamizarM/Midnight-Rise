@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "descripcion": "Malos hábitos del gym. 'alertas' son los que la app detecta con los datos del usuario (cada uno usa un 'detector' programado en App\\Support\\GymAlertas y sus 'parametros' se pueden ajustar aquí sin tocar código). 'consejos' son los que no se pueden detectar con datos: se muestran como consejo del día. En los mensajes, {variable} se reemplaza con datos reales.",
+  "version": 2,
+  "descripcion": "Malos hábitos del gym. 'alertas' son los que la app detecta con los datos del usuario (cada uno usa un 'detector' programado en App\\Support\\GymAlertas y sus 'parametros' se pueden ajustar aquí sin tocar código). 'consejos' son los que no se pueden detectar con datos: se muestran como consejo del día. En los mensajes, {variable} se reemplaza con datos reales. Un consejo con 'para' solo le sale a quien cumpla el filtro de su perfil del gym (edad_max, edad_min, objetivo, nivel, sexo, limitaciones).",
   "niveles": {
     "alto": "Riesgo de lesión: conviene parar y revisar.",
     "medio": "Te frena o te puede lastimar con el tiempo.",
@@ -8,11 +8,380 @@
   },
   "tipos_de_ejercicio": {
     "_nota": "Palabras clave (sin importar tildes ni mayúsculas) para clasificar ejercicios por su nombre. Primero se revisan los aislados, así 'press francés' o 'curl de pierna' no cuentan como compuestos.",
-    "aislados": ["curl", "extension", "frances", "pushdown", "skull", "copa", "patada", "kickback", "elevacion", "laterales", "frontales", "pajaro", "apertura", "fly", "cruce", "crossover", "pec deck", "contractor", "pullover", "face pull", "gemelo", "pantorrilla", "calf", "aductor", "abductor", "aduccion", "abduccion", "caminata lateral", "rotacion", "encogimiento", "shrug"],
-    "compuestos": ["sentadilla", "squat", "peso muerto", "deadlift", "rumano", "rdl", "press", "bench", "remo", "dominada", "pull up", "pull-up", "pullup", "chin", "jalon", "pulldown", "fondo", "dip", "prensa", "leg press", "hip thrust", "puente", "zancada", "estocada", "lunge", "bulgara", "step up", "hack", "buenos dias", "flexiones", "push up", "lagartija", "cargada", "clean", "arranque", "snatch", "thruster", "rack pull", "pull through", "swing"],
-    "unilaterales": ["unilateral", "una mano", "un brazo", "una pierna", "a una", "bulgara", "zancada", "estocada", "lunge", "step up", "pistol", "single", "alterno", "alterna", "concentrado", "serrucho", "remo con mancuerna"]
+    "aislados": [
+      "curl",
+      "extension",
+      "frances",
+      "pushdown",
+      "skull",
+      "copa",
+      "patada",
+      "kickback",
+      "elevacion",
+      "laterales",
+      "frontales",
+      "pajaro",
+      "apertura",
+      "fly",
+      "cruce",
+      "crossover",
+      "pec deck",
+      "contractor",
+      "pullover",
+      "face pull",
+      "gemelo",
+      "pantorrilla",
+      "calf",
+      "aductor",
+      "abductor",
+      "aduccion",
+      "abduccion",
+      "caminata lateral",
+      "rotacion",
+      "encogimiento",
+      "shrug"
+    ],
+    "compuestos": [
+      "sentadilla",
+      "squat",
+      "peso muerto",
+      "deadlift",
+      "rumano",
+      "rdl",
+      "press",
+      "bench",
+      "remo",
+      "dominada",
+      "pull up",
+      "pull-up",
+      "pullup",
+      "chin",
+      "jalon",
+      "pulldown",
+      "fondo",
+      "dip",
+      "prensa",
+      "leg press",
+      "hip thrust",
+      "puente",
+      "zancada",
+      "estocada",
+      "lunge",
+      "bulgara",
+      "step up",
+      "hack",
+      "buenos dias",
+      "flexiones",
+      "push up",
+      "lagartija",
+      "cargada",
+      "clean",
+      "arranque",
+      "snatch",
+      "thruster",
+      "rack pull",
+      "pull through",
+      "swing"
+    ],
+    "unilaterales": [
+      "unilateral",
+      "una mano",
+      "un brazo",
+      "una pierna",
+      "a una",
+      "bulgara",
+      "zancada",
+      "estocada",
+      "lunge",
+      "step up",
+      "pistol",
+      "single",
+      "alterno",
+      "alterna",
+      "concentrado",
+      "serrucho",
+      "remo con mancuerna"
+    ]
   },
   "alertas": [
+    {
+      "id": "menor-mucho-peso",
+      "categoria": "seguridad",
+      "nivel": "alto",
+      "momento": "serie",
+      "detector": "menor_peso_alto",
+      "parametros": {
+        "_nota": "Tope para menores de 18: 'veces_peso' × su peso corporal (si no lo anotó, 'peso_supuesto'). A los menores de 14 se les aplica además 'factor_nino'.",
+        "peso_supuesto": {
+          "nino": 40,
+          "joven": 55
+        },
+        "factor_nino": 0.6,
+        "veces_por_defecto": 0.5,
+        "limites": [
+          {
+            "nombres": [
+              "sentadilla",
+              "squat"
+            ],
+            "veces_peso": 1.0
+          },
+          {
+            "nombres": [
+              "peso muerto",
+              "deadlift"
+            ],
+            "veces_peso": 1.0
+          },
+          {
+            "nombres": [
+              "prensa",
+              "leg press"
+            ],
+            "veces_peso": 1.5
+          },
+          {
+            "nombres": [
+              "hip thrust",
+              "puente"
+            ],
+            "veces_peso": 1.0
+          },
+          {
+            "nombres": [
+              "press banca",
+              "press de banca",
+              "bench"
+            ],
+            "veces_peso": 0.6
+          },
+          {
+            "nombres": [
+              "press militar",
+              "press de hombro",
+              "overhead"
+            ],
+            "veces_peso": 0.4
+          },
+          {
+            "nombres": [
+              "remo"
+            ],
+            "veces_peso": 0.6
+          },
+          {
+            "nombres": [
+              "jalon",
+              "jalón"
+            ],
+            "veces_peso": 0.6
+          },
+          {
+            "nombres": [
+              "curl"
+            ],
+            "veces_peso": 0.2
+          },
+          {
+            "nombres": [
+              "lateral",
+              "elevacion",
+              "elevación"
+            ],
+            "veces_peso": 0.1
+          },
+          {
+            "nombres": [
+              "extension",
+              "extensión",
+              "triceps",
+              "tríceps"
+            ],
+            "veces_peso": 0.3
+          },
+          {
+            "nombres": [
+              "dominada",
+              "fondo"
+            ],
+            "veces_peso": 0.1
+          }
+        ]
+      },
+      "titulo": "Demasiado peso para tu edad",
+      "mensaje": "Tienes {edad} años y pusiste {peso} kg en {ejercicio}. Lo recomendable a tu edad es no pasar de unos {tope} kg: tus huesos y tendones todavía están creciendo y las cargas muy altas son las que más lesionan.",
+      "consejo": "Baja a {tope} kg o menos y busca series de 8 a 15 repeticiones con técnica perfecta. Entrenar fuerte a tu edad está bien; lo que no conviene son las cargas máximas."
+    },
+    {
+      "id": "menor-maximos",
+      "categoria": "seguridad",
+      "nivel": "alto",
+      "momento": "serie",
+      "detector": "menor_maximos",
+      "parametros": {
+        "max_reps": 3,
+        "porcentaje_tope": 50
+      },
+      "titulo": "Nada de máximos todavía",
+      "mensaje": "Hiciste {reps} {reps_texto} con {peso} kg en {ejercicio}. Series de 1 a 3 repeticiones son intentos de máximo, y a los {edad} años es mejor no hacerlos.",
+      "consejo": "Usa un peso con el que hagas al menos 6 repeticiones limpias. Vas a ganar fuerza igual, sin el riesgo."
+    },
+    {
+      "id": "mayor-maximos",
+      "categoria": "seguridad",
+      "nivel": "medio",
+      "momento": "serie",
+      "detector": "mayor_maximos",
+      "parametros": {
+        "edad_min": 60,
+        "max_reps": 3
+      },
+      "titulo": "Cuidado con los máximos",
+      "mensaje": "Hiciste {reps} {reps_texto} con {peso} kg en {ejercicio}. Después de los 60 años las series casi al máximo cargan mucho las articulaciones y la presión arterial, y no dan más resultados que las series de 6 a 12.",
+      "consejo": "Quédate en 6 a 12 repeticiones dejando 2 o 3 en reserva. Es igual de efectivo y mucho más seguro."
+    },
+    {
+      "id": "zona-sensible",
+      "categoria": "seguridad",
+      "nivel": "medio",
+      "momento": "serie",
+      "detector": "limitacion_ejercicio",
+      "parametros": {
+        "_nota": "Por cada limitación del perfil: palabras clave de ejercicios que cargan esa zona, qué cuidar y qué alternativa probar.",
+        "zonas": {
+          "espalda": {
+            "zona": "la espalda baja",
+            "nombres": [
+              "peso muerto",
+              "deadlift",
+              "sentadilla",
+              "squat",
+              "buenos dias",
+              "good morning",
+              "remo con barra",
+              "hiperextension"
+            ],
+            "cuidado": "Mantén la espalda neutra y el abdomen firme toda la serie; si aparece dolor (no cansancio), para.",
+            "alternativa": "Prueba prensa, remo con el pecho apoyado o hip thrust: cargan mucho menos la zona lumbar."
+          },
+          "rodilla": {
+            "zona": "las rodillas",
+            "nombres": [
+              "sentadilla",
+              "squat",
+              "zancada",
+              "estocada",
+              "lunge",
+              "bulgara",
+              "búlgara",
+              "extension de cuadriceps",
+              "extensión de cuádriceps",
+              "prensa",
+              "salto"
+            ],
+            "cuidado": "Que la rodilla siga la línea de la punta del pie y trabaja solo en el recorrido que no duele.",
+            "alternativa": "Reduce la profundidad, usa sentadilla a cajón o cambia a hip thrust y curl femoral mientras la rodilla mejora."
+          },
+          "hombro": {
+            "zona": "los hombros",
+            "nombres": [
+              "press militar",
+              "press de hombro",
+              "overhead",
+              "press banca",
+              "press de banca",
+              "fondo",
+              "elevacion",
+              "elevación",
+              "lateral",
+              "tras nuca",
+              "dominada",
+              "pullover"
+            ],
+            "cuidado": "Evita llevar el brazo a posiciones que duelan y no bajes de más en los empujes.",
+            "alternativa": "Usa mancuernas con agarre neutro, press inclinado o landmine press, que son más amables con el hombro."
+          },
+          "muneca": {
+            "zona": "los codos y las muñecas",
+            "nombres": [
+              "curl",
+              "press banca",
+              "press de banca",
+              "fondo",
+              "flexion",
+              "flexión",
+              "frances",
+              "francés",
+              "skull",
+              "front squat",
+              "sentadilla frontal"
+            ],
+            "cuidado": "Mantén la muñeca recta (alineada con el antebrazo) y no bloquees los codos de golpe.",
+            "alternativa": "Prueba agarre neutro con mancuernas, barra W o muñequeras para dar soporte."
+          },
+          "cadera": {
+            "zona": "la cadera",
+            "nombres": [
+              "sentadilla",
+              "squat",
+              "peso muerto",
+              "deadlift",
+              "zancada",
+              "estocada",
+              "hip thrust",
+              "abductor",
+              "aductor"
+            ],
+            "cuidado": "Trabaja en el rango sin pinchazos y calienta la cadera antes de cargar.",
+            "alternativa": "Reduce la profundidad o usa variantes con más estabilidad, como prensa o puente de glúteo."
+          },
+          "cuello": {
+            "zona": "el cuello",
+            "nombres": [
+              "encogimiento",
+              "shrug",
+              "tras nuca",
+              "press militar",
+              "crunch",
+              "abdominal"
+            ],
+            "cuidado": "Mantén la cabeza neutra, sin jalar del cuello ni encoger los hombros hacia las orejas.",
+            "alternativa": "En abdominales usa plancha o rueda; para hombros, press con mancuernas sentado con respaldo."
+          }
+        }
+      },
+      "titulo": "Ojo con {zona}",
+      "mensaje": "{ejercicio} carga {zona}, y en tu perfil marcaste molestias ahí. {cuidado}",
+      "consejo": "{alternativa}"
+    },
+    {
+      "id": "presion-alta",
+      "categoria": "seguridad",
+      "nivel": "medio",
+      "momento": "inicio",
+      "detector": "condicion_salud",
+      "parametros": {
+        "limitacion": "presion",
+        "cada_entrenos": 10
+      },
+      "titulo": "Respira en cada repetición",
+      "mensaje": "Marcaste presión alta o algo del corazón. Aguantar la respiración al hacer fuerza dispara la presión arterial por unos segundos.",
+      "consejo": "Suelta el aire al subir el peso y toma aire al bajarlo, evita series al fallo y máximos, y si tu médico no te ha dado el visto bueno para entrenar con pesas, pídeselo."
+    },
+    {
+      "id": "embarazo",
+      "categoria": "seguridad",
+      "nivel": "medio",
+      "momento": "inicio",
+      "detector": "condicion_salud",
+      "parametros": {
+        "limitacion": "embarazo",
+        "cada_entrenos": 10
+      },
+      "titulo": "Entrenar durante el embarazo",
+      "mensaje": "Entrenar con pesas durante el embarazo suele ser seguro y saludable, con algunos cuidados.",
+      "consejo": "Sigue las indicaciones de tu médico, evita estar mucho rato boca arriba desde el segundo trimestre, no busques récords, no aguantes la respiración y para si sientes mareo, dolor o sangrado."
+    },
     {
       "id": "principiante-mucho-peso",
       "categoria": "carga",
@@ -524,11 +893,58 @@
         "min_series": 3,
         "_nota": "Por músculo del ejercicio compuesto: palabras de los ejercicios aislados que lo cansan antes de tiempo.",
         "cansan": {
-          "pecho": ["triceps", "frances", "pushdown", "skull", "copa", "apertura", "fly", "cruce", "crossover", "pec deck", "contractor", "frontales"],
-          "hombro": ["triceps", "frances", "pushdown", "skull", "copa", "elevacion", "laterales", "frontales"],
-          "espalda": ["curl de biceps", "curl con", "curl martillo", "martillo", "biceps", "bicep", "pullover", "face pull", "pajaro"],
-          "pierna": ["extension de cuadriceps", "extension de pierna", "leg extension", "curl femoral", "curl de pierna", "leg curl", "aductor", "abductor"],
-          "gluteo": ["patada", "abductor", "curl femoral", "curl de pierna", "leg curl"]
+          "pecho": [
+            "triceps",
+            "frances",
+            "pushdown",
+            "skull",
+            "copa",
+            "apertura",
+            "fly",
+            "cruce",
+            "crossover",
+            "pec deck",
+            "contractor",
+            "frontales"
+          ],
+          "hombro": [
+            "triceps",
+            "frances",
+            "pushdown",
+            "skull",
+            "copa",
+            "elevacion",
+            "laterales",
+            "frontales"
+          ],
+          "espalda": [
+            "curl de biceps",
+            "curl con",
+            "curl martillo",
+            "martillo",
+            "biceps",
+            "bicep",
+            "pullover",
+            "face pull",
+            "pajaro"
+          ],
+          "pierna": [
+            "extension de cuadriceps",
+            "extension de pierna",
+            "leg extension",
+            "curl femoral",
+            "curl de pierna",
+            "leg curl",
+            "aductor",
+            "abductor"
+          ],
+          "gluteo": [
+            "patada",
+            "abductor",
+            "curl femoral",
+            "curl de pierna",
+            "leg curl"
+          ]
         }
       },
       "titulo": "¿Quieres revisar el orden?",
@@ -545,7 +961,10 @@
         "dias": 28,
         "min_entrenos": 6,
         "min_series": 40,
-        "excluir_musculos": ["core", "cardio"]
+        "excluir_musculos": [
+          "core",
+          "cardio"
+        ]
       },
       "titulo": "Solo ejercicios aislados",
       "mensaje": "En los últimos {dias} días hiciste {series} series de ejercicios aislados y ninguna de un ejercicio compuesto (sentadilla, press, remo, dominadas…). Así desaprovechas los movimientos que trabajan varios músculos a la vez.",
@@ -602,14 +1021,105 @@
       "parametros": {
         "cantidad": 4,
         "patrones": [
-          { "nombre": "curl de bíceps", "claves": ["curl"], "excluir": ["pierna", "femoral", "leg curl", "nordico", "muneca"] },
-          { "nombre": "press de pecho", "claves": ["press banca", "press de banca", "press plano", "press inclinado", "press declinado", "press de pecho", "bench", "chest press"], "excluir": [] },
-          { "nombre": "tríceps", "claves": ["triceps", "frances", "pushdown", "skull", "copa"], "excluir": [] },
-          { "nombre": "elevaciones de hombro", "claves": ["elevacion", "laterales", "frontales"], "excluir": ["talon", "cadera", "pierna"] },
-          { "nombre": "aperturas", "claves": ["apertura", "fly", "cruce", "crossover", "pec deck", "contractor"], "excluir": [] },
-          { "nombre": "remo", "claves": ["remo"], "excluir": ["ergometro", "menton"] },
-          { "nombre": "jalón vertical", "claves": ["jalon", "dominada", "pulldown", "pull up", "pull-up", "pullup", "chin"], "excluir": [] },
-          { "nombre": "sentadilla y prensa", "claves": ["sentadilla", "squat", "prensa", "leg press", "hack"], "excluir": ["bulgara"] }
+          {
+            "nombre": "curl de bíceps",
+            "claves": [
+              "curl"
+            ],
+            "excluir": [
+              "pierna",
+              "femoral",
+              "leg curl",
+              "nordico",
+              "muneca"
+            ]
+          },
+          {
+            "nombre": "press de pecho",
+            "claves": [
+              "press banca",
+              "press de banca",
+              "press plano",
+              "press inclinado",
+              "press declinado",
+              "press de pecho",
+              "bench",
+              "chest press"
+            ],
+            "excluir": []
+          },
+          {
+            "nombre": "tríceps",
+            "claves": [
+              "triceps",
+              "frances",
+              "pushdown",
+              "skull",
+              "copa"
+            ],
+            "excluir": []
+          },
+          {
+            "nombre": "elevaciones de hombro",
+            "claves": [
+              "elevacion",
+              "laterales",
+              "frontales"
+            ],
+            "excluir": [
+              "talon",
+              "cadera",
+              "pierna"
+            ]
+          },
+          {
+            "nombre": "aperturas",
+            "claves": [
+              "apertura",
+              "fly",
+              "cruce",
+              "crossover",
+              "pec deck",
+              "contractor"
+            ],
+            "excluir": []
+          },
+          {
+            "nombre": "remo",
+            "claves": [
+              "remo"
+            ],
+            "excluir": [
+              "ergometro",
+              "menton"
+            ]
+          },
+          {
+            "nombre": "jalón vertical",
+            "claves": [
+              "jalon",
+              "dominada",
+              "pulldown",
+              "pull up",
+              "pull-up",
+              "pullup",
+              "chin"
+            ],
+            "excluir": []
+          },
+          {
+            "nombre": "sentadilla y prensa",
+            "claves": [
+              "sentadilla",
+              "squat",
+              "prensa",
+              "leg press",
+              "hack"
+            ],
+            "excluir": [
+              "bulgara"
+            ]
+          }
         ]
       },
       "titulo": "Muchas variantes de lo mismo",
@@ -640,7 +1150,13 @@
         "semanas": 3,
         "min_series": 4,
         "min_entrenos_semana": 2,
-        "musculos": ["pecho", "espalda", "pierna", "hombro", "gluteo"]
+        "musculos": [
+          "pecho",
+          "espalda",
+          "pierna",
+          "hombro",
+          "gluteo"
+        ]
       },
       "titulo": "Muy poco trabajo de {musculo}",
       "mensaje": "Las últimas {semanas} semanas hiciste menos de {min} series semanales de {musculo} (en total {series}). Con tan poco trabajo directo, ese músculo casi no tiene motivo para crecer.",
@@ -655,7 +1171,11 @@
       "parametros": {
         "dias": 56,
         "min_sesiones": 8,
-        "excluir_musculos": ["core", "cardio", "otro"]
+        "excluir_musculos": [
+          "core",
+          "cardio",
+          "otro"
+        ]
       },
       "titulo": "Todo tu {musculo} es {ejercicio}",
       "mensaje": "Hace 8 semanas que el único ejercicio de {musculo} que haces es {ejercicio} ({sesiones} sesiones). Un solo movimiento deja ángulos del músculo sin trabajar.",
@@ -700,7 +1220,11 @@
         "semanas": 3,
         "min_series": 12,
         "porcentaje": 85,
-        "excluir_musculos": ["core", "cardio", "otro"]
+        "excluir_musculos": [
+          "core",
+          "cardio",
+          "otro"
+        ]
       },
       "titulo": "Todo el {musculo} en un solo día",
       "mensaje": "Las últimas {semanas} semanas hiciste casi todas tus series de {musculo} el mismo día (esta semana {series} de un tirón). Las últimas series de un bloque tan largo rinden poco.",
@@ -736,6 +1260,38 @@
       "titulo": "Vas al fallo en casi todo",
       "mensaje": "En las últimas dos semanas llegaste al fallo (0 reps en reserva) en el {porcentaje}% de tus series{compuestos}. Eso acumula mucha fatiga y no da más resultados que quedarte a 1 o 2 reps del fallo.",
       "consejo": "Deja 1 o 2 reps en reserva en la mayoría de las series, sobre todo en los compuestos pesados (sentadilla, peso muerto, press). Si quieres ir al fallo, hazlo en la última serie de un ejercicio aislado."
+    },
+    {
+      "id": "fuerza-con-reps-altas",
+      "categoria": "progreso",
+      "nivel": "bajo",
+      "momento": "final",
+      "detector": "objetivo_reps",
+      "parametros": {
+        "objetivo": "fuerza",
+        "min_series": 6,
+        "porcentaje": 70,
+        "reps_desde": 12
+      },
+      "titulo": "Tu objetivo es fuerza",
+      "mensaje": "El {porcentaje}% de tus series de hoy fueron de {reps_desde} repeticiones o más. Eso construye músculo y aguante, pero la fuerza máxima crece más con series pesadas.",
+      "consejo": "En los básicos (sentadilla, banca, peso muerto, press) haz 3 a 5 series de 3 a 6 repeticiones con descansos de 2 a 4 minutos."
+    },
+    {
+      "id": "musculo-con-reps-bajas",
+      "categoria": "progreso",
+      "nivel": "bajo",
+      "momento": "final",
+      "detector": "objetivo_reps",
+      "parametros": {
+        "objetivo": "musculo",
+        "min_series": 6,
+        "porcentaje": 70,
+        "reps_hasta": 4
+      },
+      "titulo": "Tu objetivo es ganar músculo",
+      "mensaje": "El {porcentaje}% de tus series de hoy fueron de {reps_hasta} repeticiones o menos. Así ganas fuerza, pero acumulas poco trabajo para que el músculo crezca, y cansas más las articulaciones.",
+      "consejo": "Haz la mayoría de las series entre 6 y 15 repeticiones, cerca del fallo (1 a 3 en reserva)."
     }
   ],
   "consejos": [
@@ -1338,6 +1894,334 @@
       "categoria": "mentalidad",
       "titulo": "El gym también es salud mental",
       "mensaje": "Entrenar ayuda contra el estrés y el ánimo bajo. En las semanas difíciles, ir aunque sea a moverte un rato suele ayudar más de lo que parece."
+    },
+    {
+      "id": "menor-tecnica-primero",
+      "categoria": "seguridad",
+      "para": {
+        "edad_max": 17
+      },
+      "titulo": "A tu edad, la técnica es tu mejor inversión",
+      "mensaje": "Los años en los que aprendes a moverte bien valen oro: lo que aprendas ahora con poco peso te va a dejar cargar mucho más (y sin lesiones) cuando termines de crecer."
+    },
+    {
+      "id": "menor-supervision",
+      "categoria": "seguridad",
+      "para": {
+        "edad_max": 17
+      },
+      "titulo": "Entrena acompañado",
+      "mensaje": "Si eres menor de edad, entrena con un adulto o un entrenador cerca, sobre todo en los ejercicios con barra. No es por desconfianza: una buena corrección a tiempo evita meses de lesión."
+    },
+    {
+      "id": "menor-mito-crecer",
+      "categoria": "seguridad",
+      "para": {
+        "edad_max": 17
+      },
+      "titulo": "Las pesas no te dejan bajito",
+      "mensaje": "Entrenar con pesas bien supervisado no frena el crecimiento: es un mito. Lo que sí puede dañar el cartílago de crecimiento son las caídas, los golpes y las cargas máximas con mala técnica."
+    },
+    {
+      "id": "menor-dormir",
+      "categoria": "recuperacion",
+      "para": {
+        "edad_max": 17
+      },
+      "titulo": "Dormir es parte del entreno",
+      "mensaje": "A tu edad el cuerpo necesita de 8 a 10 horas de sueño para crecer y recuperarse. Si duermes poco, entrenar más no compensa."
+    },
+    {
+      "id": "menor-comer",
+      "categoria": "nutricion",
+      "para": {
+        "edad_max": 17
+      },
+      "titulo": "Nada de dietas extremas",
+      "mensaje": "Estás creciendo: tu cuerpo necesita energía de sobra. Come variado y suficiente (proteína, frutas, verduras, cereales) y olvídate de suplementos 'para crecer músculo'; la comida real hace el trabajo."
+    },
+    {
+      "id": "menor-variedad",
+      "categoria": "planificacion",
+      "para": {
+        "edad_max": 15
+      },
+      "titulo": "Haz de todo",
+      "mensaje": "Combina las pesas con deportes, saltos, carreras y juegos. Moverte de muchas formas ahora te hace más atlético y te protege de lesiones por repetir siempre lo mismo."
+    },
+    {
+      "id": "mayor-equilibrio",
+      "categoria": "seguridad",
+      "para": {
+        "edad_min": 60
+      },
+      "titulo": "Entrena el equilibrio",
+      "mensaje": "Agrega ejercicios de equilibrio (apoyarte en un pie, caminar en línea, subir a un cajón). Previenen caídas, que después de los 60 son la lesión más seria."
+    },
+    {
+      "id": "mayor-calentar",
+      "categoria": "seguridad",
+      "para": {
+        "edad_min": 50
+      },
+      "titulo": "Calienta un poco más",
+      "mensaje": "Con los años las articulaciones tardan más en 'aceitarse'. Dedica 8 a 10 minutos al calentamiento y haz 2 o 3 series de aproximación antes de la carga de trabajo."
+    },
+    {
+      "id": "mayor-proteina",
+      "categoria": "nutricion",
+      "para": {
+        "edad_min": 55
+      },
+      "titulo": "Más proteína en cada comida",
+      "mensaje": "Con la edad el músculo responde menos a la proteína, así que hace falta un poco más: unos 25 a 40 g en cada comida principal ayudan a no perder masa muscular."
+    },
+    {
+      "id": "mayor-fuerza-vida",
+      "categoria": "mentalidad",
+      "para": {
+        "edad_min": 60
+      },
+      "titulo": "La fuerza es independencia",
+      "mensaje": "Cada sentadilla es levantarte de una silla sin ayuda; cada remo, cargar las bolsas del mercado. Entrenar fuerza es de lo mejor que puedes hacer por tu salud a cualquier edad."
+    },
+    {
+      "id": "obj-musculo-volumen",
+      "categoria": "planificacion",
+      "para": {
+        "objetivo": [
+          "musculo"
+        ]
+      },
+      "titulo": "Series por semana",
+      "mensaje": "Para ganar músculo, apunta a unas 10 a 20 series semanales por grupo muscular, repartidas en 2 o más días. Más no siempre es mejor: si no te recuperas, no creces."
+    },
+    {
+      "id": "obj-musculo-comida",
+      "categoria": "nutricion",
+      "para": {
+        "objetivo": [
+          "musculo"
+        ]
+      },
+      "titulo": "Come un poco de más",
+      "mensaje": "Para ganar músculo necesitas un pequeño superávit: unas 200 a 300 calorías por encima de lo que gastas y 1,6 a 2,2 g de proteína por kilo de peso al día."
+    },
+    {
+      "id": "obj-fuerza-descanso",
+      "categoria": "planificacion",
+      "para": {
+        "objetivo": [
+          "fuerza"
+        ]
+      },
+      "titulo": "Descansa de verdad entre series pesadas",
+      "mensaje": "Para fuerza, descansa de 2 a 4 minutos entre series de los básicos. Cortar los descansos te hace mover menos peso y entrenar peor la fuerza."
+    },
+    {
+      "id": "obj-fuerza-practica",
+      "categoria": "tecnica",
+      "para": {
+        "objetivo": [
+          "fuerza"
+        ]
+      },
+      "titulo": "La fuerza es una habilidad",
+      "mensaje": "Cuanto más practiques un levantamiento con buena técnica, más fuerte serás en él. Repite los básicos 2 o 3 veces por semana con cargas variadas."
+    },
+    {
+      "id": "obj-grasa-mantener",
+      "categoria": "planificacion",
+      "para": {
+        "objetivo": [
+          "grasa"
+        ]
+      },
+      "titulo": "No bajes los pesos al hacer dieta",
+      "mensaje": "Para perder grasa y no músculo, sigue entrenando pesado. Las pesas le dicen al cuerpo que ese músculo hace falta; el déficit de comida se encarga de la grasa."
+    },
+    {
+      "id": "obj-grasa-proteina",
+      "categoria": "nutricion",
+      "para": {
+        "objetivo": [
+          "grasa"
+        ]
+      },
+      "titulo": "Proteína alta en déficit",
+      "mensaje": "Cuando comes menos, la proteína protege tu músculo y te quita el hambre. Apunta a unos 2 g por kilo de peso al día."
+    },
+    {
+      "id": "obj-grasa-pasos",
+      "categoria": "planificacion",
+      "para": {
+        "objetivo": [
+          "grasa"
+        ]
+      },
+      "titulo": "Camina más",
+      "mensaje": "Los pasos del día (8.000 a 10.000) queman más que la mayoría de sesiones de cardio y casi no cansan para el gym. Es la forma más fácil de aumentar el gasto."
+    },
+    {
+      "id": "obj-grasa-ritmo",
+      "categoria": "mentalidad",
+      "para": {
+        "objetivo": [
+          "grasa"
+        ]
+      },
+      "titulo": "Despacio y constante",
+      "mensaje": "Perder 0,5 a 1 % de tu peso por semana es un buen ritmo. Más rápido suele costar músculo, energía y termina en rebote."
+    },
+    {
+      "id": "obj-salud-constancia",
+      "categoria": "mentalidad",
+      "para": {
+        "objetivo": [
+          "salud"
+        ]
+      },
+      "titulo": "Lo mejor es lo que puedes sostener",
+      "mensaje": "Para la salud, 2 o 3 entrenos de fuerza por semana y unos 150 minutos de actividad moderada ya hacen una diferencia enorme. La constancia importa más que la intensidad."
+    },
+    {
+      "id": "obj-salud-movilidad",
+      "categoria": "recuperacion",
+      "para": {
+        "objetivo": [
+          "salud"
+        ]
+      },
+      "titulo": "Muévete en todo el recorrido",
+      "mensaje": "Trabajar en recorridos completos te da fuerza y movilidad a la vez. Agrega algunos minutos de estiramiento o movilidad al final, sobre todo de cadera y hombros."
+    },
+    {
+      "id": "obj-rendimiento-potencia",
+      "categoria": "planificacion",
+      "para": {
+        "objetivo": [
+          "rendimiento"
+        ]
+      },
+      "titulo": "Fuerza que se vuelve potencia",
+      "mensaje": "Para tu deporte, levanta con intención: baja controlado y sube lo más rápido que puedas. Agrega saltos o lanzamientos al inicio del entreno, cuando estás fresco."
+    },
+    {
+      "id": "obj-rendimiento-temporada",
+      "categoria": "planificacion",
+      "para": {
+        "objetivo": [
+          "rendimiento"
+        ]
+      },
+      "titulo": "Ajusta el gym a tu temporada",
+      "mensaje": "En temporada de competencia baja el volumen del gym y mantén la intensidad: 1 o 2 sesiones cortas bastan para no perder fuerza sin llegar cansado a los partidos."
+    },
+    {
+      "id": "nivel-cero-cuerpo-completo",
+      "categoria": "planificacion",
+      "para": {
+        "nivel": [
+          "cero",
+          "nuevo"
+        ]
+      },
+      "titulo": "Empieza con cuerpo completo",
+      "mensaje": "Al empezar, 2 o 3 entrenos de cuerpo completo por semana dan mejores resultados que dividir por músculos: practicas más los movimientos y cada músculo se entrena más seguido."
+    },
+    {
+      "id": "nivel-cero-patrones",
+      "categoria": "tecnica",
+      "para": {
+        "nivel": [
+          "cero"
+        ]
+      },
+      "titulo": "Aprende los 5 movimientos",
+      "mensaje": "Casi todo el gym se reduce a cinco patrones: sentadilla, bisagra de cadera, empuje, jalón y cargar. Domínalos con poco peso y tendrás la base para todo lo demás."
+    },
+    {
+      "id": "nivel-avanzado-descarga",
+      "categoria": "recuperacion",
+      "para": {
+        "nivel": [
+          "avanzado"
+        ]
+      },
+      "titulo": "Planifica semanas de descarga",
+      "mensaje": "Con experiencia, el cansancio se acumula más rápido que el progreso. Cada 4 a 8 semanas haz una semana con la mitad de series para recuperarte y volver más fuerte."
+    },
+    {
+      "id": "nivel-intermedio-variar",
+      "categoria": "planificacion",
+      "para": {
+        "nivel": [
+          "intermedio",
+          "avanzado"
+        ]
+      },
+      "titulo": "Cambia el estímulo",
+      "mensaje": "Si llevas meses con la misma rutina y te estancaste, cambia algo: rangos de repeticiones, orden, variantes. El cuerpo se adapta a lo que repites siempre igual."
+    },
+    {
+      "id": "lim-espalda-core",
+      "categoria": "seguridad",
+      "para": {
+        "limitaciones": [
+          "espalda"
+        ]
+      },
+      "titulo": "Un core firme protege tu espalda",
+      "mensaje": "Planchas, bird dog y paseo del granjero fortalecen la faja que sostiene tu columna. Hazlos 2 o 3 veces por semana y aprende a apretar el abdomen antes de cada levantamiento."
+    },
+    {
+      "id": "lim-rodilla-fortalecer",
+      "categoria": "seguridad",
+      "para": {
+        "limitaciones": [
+          "rodilla"
+        ]
+      },
+      "titulo": "Rodillas fuertes, rodillas sanas",
+      "mensaje": "Fortalecer cuádriceps, glúteos y femorales suele aliviar las molestias de rodilla. Trabaja en el recorrido sin dolor y ve aumentándolo poco a poco."
+    },
+    {
+      "id": "lim-hombro-equilibrio",
+      "categoria": "seguridad",
+      "para": {
+        "limitaciones": [
+          "hombro"
+        ]
+      },
+      "titulo": "Equilibra empujes y jalones",
+      "mensaje": "Por cada serie de empuje, haz al menos una de jalón (remos, face pulls). Unos hombros equilibrados por delante y por detrás se lesionan mucho menos."
+    },
+    {
+      "id": "lim-dolor-senal",
+      "categoria": "seguridad",
+      "para": {
+        "limitaciones": [
+          "espalda",
+          "rodilla",
+          "hombro",
+          "muneca",
+          "cadera",
+          "cuello"
+        ]
+      },
+      "titulo": "Molestia no es lo mismo que dolor",
+      "mensaje": "Una molestia leve que no empeora durante la serie suele estar bien. Un dolor punzante, que va en aumento o que dura al día siguiente es señal de parar y consultar a un profesional."
+    },
+    {
+      "id": "lim-presion-respirar",
+      "categoria": "seguridad",
+      "para": {
+        "limitaciones": [
+          "presion"
+        ]
+      },
+      "titulo": "Nunca aguantes la respiración",
+      "mensaje": "Con la presión alta, exhala al hacer fuerza e inhala al bajar el peso. Prefiere series de 10 a 15 repeticiones lejos del fallo y descansos un poco más largos."
     }
   ]
 }
