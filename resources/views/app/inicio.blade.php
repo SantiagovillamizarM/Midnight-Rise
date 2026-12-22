@@ -43,7 +43,7 @@
 
             <p class="cifra">
                 <strong>{{ $pendientes }}</strong>
-                <span>{{ $pendientes === 1 ? 'pendiente' : 'pendientes' }}@if ($hechas) · {{ $hechas }} {{ $hechas === 1 ? 'hecho' : 'hechos' }}@endif</span>
+                <span>{{ $pendientes === 1 ? 'pendiente' : 'pendientes' }}@if ($vencidos) · <em class="t-vencidos">{{ $vencidos }} {{ $vencidos === 1 ? 'vencido' : 'vencidos' }}</em>@endif @if ($hechas) · {{ $hechas }} {{ $hechas === 1 ? 'hecho' : 'hechos' }}@endif</span>
             </p>
 
             @if ($proximas->isEmpty())
@@ -51,7 +51,10 @@
             @else
                 <ul class="t-lista">
                     @foreach ($proximas as $tarea)
-                        <li>{{ $tarea->title }}</li>
+                        <li @class(['vencido' => $tarea->vencido()])>
+                            {{ $tarea->title }}
+                            @if ($tarea->cuando())<small>{{ $tarea->cuando() }}</small>@endif
+                        </li>
                     @endforeach
                 </ul>
             @endif

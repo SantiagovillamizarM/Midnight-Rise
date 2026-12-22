@@ -167,6 +167,10 @@ a.tarjeta:hover .t-ir { transform: translateX(3px); color: var(--text); }
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .t-lista li::before { content: ""; position: absolute; left: 0; top: .55em; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid var(--accent); }
+.t-lista small { margin-left: .5rem; font-size: .78rem; color: var(--faint); }
+.t-lista li.vencido small { color: var(--error); }
+.t-lista li.vencido::before { border-color: var(--error); }
+.t-vencidos { font-style: normal; color: var(--error); }
 
 .t-protocolo { display: flex; flex-direction: column; }
 .anillo {

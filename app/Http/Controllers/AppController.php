@@ -12,11 +12,15 @@ class AppController extends Controller
     public function inicio(Request $request): View
     {
         $tareas = $request->user()->tasks();
+        $pendientes = (clone $tareas)->where('done', false)
+            ->orderByRaw('due_at is null')->orderBy('due_at')->orderByDesc('important')->latest()->get();
 
         return view('app.inicio', [
             'actual' => 'inicio',
-            'pendientes' => (clone $tareas)->where('done', false)->count(),
-            'proximas' => (clone $tareas)->where('done', false)->latest()->limit(3)->get(),
+            'pendientes' => $pendientes->count(),
+            'vencidos' => $pendientes->filter->vencido()->count(),
+            // Primero lo vencido (el más importante antes), luego lo que sigue por fecha
+            'proximas' => $pendientes->sortBy(fn ($t) => $t->vencido() ? ($t->important ? 0 : 1) : 2)->take(3),
             'hechas' => (clone $tareas)->where('done', true)->count(),
         ]);
     }

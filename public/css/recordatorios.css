@@ -1,0 +1,77 @@
+/* Recordatorios (public/js/tasks.js). Lo básico de .nueva, .tareas y .task está en app.css. */
+
+.nueva-rec { max-width: 680px; margin-bottom: 1.4rem; }
+.nueva-rec .nueva { margin-bottom: .6rem; }
+.rec-opciones { display: flex; flex-wrap: wrap; gap: .4rem; }
+.rec-chip {
+  display: inline-flex; align-items: center; gap: .35rem; height: 34px; padding: 0 .75rem; border-radius: 99px; cursor: pointer;
+  font: inherit; font-size: .8rem; color: var(--muted); background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .09);
+  transition: color .15s, border-color .15s, background .15s;
+}
+.rec-chip:hover { color: var(--text); border-color: rgba(255, 255, 255, .2); }
+.rec-chip[aria-pressed="true"], .rec-chip.activo { color: #000; background: var(--accent); border-color: var(--accent); }
+.rec-chip svg { width: 15px; height: 15px; flex: none; }
+.rec-chip input { width: auto; min-width: 0; padding: 0; border: 0; font: inherit; font-size: .8rem; color: inherit; background: none; color-scheme: dark; outline: none; }
+.rec-chip.activo input { color-scheme: light; }
+.rec-fecha input { width: 7.6rem; }
+.rec-hora input { width: 5.6rem; }
+select.rec-chip { appearance: none; padding-right: .9rem; }
+select.rec-chip option { color: var(--text); background: #0c0d13; }
+.rec-estrella { width: 34px; padding: 0; justify-content: center; }
+.rec-estrella[aria-pressed="true"] { color: #000; background: #f5c46b; border-color: #f5c46b; }
+
+.rec-hecho {
+  max-width: 680px; margin: 0 0 1rem; padding: .7rem 1rem; border-radius: 12px; font-size: .88rem;
+  color: var(--text); background: rgba(154, 166, 255, .08); border: 1px solid rgba(154, 166, 255, .22);
+}
+
+.rec-grupos { display: grid; gap: 1.4rem; }
+.rec-grupo .seccion { display: flex; align-items: center; gap: .5rem; margin-top: 0; }
+.rec-grupo .seccion small { font: inherit; color: var(--faint); opacity: .7; }
+.rec-vencidos .seccion { color: var(--error); }
+.rec-hechos summary { cursor: pointer; list-style: none; }
+.rec-hechos summary::-webkit-details-marker { display: none; }
+.rec-hechos summary::after { content: "▸"; margin-left: .2rem; }
+.rec-hechos[open] summary::after { content: "▾"; }
+.rec-hechos[open] .tareas { margin-top: .8rem; }
+
+.task { flex-wrap: wrap; row-gap: 0; }
+.task.vencido { border-color: rgba(255, 155, 138, .3); }
+.task.importante { box-shadow: inset 3px 0 0 #f5c46b; }
+.task-cuerpo {
+  display: grid; gap: .25rem; flex: 1; min-width: 0; padding: .1rem 0; text-align: left; cursor: pointer;
+  font: inherit; color: inherit; background: none; border: 0;
+}
+.task-meta { display: flex; flex-wrap: wrap; gap: .3rem .8rem; font-size: .76rem; color: var(--faint); }
+.task-meta span { display: inline-flex; align-items: center; gap: .3rem; }
+.task-meta svg { width: 13px; height: 13px; flex: none; }
+.task.vencido .rec-cuando { color: var(--error); }
+.rec-estrella-item {
+  display: grid; place-items: center; flex: none; width: 34px; height: 34px; padding: 0; cursor: pointer;
+  border: 0; border-radius: 9px; background: none; color: rgba(255, 255, 255, .18);
+}
+.rec-estrella-item svg { width: 18px; height: 18px; }
+.rec-estrella-item:hover { color: var(--muted); }
+.rec-estrella-item[aria-pressed="true"] { color: #f5c46b; }
+.rec-estrella-item[aria-pressed="true"] svg { fill: #f5c46b; }
+
+.rec-editor { flex-basis: 100%; display: grid; gap: .6rem; margin-top: .8rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.rec-editor input, .rec-editor textarea, .rec-editor select {
+  width: 100%; min-width: 0; padding: .6rem .8rem; font: inherit; font-size: .92rem; color: var(--text);
+  background: rgba(255, 255, 255, .03); border: 1px solid rgba(255, 255, 255, .1); border-radius: 10px; outline: none; color-scheme: dark;
+}
+.rec-editor textarea { resize: vertical; line-height: 1.45; }
+.rec-editor :is(input, textarea, select):focus { border-color: rgba(154, 166, 255, .55); }
+.rec-editor option { background: #0c0d13; }
+.rec-editor-fila { display: grid; grid-template-columns: 1.2fr 1fr 1.2fr; gap: .5rem; }
+.rec-editor-fila label { display: grid; gap: .25rem; font-size: .74rem; color: var(--faint); }
+.rec-editor-pie { display: flex; align-items: center; gap: .5rem; }
+.rec-borrar { display: inline-flex; align-items: center; gap: .35rem; margin-right: auto; padding: .5rem .3rem; border: 0; cursor: pointer; font: inherit; font-size: .82rem; color: var(--faint); background: none; }
+.rec-borrar svg { width: 16px; height: 16px; }
+.rec-borrar:hover { color: var(--error); }
+.rec-editor .boton { height: 40px; }
+.rec-guardar { height: 40px; padding: 0 1.1rem; border: 0; border-radius: 10px; cursor: pointer; font: inherit; font-weight: 600; color: #000; background: #fff; }
+@media (max-width: 520px) {
+  .rec-editor-fila { grid-template-columns: 1fr 1fr; }
+  .rec-editor-fila label:last-child { grid-column: 1 / -1; }
+}
