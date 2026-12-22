@@ -46,6 +46,7 @@ class WorkoutEditController extends Controller
                     'peso' => $s->weight === null ? '' : rtrim(rtrim(number_format($s->weight, 2, ',', ''), '0'), ','),
                     'reps' => $s->reps,
                     'calentamiento' => $s->warmup ? 1 : 0,
+                    'rir' => $s->rir,
                 ])->values()->all(),
             ])->values()->all(),
         ]);
@@ -81,6 +82,7 @@ class WorkoutEditController extends Controller
             'ejercicios.*.series' => ['sometimes', 'array', 'max:40'],
             'ejercicios.*.series.*.id' => ['nullable', 'integer'],
             'ejercicios.*.series.*.calentamiento' => ['nullable', 'boolean'],
+            'ejercicios.*.series.*.rir' => ['nullable', 'integer', 'min:0', 'max:5'],
             'ejercicios.*.series.*.peso' => ['nullable', 'numeric', 'min:0', 'max:1000'],
             'ejercicios.*.series.*.reps' => ['nullable', 'integer', 'min:1', 'max:500', 'required_with:ejercicios.*.series.*.peso'],
         ], [
@@ -93,6 +95,7 @@ class WorkoutEditController extends Controller
             'ejercicios.*.series.*.peso.*' => 'El peso debe ser un número entre 0 y 1000 kg.',
             'ejercicios.*.series.*.reps.required_with' => 'A una serie con peso le faltan las repeticiones.',
             'ejercicios.*.series.*.reps.*' => 'Las repeticiones deben ser un número entre 1 y 500.',
+            'ejercicios.*.series.*.rir.*' => 'El RIR (reps en reserva) va de 0 a 5.',
         ]);
 
         $inicio = Carbon::createFromFormat('Y-m-d H:i', "{$d['fecha']} {$d['hora']}", Zona::actual())->utc();
@@ -135,6 +138,7 @@ class WorkoutEditController extends Controller
                         'reps' => (int) $s['reps'],
                         'done' => true,
                         'warmup' => (bool) ($s['calentamiento'] ?? false),
+                        'rir' => empty($s['calentamiento']) && ($s['rir'] ?? null) !== null ? (int) $s['rir'] : null,
                         'done_at' => $hecha->max($inicio)->min($fin),
                     ]);
                     $workout->sets()->save($serie);

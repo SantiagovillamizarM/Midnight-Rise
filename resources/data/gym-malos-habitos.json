@@ -705,6 +705,37 @@
       "titulo": "Todo el {musculo} en un solo día",
       "mensaje": "Las últimas {semanas} semanas hiciste casi todas tus series de {musculo} el mismo día (esta semana {series} de un tirón). Las últimas series de un bloque tan largo rinden poco.",
       "consejo": "Reparte {musculo} en 2 días de la semana: el mismo volumen total, pero con mejor calidad en cada serie."
+    },
+    {
+      "id": "lejos-del-fallo",
+      "categoria": "progreso",
+      "nivel": "medio",
+      "momento": "final",
+      "detector": "lejos_del_fallo",
+      "parametros": {
+        "dias": 14,
+        "min_series": 10,
+        "rir": 4,
+        "porcentaje": 70
+      },
+      "titulo": "Te están sobrando muchas reps",
+      "mensaje": "En las últimas dos semanas, en el {porcentaje}% de tus series ({series} de {total}) te quedaban 4 o más repeticiones en reserva. Así el músculo casi no recibe el estímulo que necesita para crecer o ganar fuerza.",
+      "consejo": "Termina la mayoría de las series dejando entre 1 y 3 reps en reserva. Sube el peso hasta que las últimas repeticiones cuesten de verdad, sin perder la técnica."
+    },
+    {
+      "id": "siempre-al-fallo",
+      "categoria": "recuperacion",
+      "nivel": "medio",
+      "momento": "final",
+      "detector": "siempre_al_fallo",
+      "parametros": {
+        "dias": 14,
+        "min_series": 10,
+        "porcentaje": 60
+      },
+      "titulo": "Vas al fallo en casi todo",
+      "mensaje": "En las últimas dos semanas llegaste al fallo (0 reps en reserva) en el {porcentaje}% de tus series{compuestos}. Eso acumula mucha fatiga y no da más resultados que quedarte a 1 o 2 reps del fallo.",
+      "consejo": "Deja 1 o 2 reps en reserva en la mayoría de las series, sobre todo en los compuestos pesados (sentadilla, peso muerto, press). Si quieres ir al fallo, hazlo en la última serie de un ejercicio aislado."
     }
   ],
   "consejos": [

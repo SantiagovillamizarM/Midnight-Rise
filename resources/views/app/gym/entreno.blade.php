@@ -41,6 +41,10 @@
     <div class="e-final">
         <button type="button" class="g-boton" id="terminar">Terminar entreno</button>
         <button type="button" class="e-descartar" id="descartar">Descartar entreno</button>
+        <label class="e-rir-pref">
+            <input type="checkbox" id="rir-pref" checked>
+            Preguntar las reps en reserva (RIR) al marcar cada serie
+        </label>
     </div>
 
     {{-- Descanso entre series --}}

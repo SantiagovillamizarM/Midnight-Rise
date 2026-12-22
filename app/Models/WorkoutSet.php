@@ -8,11 +8,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Una serie dentro de un entreno: peso × repeticiones. */
 class WorkoutSet extends Model
 {
-    protected $fillable = ['exercise_id', 'position', 'weight', 'reps', 'target', 'done', 'warmup', 'done_at'];
+    protected $fillable = ['exercise_id', 'position', 'weight', 'reps', 'rir', 'target', 'done', 'warmup', 'done_at'];
 
     protected $casts = [
         'weight' => 'float',
         'reps' => 'integer',
+        'rir' => 'integer',
         'done' => 'boolean',
         'warmup' => 'boolean',
         'done_at' => 'datetime',

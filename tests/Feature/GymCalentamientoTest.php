@@ -83,7 +83,7 @@ class GymCalentamientoTest extends TestCase
 
         $this->assertSame(1120.0, $w->volumen());
         $this->assertSame([$e->id => 70.0], Gym::records($w));
-        $this->assertSame([['peso' => 70.0, 'reps' => 8], ['peso' => 70.0, 'reps' => 8]], Gym::anteriores($this->user)[$e->id]);
+        $this->assertSame([['peso' => 70.0, 'reps' => 8, 'rir' => null], ['peso' => 70.0, 'reps' => 8, 'rir' => null]], Gym::anteriores($this->user)[$e->id]);
 
         $this->get("/app/gym/entrenos/{$w->id}")->assertOk()
             ->assertSee('<dd>2</dd>', false)          // 2 series de trabajo

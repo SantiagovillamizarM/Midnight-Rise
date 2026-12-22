@@ -5,7 +5,7 @@
 
     // Lo que se escribió (si volvió con errores) o lo guardado
     $bloques = old('ejercicios', $bloques);
-    $vacio = ['nombre' => '__nombre__', 'musculo' => '', 'series' => [['id' => '', 'peso' => '', 'reps' => '']]];
+    $vacio = ['nombre' => '__nombre__', 'musculo' => '', 'series' => [['id' => '', 'peso' => '', 'reps' => '', 'rir' => '']]];
 @endphp
 
 @section('title', 'Editar entreno')
@@ -72,7 +72,7 @@
         @include('app.gym._editar_ejercicio', ['k' => '__k__', 'b' => $vacio])
     </template>
     <template id="serie-vacia">
-        @include('app.gym._editar_serie', ['k' => '__k__', 'j' => '__j__', 's' => ['id' => '', 'peso' => '', 'reps' => '']])
+        @include('app.gym._editar_serie', ['k' => '__k__', 'j' => '__j__', 's' => ['id' => '', 'peso' => '', 'reps' => '', 'rir' => '']])
     </template>
 
     @include('app.gym._selector')

@@ -113,6 +113,7 @@
           objetivo: s.objetivo ?? null,
           hecha: !!s.hecha,
           calentamiento: !!s.calentamiento,
+          rir: s.calentamiento ? null : (s.rir ?? null),
           hecha_en: s.hecha_en ?? null,
         })),
       })),

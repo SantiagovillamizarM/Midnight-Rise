@@ -13,7 +13,7 @@
             <button type="button" data-quitar aria-label="Quitar ejercicio" class="r-quitar"><svg aria-hidden="true"><use href="#i-cerrar"/></svg></button>
         </div>
     </header>
-    <div class="ed-titulos" aria-hidden="true"><span>#</span><span>Kg</span><span></span><span>Reps</span><span></span></div>
+    <div class="ed-titulos" aria-hidden="true"><span>#</span><span>Kg</span><span></span><span>Reps</span><span title="Reps en reserva">RIR</span><span></span></div>
     <div class="ed-series">
         @foreach ($b['series'] ?? [] as $j => $s)
             @include('app.gym._editar_serie', ['k' => $k, 'j' => $j, 's' => $s])

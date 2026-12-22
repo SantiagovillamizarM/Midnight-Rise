@@ -80,7 +80,7 @@ class Gym
                 ->where('workout_sets.exercise_id', $ejercicio)
                 ->where('workout_sets.done', true)->where('workout_sets.warmup', false)
                 ->orderBy('workout_sets.id')
-                ->get(['workout_sets.weight', 'workout_sets.reps']);
+                ->get(['workout_sets.weight', 'workout_sets.reps', 'workout_sets.rir']);
         }
 
         return $resultado;
@@ -104,14 +104,14 @@ class Gym
             ->where('workout_sets.done', true)->where('workout_sets.warmup', false)
             ->orderByDesc('workouts.finished_at')
             ->orderBy('workout_sets.id')
-            ->get(['workout_sets.exercise_id', 'workout_sets.workout_id', 'workout_sets.weight', 'workout_sets.reps']);
+            ->get(['workout_sets.exercise_id', 'workout_sets.workout_id', 'workout_sets.weight', 'workout_sets.reps', 'workout_sets.rir']);
 
         $resultado = [];
         $deCual = [];
         foreach ($series as $s) {
             $deCual[$s->exercise_id] ??= $s->workout_id; // el entreno más reciente de ese ejercicio
             if ($deCual[$s->exercise_id] === $s->workout_id) {
-                $resultado[$s->exercise_id][] = ['peso' => $s->weight === null ? null : (float) $s->weight, 'reps' => $s->reps];
+                $resultado[$s->exercise_id][] = ['peso' => $s->weight === null ? null : (float) $s->weight, 'reps' => $s->reps, 'rir' => $s->rir];
             }
         }
 

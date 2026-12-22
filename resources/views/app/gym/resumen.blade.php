@@ -71,7 +71,7 @@
                 <ol class="r-series">
                     @foreach ($series as $s)
                         <li @class(['calent' => $s->warmup, 'top' => ! $s->warmup && isset($records[$ej->id]) && (float) $s->weight === $records[$ej->id]])>
-                            {{ Gym::serie($s->weight, $s->reps) }}
+                            {{ Gym::serie($s->weight, $s->reps) }}@if ($s->rir !== null && ! $s->warmup)<span class="r-rir" title="Reps en reserva">RIR {{ $s->rir >= 5 ? '5+' : $s->rir }}</span>@endif
                         </li>
                     @endforeach
                 </ol>

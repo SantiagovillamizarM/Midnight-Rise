@@ -21,7 +21,7 @@ class GymProgresion
     private const RANGO_AISLADO = [8, 12];
 
     /**
-     * @param  list<array{peso: ?float, reps: ?int}>  $series  lo que hizo la última vez, en orden
+     * @param  list<array{peso: ?float, reps: ?int, rir?: ?int}>  $series  lo que hizo la última vez, en orden
      * @return array{accion: string, peso: ?float, reps: string, titulo: string, porque: string}|null
      */
     public static function sugerir(array $series, ?string $objetivo, string $musculo, string $nombre): ?array
@@ -67,6 +67,15 @@ class GymProgresion
                 count($reps) === 1
                     ? "La vez pasada hiciste {$hizo} con ".Gym::kg($tope).' kg: ya pasaste el rango de '.$rango.' reps.'
                     : 'La vez pasada llegaste a '.$max.' reps o más en todas las series con '.Gym::kg($tope).' kg.');
+        }
+
+        // Con RIR: si en todas le sobraban 3 o más reps, el peso le queda liviano aunque no llegara al tope
+        $rir = array_column($trabajo, 'rir');
+        if (count($rir) === count($trabajo) && ! in_array(null, $rir, true) && min($rir) >= 3 && min($reps) >= $min) {
+            $peso = self::redondear($tope + $paso, $tope);
+
+            return self::r('subir', $peso, $rango, 'Sube a '.Gym::kg($peso).' kg',
+                'La vez pasada te quedaban 3 o más reps en reserva en todas las series con '.Gym::kg($tope).' kg: el peso te queda liviano.');
         }
 
         if (max($reps) < $min) {
@@ -133,7 +142,7 @@ class GymProgresion
             ->value('routine_exercise.reps');
 
         return self::sugerir(
-            $series->map(fn ($s) => ['peso' => $s->weight === null ? null : (float) $s->weight, 'reps' => $s->reps])->all(),
+            $series->map(fn ($s) => ['peso' => $s->weight === null ? null : (float) $s->weight, 'reps' => $s->reps, 'rir' => $s->rir])->all(),
             $objetivo, $ejercicio->muscle, $ejercicio->name
         );
     }

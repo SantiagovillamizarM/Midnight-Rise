@@ -8,5 +8,7 @@
     <span class="ed-x" aria-hidden="true">×</span>
     <input type="number" name="ejercicios[{{ $k }}][series][{{ $j }}][reps]" value="{{ $s['reps'] ?? '' }}" inputmode="numeric"
            min="1" max="500" placeholder="reps" aria-label="Repeticiones" autocomplete="off">
+    <input type="number" name="ejercicios[{{ $k }}][series][{{ $j }}][rir]" value="{{ $s['rir'] ?? '' }}" inputmode="numeric"
+           min="0" max="5" placeholder="–" aria-label="Reps en reserva (RIR)" class="ed-rir" autocomplete="off">
     <button type="button" class="ed-quitar" data-quitar-serie aria-label="Quitar serie"><svg aria-hidden="true"><use href="#i-cerrar"/></svg></button>
 </div>

@@ -114,6 +114,26 @@
         <input class="e-peso" type="text" inputmode="decimal" value="${kg(s.peso)}" placeholder="${escapar(phPeso)}" aria-label="Peso en kg, ${nombre.toLowerCase()}">
         <input class="e-reps" type="text" inputmode="numeric" value="${s.reps ?? ''}" placeholder="${escapar(phReps)}" aria-label="Repeticiones, ${nombre.toLowerCase()}">
         <button type="button" class="e-check" aria-pressed="${s.hecha}" aria-label="${nombre} hecha">${icono('chulo')}</button>
+        ${s.hecha && !s.calentamiento && s.rir != null ? `<button type="button" class="e-rir-tag" data-rir-abrir aria-label="Reps en reserva: ${textoRir(s.rir)}. Toca para cambiar">RIR ${textoRir(s.rir)}</button>` : ''}
+      </div>${s.hecha && !s.calentamiento && rirPendiente === s.uid ? selectorRir(s) : ''}`;
+  }
+
+  // ---------- RIR: reps en reserva (opcional) ----------
+  let rirPendiente = null; // serie a la que se le está preguntando
+  const preguntarRir = () => localStorage.getItem('mr-gym-sin-rir') !== '1';
+  const textoRir = (n) => (n >= 5 ? '5+' : String(n));
+
+  function selectorRir(s) {
+    const opciones = [0, 1, 2, 3, 4, 5].map((n) =>
+      `<button type="button" data-rir="${n}" aria-pressed="${s.rir === n}">${textoRir(n)}</button>`).join('');
+    return `
+      <div class="e-rir" data-uid="${escapar(s.uid)}" role="group" aria-label="Reps en reserva">
+        <p><strong>¿Cuántas reps más podías hacer?</strong> <small>0 = ninguna, llegaste al fallo</small></p>
+        <div class="e-rir-op">${opciones}</div>
+        <div class="e-rir-pie">
+          <button type="button" data-rir-cerrar>Ahora no</button>
+          <button type="button" data-rir-nunca>No preguntar más</button>
+        </div>
       </div>`;
   }
 
@@ -212,6 +232,24 @@
     const check = ev.target.closest('.e-check');
     if (check) return marcar(check);
 
+    const rirBoton = ev.target.closest('[data-rir], [data-rir-cerrar], [data-rir-nunca], [data-rir-abrir]');
+    if (rirBoton) {
+      const r = buscar(rirBoton.closest('[data-uid]').dataset.uid);
+      if (!r) return;
+      if (rirBoton.matches('[data-rir]')) {
+        r.s.rir = +rirBoton.dataset.rir;
+        rirPendiente = null;
+        guardar();
+      } else if (rirBoton.matches('[data-rir-abrir]')) {
+        rirPendiente = r.s.uid;
+      } else {
+        rirPendiente = null;
+        if (rirBoton.matches('[data-rir-nunca]')) ponerPreferenciaRir(false);
+      }
+      redibujarBloque(r.ej);
+      return;
+    }
+
     const tipo = ev.target.closest('[data-tipo]');
     if (tipo) {
       const r = buscar(tipo.closest('.e-fila').dataset.uid);
@@ -287,22 +325,22 @@
     const filaEl = boton.closest('.e-fila');
     const r = buscar(filaEl.dataset.uid);
     if (!r) return;
-    const { ej, s, i } = r;
+    const { ej, s } = r;
 
     if (s.hecha) {
-      Object.assign(s, { hecha: false, hecha_en: null });
+      Object.assign(s, { hecha: false, hecha_en: null, rir: null });
+      if (rirPendiente === s.uid) rirPendiente = null;
       redibujarBloque(ej);
       return guardar();
     }
 
-    // Si dejó vacío, se usa lo de la vez pasada (lo que se ve en gris)
+    // Si dejó vacío, se usa lo que se ve en gris (sugerencia, vez pasada o rampa de calentamiento)
     const pesoInput = filaEl.querySelector('.e-peso');
     const repsInput = filaEl.querySelector('.e-reps');
-    const ant = anterior(ej, i);
     let peso = numero(pesoInput.value);
     let reps = numero(repsInput.value);
-    if (peso === null && ant?.peso) peso = ant.peso;
-    if (reps === null) reps = ant?.reps ?? (/^\d+$/.test(s.objetivo ?? '') ? +s.objetivo : null);
+    if (peso === null) peso = numero(pesoInput.placeholder);
+    if (reps === null && /^\d+$/.test(repsInput.placeholder)) reps = +repsInput.placeholder;
 
     if (reps === null) {
       repsInput.focus();
@@ -312,10 +350,23 @@
     }
 
     Object.assign(s, { peso, reps: Math.round(reps), hecha: true, hecha_en: new Date().toISOString() });
+    rirPendiente = !s.calentamiento && preguntarRir() ? s.uid : null;
     redibujarBloque(ej);
     if (navigator.vibrate) navigator.vibrate(15);
     empezarDescanso();
     guardar(); // las alertas de malos hábitos llegan cuando se sube (ver abajo)
+  }
+
+  // Preferencia: preguntar o no el RIR (casilla al final de la página)
+  const casillaRir = document.getElementById('rir-pref');
+  function ponerPreferenciaRir(si) {
+    if (si) localStorage.removeItem('mr-gym-sin-rir');
+    else localStorage.setItem('mr-gym-sin-rir', '1');
+    if (casillaRir) casillaRir.checked = si;
+  }
+  if (casillaRir) {
+    casillaRir.checked = preguntarRir();
+    casillaRir.addEventListener('change', () => ponerPreferenciaRir(casillaRir.checked));
   }
 
   // Al subir, el servidor revisa los malos hábitos y devuelve las alertas nuevas

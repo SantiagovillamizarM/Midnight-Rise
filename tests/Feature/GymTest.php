@@ -219,7 +219,7 @@ class GymTest extends TestCase
         $this->post('/app/gym/entrenos', ['rutina' => $rutina->id]);
         $w = $this->user->workouts()->whereNull('finished_at')->first();
         $sentadillaId = $w->sets()->first()->exercise_id;
-        $this->assertSame([['peso' => 100, 'reps' => 8]], array_slice($this->datosEnVivo()['anteriores'][$sentadillaId], 0, 1));
+        $this->assertSame([['peso' => 100, 'reps' => 8, 'rir' => null]], array_slice($this->datosEnVivo()['anteriores'][$sentadillaId], 0, 1));
 
         // Sube de peso en la sentadilla → récord
         $sentadilla = $w->sets()->first();

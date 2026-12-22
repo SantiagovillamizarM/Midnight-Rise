@@ -337,6 +337,49 @@ class GymAlertas
         return $n >= $p['series'] ? ['series' => $n] : null;
     }
 
+    /**
+     * Series de trabajo con RIR anotado de los últimos días. Solo si este entreno también
+     * tiene RIR (si dejó de anotarlo, no se le habla de algo que ya no registra).
+     */
+    private static function conRir(User $user, Workout $w, array $p): ?Collection
+    {
+        if ($w->sets()->where('done', true)->where('warmup', false)->whereNotNull('rir')->count() < 3) {
+            return null;
+        }
+        $series = self::seriesRecientes($user, $p['dias'])->whereNotNull('rir');
+
+        return $series->count() >= $p['min_series'] ? $series : null;
+    }
+
+    private static function lejosDelFallo(User $user, Workout $w, array $p, array $c): ?array
+    {
+        if (! $series = self::conRir($user, $w, $p)) {
+            return null;
+        }
+        $lejos = $series->where('rir', '>=', $p['rir'])->count();
+        $porcentaje = (int) round($lejos / $series->count() * 100);
+
+        return $porcentaje >= $p['porcentaje'] ? ['porcentaje' => $porcentaje, 'series' => $lejos, 'total' => $series->count()] : null;
+    }
+
+    private static function siempreAlFallo(User $user, Workout $w, array $p, array $c): ?array
+    {
+        if (! $series = self::conRir($user, $w, $p)) {
+            return null;
+        }
+        $fallo = $series->where('rir', 0);
+        $porcentaje = (int) round($fallo->count() / $series->count() * 100);
+        if ($porcentaje < $p['porcentaje']) {
+            return null;
+        }
+        $compuestos = $fallo->filter(fn ($s) => self::tipo($s->exercise->name) === 'compuesto')->count();
+
+        return [
+            'porcentaje' => $porcentaje,
+            'compuestos' => $compuestos ? ', '.($compuestos === 1 ? 'incluida 1' : "incluidas {$compuestos}").' de ejercicios compuestos' : '',
+        ];
+    }
+
     private static function entrenoEterno(User $user, Workout $w, array $p, array $c): ?array
     {
         if ($w->minutos() < $p['minutos']) {

@@ -132,6 +132,7 @@ class WorkoutController extends Controller
             'ejercicios.*.series.*.objetivo' => ['nullable', 'string', 'max:10'],
             'ejercicios.*.series.*.hecha' => ['required', 'boolean'],
             'ejercicios.*.series.*.calentamiento' => ['sometimes', 'boolean'],
+            'ejercicios.*.series.*.rir' => ['nullable', 'integer', 'min:0', 'max:5'],
             'ejercicios.*.series.*.hecha_en' => ['nullable', 'date'],
         ]);
         $ir = $d['ir'] ?? false;
@@ -199,6 +200,7 @@ class WorkoutController extends Controller
                     'target' => $s['objetivo'] ?? null,
                     'done' => $s['hecha'],
                     'warmup' => $s['calentamiento'] ?? false,
+                    'rir' => ($s['calentamiento'] ?? false) ? null : ($s['rir'] ?? null),
                     'done_at' => $s['hecha'] ? ($hora($s['hecha_en'] ?? null, $workout->started_at) ?? $serie->done_at ?? $ahora) : null,
                 ]);
                 $serie->uid = $s['uid'];
@@ -390,6 +392,7 @@ class WorkoutController extends Controller
                     'objetivo' => $s->target,
                     'hecha' => $s->done,
                     'calentamiento' => $s->warmup,
+                    'rir' => $s->rir,
                     'hecha_en' => $s->done_at?->toIso8601String(),
                 ])->values(),
             ])->values(),
