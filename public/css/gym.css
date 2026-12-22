@@ -131,22 +131,24 @@
 @keyframes latir { 50% { opacity: .3; transform: scale(.8); } }
 
 /* =========================================================
-   Fondo del gym: un amanecer visto desde el espacio.
-   Capas fijas, de atrás hacia adelante:
-     html::before  estrellas brillantes que titilan
-     .mr::before   cielo: polvo de estrellas, vía láctea y el resplandor del sol
-     .mr::after    el planeta (su borde es el horizonte)
-     html::after   el destello del sol sobre el horizonte
-   gym-ui.js pone --sol-x y --horizonte justo debajo de la órbita (el "sol").
+   Fondo del gym: un paisaje galáctico.
+     .mr::before  la galaxia (imagen fija, se mueve muy despacio)
+     .mr::after   unas estrellas brillantes que titilan encima
    ========================================================= */
 /* El body es transparente para que se vean las capas (el negro lo pone html) */
 .mr { background: transparent; }
-html {
-  --sol-x: calc(50vw + var(--lado, 0px) / 2); --horizonte: 82vh;
-  --planeta: clamp(1100px, 220vw, 3400px);
+.mr::before {
+  inset: -4%;
+  background:
+    /* oscurece un poco la izquierda, donde va el texto */
+    linear-gradient(90deg, rgba(0, 0, 0, .45), transparent 55%),
+    url('/img/galaxia.webp') 62% 40% / cover no-repeat,
+    #000;
+  animation: deriva 120s ease-in-out infinite alternate;
 }
+@keyframes deriva { to { transform: scale(1.06) translate(-1.2%, .8%); } }
 
-html::before {
+.mr::after {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
     radial-gradient(2px 2px at 14% 12%, #fff, transparent 70%),
@@ -157,73 +159,15 @@ html::before {
     radial-gradient(9px 9px at 38% 34%, rgba(255, 230, 200, .25), transparent 70%),
     radial-gradient(1.8px 1.8px at 93% 27%, #fff, transparent 70%),
     radial-gradient(10px 10px at 93% 27%, rgba(190, 200, 255, .3), transparent 70%),
-    radial-gradient(1.5px 1.5px at 24% 48%, #fff, transparent 70%),
-    radial-gradient(1.5px 1.5px at 56% 18%, #fff, transparent 70%),
-    radial-gradient(1.5px 1.5px at 84% 52%, #fff, transparent 70%);
+    radial-gradient(1.5px 1.5px at 24% 68%, #fff, transparent 70%),
+    radial-gradient(1.5px 1.5px at 56% 88%, #fff, transparent 70%),
+    radial-gradient(1.5px 1.5px at 84% 62%, #fff, transparent 70%);
   animation: titilar 5s ease-in-out infinite alternate;
 }
-@keyframes titilar { 50% { opacity: .45; } }
-
-.mr::before {
-  background:
-    /* resplandor del sol que asoma por el horizonte */
-    radial-gradient(ellipse 520px 260px at var(--sol-x) var(--horizonte), rgba(200, 210, 255, .2), rgba(120, 135, 255, .07) 45%, transparent 75%),
-    /* estrellas sueltas */
-    radial-gradient(1px 1px at 8% 22%, rgba(255, 255, 255, .8), transparent 60%),
-    radial-gradient(1px 1px at 31% 9%, rgba(255, 255, 255, .7), transparent 60%),
-    radial-gradient(1px 1px at 47% 41%, rgba(255, 255, 255, .6), transparent 60%),
-    radial-gradient(1px 1px at 63% 29%, rgba(255, 255, 255, .7), transparent 60%),
-    radial-gradient(1px 1px at 79% 38%, rgba(255, 255, 255, .6), transparent 60%),
-    radial-gradient(1px 1px at 88% 14%, rgba(255, 255, 255, .7), transparent 60%),
-    radial-gradient(1px 1px at 4% 55%, rgba(255, 255, 255, .5), transparent 60%),
-    /* polvo de estrellas que se repite */
-    radial-gradient(1px 1px at 20px 30px, rgba(255, 255, 255, .55), transparent 60%) 0 0 / 170px 170px,
-    radial-gradient(1px 1px at 90px 120px, rgba(255, 255, 255, .4), transparent 60%) 0 0 / 230px 230px,
-    radial-gradient(1px 1px at 140px 60px, rgba(220, 225, 255, .45), transparent 60%) 0 0 / 310px 310px,
-    radial-gradient(.8px .8px at 40px 200px, rgba(255, 255, 255, .35), transparent 60%) 0 0 / 260px 260px,
-    radial-gradient(.8px .8px at 70px 15px, rgba(255, 255, 255, .3), transparent 60%) 0 0 / 120px 120px,
-    /* vía láctea: una franja diagonal muy suave */
-    linear-gradient(118deg, transparent 22%, rgba(130, 140, 255, .045) 36%, rgba(255, 255, 255, .035) 42%, rgba(130, 140, 255, .045) 48%, transparent 62%),
-    radial-gradient(60% 45% at 100% 0%, rgba(110, 122, 255, .08), transparent 70%),
-    #000;
-}
-
-/* El planeta: una esfera enorme; solo se ve su parte de arriba, curva, con la atmósfera iluminada */
-.mr::after {
-  content: ""; position: fixed; z-index: -1; pointer-events: none;
-  width: var(--planeta); height: var(--planeta); border-radius: 50%;
-  left: calc(var(--sol-x) - var(--planeta) / 2); top: var(--horizonte);
-  background:
-    /* la luz del sol sobre la superficie, justo bajo el horizonte */
-    radial-gradient(ellipse 22% 7% at 50% 0, rgba(190, 200, 255, .2), transparent 70%),
-    radial-gradient(ellipse 45% 14% at 50% 0, rgba(100, 115, 230, .12), transparent 75%),
-    /* nubes / bandas de la superficie */
-    radial-gradient(ellipse 30% 1.6% at 38% 4%, rgba(255, 255, 255, .035), transparent 70%),
-    radial-gradient(ellipse 26% 1.2% at 64% 7%, rgba(255, 255, 255, .03), transparent 70%),
-    radial-gradient(ellipse 34% 2% at 48% 11%, rgba(160, 170, 255, .03), transparent 70%),
-    radial-gradient(circle at 50% 0, #0b0d1a, #04050a 25%, #000 50%);
-  box-shadow:
-    inset 0 2px 1.5px rgba(235, 240, 255, .8),
-    inset 0 10px 24px rgba(160, 175, 255, .2),
-    0 -1px 5px rgba(200, 210, 255, .45),
-    0 -14px 40px rgba(130, 145, 255, .2),
-    0 -50px 120px rgba(100, 115, 255, .12);
-}
-
-/* El destello del sol sobre la línea del horizonte */
-html::after {
-  content: ""; position: fixed; z-index: -1; pointer-events: none;
-  left: calc(var(--sol-x) - 45vw); width: 90vw; top: calc(var(--horizonte) - 60px); height: 120px;
-  background:
-    radial-gradient(ellipse 9% 6% at 50% 50%, rgba(255, 255, 255, .9), transparent 70%),
-    radial-gradient(ellipse 30% 3% at 50% 50%, rgba(220, 228, 255, .5), transparent 70%),
-    radial-gradient(ellipse 16% 1.6% at 50% 50%, rgba(200, 210, 255, .35), transparent 80%);
-  animation: destello 7s ease-in-out infinite alternate;
-}
-@keyframes destello { 50% { opacity: .7; } }
+@keyframes titilar { 50% { opacity: .4; } }
 
 @media (prefers-reduced-motion: reduce) {
-  html::before, html::after { animation: none; }
+  .mr::before, .mr::after { animation: none; }
 }
 
 /* =========================================================
@@ -1341,6 +1285,13 @@ a.cal-dia:hover { transform: scale(1.08); filter: brightness(1.15); }
   .g-cifras-grandes > div + div { padding-left: .8rem; }
   .g-vol { width: 40px; }
 
+  /* En el celular el núcleo de la galaxia queda detrás de la órbita y abajo se oscurece para leer */
+  .mr::before {
+    background:
+      linear-gradient(180deg, transparent 38%, rgba(0, 0, 0, .55) 62%, rgba(0, 0, 0, .35)),
+      url('/img/galaxia.webp') 59% 62% / auto 140% no-repeat,
+      #000;
+  }
   .g-portada { grid-template-columns: 1fr; gap: 1.4rem; min-height: 0; margin-top: 0; }
   .g-orbita { order: -1; max-width: 270px; margin: .4rem auto 0; }
   .g-hoy .g-boton { flex: 1; }

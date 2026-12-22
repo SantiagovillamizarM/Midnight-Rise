@@ -43,17 +43,4 @@
     }
   }, { rootMargin: '0px 0px -8% 0px' });
   revelar.forEach((el) => obs.observe(el));
-
-  // ---------- El sol (la órbita) asoma sobre el horizonte del planeta ----------
-  const orbita = document.querySelector('.g-orbita');
-  if (orbita) {
-    const ubicar = () => {
-      const r = orbita.getBoundingClientRect();
-      const raiz = document.documentElement.style;
-      raiz.setProperty('--sol-x', `${Math.round(r.left + r.width / 2)}px`);
-      raiz.setProperty('--horizonte', `${Math.round(r.top + window.scrollY + r.height * .88)}px`);
-    };
-    ubicar();
-    addEventListener('resize', ubicar);
-  }
 })();
