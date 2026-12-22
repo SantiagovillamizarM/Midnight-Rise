@@ -7,6 +7,7 @@
   const lista = document.getElementById('ejercicios');
   const estadoEl = document.getElementById('estado');
   const progreso = document.getElementById('progreso');
+  const avance = document.getElementById('avance');
   const titulo = document.getElementById('titulo');
 
   // ---------- ¿Qué entreno se muestra? ----------
@@ -218,7 +219,7 @@
     const como = window.MRSelector?.como(ej.nombre);
     const abierto = como && comoAbierto.has(ej.posicion);
     return `
-      <section class="e-ej tarjeta ${hechas === deTrabajo.length && hechas ? 'completo' : ''} ${sup ? 'en-super' : ''}" data-pos="${ej.posicion}">
+      <section class="e-ej tarjeta ${hechas === deTrabajo.length && hechas ? 'completo' : ''} ${sup ? 'en-super' : ''}" data-pos="${ej.posicion}" data-musculo="${escapar(ej.musculo || 'otro')}">
         ${unir}
         <header class="e-ej-cabeza">
           <div>
@@ -228,7 +229,7 @@
           ${window.MRDiscos && window.MRSelector?.equipoDe(ej.nombre) === 'barra' ? `<button type="button" class="e-como-boton e-nota-boton" data-accion="discos" aria-label="Discos para ${escapar(ej.nombre)}">${icono('disco')}</button>` : ''}
           <button type="button" class="e-como-boton e-nota-boton ${ej.nota || fijaDe(ej) ? 'tiene' : ''}" data-accion="nota" aria-expanded="${notaAbierta.has(ej.posicion)}" aria-label="Notas de ${escapar(ej.nombre)}">${icono('apunte')}</button>
           ${como ? `<button type="button" class="e-como-boton" data-accion="como" aria-expanded="${abierto}" aria-label="Cómo se hace ${escapar(ej.nombre)}">${icono('info')}</button>` : ''}
-          <span class="e-ej-cuenta">${hechas}/${deTrabajo.length}</span>
+          <span class="e-ej-cuenta" style="--p: ${deTrabajo.length ? Math.round(hechas / deTrabajo.length * 100) : 0}">${hechas}/${deTrabajo.length}</span>
         </header>
         ${bloqueNotas(ej)}
         ${abierto ? `<div class="e-como como"><p class="e-como-titulo">Cómo se hace</p>${como}</div>` : ''}
@@ -258,6 +259,7 @@
     progreso.textContent = todas.length
       ? `${hechas} de ${todas.length} series hechas.`
       : 'Agrega un ejercicio para empezar.';
+    if (avance) avance.style.transform = `scaleX(${todas.length ? hechas / todas.length : 0})`;
   }
 
   function buscar(uid) {

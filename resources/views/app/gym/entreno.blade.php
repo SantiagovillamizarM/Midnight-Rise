@@ -5,6 +5,7 @@
 
 @push('styles')
     <link rel="stylesheet" href="@v('/css/gym.css')">
+    <script src="@v('/js/gym-ui.js')" defer></script>
 @endpush
 
 @section('content')
@@ -13,6 +14,8 @@
         <h1 id="titulo">{{ $datos['servidor']['nombre'] ?? 'Entreno' }}</h1>
         <p class="sub" id="progreso">Toca ✓ al terminar cada serie.</p>
     </header>
+
+    <div class="e-avance" aria-hidden="true"><i id="avance"></i></div>
 
     <p id="estado" class="e-estado" role="status" hidden></p>
 

@@ -12,6 +12,7 @@
 
 @push('styles')
     <link rel="stylesheet" href="@v('/css/gym.css')">
+    <script src="@v('/js/gym-ui.js')" defer></script>
 @endpush
 
 @section('content')
@@ -58,15 +59,16 @@
             <span class="g-boton">Continuar entreno <svg aria-hidden="true"><use href="#i-flecha"/></svg></span>
         </a>
     @elseif ($primera)
-        <div class="tarjeta g-hoy">
+        <div class="tarjeta g-hoy g-hoy-rutina">
             <div class="t-cabeza">
                 <span class="icono"><svg aria-hidden="true"><use href="#i-pesa"/></svg></span>
                 <span class="t-titulo">{{ $primera->name }}</span>
                 <a href="/app/gym/rutinas/{{ $primera->id }}" class="g-editar">Editar</a>
             </div>
+            @include('app.gym._musculos', ['ejercicios' => $primera->exercises, 'leyenda' => true])
             <ol class="g-ejercicios">
                 @foreach ($primera->exercises as $e)
-                    <li><span>{{ $e->name }}</span><small>{{ $e->pivot->sets }} × {{ $e->pivot->reps }}</small></li>
+                    <li data-musculo="{{ $e->muscle ?: 'otro' }}"><span>{{ $e->name }}</span><small>{{ $e->pivot->sets }} × {{ $e->pivot->reps }}</small></li>
                 @endforeach
             </ol>
             <form method="POST" action="/app/gym/entrenos" data-empezar>
@@ -85,6 +87,7 @@
 
     {{-- Esta semana --}}
     <h2 class="seccion">Esta semana</h2>
+    <div class="g-semana-grid">
     @include('app.gym._racha', ['racha' => $racha, 'enlace' => true])
     <div class="g-semana tarjeta">
         <div class="g-dias" aria-label="Días que entrenaste esta semana">
@@ -100,6 +103,7 @@
             <div><dt>Series</dt><dd>{{ $semana['series'] }}</dd></div>
             <div><dt>Volumen</dt><dd>{{ Gym::miles($semana['volumen']) }}<small> kg</small></dd></div>
         </dl>
+    </div>
     </div>
 
     {{-- Rutinas --}}
@@ -124,6 +128,7 @@
                                 <span class="chip vacio">Sin día fijo</span>
                             @endforelse
                         </span>
+                        @include('app.gym._musculos', ['ejercicios' => $r->exercises])
                     </a>
                     @unless ($enCurso)
                         <form method="POST" action="/app/gym/entrenos" data-empezar>
@@ -181,36 +186,16 @@
     @if ($recientes->isEmpty())
         <p class="t-vacio">Cuando termines tu primer entreno aparecerá aquí.</p>
     @else
+        @php($max = $recientes->max(fn ($w) => $w->volumen()))
         <ul class="g-lista">
             @foreach ($recientes as $w)
-                <li>
-                    <a href="/app/gym/entrenos/{{ $w->id }}">
-                        <span class="g-fecha">
-                            <strong>{{ Zona::local($w->started_at)->translatedFormat('d') }}</strong>
-                            <small>{{ Zona::local($w->started_at)->translatedFormat('M') }}</small>
-                        </span>
-                        <span class="g-lista-txt">
-                            <strong>{{ $w->name }}</strong>
-                            <small>{{ $w->minutos() }} min · {{ $w->sets->where('done', true)->where('warmup', false)->count() }} series · {{ Gym::miles($w->volumen()) }} kg</small>
-                        </span>
-                        <svg class="t-ir" aria-hidden="true"><use href="#i-flecha"/></svg>
-                    </a>
-                </li>
+                @include('app.gym._entreno', ['w' => $w, 'max' => $max, 'formatoDia' => 'M', 'ejercicios' => false, 'id' => null])
             @endforeach
         </ul>
     @endif
 
-    {{-- Consejo del día (malos hábitos que la app no puede detectar sola) --}}
-    @php($consejo = \App\Support\GymAlertas::consejoDelDia())
-    <aside class="tarjeta g-consejo">
-        <span class="icono"><svg aria-hidden="true"><use href="#i-bombillo"/></svg></span>
-        <div>
-            <p class="g-consejo-eti">Consejo del día</p>
-            <strong>{{ $consejo['titulo'] }}</strong>
-            <p>{{ $consejo['mensaje'] }}</p>
-        </div>
-    </aside>
-
+    <h2 class="seccion">Herramientas</h2>
+    <div class="g-herramientas">
     <a href="/app/gym/ejercicios" class="tarjeta g-progreso">
         <span class="icono"><svg aria-hidden="true"><use href="#i-grafica"/></svg></span>
         <span>
@@ -245,7 +230,20 @@
         </span>
         <svg class="t-ir" aria-hidden="true"><use href="#i-flecha"/></svg>
     </button>
+    </div>
     @include('app.gym._discos')
+
+    {{-- Consejo del día (malos hábitos que la app no puede detectar sola) --}}
+    @php($consejo = \App\Support\GymAlertas::consejoDelDia())
+    <aside class="tarjeta g-consejo">
+        <span class="icono"><svg aria-hidden="true"><use href="#i-bombillo"/></svg></span>
+        <div>
+            <p class="g-consejo-eti">Consejo del día</p>
+            <strong>{{ $consejo['titulo'] }}</strong>
+            <p>{{ $consejo['mensaje'] }}</p>
+        </div>
+    </aside>
+
 
     <script type="application/json" id="datos-gym">@json($offline)</script>
 @endsection

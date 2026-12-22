@@ -9,6 +9,7 @@
 
 @push('styles')
     <link rel="stylesheet" href="@v('/css/gym.css')">
+    <script src="@v('/js/gym-ui.js')" defer></script>
 @endpush
 
 @section('content')
@@ -35,22 +36,10 @@
     @if ($entrenos->isEmpty())
         <p class="t-vacio">Aún no has terminado ningún entreno.</p>
     @else
+        @php($max = $entrenos->max(fn ($w) => $w->volumen()))
         <ul class="g-lista">
             @foreach ($entrenos as $w)
-                <li>
-                    <a href="/app/gym/entrenos/{{ $w->id }}">
-                        <span class="g-fecha">
-                            <strong>{{ Zona::local($w->started_at)->translatedFormat('d') }}</strong>
-                            <small>{{ Zona::local($w->started_at)->translatedFormat('M') }}</small>
-                        </span>
-                        <span class="g-lista-txt">
-                            <strong>{{ $w->name }}</strong>
-                            <small>{{ $w->minutos() }} min · {{ $w->sets->where('warmup', false)->count() }} series · {{ Gym::miles($w->volumen()) }} kg</small>
-                            <small class="g-lista-ej">{{ $w->sets->pluck('exercise.name')->unique()->implode(' · ') }}</small>
-                        </span>
-                        <svg class="t-ir" aria-hidden="true"><use href="#i-flecha"/></svg>
-                    </a>
-                </li>
+                @include('app.gym._entreno', ['w' => $w, 'max' => $max, 'ejercicios' => true, 'formatoDia' => 'M', 'id' => null])
             @endforeach
         </ul>
 

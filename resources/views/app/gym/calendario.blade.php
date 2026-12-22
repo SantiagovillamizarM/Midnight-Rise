@@ -12,6 +12,7 @@
 
 @push('styles')
     <link rel="stylesheet" href="@v('/css/gym.css')">
+    <script src="@v('/js/gym-ui.js')" defer></script>
 @endpush
 
 @section('content')
@@ -62,15 +63,16 @@
                 <div class="cal-fila" role="row">
                     @foreach ($semana as $d)
                         @php
+                            $i = $loop->parent->index * 7 + $loop->index;
                             $titulo = $d['entrenos']
                                 ? implode(', ', $d['entrenos'])." · {$d['series']} series"
                                 : ($d['toca'] ? 'Toca: '.implode(', ', $d['toca']) : '');
                             $clases = ['cal-dia', "nivel-{$d['nivel']}", 'fuera' => ! $d['delMes'], 'hoy' => $d['hoy'], 'toca' => (bool) $d['toca'], 'futuro' => $d['futuro']];
                         @endphp
                         @if ($d['entrenos'] && $d['delMes'])
-                            <a href="#d-{{ $d['fecha'] }}" @class($clases) role="gridcell" title="{{ $titulo }}" aria-label="{{ $d['n'] }}: {{ $titulo }}">{{ $d['n'] }}</a>
+                            <a href="#d-{{ $d['fecha'] }}" @class($clases) style="--i: {{ $i }}" role="gridcell" title="{{ $titulo }}" aria-label="{{ $d['n'] }}: {{ $titulo }}">{{ $d['n'] }}</a>
                         @else
-                            <span @class($clases) role="gridcell" @if ($titulo) title="{{ $titulo }}" aria-label="{{ $d['n'] }}: {{ $titulo }}" @endif>{{ $d['n'] }}</span>
+                            <span @class($clases) style="--i: {{ $i }}" role="gridcell" @if ($titulo) title="{{ $titulo }}" aria-label="{{ $d['n'] }}: {{ $titulo }}" @endif>{{ $d['n'] }}</span>
                         @endif
                     @endforeach
                 </div>
@@ -93,22 +95,11 @@
         <p class="t-vacio">No entrenaste en {{ mb_strtolower($nombreMes($mes)) }}.</p>
     @else
         <h2 class="seccion">Entrenos del mes</h2>
+        @php($max = $porDia->flatten(1)->max(fn ($w) => $w->volumen()))
         <ul class="g-lista">
             @foreach ($porDia->reverse() as $fecha => $delDia)
                 @foreach ($delDia as $w)
-                    <li @if ($loop->first) id="d-{{ $fecha }}" @endif>
-                        <a href="/app/gym/entrenos/{{ $w->id }}">
-                            <span class="g-fecha">
-                                <strong>{{ Zona::local($w->started_at)->translatedFormat('d') }}</strong>
-                                <small>{{ Zona::local($w->started_at)->translatedFormat('D') }}</small>
-                            </span>
-                            <span class="g-lista-txt">
-                                <strong>{{ $w->name }}</strong>
-                                <small>{{ $w->minutos() }} min · {{ $w->sets->where('done', true)->where('warmup', false)->count() }} series · {{ Gym::miles($w->volumen()) }} kg</small>
-                            </span>
-                            <svg class="t-ir" aria-hidden="true"><use href="#i-flecha"/></svg>
-                        </a>
-                    </li>
+                    @include('app.gym._entreno', ['w' => $w, 'max' => $max, 'formatoDia' => 'D', 'ejercicios' => false, 'id' => $loop->first ? "d-{$fecha}" : null])
                 @endforeach
             @endforeach
         </ul>

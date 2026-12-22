@@ -13,6 +13,7 @@
 
 @push('styles')
     <link rel="stylesheet" href="@v('/css/gym.css')">
+    <script src="@v('/js/gym-ui.js')" defer></script>
 @endpush
 
 @section('content')
@@ -35,10 +36,10 @@
         <p class="nota" role="status">{{ session('aviso') }}</p>
     @endif
 
-    <dl class="g-cifras g-cifras-grandes tarjeta">
-        <div><dt>Duración</dt><dd>{{ $entreno->minutos() }}<small> min</small></dd></div>
-        <div><dt>Series</dt><dd>{{ $hechas->where('warmup', false)->count() }}</dd></div>
-        <div><dt>Volumen</dt><dd>{{ Gym::miles($entreno->volumen()) }}<small> kg</small></dd></div>
+    <dl class="g-cifras g-cifras-grandes tarjeta g-cifras-iconos">
+        <div><dt><svg aria-hidden="true"><use href="#i-reloj"/></svg>Duración</dt><dd>{{ $entreno->minutos() }}<small> min</small></dd></div>
+        <div><dt><svg aria-hidden="true"><use href="#i-pesa"/></svg>Series</dt><dd>{{ $hechas->where('warmup', false)->count() }}</dd></div>
+        <div><dt><svg aria-hidden="true"><use href="#i-grafica"/></svg>Volumen</dt><dd>{{ Gym::miles($entreno->volumen()) }}<small> kg</small></dd></div>
     </dl>
 
     @if ($entreno->note)
@@ -67,7 +68,9 @@
         @foreach ($hechas->groupBy('position') as $series)
             @php($ej = $series->first()->exercise)
             @php($sup = $super[(int) $series->first()->position] ?? null)
-            <section @class(['tarjeta', 'en-super' => $sup])>
+            @php($tope = $series->where('warmup', false)->max(fn ($s) => (float) $s->weight) ?: null)
+            @php($topeReps = $series->max('reps') ?: 1)
+            <section @class(['tarjeta', 'r-bloque', 'en-super' => $sup]) data-musculo="{{ $ej->muscle ?: 'otro' }}">
                 <div class="t-cabeza">
                     @if ($sup)<span class="super-tag" title="Superserie">{{ $sup }}</span>@endif
                     <a href="/app/gym/ejercicios/{{ $ej->id }}" class="t-titulo">{{ $ej->name }}</a>
@@ -77,7 +80,8 @@
                 </div>
                 <ol class="r-series">
                     @foreach ($series as $s)
-                        <li @class(['calent' => $s->warmup, 'top' => ! $s->warmup && isset($records[$ej->id]) && (float) $s->weight === $records[$ej->id]])>
+                        <li @class(['calent' => $s->warmup, 'top' => ! $s->warmup && isset($records[$ej->id]) && (float) $s->weight === $records[$ej->id]])
+                            style="--w: {{ round($tope ? min(1, (float) $s->weight / $tope) : $s->reps / $topeReps, 3) }}">
                             {{ Gym::serie($s->weight, $s->reps) }}@if ($s->rir !== null && ! $s->warmup)<span class="r-rir" title="Reps en reserva">RIR {{ $s->rir >= 5 ? '5+' : $s->rir }}</span>@endif
                         </li>
                     @endforeach

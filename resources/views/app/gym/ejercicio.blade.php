@@ -9,6 +9,7 @@
 
 @push('styles')
     <link rel="stylesheet" href="@v('/css/gym.css')">
+    <script src="@v('/js/gym-ui.js')" defer></script>
 @endpush
 
 @section('content')
@@ -70,7 +71,7 @@
     @endif
 
     @if ($grafica)
-        <section class="tarjeta grafica">
+        <section class="tarjeta g-revelar grafica">
             <p class="t-titulo">Mejor peso por entreno</p>
             <svg viewBox="0 0 600 220" preserveAspectRatio="none" class="grafica-svg" role="img"
                  aria-label="Gráfica del mejor peso por entreno, de {{ Gym::kg($grafica['min']) }} a {{ Gym::kg($grafica['max']) }} kg">
@@ -124,7 +125,7 @@
                             <small>{{ $s['fecha']->translatedFormat('M') }}</small>
                         </span>
                         <span class="g-lista-txt">
-                            <strong>{{ $s['series']->map(fn ($x) => Gym::serie($x->weight, $x->reps))->implode('  ·  ') }}</strong>
+                            <strong>{!! $s['series']->map(fn ($x) => '<span>'.e(Gym::serie($x->weight, $x->reps)).'</span>')->implode(' · ') !!}</strong>
                             <small>{{ $s['entreno'] }} · {{ Gym::miles($s['volumen']) }} kg</small>
                             @if ($s['nota'])
                                 <small class="g-lista-nota"><svg aria-hidden="true"><use href="#i-apunte"/></svg>{{ $s['nota'] }}</small>

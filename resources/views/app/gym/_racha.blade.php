@@ -13,8 +13,12 @@
     }
 @endphp
 <section @class(['tarjeta', 'g-racha', 'viva' => $r['actual'] > 0, 'riesgo' => $r['enRiesgo']])>
+    @php($avance = $r['meta'] ? min(1, $r['semana'] / $r['meta']) : 0)
     <div class="g-racha-cifra">
-        <svg aria-hidden="true"><use href="#i-llama"/></svg>
+        <span class="g-anillo" style="--p: {{ round($avance * 100) }}" aria-hidden="true">
+            <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" pathLength="100"/><circle class="g-anillo-v" cx="32" cy="32" r="28" pathLength="100"/></svg>
+            <svg class="g-llama"><use href="#i-llama"/></svg>
+        </span>
         <p><strong>{{ $r['actual'] }}</strong> <span>{{ $r['actual'] === 1 ? 'semana' : 'semanas' }} de racha</span></p>
     </div>
     <div class="g-racha-semana" aria-label="Esta semana: {{ $r['semana'] }} de {{ $r['meta'] }} días">

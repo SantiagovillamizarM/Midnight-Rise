@@ -62,7 +62,7 @@ class GymController extends Controller
             'racha' => GymRacha::calcular($user),
             'peso' => ($registros = GymPeso::registros($user))->last(),
             'ritmoPeso' => GymPeso::ritmo($registros, $hoy),
-            'recientes' => $user->workouts()->whereNotNull('finished_at')->latest('started_at')->with('sets')->limit(3)->get(),
+            'recientes' => $user->workouts()->whereNotNull('finished_at')->latest('started_at')->with('sets.exercise')->limit(3)->get(),
         ]);
     }
 

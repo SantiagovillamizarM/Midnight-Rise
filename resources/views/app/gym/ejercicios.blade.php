@@ -10,6 +10,7 @@
 
 @push('styles')
     <link rel="stylesheet" href="@v('/css/gym.css')">
+    <script src="@v('/js/gym-ui.js')" defer></script>
 @endpush
 
 @section('content')
@@ -29,13 +30,13 @@
         <p class="t-vacio">Aún no tienes ejercicios. Se crean solos al armar una rutina o al entrenar.</p>
     @else
         @foreach ($ejercicios->groupBy(fn ($e) => $e->musculo()) as $musculo => $grupo)
-            <h2 class="seccion">{{ $musculo }}</h2>
+            <h2 class="seccion g-seccion-m" data-musculo="{{ $grupo->first()->muscle ?: 'otro' }}">{{ $musculo }} <small>{{ $grupo->count() }}</small></h2>
             <ul class="g-lista">
                 @foreach ($grupo as $e)
                     @php($r = $resumen[$e->id] ?? null)
                     <li>
-                        <a href="/app/gym/ejercicios/{{ $e->id }}">
-                            <span class="icono"><svg aria-hidden="true"><use href="#i-pesa"/></svg></span>
+                        <a href="/app/gym/ejercicios/{{ $e->id }}" data-musculo="{{ $e->muscle ?: 'otro' }}">
+                            <span class="icono g-icono-m"><svg aria-hidden="true"><use href="#i-pesa"/></svg></span>
                             <span class="g-lista-txt">
                                 <strong>{{ $e->name }}</strong>
                                 <small>

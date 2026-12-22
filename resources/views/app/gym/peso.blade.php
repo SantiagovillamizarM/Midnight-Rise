@@ -13,6 +13,7 @@
 
 @push('styles')
     <link rel="stylesheet" href="@v('/css/gym.css')">
+    <script src="@v('/js/gym-ui.js')" defer></script>
 @endpush
 
 @section('content')
@@ -65,7 +66,7 @@
     @endif
 
     @if ($total >= 2)
-        <section class="tarjeta grafica p-grafica">
+        <section class="tarjeta g-revelar grafica p-grafica">
             <div class="p-grafica-cabeza">
                 <p class="t-titulo">Peso y tendencia</p>
                 <nav class="p-rangos" aria-label="Rango de la gráfica">
