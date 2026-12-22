@@ -51,6 +51,11 @@
             </label>
         </div>
 
+        <label class="r-campo">
+            <span>Nota del entreno <small>(opcional)</small></span>
+            <textarea name="nota" rows="2" maxlength="1000" placeholder="Ej: dormí mal, poca energía">{{ old('nota', $entreno->note) }}</textarea>
+        </label>
+
         <div id="bloques" class="ed-bloques">
             @foreach ($bloques as $k => $b)
                 @include('app.gym._editar_ejercicio', ['k' => $k, 'b' => $b])

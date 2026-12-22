@@ -140,6 +140,35 @@
   const trabajo = (series) => series.filter((s) => !s.calentamiento);
 
   const comoAbierto = new Set(); // ejercicios con "Cómo se hace" desplegado (por posición)
+  const notaAbierta = new Set(); // ejercicios con las notas abiertas para escribir
+
+  // ---------- Notas ----------
+  // Fija: del ejercicio, se ve siempre ("asiento en 4"). Hoy: solo de este entreno; la próxima
+  // vez que haga el ejercicio sale como "La vez pasada".
+  const entradaCatalogo = (ej) => datos.catalogo.find((x) => (ej.id && x.id === ej.id) || x.name.toLowerCase() === ej.nombre.toLowerCase());
+  const fijaDe = (ej) => (ej.fija !== undefined ? ej.fija : entradaCatalogo(ej)?.note) || '';
+  const parrafos = (t) => escapar(t).replace(/\n/g, '<br>');
+
+  function bloqueNotas(ej) {
+    const fija = fijaDe(ej);
+    const ant = ej.id && datos.notas?.[ej.id];
+    let html = ant ? `<p class="e-nota e-nota-ant">${icono('apunte')}<span><b>La vez pasada (${escapar(ant.fecha)}):</b> ${parrafos(ant.texto)}</span></p>` : '';
+    if (!notaAbierta.has(ej.posicion)) {
+      if (fija) html = `<p class="e-nota e-nota-fija">${icono('pin')}<span>${parrafos(fija)}</span></p>` + html;
+      if (ej.nota) html += `<p class="e-nota e-nota-hoy">${icono('lapiz')}<span><b>Hoy:</b> ${parrafos(ej.nota)}</span></p>`;
+      return html;
+    }
+    return html + `
+      <div class="e-notas">
+        <label>Nota de hoy
+          <textarea data-nota="hoy" rows="2" maxlength="500" placeholder="Ej: me molestó el hombro en la última serie">${escapar(ej.nota ?? '')}</textarea>
+        </label>
+        <label>Nota fija <small>se ve siempre que hagas este ejercicio</small>
+          <textarea data-nota="fija" rows="2" maxlength="300" placeholder="Ej: asiento en 4, agarre ancho">${escapar(fija)}</textarea>
+        </label>
+        <button type="button" class="e-notas-listo" data-accion="nota">Listo</button>
+      </div>`;
+  }
 
   function bloque(ej) {
     const deTrabajo = trabajo(ej.series);
@@ -157,9 +186,11 @@
             ${nombre}
             <small>${escapar(datos.musculos[ej.musculo] ?? '')}${objetivo ? ` · objetivo ${escapar(objetivo)} reps` : ''}</small>
           </div>
+          <button type="button" class="e-como-boton e-nota-boton ${ej.nota || fijaDe(ej) ? 'tiene' : ''}" data-accion="nota" aria-expanded="${notaAbierta.has(ej.posicion)}" aria-label="Notas de ${escapar(ej.nombre)}">${icono('apunte')}</button>
           ${como ? `<button type="button" class="e-como-boton" data-accion="como" aria-expanded="${abierto}" aria-label="Cómo se hace ${escapar(ej.nombre)}">${icono('info')}</button>` : ''}
           <span class="e-ej-cuenta">${hechas}/${deTrabajo.length}</span>
         </header>
+        ${bloqueNotas(ej)}
         ${abierto ? `<div class="e-como como"><p class="e-como-titulo">Cómo se hace</p>${como}</div>` : ''}
         ${bloqueSugerencia(ej)}
         <div class="e-tabla">
@@ -214,6 +245,22 @@
     const n = numero(input.value);
     if (input.classList.contains('e-peso')) r.s.peso = n;
     else r.s.reps = n === null ? null : Math.round(n);
+    guardar();
+  });
+
+  // Notas: se guardan mientras escribe (sin redibujar, para no perder el cursor)
+  lista.addEventListener('input', (ev) => {
+    const area = ev.target.closest('[data-nota]');
+    if (!area) return;
+    const ej = e.ejercicios.find((x) => x.posicion === +area.closest('.e-ej').dataset.pos);
+    if (!ej) return;
+    if (area.dataset.nota === 'hoy') {
+      ej.nota = area.value;
+    } else {
+      ej.fija = area.value;
+      const c = entradaCatalogo(ej);
+      if (c) c.note = area.value; // así lo ve igual si el ejercicio está dos veces
+    }
     guardar();
   });
 
@@ -276,6 +323,17 @@
       else comoAbierto.add(ej.posicion);
       redibujarBloque(ej);
       lista.querySelector(`[data-pos="${ej.posicion}"] .e-como-boton`)?.focus();
+      return;
+    }
+
+    if (accion.dataset.accion === 'nota') {
+      const abrir = !notaAbierta.has(ej.posicion);
+      if (abrir) notaAbierta.add(ej.posicion);
+      else notaAbierta.delete(ej.posicion);
+      redibujarBloque(ej);
+      const tarjeta = lista.querySelector(`[data-pos="${ej.posicion}"]`);
+      if (abrir) tarjeta?.querySelector('[data-nota="hoy"]')?.focus();
+      else tarjeta?.querySelector('.e-nota-boton')?.focus();
       return;
     }
 
@@ -411,6 +469,16 @@
   document.getElementById('elegir-ejercicio').addEventListener('click', () => {
     window.MRSelector?.abrir(({ nombre, musculo }) => agregarEjercicio(nombre, musculo));
   });
+
+  // ---------- Nota del entreno ----------
+  const notaEntreno = document.getElementById('nota-entreno');
+  if (notaEntreno) {
+    notaEntreno.value = e.nota ?? '';
+    notaEntreno.addEventListener('input', () => {
+      e.nota = notaEntreno.value;
+      guardar();
+    });
+  }
 
   // ---------- Terminar / descartar ----------
   function avisar(texto) {

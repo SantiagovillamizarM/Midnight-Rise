@@ -39,6 +39,10 @@
     </form>
 
     <div class="e-final">
+        <label class="e-nota-entreno">
+            <span>Nota del entreno <small>opcional</small></span>
+            <textarea id="nota-entreno" rows="2" maxlength="1000" placeholder="Ej: dormí mal, poca energía"></textarea>
+        </label>
         <button type="button" class="g-boton" id="terminar">Terminar entreno</button>
         <button type="button" class="e-descartar" id="descartar">Descartar entreno</button>
         <label class="e-rir-pref">

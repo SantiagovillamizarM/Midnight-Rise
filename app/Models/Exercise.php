@@ -23,7 +23,7 @@ class Exercise extends Model
         'otro' => 'Otro',
     ];
 
-    protected $fillable = ['name', 'muscle'];
+    protected $fillable = ['name', 'muscle', 'note'];
 
     public function user(): BelongsTo
     {

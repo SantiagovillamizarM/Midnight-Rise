@@ -53,16 +53,18 @@ class ExerciseController extends Controller
             ->where('workout_sets.done', true)->where('workout_sets.warmup', false)
             ->orderBy('workouts.started_at')
             ->orderBy('workout_sets.id')
-            ->get(['workout_sets.*', 'workouts.started_at as fecha', 'workouts.name as entreno'])
+            ->get(['workout_sets.*', 'workouts.started_at as fecha', 'workouts.name as entreno', 'workouts.exercise_notes as notas'])
             ->groupBy('workout_id')
             ->map(function ($series) {
                 $mejor = $series->sortByDesc(fn ($s) => [(float) $s->weight, (int) $s->reps])->first();
+                $notas = json_decode((string) $series->first()->notas, true) ?: [];
 
                 return [
                     'workout' => $series->first()->workout_id,
                     'entreno' => $series->first()->entreno,
                     'fecha' => Zona::local(\Illuminate\Support\Carbon::parse($series->first()->fecha, 'UTC')),
                     'series' => $series,
+                    'nota' => $notas[(string) $series->first()->position] ?? null,
                     'mejor' => $mejor,
                     'unaRep' => $series->max(fn ($s) => Gym::unaRep($s->weight, $s->reps)),
                     'volumen' => $series->sum(fn ($s) => (float) $s->weight * (int) $s->reps),
@@ -97,7 +99,9 @@ class ExerciseController extends Controller
         $d = $request->validate([
             'nombre' => ['required', 'string', 'max:80'],
             'musculo' => ['required', Rule::in(array_keys(Exercise::MUSCULOS))],
+            'nota' => ['nullable', 'string', 'max:300'],
         ], [
+            'nota.max' => 'La nota fija es muy larga (máximo 300 letras).',
             'nombre.required' => 'Ponle un nombre al ejercicio.',
             'nombre.max' => 'El nombre es muy largo (máximo 80 letras).',
         ]);
@@ -109,7 +113,7 @@ class ExerciseController extends Controller
             return back()->withInput()->with('unir_con', $otro->id);
         }
 
-        $exercise->update(['name' => $nombre, 'muscle' => $d['musculo']]);
+        $exercise->update(['name' => $nombre, 'muscle' => $d['musculo'], 'note' => WorkoutController::texto($d['nota'] ?? null)]);
 
         return redirect("/app/gym/ejercicios/{$exercise->id}")->with('aviso', 'Ejercicio actualizado.');
     }
@@ -139,6 +143,9 @@ class ExerciseController extends Controller
 
             if ($destino->muscle === 'otro' && $exercise->muscle !== 'otro') {
                 $destino->update(['muscle' => $exercise->muscle]);
+            }
+            if (! $destino->note && $exercise->note) {
+                $destino->update(['note' => $exercise->note]); // que no se pierda la nota fija
             }
             $exercise->delete();
         });

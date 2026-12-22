@@ -40,6 +40,10 @@
         <div><dt>Volumen</dt><dd>{{ Gym::miles($entreno->volumen()) }}<small> kg</small></dd></div>
     </dl>
 
+    @if ($entreno->note)
+        <p class="r-nota"><b>Nota del entreno</b>{!! nl2br(e($entreno->note)) !!}</p>
+    @endif
+
     {{-- Malos hábitos detectados al terminar (saltarse pierna, estancado…) --}}
     @if ($alertas)
         <h2 class="seccion">Para tener en cuenta</h2>
@@ -75,6 +79,9 @@
                         </li>
                     @endforeach
                 </ol>
+                @if ($nota = $entreno->notaDe((int) $series->first()->position))
+                    <p class="r-nota-ej"><svg aria-hidden="true"><use href="#i-apunte"/></svg>{!! nl2br(e($nota)) !!}</p>
+                @endif
             </section>
         @endforeach
     </div>

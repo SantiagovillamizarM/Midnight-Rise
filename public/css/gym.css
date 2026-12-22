@@ -655,3 +655,40 @@
 .e-rir-pref { display: flex; align-items: center; gap: .5rem; margin-top: .4rem; font-size: .8rem; color: var(--faint); cursor: pointer; text-align: left; }
 .e-rir-pref input { accent-color: var(--accent); width: 16px; height: 16px; flex: none; }
 .r-rir { margin-left: .6rem; padding: .05rem .35rem; border-radius: 5px; font-size: .68rem; color: var(--accent); background: rgba(154, 166, 255, .1); }
+
+/* ---------- Notas ---------- */
+.e-nota-boton { margin-right: -.75rem; }
+.e-nota-boton.tiene { color: var(--accent); }
+.e-nota {
+  display: flex; gap: .55rem; align-items: flex-start; margin: -.3rem 0 .8rem; padding: .55rem .75rem;
+  border-radius: 10px; font-size: .85rem; line-height: 1.45; color: var(--muted); background: rgba(255, 255, 255, .03);
+  overflow-wrap: anywhere;
+}
+.e-nota + .e-nota { margin-top: -.45rem; }
+.e-nota svg { flex: none; width: 15px; height: 15px; margin-top: .15rem; color: var(--faint); }
+.e-nota b { font-weight: 500; color: var(--text); }
+.e-nota-fija { color: var(--text); background: rgba(154, 166, 255, .07); }
+.e-nota-fija svg { color: var(--accent); }
+.e-nota-ant { background: rgba(245, 196, 107, .06); }
+.e-nota-ant svg { color: #f5c46b; }
+.e-notas { display: grid; gap: .7rem; margin: -.2rem 0 1rem; padding: .85rem; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, .02); }
+.e-notas label, .e-nota-entreno { display: grid; gap: .35rem; font-size: .82rem; color: var(--muted); }
+.e-notas small, .e-nota-entreno small { color: var(--faint); }
+.e-notas textarea, .e-nota-entreno textarea, .campos textarea {
+  width: 100%; min-width: 0; min-height: 3.2rem; padding: .6rem .8rem; resize: vertical; font: inherit; font-size: .92rem; line-height: 1.45;
+  color: var(--text); background: var(--card); border: 1px solid rgba(255, 255, 255, .1); border-radius: 11px; outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.e-notas textarea::placeholder, .e-nota-entreno textarea::placeholder, .campos textarea::placeholder { color: var(--faint); }
+.e-notas textarea:focus, .e-nota-entreno textarea:focus, .campos textarea:focus { border-color: rgba(154, 166, 255, .55); box-shadow: 0 0 0 4px rgba(154, 166, 255, .1); }
+.e-notas-listo { justify-self: end; padding: .45rem .9rem; border: 0; border-radius: 9px; cursor: pointer; font: inherit; font-size: .85rem; color: #000; background: var(--accent); }
+.e-nota-entreno { width: 100%; margin-bottom: .6rem; text-align: left; }
+.e-nota-entreno > span { font-size: .85rem; }
+.r-nota { max-width: 760px; margin: 0 0 1rem; padding: .8rem 1rem; border-radius: 12px; font-size: .92rem; line-height: 1.5; color: var(--muted); background: rgba(255, 255, 255, .03); border: 1px solid var(--line); overflow-wrap: anywhere; }
+.r-nota b { display: block; margin-bottom: .2rem; font: 500 .62rem var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--faint); }
+.r-nota-ej { margin: .2rem 0 .5rem; font-size: .85rem; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+.r-nota-ej svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: .35rem; color: var(--faint); }
+.ed-nota { margin-top: .7rem; min-height: 2.6rem !important; font-size: .88rem !important; }
+.g-nota-fija { max-width: 760px; margin: 0 0 1rem; font-size: .92rem; }
+.g-lista-nota { display: flex; gap: .35rem; align-items: flex-start; margin-top: .15rem; font-style: italic; overflow-wrap: anywhere; }
+.g-lista-nota svg { flex: none; width: 13px; height: 13px; margin-top: .15rem; }

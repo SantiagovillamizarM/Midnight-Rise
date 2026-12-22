@@ -9,12 +9,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** Un entreno: empieza al tocar "Empezar" y termina al tocar "Terminar". */
 class Workout extends Model
 {
-    protected $fillable = ['name', 'routine_id', 'started_at', 'finished_at', 'alerts'];
+    protected $fillable = ['name', 'routine_id', 'started_at', 'finished_at', 'alerts', 'note', 'exercise_notes'];
 
     protected $casts = [
         'started_at' => 'datetime',
         'finished_at' => 'datetime',
         'alerts' => 'array',
+        'exercise_notes' => 'array',
     ];
 
     /** Identificador para sincronizar desde el celular (si el entreno se creó en el servidor, se pone aquí). */
@@ -39,6 +40,12 @@ class Workout extends Model
     {
         // Dentro de cada ejercicio, los calentamientos primero
         return $this->hasMany(WorkoutSet::class)->orderBy('position')->orderByDesc('warmup')->orderBy('id');
+    }
+
+    /** Nota de un ejercicio en este entreno (por su posición). */
+    public function notaDe(int $posicion): ?string
+    {
+        return $this->exercise_notes[(string) $posicion] ?? null;
     }
 
     public function enCurso(): bool

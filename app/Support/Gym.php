@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\User;
 use App\Models\Workout;
 use App\Models\WorkoutSet;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /** Cálculos del gym que se usan en varias pantallas. */
@@ -112,6 +113,45 @@ class Gym
             $deCual[$s->exercise_id] ??= $s->workout_id; // el entreno más reciente de ese ejercicio
             if ($deCual[$s->exercise_id] === $s->workout_id) {
                 $resultado[$s->exercise_id][] = ['peso' => $s->weight === null ? null : (float) $s->weight, 'reps' => $s->reps, 'rir' => $s->rir];
+            }
+        }
+
+        return $resultado;
+    }
+
+    /**
+     * Lo que anotó de cada ejercicio la última vez que lo hizo (solo si esa vez anotó algo:
+     * una nota de hace varios entrenos ya no sirve).
+     *
+     * @return array<int, array{texto: string, fecha: string}> exercise_id => nota
+     */
+    public static function notasAnteriores(User $user, ?int $excepto = null): array
+    {
+        $filas = WorkoutSet::query()
+            ->join('workouts', 'workouts.id', '=', 'workout_sets.workout_id')
+            ->where('workouts.user_id', $user->id)
+            ->whereNotNull('workouts.finished_at')
+            ->where('workouts.finished_at', '>=', now()->subYear())
+            ->when($excepto, fn ($q) => $q->where('workouts.id', '!=', $excepto))
+            ->where('workout_sets.done', true)
+            ->orderByDesc('workouts.finished_at')
+            ->distinct()
+            ->get(['workout_sets.exercise_id', 'workout_sets.workout_id', 'workout_sets.position', 'workouts.finished_at', 'workouts.exercise_notes']);
+
+        $resultado = [];
+        $visto = [];
+        foreach ($filas as $f) {
+            if (isset($visto[$f->exercise_id]) && $visto[$f->exercise_id] !== $f->workout_id) {
+                continue; // ya se encontró su último entreno
+            }
+            $visto[$f->exercise_id] = $f->workout_id;
+            $notas = is_string($f->exercise_notes) ? json_decode($f->exercise_notes, true) : $f->exercise_notes;
+            $texto = $notas[(string) $f->position] ?? null;
+            if ($texto !== null && $texto !== '' && ! isset($resultado[$f->exercise_id])) {
+                $resultado[$f->exercise_id] = [
+                    'texto' => $texto,
+                    'fecha' => Zona::local(Carbon::parse($f->finished_at))->translatedFormat('j M'),
+                ];
             }
         }
 

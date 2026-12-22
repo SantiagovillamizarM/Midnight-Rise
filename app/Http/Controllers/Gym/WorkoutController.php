@@ -97,7 +97,8 @@ class WorkoutController extends Controller
                 'servidor' => $enCurso ? $this->estado($enCurso) : null,
                 'anteriores' => (object) $anteriores,
                 'sugerencias' => (object) GymProgresion::todas($user, $anteriores),
-                'catalogo' => $user->exercises()->orderBy('name')->get(['id', 'name', 'muscle']),
+                'notas' => (object) Gym::notasAnteriores($user),
+                'catalogo' => $user->exercises()->orderBy('name')->get(['id', 'name', 'muscle', 'note']),
                 'musculos' => Exercise::MUSCULOS,
                 'alertas' => session('alertas', []),
             ],
@@ -120,11 +121,14 @@ class WorkoutController extends Controller
             'fin' => ['nullable', 'date'],
             'descartado' => ['sometimes', 'boolean'],
             'ir' => ['sometimes', 'boolean'],
+            'nota' => ['nullable', 'string', 'max:1000'],
             'ejercicios' => ['sometimes', 'array', 'max:60'],
             'ejercicios.*.id' => ['nullable', 'integer'],
             'ejercicios.*.nombre' => ['required', 'string', 'max:80'],
             'ejercicios.*.musculo' => ['nullable', Rule::in(array_keys(Exercise::MUSCULOS))],
             'ejercicios.*.posicion' => ['required', 'integer', 'min:0', 'max:1000', 'distinct'],
+            'ejercicios.*.nota' => ['nullable', 'string', 'max:500'],
+            'ejercicios.*.fija' => ['sometimes', 'nullable', 'string', 'max:300'],
             'ejercicios.*.series' => ['sometimes', 'array', 'max:60'],
             'ejercicios.*.series.*.uid' => ['required', 'string', 'max:40', 'distinct'],
             'ejercicios.*.series.*.peso' => ['nullable', 'numeric', 'min:0', 'max:1000'],
@@ -184,10 +188,18 @@ class WorkoutController extends Controller
         $vistas = [];
         $recienHechas = [];
         $ids = [];
+        $notas = [];
         foreach ($d['ejercicios'] ?? [] as $e) {
             $ejercicio = (! empty($e['id']) ? $user->exercises()->find($e['id']) : null)
                 ?? RoutineController::ejercicio($user, $e['nombre'], $e['musculo'] ?? null);
             $ids[$e['posicion']] = $ejercicio->id;
+            if (($nota = self::texto($e['nota'] ?? null)) !== null) {
+                $notas[(string) $e['posicion']] = $nota;
+            }
+            // La nota fija solo viene si la cambió en el celular
+            if (array_key_exists('fija', $e) && $ejercicio->note !== self::texto($e['fija'])) {
+                $ejercicio->update(['note' => self::texto($e['fija'])]);
+            }
 
             foreach ($e['series'] ?? [] as $s) {
                 $serie = $existentes[$s['uid']] ?? new WorkoutSet(['uid' => $s['uid']]);
@@ -213,6 +225,10 @@ class WorkoutController extends Controller
             }
         }
         $workout->sets()->whereNotIn('uid', $vistas)->delete();
+        $workout->forceFill(['note' => self::texto($d['nota'] ?? null), 'exercise_notes' => $notas ?: null]);
+        if ($workout->isDirty()) {
+            $workout->save();
+        }
 
         // Malos hábitos: al empezar (si el entreno es nuevo) y por cada serie que se marcó
         $alertas = $nuevo ? GymAlertas::alEmpezar($workout) : [];
@@ -380,11 +396,13 @@ class WorkoutController extends Controller
             'nombre' => $workout->name,
             'inicio' => $workout->started_at->toIso8601String(),
             'revision' => $workout->updated_at->getTimestamp(),
+            'nota' => $workout->note,
             'ejercicios' => $workout->sets->groupBy('position')->map(fn ($series, $posicion) => [
                 'id' => $series->first()->exercise_id,
                 'nombre' => $series->first()->exercise->name,
                 'musculo' => $series->first()->exercise->muscle,
                 'posicion' => (int) $posicion,
+                'nota' => $workout->notaDe((int) $posicion),
                 'series' => $series->map(fn (WorkoutSet $s) => [
                     'uid' => $s->uid,
                     'peso' => $s->weight,
@@ -436,6 +454,15 @@ class WorkoutController extends Controller
             'objetivo' => $set->target,
             'hecha' => $set->done,
         ];
+    }
+
+    /** Texto de una nota sin espacios de más; vacía = sin nota. */
+    public static function texto(?string $t): ?string
+    {
+        $lineas = array_map(fn ($l) => trim(preg_replace('/[ \t]+/', ' ', $l)), explode("\n", str_replace("\r", '', (string) $t)));
+        $t = trim(preg_replace("/\n{3,}/", "\n\n", implode("\n", $lineas)));
+
+        return $t === '' ? null : $t;
     }
 
     private function esSuyo(Request $request, Workout $workout): void

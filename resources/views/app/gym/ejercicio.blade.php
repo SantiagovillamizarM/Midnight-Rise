@@ -50,6 +50,10 @@
         </section>
     @endif
 
+    @if ($ejercicio->note)
+        <p class="e-nota e-nota-fija g-nota-fija"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>{!! nl2br(e($ejercicio->note)) !!}</span></p>
+    @endif
+
     @if ($record)
         <dl class="g-cifras g-cifras-grandes tarjeta">
             <div><dt>Récord</dt><dd>{{ $record->weight ? Gym::kg($record->weight) : '—' }}<small> kg × {{ $record->reps }}</small></dd></div>
@@ -122,6 +126,9 @@
                         <span class="g-lista-txt">
                             <strong>{{ $s['series']->map(fn ($x) => Gym::serie($x->weight, $x->reps))->implode('  ·  ') }}</strong>
                             <small>{{ $s['entreno'] }} · {{ Gym::miles($s['volumen']) }} kg</small>
+                            @if ($s['nota'])
+                                <small class="g-lista-nota"><svg aria-hidden="true"><use href="#i-apunte"/></svg>{{ $s['nota'] }}</small>
+                            @endif
                         </span>
                     </a>
                 </li>
@@ -144,6 +151,10 @@
                         <option value="{{ $k }}" @selected(old('musculo', $ejercicio->muscle) === $k)>{{ $m }}</option>
                     @endforeach
                 </select>
+            </label>
+            <label class="r-campo">
+                <span>Nota fija <small>(se ve siempre en el entreno)</small></span>
+                <textarea name="nota" rows="2" maxlength="300" placeholder="Ej: asiento en 4, agarre ancho">{{ old('nota', $ejercicio->note) }}</textarea>
             </label>
             <button type="submit" class="g-boton">Guardar</button>
         </form>
@@ -193,7 +204,7 @@
             document.getElementById('ej-abrir').addEventListener('click', () => d.showModal());
             d.querySelector('[data-cerrar]').addEventListener('click', () => d.close());
             d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
-            @if ($errors->has('nombre') || $errors->has('musculo')) d.showModal(); @endif
+            @if ($errors->has('nombre') || $errors->has('musculo') || $errors->has('nota')) d.showModal(); @endif
         })();
     </script>
 @endpush

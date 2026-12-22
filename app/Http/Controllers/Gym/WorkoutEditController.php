@@ -38,9 +38,10 @@ class WorkoutEditController extends Controller
             'hora' => $inicio->format('H:i'),
             'duracion' => max(1, $workout->minutos()),
             'hoy' => Zona::ahora()->format('Y-m-d'),
-            'bloques' => $workout->sets->where('done', true)->groupBy('position')->map(fn ($series) => [
+            'bloques' => $workout->sets->where('done', true)->groupBy('position')->map(fn ($series, $posicion) => [
                 'nombre' => $series->first()->exercise->name,
                 'musculo' => $series->first()->exercise->muscle,
+                'nota' => $workout->notaDe((int) $posicion),
                 'series' => $series->map(fn (WorkoutSet $s) => [
                     'id' => $s->id,
                     'peso' => $s->weight === null ? '' : rtrim(rtrim(number_format($s->weight, 2, ',', ''), '0'), ','),
@@ -76,9 +77,11 @@ class WorkoutEditController extends Controller
             'fecha' => ['required', 'date_format:Y-m-d'],
             'hora' => ['required', 'date_format:H:i'],
             'duracion' => ['required', 'integer', 'min:1', 'max:600'],
+            'nota' => ['nullable', 'string', 'max:1000'],
             'ejercicios' => ['required', 'array', 'max:40'],
             'ejercicios.*.nombre' => ['required', 'string', 'max:80'],
             'ejercicios.*.musculo' => ['nullable', Rule::in(array_keys(Exercise::MUSCULOS))],
+            'ejercicios.*.nota' => ['nullable', 'string', 'max:500'],
             'ejercicios.*.series' => ['sometimes', 'array', 'max:40'],
             'ejercicios.*.series.*.id' => ['nullable', 'integer'],
             'ejercicios.*.series.*.calentamiento' => ['nullable', 'boolean'],
@@ -90,6 +93,8 @@ class WorkoutEditController extends Controller
             'fecha.*' => 'Revisa la fecha.',
             'hora.*' => 'Revisa la hora.',
             'duracion.*' => 'La duración va en minutos, entre 1 y 600.',
+            'nota.max' => 'La nota del entreno es muy larga (máximo 1000 letras).',
+            'ejercicios.*.nota.max' => 'La nota de un ejercicio es muy larga (máximo 500 letras).',
             'ejercicios.required' => 'Deja al menos un ejercicio, o elimina el entreno.',
             'ejercicios.*.nombre.required' => 'Hay un ejercicio sin nombre.',
             'ejercicios.*.series.*.peso.*' => 'El peso debe ser un número entre 0 y 1000 kg.',
@@ -108,6 +113,7 @@ class WorkoutEditController extends Controller
         $bloques = collect($d['ejercicios'])->values()->map(fn ($e) => [
             'nombre' => $e['nombre'],
             'musculo' => $e['musculo'] ?? null,
+            'nota' => WorkoutController::texto($e['nota'] ?? null),
             'series' => collect($e['series'] ?? [])->filter(fn ($s) => ($s['reps'] ?? null) !== null)->values(),
         ])->filter(fn ($b) => $b['series']->isNotEmpty())->values();
 
@@ -120,9 +126,13 @@ class WorkoutEditController extends Controller
             $corrimiento = $workout->started_at->diffInSeconds($inicio, false);
             $existentes = $workout->sets()->get()->keyBy('id');
             $usadas = [];
+            $notas = [];
 
             foreach ($bloques as $pos => $b) {
                 $ejercicio = RoutineController::ejercicio($user, $b['nombre'], $b['musculo']);
+                if ($b['nota'] !== null) {
+                    $notas[(string) $pos] = $b['nota'];
+                }
 
                 foreach ($b['series'] as $s) {
                     $serie = (! empty($s['id']) ? $existentes->get((int) $s['id']) : null) ?? new WorkoutSet;
@@ -151,6 +161,8 @@ class WorkoutEditController extends Controller
                 'name' => $d['nombre'],
                 'started_at' => $inicio,
                 'finished_at' => $fin,
+                'note' => WorkoutController::texto($d['nota'] ?? null),
+                'exercise_notes' => $notas ?: null,
             ]);
         });
 

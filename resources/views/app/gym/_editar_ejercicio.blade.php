@@ -20,4 +20,5 @@
         @endforeach
     </div>
     <button type="button" class="ed-mas" data-mas><svg aria-hidden="true"><use href="#i-sumar"/></svg> Serie</button>
+    <textarea name="ejercicios[{{ $k }}][nota]" class="ed-nota" rows="1" maxlength="500" placeholder="Nota de este ejercicio (opcional)" aria-label="Nota de {{ $b['nombre'] }}">{{ $b['nota'] ?? '' }}</textarea>
 </section>

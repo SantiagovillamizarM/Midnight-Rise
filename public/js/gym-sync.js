@@ -101,11 +101,14 @@
       inicio: e.inicio,
       fin: e.fin ?? null,
       descartado: !!e.descartado,
+      nota: e.nota || null,
       ejercicios: (e.ejercicios || []).map((x) => ({
         id: x.id ?? null,
         nombre: x.nombre,
         musculo: x.musculo ?? null,
         posicion: x.posicion,
+        nota: x.nota || null,
+        ...(x.fija !== undefined ? { fija: x.fija || null } : {}), // nota fija: solo si la cambió aquí
         series: x.series.map((s) => ({
           uid: s.uid,
           peso: s.peso ?? null,
