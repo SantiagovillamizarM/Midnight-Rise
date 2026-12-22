@@ -16,7 +16,6 @@
     <meta name="mr-usuario" content="{{ $usuario->id }}">
     {{-- Antes de pintar: marca que hay JS (animaciones de entrada sin saltos) y si la barra lateral quedó contraída --}}
     <script>document.documentElement.classList.add('js'); try { if (localStorage.getItem('mr-lado') === 'cerrado') document.documentElement.classList.add('lado-cerrado'); } catch (e) {}</script>
-    <link rel="preload" href="/img/galaxia.webp" as="image" type="image/webp" fetchpriority="high">
     <link rel="stylesheet" href="@v('/css/app.css')">
     @stack('styles')
     {{-- Zona horaria del dispositivo, para que "hoy" sea tu hoy y no el del servidor --}}

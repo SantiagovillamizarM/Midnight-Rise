@@ -32,39 +32,23 @@ html:has(.mr) { background: #000; }
 .mr svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .mr svg.luna { stroke: none; }
 
-/* Fondo: un paisaje galáctico fijo (la misma imagen en toda la app, así no cambia al pasar de
-   pantalla). El body es transparente para que se vea; el negro de base lo pone html.
-   Sin animaciones en la galaxia: una animación se reiniciaría en cada página y el fondo saltaría. */
+/* Fondo minimalista: negro casi liso, un brillo índigo muy tenue arriba y pocas estrellas quietas.
+   Fijo y sin animaciones (no cuesta nada al cambiar de pantalla). El body es transparente para
+   que se vea; el negro de base lo pone html. */
 .mr { background: transparent; }
 .mr::before {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    /* oscurece un poco la zona del texto */
-    linear-gradient(90deg, rgba(0, 0, 0, .1), rgba(0, 0, 0, .32) 32%, transparent 60%),
-    url('/img/galaxia.webp') 62% 40% / cover no-repeat,
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, .35), transparent 60%),
+    radial-gradient(1px 1px at 78% 12%, rgba(255, 255, 255, .3), transparent 60%),
+    radial-gradient(1px 1px at 62% 64%, rgba(255, 255, 255, .2), transparent 60%),
+    radial-gradient(1px 1px at 88% 82%, rgba(255, 255, 255, .22), transparent 60%),
+    radial-gradient(1px 1px at 34% 88%, rgba(255, 255, 255, .18), transparent 60%),
+    radial-gradient(1.2px 1.2px at 46% 30%, rgba(255, 255, 255, .3), transparent 60%),
+    radial-gradient(1px 1px at 93% 44%, rgba(255, 255, 255, .2), transparent 60%),
+    radial-gradient(55% 40% at 100% 0%, rgba(110, 122, 255, .06), transparent 70%),
     #000;
-  /* discreto: más oscuro y menos saturado para que no canse la vista (filtro fijo, se pinta una vez) */
-  filter: brightness(.5) saturate(.7);
 }
-/* Unas estrellas brillantes que titilan encima (solo opacidad: barato) */
-.mr::after {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(2px 2px at 14% 12%, #fff, transparent 70%),
-    radial-gradient(10px 10px at 14% 12%, rgba(190, 200, 255, .35), transparent 70%),
-    radial-gradient(2px 2px at 71% 7%, #fff, transparent 70%),
-    radial-gradient(12px 12px at 71% 7%, rgba(190, 200, 255, .3), transparent 70%),
-    radial-gradient(1.6px 1.6px at 38% 34%, #fff, transparent 70%),
-    radial-gradient(9px 9px at 38% 34%, rgba(255, 230, 200, .25), transparent 70%),
-    radial-gradient(1.8px 1.8px at 93% 27%, #fff, transparent 70%),
-    radial-gradient(10px 10px at 93% 27%, rgba(190, 200, 255, .3), transparent 70%),
-    radial-gradient(1.5px 1.5px at 24% 68%, #fff, transparent 70%),
-    radial-gradient(1.5px 1.5px at 56% 88%, #fff, transparent 70%),
-    radial-gradient(1.5px 1.5px at 84% 62%, #fff, transparent 70%);
-  opacity: .55;
-  animation: titilar 5s ease-in-out infinite alternate;
-}
-@keyframes titilar { 50% { opacity: .25; } }
 
 /* ---------- Logo ---------- */
 .marca { display: flex; align-items: center; gap: .6rem; font-weight: 600; letter-spacing: -.01em; color: var(--text); text-decoration: none; }
@@ -387,12 +371,6 @@ a.tarjeta:hover .t-ir { transform: translateX(3px); color: var(--text); }
 @media (max-width: 900px) {
   .mr { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .lado { display: none; }
-  .mr::before {
-    background:
-      linear-gradient(180deg, transparent 38%, rgba(0, 0, 0, .55) 62%, rgba(0, 0, 0, .35)),
-      url('/img/galaxia.webp') 59% 62% / auto 140% no-repeat,
-      #000;
-  }
 
   .arriba {
     position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between;
@@ -450,7 +428,6 @@ a.tarjeta:hover .t-ir { transform: translateX(3px); color: var(--text); }
 @keyframes e-subir { from { opacity: 0; transform: translate3d(0, 8px, 0); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .mr::after { animation: none; }
   .mr *, .mr *::before, .mr *::after { animation: none !important; transition: none !important; }
   @view-transition { navigation: none; }
 }

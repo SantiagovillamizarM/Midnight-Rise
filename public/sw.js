@@ -2,7 +2,7 @@
 // CSS y JS llevan ?v=<fecha del archivo> (lo pone @v() en Blade), así que NO hace falta
 // tocar este archivo cuando cambian: una URL nueva = descarga nueva.
 // Sube VERSION solo si cambias la lógica de este archivo o la lista de abajo.
-const VERSION = 'v42';
+const VERSION = 'v43';
 const CACHE = `midnight-rise-${VERSION}`;
 // Páginas del gym (para usarlo sin señal). Se borran al cerrar sesión (auth.js).
 const PAGINAS = 'mr-paginas';
@@ -13,7 +13,6 @@ const ARCHIVOS_BASE = [
   '/logo.svg',
   '/app-icons/icon-192.png',
   '/app-icons/icon-512.png',
-  '/img/galaxia.webp',
 ];
 
 self.addEventListener('install', (event) => {
