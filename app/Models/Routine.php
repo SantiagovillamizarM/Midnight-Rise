@@ -25,7 +25,7 @@ class Routine extends Model
     public function exercises(): BelongsToMany
     {
         return $this->belongsToMany(Exercise::class, 'routine_exercise')
-            ->withPivot(['id', 'position', 'sets', 'reps'])
+            ->withPivot(['id', 'position', 'sets', 'reps', 'superset'])
             ->orderByPivot('position');
     }
 

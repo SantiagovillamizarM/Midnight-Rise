@@ -48,6 +48,7 @@ class WorkoutController extends Controller
                     'exercise_id' => $ejercicio->id,
                     'position' => $i,
                     'target' => $ejercicio->pivot->reps,
+                    'superset' => $i > 0 && $ejercicio->pivot->superset,
                 ]);
             }
         }
@@ -128,6 +129,7 @@ class WorkoutController extends Controller
             'ejercicios.*.musculo' => ['nullable', Rule::in(array_keys(Exercise::MUSCULOS))],
             'ejercicios.*.posicion' => ['required', 'integer', 'min:0', 'max:1000', 'distinct'],
             'ejercicios.*.nota' => ['nullable', 'string', 'max:500'],
+            'ejercicios.*.superserie' => ['sometimes', 'boolean'],
             'ejercicios.*.fija' => ['sometimes', 'nullable', 'string', 'max:300'],
             'ejercicios.*.series' => ['sometimes', 'array', 'max:60'],
             'ejercicios.*.series.*.uid' => ['required', 'string', 'max:40', 'distinct'],
@@ -189,7 +191,10 @@ class WorkoutController extends Controller
         $recienHechas = [];
         $ids = [];
         $notas = [];
+        // Superseries: el primero (por posición) no va junto con nadie
+        $primera = collect($d['ejercicios'] ?? [])->min('posicion');
         foreach ($d['ejercicios'] ?? [] as $e) {
+            $junto = ($e['superserie'] ?? false) && $e['posicion'] !== $primera;
             $ejercicio = (! empty($e['id']) ? $user->exercises()->find($e['id']) : null)
                 ?? RoutineController::ejercicio($user, $e['nombre'], $e['musculo'] ?? null);
             $ids[$e['posicion']] = $ejercicio->id;
@@ -212,6 +217,7 @@ class WorkoutController extends Controller
                     'target' => $s['objetivo'] ?? null,
                     'done' => $s['hecha'],
                     'warmup' => $s['calentamiento'] ?? false,
+                    'superset' => $junto,
                     'rir' => ($s['calentamiento'] ?? false) ? null : ($s['rir'] ?? null),
                     'done_at' => $s['hecha'] ? ($hora($s['hecha_en'] ?? null, $workout->started_at) ?? $serie->done_at ?? $ahora) : null,
                 ]);
@@ -243,6 +249,7 @@ class WorkoutController extends Controller
         }
 
         // Terminar: se guardan solo las series hechas
+        $this->superseriesSinHuecos($workout);
         $workout->sets()->where('done', false)->delete();
         if (! $workout->sets()->exists()) {
             $workout->delete();
@@ -403,6 +410,7 @@ class WorkoutController extends Controller
                 'musculo' => $series->first()->exercise->muscle,
                 'posicion' => (int) $posicion,
                 'nota' => $workout->notaDe((int) $posicion),
+                'superserie' => (bool) $series->first()->superset,
                 'series' => $series->map(fn (WorkoutSet $s) => [
                     'uid' => $s->uid,
                     'peso' => $s->weight,
@@ -454,6 +462,31 @@ class WorkoutController extends Controller
             'objetivo' => $set->target,
             'hecha' => $set->done,
         ];
+    }
+
+    /**
+     * Antes de borrar los ejercicios que quedaron sin ninguna serie hecha: si se va el
+     * primero de una superserie, el que seguía no debe quedar unido al ejercicio de antes.
+     */
+    private function superseriesSinHuecos(Workout $workout): void
+    {
+        $porPosicion = $workout->sets()->get()->groupBy('position')->sortKeys();
+        $cadena = true; // ¿desde el último que queda, todo ha ido unido?
+        $hayAnterior = false;
+        foreach ($porPosicion as $pos => $series) {
+            $junto = (bool) $series->first()->superset;
+            $queda = $series->contains('done', true);
+            if ($queda) {
+                $debe = $hayAnterior && $junto && $cadena;
+                if ($debe !== $junto) {
+                    $workout->sets()->where('position', $pos)->update(['superset' => $debe]);
+                }
+                $hayAnterior = true;
+                $cadena = true;
+            } else {
+                $cadena = $cadena && $junto;
+            }
+        }
     }
 
     /** Texto de una nota sin espacios de más; vacía = sin nota. */

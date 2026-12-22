@@ -1,5 +1,7 @@
 {{-- Un ejercicio del entreno en el formulario de edición, con sus series --}}
 <section class="tarjeta ed-ej" data-k="{{ $k }}">
+    <button type="button" class="unir" data-unir aria-pressed="false"><svg aria-hidden="true"><use href="#i-cadena"/></svg><span>Superserie</span></button>
+    <input type="hidden" name="ejercicios[{{ $k }}][superserie]" value="{{ ! empty($b['superserie']) ? 1 : 0 }}" data-superserie>
     <header class="ed-cabeza">
         <button type="button" class="ed-nombre" data-cambiar aria-label="Cambiar ejercicio: {{ $b['nombre'] }}">
             <strong>{{ $b['nombre'] }}</strong>

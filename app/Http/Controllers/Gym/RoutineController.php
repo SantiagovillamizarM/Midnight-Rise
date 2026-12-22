@@ -69,6 +69,7 @@ class RoutineController extends Controller
             'ejercicios.*.musculo' => ['nullable', Rule::in(array_keys(Exercise::MUSCULOS))],
             'ejercicios.*.series' => ['required', 'integer', 'between:1,10'],
             'ejercicios.*.reps' => ['required', 'string', 'regex:/^\d{1,3}(-\d{1,3})?$/'],
+            'ejercicios.*.superserie' => ['nullable', 'boolean'],
         ], [
             'nombre.required' => 'Ponle un nombre a la rutina.',
             'ejercicios.required' => 'Agrega al menos un ejercicio.',
@@ -92,6 +93,7 @@ class RoutineController extends Controller
                     'position' => $i,
                     'sets' => (int) $fila['series'],
                     'reps' => $fila['reps'],
+                    'superset' => $i > 0 && ! empty($fila['superserie']),
                 ]);
             }
         });

@@ -11,6 +11,7 @@
         'musculo' => $e->muscle,
         'series' => $e->pivot->sets,
         'reps' => $e->pivot->reps,
+        'superserie' => $e->pivot->superset,
     ])->all());
     $dias = array_map('intval', old('dias', $rutina->days ?? []));
 @endphp
@@ -27,7 +28,7 @@
     <header class="cabeza">
         <p class="eyebrow"><span class="pulso"></span>{{ $editando ? 'Editar rutina' : 'Nueva rutina' }}</p>
         <h1>{{ $editando ? $rutina->name : 'Arma tu rutina' }}</h1>
-        <p class="sub">Los ejercicios, cuántas series y repeticiones, y qué días toca.</p>
+        <p class="sub">Los ejercicios, cuántas series y repeticiones, y qué días toca. Toca <strong>Superserie</strong> entre dos ejercicios para alternarlos sin descanso.</p>
     </header>
 
     @if ($errors->any())
@@ -104,5 +105,6 @@
 
 @push('scripts')
     <script src="@v('/js/gym-selector.js')"></script>
+    <script src="@v('/js/gym-superseries.js')"></script>
     <script src="@v('/js/gym-rutina.js')"></script>
 @endpush

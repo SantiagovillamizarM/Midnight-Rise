@@ -319,10 +319,17 @@ class GymAlertas
 
     private static function descansoMuyCorto(User $user, Workout $w, array $p, array $c): ?array
     {
-        $tiempos = $w->sets()->where('done', true)->where('warmup', false)->whereNotNull('done_at')->reorder('done_at')->pluck('done_at');
+        $series = $w->sets()->where('done', true)->where('warmup', false)->whereNotNull('done_at')->reorder('done_at')->get(['position', 'done_at', 'superset']);
+        $grupos = $w->load('sets')->superseries();
         $cortos = 0;
-        for ($i = 1; $i < $tiempos->count(); $i++) {
-            if ($tiempos[$i - 1]->diffInSeconds($tiempos[$i], true) < $p['segundos']) {
+        for ($i = 1; $i < $series->count(); $i++) {
+            [$antes, $ahora] = [$series[$i - 1], $series[$i]];
+            // En una superserie se pasa de un ejercicio al otro sin descanso: eso no cuenta
+            $grupo = $grupos[$antes->position] ?? null;
+            if ($grupo !== null && $antes->position !== $ahora->position && ($grupos[$ahora->position] ?? null) === $grupo) {
+                continue;
+            }
+            if ($antes->done_at->diffInSeconds($ahora->done_at, true) < $p['segundos']) {
                 $cortos++;
             }
         }

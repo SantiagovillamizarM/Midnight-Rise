@@ -170,8 +170,46 @@
       </div>`;
   }
 
+  // ---------- Superseries ----------
+  // ej.superserie = va junto con el de arriba. Los seguidos se alternan sin descanso.
+  const juntos = () => e.ejercicios.map((x, i) => i > 0 && !!x.superserie);
+  const etiqueta = (ej) => window.MRSuper?.etiquetas(juntos())[e.ejercicios.indexOf(ej)] ?? null;
+
+  /** Los ejercicios de la superserie de ej (en orden), o [] si va solo. */
+  function grupoDe(ej) {
+    const i = e.ejercicios.indexOf(ej);
+    const j = juntos();
+    let ini = i;
+    while (ini > 0 && j[ini]) ini--;
+    let fin = i;
+    while (fin + 1 < j.length && j[fin + 1]) fin++;
+    return fin > ini ? e.ejercicios.slice(ini, fin + 1) : [];
+  }
+
+  /** Al marcar una serie de ej: el siguiente de la superserie que aún tiene series (o null = descanso). */
+  function siguienteEnSuperserie(ej) {
+    const g = grupoDe(ej);
+    return g.slice(g.indexOf(ej) + 1).find((x) => trabajo(x.series).some((s) => !s.hecha)) ?? null;
+  }
+
+  let saltoPendiente = null; // a dónde ir cuando responda el RIR
+  function irA(ej) {
+    saltoPendiente = null;
+    const tarjeta = lista.querySelector(`[data-pos="${ej.posicion}"]`);
+    if (!tarjeta) return;
+    tarjeta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    tarjeta.classList.remove('toca');
+    void tarjeta.offsetWidth; // reinicia la animación
+    tarjeta.classList.add('toca');
+  }
+
   function bloque(ej) {
     const deTrabajo = trabajo(ej.series);
+    const sup = etiqueta(ej);
+    const primero = e.ejercicios[0] === ej;
+    const unido = !primero && !!ej.superserie;
+    const unir = primero ? '' : `
+        <button type="button" class="unir" data-accion="unir" aria-pressed="${unido}" aria-label="${unido ? 'En superserie con el de arriba. Toca para separarlos' : 'Hacer superserie con el de arriba'}">${icono('cadena')}<span>${unido ? `Superserie ${sup.replace(/\d+$/, '')}` : 'Superserie'}</span></button>`;
     const hechas = deTrabajo.filter((s) => s.hecha).length;
     const nombre = ej.id
       ? `<a href="/app/gym/ejercicios/${ej.id}" class="e-ej-nombre">${escapar(ej.nombre)}</a>`
@@ -180,10 +218,11 @@
     const como = window.MRSelector?.como(ej.nombre);
     const abierto = como && comoAbierto.has(ej.posicion);
     return `
-      <section class="e-ej tarjeta ${hechas === deTrabajo.length && hechas ? 'completo' : ''}" data-pos="${ej.posicion}">
+      <section class="e-ej tarjeta ${hechas === deTrabajo.length && hechas ? 'completo' : ''} ${sup ? 'en-super' : ''}" data-pos="${ej.posicion}">
+        ${unir}
         <header class="e-ej-cabeza">
           <div>
-            ${nombre}
+            ${sup ? `<span class="super-tag" title="Superserie">${sup}</span>` : ''}${nombre}
             <small>${escapar(datos.musculos[ej.musculo] ?? '')}${objetivo ? ` · objetivo ${escapar(objetivo)} reps` : ''}</small>
           </div>
           <button type="button" class="e-como-boton e-nota-boton ${ej.nota || fijaDe(ej) ? 'tiene' : ''}" data-accion="nota" aria-expanded="${notaAbierta.has(ej.posicion)}" aria-label="Notas de ${escapar(ej.nombre)}">${icono('apunte')}</button>
@@ -294,6 +333,9 @@
         if (rirBoton.matches('[data-rir-nunca]')) ponerPreferenciaRir(false);
       }
       redibujarBloque(r.ej);
+      // Superserie: respondió el RIR, ahora sí al siguiente ejercicio
+      const destino = !rirPendiente && saltoPendiente !== null && e.ejercicios.find((x) => x.posicion === saltoPendiente);
+      if (destino) irA(destino);
       return;
     }
 
@@ -323,6 +365,14 @@
       else comoAbierto.add(ej.posicion);
       redibujarBloque(ej);
       lista.querySelector(`[data-pos="${ej.posicion}"] .e-como-boton`)?.focus();
+      return;
+    }
+
+    if (accion.dataset.accion === 'unir') {
+      ej.superserie = !ej.superserie;
+      dibujar();
+      lista.querySelector(`[data-pos="${ej.posicion}"] .unir`)?.focus();
+      guardar();
       return;
     }
 
@@ -370,6 +420,9 @@
       }
       ej.series = ej.series.filter((x) => x !== s);
       if (!ej.series.length) {
+        // Si era el primero de una superserie, el de abajo ya no queda unido al de arriba
+        const sig = e.ejercicios[e.ejercicios.indexOf(ej) + 1];
+        if (sig && !ej.superserie) sig.superserie = false;
         e.ejercicios = e.ejercicios.filter((x) => x !== ej);
         dibujar();
       } else {
@@ -411,7 +464,17 @@
     rirPendiente = !s.calentamiento && preguntarRir() ? s.uid : null;
     redibujarBloque(ej);
     if (navigator.vibrate) navigator.vibrate(15);
-    empezarDescanso();
+
+    // Superserie: sin descanso, directo al siguiente ejercicio del grupo. Descansa al cerrar la vuelta.
+    const siguiente = !s.calentamiento ? siguienteEnSuperserie(ej) : null;
+    saltoPendiente = null;
+    if (siguiente) {
+      if (!caja.hidden) terminarDescanso(false);
+      if (rirPendiente) saltoPendiente = siguiente.posicion;
+      else irA(siguiente);
+    } else {
+      empezarDescanso();
+    }
     guardar(); // las alertas de malos hábitos llegan cuando se sube (ver abajo)
   }
 

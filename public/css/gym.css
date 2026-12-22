@@ -692,3 +692,32 @@
 .g-nota-fija { max-width: 760px; margin: 0 0 1rem; font-size: .92rem; }
 .g-lista-nota { display: flex; gap: .35rem; align-items: flex-start; margin-top: .15rem; font-style: italic; overflow-wrap: anywhere; }
 .g-lista-nota svg { flex: none; width: 13px; height: 13px; margin-top: .15rem; }
+
+/* ---------- Superseries ---------- */
+/* El botón "Superserie" va en el hueco entre un ejercicio y el de arriba */
+.e-lista { --hueco: 1.5rem; gap: var(--hueco); }
+.r-lista { --hueco: 1.3rem; gap: var(--hueco); }
+.ed-bloques { --hueco: 1.5rem; gap: var(--hueco); }
+.e-ej, .ed-ej { overflow: visible; }
+.r-fila { position: relative; }
+.unir {
+  position: absolute; z-index: 2; left: 50%; top: calc(var(--hueco, 1rem) / -2 - 1px); transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; gap: .3rem; height: 24px; padding: 0 .6rem; border-radius: 99px;
+  border: 1px dashed rgba(255, 255, 255, .14); background: #000; cursor: pointer;
+  font: 500 .62rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--faint);
+  transition: color .15s, border-color .15s, background .15s;
+}
+.unir svg { width: 13px; height: 13px; }
+.unir:hover { color: var(--text); border-color: rgba(154, 166, 255, .45); }
+.unir[aria-pressed="true"] { color: #000; background: var(--accent); border: 1px solid var(--accent); }
+:is(.e-lista, .r-lista, .ed-bloques) > :first-child > .unir { display: none; }
+.en-super { box-shadow: inset 3px 0 0 var(--accent); }
+.r-fila.en-super { box-shadow: inset 3px 0 0 var(--accent); }
+.super-tag {
+  display: inline-block; margin-right: .45rem; padding: .05rem .35rem; border-radius: 6px; vertical-align: 1px;
+  font: 600 .7rem var(--mono); color: #000; background: var(--accent);
+}
+.e-ej-cabeza > div { display: block !important; }
+.e-ej-cabeza > div small { display: block; margin-top: .15rem; }
+.e-ej.toca { animation: super-toca 1.2s ease; }
+@keyframes super-toca { 0%, 40% { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent), 0 0 0 4px rgba(154, 166, 255, .18); } }

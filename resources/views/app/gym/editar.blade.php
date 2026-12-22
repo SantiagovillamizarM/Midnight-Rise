@@ -5,7 +5,7 @@
 
     // Lo que se escribió (si volvió con errores) o lo guardado
     $bloques = old('ejercicios', $bloques);
-    $vacio = ['nombre' => '__nombre__', 'musculo' => '', 'series' => [['id' => '', 'peso' => '', 'reps' => '', 'rir' => '']]];
+    $vacio = ['nombre' => '__nombre__', 'musculo' => '', 'superserie' => 0, 'series' => [['id' => '', 'peso' => '', 'reps' => '', 'rir' => '']]];
 @endphp
 
 @section('title', 'Editar entreno')
@@ -85,5 +85,6 @@
 
 @push('scripts')
     <script src="@v('/js/gym-selector.js')"></script>
+    <script src="@v('/js/gym-superseries.js')"></script>
     <script src="@v('/js/gym-editar.js')"></script>
 @endpush

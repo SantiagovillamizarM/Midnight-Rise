@@ -19,6 +19,7 @@
         boton.setAttribute('aria-label', calent ? 'Calentamiento. Toca para volverla serie normal' : `Serie ${n}. Toca para marcarla como calentamiento`);
       });
     });
+    window.MRSuper?.pintar(bloques);
   }
 
   function ponerEjercicio(bloque, { nombre, musculo }) {
@@ -58,7 +59,10 @@
     const bloque = ev.target.closest('.ed-ej');
     if (!bloque) return;
 
-    if (ev.target.closest('[data-cambiar]')) {
+    if (ev.target.closest('[data-unir]')) {
+      window.MRSuper?.alternar(bloque);
+      numerar();
+    } else if (ev.target.closest('[data-cambiar]')) {
       window.MRSelector.abrir((elegido) => ponerEjercicio(bloque, elegido));
     } else if (ev.target.closest('[data-tipo]')) {
       const serie = ev.target.closest('.ed-serie');
@@ -69,15 +73,27 @@
       nuevaSerie(bloque).querySelector('[name$="[reps]"]').focus();
     } else if (ev.target.closest('[data-quitar-serie]')) {
       ev.target.closest('.ed-serie').remove();
-      if (!bloque.querySelector('.ed-serie')) bloque.remove(); // sin series, el ejercicio sobra
+      if (!bloque.querySelector('.ed-serie')) { // sin series, el ejercicio sobra
+        window.MRSuper?.alQuitar(bloque);
+        bloque.remove();
+      }
       numerar();
     } else if (ev.target.closest('[data-quitar]')) {
       const nombre = bloque.querySelector('.ed-nombre strong').textContent;
-      if (confirm(`¿Quitar «${nombre}» de este entreno?`)) bloque.remove();
+      if (confirm(`¿Quitar «${nombre}» de este entreno?`)) {
+        window.MRSuper?.alQuitar(bloque);
+        bloque.remove();
+        numerar();
+      }
     } else if (ev.target.closest('[data-mover]')) {
       const paso = +ev.target.closest('[data-mover]').dataset.mover;
       const otro = paso < 0 ? bloque.previousElementSibling : bloque.nextElementSibling;
-      if (otro) paso < 0 ? otro.before(bloque) : otro.after(bloque);
+      const antesSiguiente = bloque.nextElementSibling;
+      if (otro) {
+        paso < 0 ? otro.before(bloque) : otro.after(bloque);
+        window.MRSuper?.alMover(bloque, antesSiguiente);
+        numerar();
+      }
     }
   });
 

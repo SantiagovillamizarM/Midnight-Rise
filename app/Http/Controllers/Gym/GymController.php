@@ -42,6 +42,7 @@ class GymController extends Controller
                         'musculo' => $e->muscle,
                         'series' => $e->pivot->sets,
                         'reps' => $e->pivot->reps,
+                        'superserie' => (bool) $e->pivot->superset,
                     ])->values(),
                 ])->values(),
             ],

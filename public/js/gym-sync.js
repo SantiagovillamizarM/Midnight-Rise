@@ -108,6 +108,7 @@
         musculo: x.musculo ?? null,
         posicion: x.posicion,
         nota: x.nota || null,
+        superserie: !!x.superserie,
         ...(x.fija !== undefined ? { fija: x.fija || null } : {}), // nota fija: solo si la cambió aquí
         series: x.series.map((s) => ({
           uid: s.uid,

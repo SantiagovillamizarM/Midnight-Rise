@@ -42,6 +42,7 @@ class WorkoutEditController extends Controller
                 'nombre' => $series->first()->exercise->name,
                 'musculo' => $series->first()->exercise->muscle,
                 'nota' => $workout->notaDe((int) $posicion),
+                'superserie' => $series->first()->superset ? 1 : 0,
                 'series' => $series->map(fn (WorkoutSet $s) => [
                     'id' => $s->id,
                     'peso' => $s->weight === null ? '' : rtrim(rtrim(number_format($s->weight, 2, ',', ''), '0'), ','),
@@ -82,6 +83,7 @@ class WorkoutEditController extends Controller
             'ejercicios.*.nombre' => ['required', 'string', 'max:80'],
             'ejercicios.*.musculo' => ['nullable', Rule::in(array_keys(Exercise::MUSCULOS))],
             'ejercicios.*.nota' => ['nullable', 'string', 'max:500'],
+            'ejercicios.*.superserie' => ['nullable', 'boolean'],
             'ejercicios.*.series' => ['sometimes', 'array', 'max:40'],
             'ejercicios.*.series.*.id' => ['nullable', 'integer'],
             'ejercicios.*.series.*.calentamiento' => ['nullable', 'boolean'],
@@ -114,6 +116,7 @@ class WorkoutEditController extends Controller
             'nombre' => $e['nombre'],
             'musculo' => $e['musculo'] ?? null,
             'nota' => WorkoutController::texto($e['nota'] ?? null),
+            'superserie' => ! empty($e['superserie']),
             'series' => collect($e['series'] ?? [])->filter(fn ($s) => ($s['reps'] ?? null) !== null)->values(),
         ])->filter(fn ($b) => $b['series']->isNotEmpty())->values();
 
@@ -148,6 +151,7 @@ class WorkoutEditController extends Controller
                         'reps' => (int) $s['reps'],
                         'done' => true,
                         'warmup' => (bool) ($s['calentamiento'] ?? false),
+                        'superset' => $pos > 0 && $b['superserie'],
                         'rir' => empty($s['calentamiento']) && ($s['rir'] ?? null) !== null ? (int) $s['rir'] : null,
                         'done_at' => $hecha->max($inicio)->min($fin),
                     ]);

@@ -1,5 +1,7 @@
 {{-- Una fila de ejercicio en el formulario de rutina --}}
 <li class="r-fila">
+    <button type="button" class="unir" data-unir aria-pressed="false"><svg aria-hidden="true"><use href="#i-cadena"/></svg><span>Superserie</span></button>
+    <input type="hidden" name="ejercicios[{{ $i }}][superserie]" value="{{ ! empty($f['superserie']) ? 1 : 0 }}" data-superserie>
     <span class="r-num" aria-hidden="true"></span>
     <div class="r-ej">
         <div class="r-nombre">

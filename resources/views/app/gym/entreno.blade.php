@@ -72,5 +72,6 @@
 @push('scripts')
     <script src="@v('/js/gym-alertas.js')"></script>
     <script src="@v('/js/gym-selector.js')"></script>
+    <script src="@v('/js/gym-superseries.js')"></script>
     <script src="@v('/js/gym-entreno.js')"></script>
 @endpush

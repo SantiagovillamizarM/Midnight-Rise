@@ -16,6 +16,7 @@
     [...lista.children].forEach((li, i) => {
       li.querySelector('.r-num').textContent = String(i + 1).padStart(2, '0');
     });
+    window.MRSuper?.pintar(lista);
   }
 
   function nuevaFila(datos = {}) {
@@ -56,16 +57,23 @@
       return;
     }
 
-    if (boton.hasAttribute('data-quitar')) {
+    const S = window.MRSuper;
+    const antesSiguiente = li.nextElementSibling;
+    if (boton.hasAttribute('data-unir')) {
+      S?.alternar(li);
+    } else if (boton.hasAttribute('data-quitar')) {
       if (lista.children.length === 1) {
         li.querySelector('[name$="[nombre]"]').value = '';
       } else {
+        S?.alQuitar(li);
         li.remove();
       }
     } else if (boton.dataset.mover === '-1' && li.previousElementSibling) {
       lista.insertBefore(li, li.previousElementSibling);
+      S?.alMover(li, antesSiguiente);
     } else if (boton.dataset.mover === '1' && li.nextElementSibling) {
       lista.insertBefore(li.nextElementSibling, li);
+      S?.alMover(li, antesSiguiente);
     }
     numerar();
   });

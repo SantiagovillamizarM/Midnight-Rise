@@ -48,6 +48,27 @@ class Workout extends Model
         return $this->exercise_notes[(string) $posicion] ?? null;
     }
 
+    /**
+     * Grupo de superserie de cada posición ("A", "B"…), o null si ese ejercicio va solo.
+     *
+     * @return array<int, ?string>
+     */
+    public function superseries(): array
+    {
+        return array_map(fn ($e) => $e === null ? null : rtrim($e, '0123456789'), $this->etiquetasSuperserie());
+    }
+
+    /** Etiqueta de superserie de cada posición ("A1", "A2"…) o null. */
+    public function etiquetasSuperserie(): array
+    {
+        $posiciones = $this->sets->groupBy('position')->map(fn ($s) => (bool) $s->first()->superset)->sortKeys();
+
+        return array_combine(
+            $posiciones->keys()->map(fn ($p) => (int) $p)->all(),
+            \App\Support\GymSuperseries::etiquetas($posiciones->values()->all()),
+        ) ?: [];
+    }
+
     public function enCurso(): bool
     {
         return $this->finished_at === null;

@@ -6,6 +6,7 @@
 
     $hechas = $entreno->sets->where('done', true);
     $inicio = Zona::local($entreno->started_at);
+    $super = $entreno->etiquetasSuperserie();
 @endphp
 
 @section('title', $entreno->name)
@@ -65,8 +66,10 @@
     <div class="r-resumen">
         @foreach ($hechas->groupBy('position') as $series)
             @php($ej = $series->first()->exercise)
-            <section class="tarjeta">
+            @php($sup = $super[(int) $series->first()->position] ?? null)
+            <section @class(['tarjeta', 'en-super' => $sup])>
                 <div class="t-cabeza">
+                    @if ($sup)<span class="super-tag" title="Superserie">{{ $sup }}</span>@endif
                     <a href="/app/gym/ejercicios/{{ $ej->id }}" class="t-titulo">{{ $ej->name }}</a>
                     @isset($records[$ej->id])
                         <span class="record"><svg aria-hidden="true"><use href="#i-trofeo"/></svg> Récord {{ Gym::kg($records[$ej->id]) }} kg</span>
