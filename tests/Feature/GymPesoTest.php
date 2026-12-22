@@ -92,6 +92,6 @@ class GymPesoTest extends TestCase
         $this->assertNotNull($r->viewData('grafica'));
         $this->assertSame(4, $r->viewData('grafica')['puntos']->count());
         $this->assertSame(3, $this->get('/app/gym/peso?rango=1m')->viewData('grafica')['puntos']->count());
-        $this->get('/app/gym')->assertSee('73,6 kg');
+        $this->get('/app/gym')->assertSeeText('73,6 kg');
     }
 }

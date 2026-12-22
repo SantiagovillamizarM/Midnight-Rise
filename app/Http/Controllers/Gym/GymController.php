@@ -30,6 +30,16 @@ class GymController extends Controller
 
         $enCurso = $user->workouts()->whereNull('finished_at')->latest('started_at')->first();
 
+        // Últimas 8 semanas: actividad por día (anillo), volumen por semana (barras) y entrenos por rutina
+        $desde = $hoy->copy()->startOfWeek()->subWeeks(7);
+        $ocho = $user->workouts()->whereNotNull('finished_at')
+            ->where('started_at', '>=', $desde->copy()->utc())->with('sets')->get();
+        $series = fn ($w) => $w->sets->where('done', true)->where('warmup', false)->count();
+        $porDia = $ocho->groupBy(fn ($w) => Zona::local($w->started_at)->format('Y-m-d'))
+            ->map(fn ($g) => $g->sum($series));
+        $dias = (int) $desde->diffInDays($hoy->copy()->startOfDay()) + 1;
+        $registros = GymPeso::registros($user);
+
         return view('app.gym.index', [
             'actual' => 'gym',
             'enCurso' => $enCurso,
@@ -60,7 +70,22 @@ class GymController extends Controller
             ],
             'hoyDia' => $hoy->dayOfWeekIso,
             'racha' => GymRacha::calcular($user),
-            'peso' => ($registros = GymPeso::registros($user))->last(),
+            'actividad' => collect(range($dias - 1, 0))->map(fn ($d) => [
+                'fecha' => $f = $hoy->copy()->subDays($d)->startOfDay(),
+                'series' => $porDia[$f->format('Y-m-d')] ?? 0,
+            ])->values(),
+            'semanas' => collect(range(7, 0))->map(function ($k) use ($hoy, $ocho) {
+                $ini = $hoy->copy()->startOfWeek()->subWeeks($k);
+
+                return [
+                    'inicio' => $ini,
+                    'volumen' => $ocho->filter(fn ($w) => Zona::local($w->started_at)->between($ini, $ini->copy()->endOfWeek()))
+                        ->sum(fn ($w) => $w->volumen()),
+                ];
+            })->values(),
+            'porRutina' => $ocho->groupBy(fn ($w) => $w->name)->map->count()->sortDesc(),
+            'pesoSerie' => $registros->filter(fn ($r) => $r['fecha'] >= $hoy->copy()->subDays(45)->format('Y-m-d'))->pluck('tendencia')->values(),
+            'peso' => $registros->last(),
             'ritmoPeso' => GymPeso::ritmo($registros, $hoy),
             'recientes' => $user->workouts()->whereNotNull('finished_at')->latest('started_at')->with('sets.exercise')->limit(3)->get(),
         ]);
