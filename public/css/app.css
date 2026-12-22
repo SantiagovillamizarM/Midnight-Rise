@@ -437,12 +437,14 @@ a.tarjeta:hover .t-ir { transform: translateX(3px); color: var(--text); }
 @view-transition { navigation: none; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
 
-.contenido > * { animation: e-subir .55s calc(var(--i, 0) * .06s) cubic-bezier(.2, .8, .2, 1) backwards; }
+/* Entradas suaves: curva pareja (sin arranque brusco), poco recorrido y algo más de duración */
+.mr { --entra: cubic-bezier(.33, 1, .68, 1); }
+.contenido > * { animation: e-subir .9s calc(.04s + var(--i, 0) * .09s) var(--entra) backwards; }
 .contenido > :nth-child(2) { --i: 1; }
 .contenido > :nth-child(3) { --i: 2; }
 .contenido > :nth-child(4) { --i: 3; }
 .contenido > :nth-child(5) { --i: 4; }
-@keyframes e-subir { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+@keyframes e-subir { from { opacity: 0; transform: translate3d(0, 8px, 0); } }
 
 @media (prefers-reduced-motion: reduce) {
   .mr::after { animation: none; }

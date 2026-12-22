@@ -18,7 +18,7 @@
       minimumFractionDigits: decimales.length, maximumFractionDigits: decimales.length, useGrouping: miles,
     }).replace(/\u00a0/g, '') + resto;
 
-    const dura = 900;
+    const dura = 1400;
     const t0 = performance.now();
     const paso = (t) => {
       const k = Math.min(1, (t - t0) / dura);
