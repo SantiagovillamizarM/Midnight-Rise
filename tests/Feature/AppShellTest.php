@@ -45,7 +45,7 @@ class AppShellTest extends TestCase
         foreach (Modulos::todos() as $m) {
             $respuesta->assertSee($m['nombre']);
         }
-        $respuesta->assertSee('href="/app/gym" class="lado-link"  aria-current="page"', false);
+        $respuesta->assertSee('href="/app/gym" class="lado-link" title="Gym"  aria-current="page"', false);
     }
 
     public function test_recordatorios_carga_la_lista(): void
