@@ -50,12 +50,43 @@
     return a[i] ?? a[a.length - 1] ?? null;
   }
 
+  // Sugerencia para hoy (doble progresión, calculada en el servidor: GymProgresion)
+  function sugerencia(ej) {
+    const s = ej.id && datos.sugerencias?.[ej.id];
+    if (!s) return null;
+    return s[ej.series[0]?.objetivo ?? ''] ?? s[''] ?? null;
+  }
+
+  // Meta de reps para hoy: 1 más que la vez pasada si repite el peso; el rango si sube o baja
+  function metaReps(sug, ant) {
+    if (!sug) return null;
+    const tope = +String(sug.reps).split('-').pop();
+    if ((sug.accion === 'mantener' || sug.accion === 'reps') && ant?.reps) return Math.min(ant.reps + 1, tope || ant.reps + 1);
+    return sug.reps;
+  }
+
+  function bloqueSugerencia(ej) {
+    const s = sugerencia(ej);
+    if (!s) return '';
+    const flecha = { subir: 'arriba', bajar: 'abajo' }[s.accion] ?? 'rayo';
+    // "Usar" llena el peso de las series que faltan (si aún están vacías)
+    const usar = s.peso && ej.series.some((x) => !x.hecha && x.peso === null)
+      ? `<button type="button" class="e-sug-usar" data-accion="usar">Usar</button>` : '';
+    return `
+      <div class="e-sug e-sug-${s.accion}">
+        <span class="e-sug-icono">${icono(flecha)}</span>
+        <p><strong>${escapar(s.titulo)}</strong><small>${escapar(s.porque)}</small></p>
+        ${usar}
+      </div>`;
+  }
+
   // ---------- Dibujar ----------
   function fila(ej, s, i) {
     const ant = anterior(ej, i);
     const antTexto = anteriores(ej)[i] ? (ant.peso ? `${kg(ant.peso)} × ${ant.reps}` : `${ant.reps} reps`) : '—';
-    const phPeso = ant?.peso ? kg(ant.peso) : 'kg';
-    const phReps = ant?.reps ?? s.objetivo ?? 'reps';
+    const sug = sugerencia(ej);
+    const phPeso = sug?.peso ? kg(sug.peso) : ant?.peso ? kg(ant.peso) : 'kg';
+    const phReps = metaReps(sug, ant) ?? ant?.reps ?? s.objetivo ?? 'reps';
     return `
       <div class="e-fila ${s.hecha ? 'hecha' : ''}" data-uid="${escapar(s.uid)}">
         <span class="e-n">${i + 1}</span>
@@ -87,6 +118,7 @@
           <span class="e-ej-cuenta">${hechas}/${ej.series.length}</span>
         </header>
         ${abierto ? `<div class="e-como como"><p class="e-como-titulo">Cómo se hace</p>${como}</div>` : ''}
+        ${bloqueSugerencia(ej)}
         <div class="e-tabla">
           <div class="e-fila e-titulos" aria-hidden="true"><span>#</span><span>Anterior</span><span>Kg</span><span>Reps</span><span></span></div>
           ${ej.series.map((s, i) => fila(ej, s, i)).join('')}
@@ -165,6 +197,15 @@
       else comoAbierto.add(ej.posicion);
       redibujarBloque(ej);
       lista.querySelector(`[data-pos="${ej.posicion}"] .e-como-boton`)?.focus();
+      return;
+    }
+
+    if (accion.dataset.accion === 'usar') {
+      const peso = sugerencia(ej)?.peso;
+      if (!peso) return;
+      ej.series.forEach((x) => { if (!x.hecha && x.peso === null) x.peso = peso; });
+      redibujarBloque(ej);
+      guardar();
       return;
     }
 

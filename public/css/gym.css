@@ -585,3 +585,24 @@
   .ed-cuando { grid-template-columns: 1fr 1fr; }
   .ed-cuando label:first-child { grid-column: 1 / -1; }
 }
+
+/* ---------- Sugerencia para hoy (doble progresión) ---------- */
+.e-sug {
+  display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: .7rem; margin: -.2rem 0 .9rem;
+  padding: .65rem .75rem; border-radius: 12px; background: rgba(154, 166, 255, .07); border: 1px solid rgba(154, 166, 255, .16);
+}
+.e-sug-icono { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: var(--accent); background: rgba(154, 166, 255, .12); }
+.e-sug-icono svg { width: 16px; height: 16px; stroke-width: 2.2; }
+.e-sug p { margin: 0; display: grid; gap: .15rem; min-width: 0; }
+.e-sug strong { font-size: .9rem; font-weight: 600; color: var(--text); }
+.e-sug small { font-size: .78rem; line-height: 1.4; color: var(--muted); }
+.e-sug-subir { background: rgba(112, 224, 160, .07); border-color: rgba(112, 224, 160, .2); }
+.e-sug-subir .e-sug-icono { color: #7fe0a8; background: rgba(112, 224, 160, .12); }
+.e-sug-bajar { background: rgba(245, 196, 107, .07); border-color: rgba(245, 196, 107, .2); }
+.e-sug-bajar .e-sug-icono { color: #f5c46b; background: rgba(245, 196, 107, .12); }
+.e-sug-usar {
+  padding: .45rem .8rem; border: 0; border-radius: 9px; cursor: pointer; font: inherit; font-size: .82rem; font-weight: 600;
+  color: #000; background: #fff;
+}
+.e-sug-usar:active { transform: scale(.97); }
+.g-sug { margin-bottom: 1.2rem; }

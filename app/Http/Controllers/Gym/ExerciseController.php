@@ -7,6 +7,7 @@ use App\Models\Exercise;
 use App\Models\WorkoutSet;
 use App\Support\Gym;
 use App\Support\GymEjercicios;
+use App\Support\GymProgresion;
 use App\Support\Zona;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -79,6 +80,7 @@ class ExerciseController extends Controller
             'unaRep' => $sesiones->max('unaRep') ?? 0,
             'grafica' => $this->grafica($sesiones->take(-20)->values()),
             'tecnica' => GymEjercicios::tecnica($exercise->name),
+            'sugerencia' => GymProgresion::de($request->user(), $exercise),
             'otros' => $request->user()->exercises()->whereKeyNot($exercise->id)->orderBy('name')->get(['id', 'name', 'muscle']),
             'enRutinas' => $exercise->routines()->pluck('name'),
             'totalSeries' => $exercise->sets()->count(),

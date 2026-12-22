@@ -58,6 +58,13 @@
         </dl>
     @endif
 
+    @if ($sugerencia)
+        <div class="e-sug e-sug-{{ $sugerencia['accion'] }} g-sug">
+            <span class="e-sug-icono"><svg aria-hidden="true"><use href="#i-{{ ['subir' => 'arriba', 'bajar' => 'abajo'][$sugerencia['accion']] ?? 'rayo' }}"/></svg></span>
+            <p><strong>Próxima vez: {{ $sugerencia['titulo'] }}</strong><small>{{ $sugerencia['porque'] }}</small></p>
+        </div>
+    @endif
+
     @if ($grafica)
         <section class="tarjeta grafica">
             <p class="t-titulo">Mejor peso por entreno</p>

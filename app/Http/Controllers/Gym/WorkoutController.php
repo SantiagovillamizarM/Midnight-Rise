@@ -8,6 +8,7 @@ use App\Models\Workout;
 use App\Models\WorkoutSet;
 use App\Support\Gym;
 use App\Support\GymAlertas;
+use App\Support\GymProgresion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -87,13 +88,15 @@ class WorkoutController extends Controller
     {
         $user = $request->user();
         $enCurso = $user->workouts()->whereNull('finished_at')->latest('started_at')->with('sets.exercise')->first();
+        $anteriores = Gym::anteriores($user);
 
         return view('app.gym.entreno', [
             'actual' => 'gym',
             'datos' => [
                 'generado' => now()->getTimestamp(),
                 'servidor' => $enCurso ? $this->estado($enCurso) : null,
-                'anteriores' => (object) Gym::anteriores($user),
+                'anteriores' => (object) $anteriores,
+                'sugerencias' => (object) GymProgresion::todas($user, $anteriores),
                 'catalogo' => $user->exercises()->orderBy('name')->get(['id', 'name', 'muscle']),
                 'musculos' => Exercise::MUSCULOS,
                 'alertas' => session('alertas', []),

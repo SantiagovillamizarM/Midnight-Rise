@@ -34,6 +34,12 @@ class GymEjercicios
         return $e && ! empty($e['pasos']) ? ['pasos' => $e['pasos'], 'ojo' => $e['ojo'] ?? null] : null;
     }
 
+    /** Equipo de un ejercicio de la biblioteca (barra, mancuernas, maquina…), o null si no está. */
+    public static function equipo(string $nombre): ?string
+    {
+        return self::porNombre()[mb_strtolower(trim($nombre))]['equipo'] ?? null;
+    }
+
     private static function porNombre(): array
     {
         static $mapa = null;
