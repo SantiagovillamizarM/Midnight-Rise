@@ -50,6 +50,11 @@ class User extends Authenticatable
         return $this->hasMany(Workout::class);
     }
 
+    public function bodyWeights(): HasMany
+    {
+        return $this->hasMany(BodyWeight::class);
+    }
+
     /** Tareas de este usuario. */
     public function tasks(): HasMany
     {

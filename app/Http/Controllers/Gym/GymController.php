@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Gym;
 
 use App\Http\Controllers\Controller;
+use App\Support\GymPeso;
 use App\Support\GymRacha;
 use App\Support\Zona;
 use Illuminate\Http\RedirectResponse;
@@ -59,6 +60,8 @@ class GymController extends Controller
             ],
             'hoyDia' => $hoy->dayOfWeekIso,
             'racha' => GymRacha::calcular($user),
+            'peso' => ($registros = GymPeso::registros($user))->last(),
+            'ritmoPeso' => GymPeso::ritmo($registros, $hoy),
             'recientes' => $user->workouts()->whereNotNull('finished_at')->latest('started_at')->with('sets')->limit(3)->get(),
         ]);
     }

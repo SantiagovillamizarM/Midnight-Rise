@@ -32,5 +32,6 @@
     <symbol id="i-cadena" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></symbol>
     <symbol id="i-campana" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
     <symbol id="i-llama" viewBox="0 0 24 24"><path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.6 2.6-5.6 3.6-8.8.3 2 1.4 3.2 2.6 3.7.3-2.8 1.7-5.2 3.8-6.7-.3 2.9 3 5.4 3 10 0 4.6-2.6 8-6.5 8Z"/><path d="M12 21c-1.7 0-2.8-1.2-2.8-2.8 0-1.8 1.4-2.7 2-4.2.9 1.4 3.6 2.2 3.6 4.4 0 1.5-1.1 2.6-2.8 2.6Z"/></symbol>
+    <symbol id="i-bascula" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.5 10a5 5 0 0 1 7 0M12 10.2 13.4 8"/></symbol>
     <symbol id="i-basura" viewBox="0 0 24 24"><path d="M4.5 7h15M10 4h4M6.5 7l.8 11.5A2 2 0 0 0 9.3 20.5h5.4a2 2 0 0 0 2-1.9L17.5 7"/></symbol>
 </svg>

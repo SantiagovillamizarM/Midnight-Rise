@@ -4,6 +4,7 @@ use App\Http\Controllers\AppController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Gym\BodyWeightController;
 use App\Http\Controllers\Gym\ExerciseController;
 use App\Http\Controllers\Gym\GymController;
 use App\Http\Controllers\Gym\RoutineController;
@@ -71,6 +72,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/historial', [GymController::class, 'historial']);
         Route::get('/calendario', [GymController::class, 'calendario']);
         Route::put('/meta', [GymController::class, 'meta']);
+        Route::get('/peso', [BodyWeightController::class, 'index']);
+        Route::post('/peso', [BodyWeightController::class, 'store']);
+        Route::delete('/peso/{bodyWeight}', [BodyWeightController::class, 'destroy']);
 
         Route::get('/rutinas/nueva', [RoutineController::class, 'create']);
         Route::post('/rutinas', [RoutineController::class, 'store']);

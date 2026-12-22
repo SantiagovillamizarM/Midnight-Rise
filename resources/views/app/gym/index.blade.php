@@ -220,6 +220,23 @@
         <svg class="t-ir" aria-hidden="true"><use href="#i-flecha"/></svg>
     </a>
 
+    <a href="/app/gym/peso" class="tarjeta g-progreso g-peso">
+        <span class="icono"><svg aria-hidden="true"><use href="#i-bascula"/></svg></span>
+        <span>
+            <strong>Peso corporal @if ($peso)<b>{{ Gym::kg(round($peso['tendencia'], 1)) }} kg</b>@endif</strong>
+            <small>
+                @if (! $peso)
+                    Anótalo unas veces por semana y mira tu tendencia.
+                @elseif ($ritmoPeso !== null)
+                    {{ $ritmoPeso > 0.05 ? 'Subiendo' : ($ritmoPeso < -0.05 ? 'Bajando' : 'Estable') }}@if (abs($ritmoPeso) > 0.05): {{ $ritmoPeso > 0 ? '+' : '−' }}{{ Gym::kg(abs(round($ritmoPeso, 1))) }} kg por semana @endif · toca para anotar
+                @else
+                    Último: {{ \Illuminate\Support\Carbon::parse($peso['fecha'])->locale('es')->translatedFormat('j M') }} · toca para anotar
+                @endif
+            </small>
+        </span>
+        <svg class="t-ir" aria-hidden="true"><use href="#i-flecha"/></svg>
+    </a>
+
     <script type="application/json" id="datos-gym">@json($offline)</script>
 @endsection
 
