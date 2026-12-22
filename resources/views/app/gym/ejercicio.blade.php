@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @php
+    use App\Models\Exercise;
     use App\Support\Gym;
 @endphp
 
@@ -23,7 +24,31 @@
                 Lo has hecho {{ $sesiones->count() }} {{ $sesiones->count() === 1 ? 'vez' : 'veces' }}.
             @endif
         </p>
+        <button type="button" class="ej-editar" id="ej-abrir">
+            <svg aria-hidden="true"><use href="#i-lapiz"/></svg> Editar ejercicio
+        </button>
     </header>
+
+    @if (session('aviso'))
+        <p class="nota" role="status">{{ session('aviso') }}</p>
+    @endif
+    @if ($errors->any())
+        <p class="aviso" role="alert">{{ $errors->first() }}</p>
+    @endif
+
+    {{-- Cambió el nombre a uno que ya tiene: ofrecer unirlos --}}
+    @if ($unir = $otros->firstWhere('id', session('unir_con')))
+        <section class="tarjeta ej-unir" role="alert">
+            <p>Ya tienes un ejercicio llamado <strong>«{{ $unir->name }}»</strong>. ¿Quieres unirlos?
+               Las series y rutinas de «{{ $ejercicio->name }}» pasarán a «{{ $unir->name }}».</p>
+            <form method="POST" action="/app/gym/ejercicios/{{ $ejercicio->id }}/unir">
+                @csrf
+                <input type="hidden" name="destino" value="{{ $unir->id }}">
+                <button type="submit" class="boton ej-unir-si">Unir con «{{ $unir->name }}»</button>
+                <a href="/app/gym/ejercicios/{{ $ejercicio->id }}" class="boton">Cancelar</a>
+            </form>
+        </section>
+    @endif
 
     @if ($record)
         <dl class="g-cifras g-cifras-grandes tarjeta">
@@ -96,4 +121,72 @@
             @endforeach
         </ul>
     @endif
+    <dialog id="ej-dialogo" class="g-dialogo ej-dialogo" aria-labelledby="ej-titulo">
+        <h2 id="ej-titulo">Editar ejercicio</h2>
+        <form method="POST" action="/app/gym/ejercicios/{{ $ejercicio->id }}" class="ej-form campos">
+            @csrf
+            @method('PUT')
+            <label class="r-campo">
+                <span>Nombre</span>
+                <input type="text" name="nombre" value="{{ old('nombre', $ejercicio->name) }}" maxlength="80" required autocomplete="off">
+            </label>
+            <label class="r-campo">
+                <span>Músculo</span>
+                <select name="musculo">
+                    @foreach (Exercise::MUSCULOS as $k => $m)
+                        <option value="{{ $k }}" @selected(old('musculo', $ejercicio->muscle) === $k)>{{ $m }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <button type="submit" class="g-boton">Guardar</button>
+        </form>
+
+        @if ($otros->isNotEmpty())
+            <form method="POST" action="/app/gym/ejercicios/{{ $ejercicio->id }}/unir" class="ej-form campos ej-seccion"
+                  data-nombre="{{ $ejercicio->name }}"
+                  onsubmit="const o = this.destino.selectedOptions[0].text; return confirm(`¿Unir «${this.dataset.nombre}» con «${o}»? Todo su historial pasa a «${o}» y este ejercicio desaparece.`)">
+                @csrf
+                <p class="ej-ayuda"><strong>¿Es el mismo que otro?</strong> Por ejemplo, si lo escribiste de dos formas. Al unirlos, el historial queda junto.</p>
+                <div class="ej-fila">
+                    <select name="destino" required aria-label="Unir con">
+                        <option value="">Unir con…</option>
+                        @foreach ($otros as $o)
+                            <option value="{{ $o->id }}">{{ $o->name }}</option>
+                        @endforeach
+                    </select>
+                    <button type="submit" class="boton">Unir</button>
+                </div>
+            </form>
+        @endif
+
+        @php
+            $cuenta = $totalSeries === 1 ? '1 serie' : "{$totalSeries} series";
+            $detalle = $totalSeries ? " Se borrarán sus {$cuenta}" : '';
+            if ($enRutinas->isNotEmpty()) {
+                $detalle .= ($detalle ? ' y se' : ' Se').' quitará de '.($enRutinas->count() === 1 ? 'la rutina «'.$enRutinas->first().'»' : $enRutinas->count().' rutinas');
+            }
+            $detalle .= $detalle ? '.' : '';
+        @endphp
+        <form method="POST" action="/app/gym/ejercicios/{{ $ejercicio->id }}" class="r-borrar ej-seccion"
+              data-confirmar="¿Eliminar «{{ $ejercicio->name }}»?{{ $detalle }} No se puede deshacer."
+              onsubmit="return confirm(this.dataset.confirmar)">
+            @csrf
+            @method('DELETE')
+            <button type="submit"><svg aria-hidden="true"><use href="#i-basura"/></svg> Eliminar ejercicio</button>
+        </form>
+
+        <button type="button" class="ej-cerrar" data-cerrar aria-label="Cerrar"><svg aria-hidden="true"><use href="#i-cerrar"/></svg></button>
+    </dialog>
 @endsection
+
+@push('scripts')
+    <script>
+        (() => {
+            const d = document.getElementById('ej-dialogo');
+            document.getElementById('ej-abrir').addEventListener('click', () => d.showModal());
+            d.querySelector('[data-cerrar]').addEventListener('click', () => d.close());
+            d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+            @if ($errors->has('nombre') || $errors->has('musculo')) d.showModal(); @endif
+        })();
+    </script>
+@endpush

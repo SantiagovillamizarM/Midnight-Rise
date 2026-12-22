@@ -8,7 +8,10 @@ use App\Models\WorkoutSet;
 use App\Support\Gym;
 use App\Support\GymEjercicios;
 use App\Support\Zona;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /** Tus ejercicios y el progreso de cada uno. */
@@ -38,7 +41,7 @@ class ExerciseController extends Controller
 
     public function show(Request $request, Exercise $exercise): View
     {
-        abort_unless($exercise->user_id === $request->user()->id, 404);
+        $this->esSuyo($request, $exercise);
 
         // Cada entreno donde lo hizo, con sus series hechas
         $sesiones = WorkoutSet::query()
@@ -76,7 +79,106 @@ class ExerciseController extends Controller
             'unaRep' => $sesiones->max('unaRep') ?? 0,
             'grafica' => $this->grafica($sesiones->take(-20)->values()),
             'tecnica' => GymEjercicios::tecnica($exercise->name),
+            'otros' => $request->user()->exercises()->whereKeyNot($exercise->id)->orderBy('name')->get(['id', 'name', 'muscle']),
+            'enRutinas' => $exercise->routines()->pluck('name'),
+            'totalSeries' => $exercise->sets()->count(),
         ]);
+    }
+
+    /**
+     * Cambiar nombre y músculo. Si el nombre nuevo ya es otro ejercicio suyo, no se guarda:
+     * la página ofrece unirlos (para no tener el historial partido en dos).
+     */
+    public function update(Request $request, Exercise $exercise): RedirectResponse
+    {
+        $this->esSuyo($request, $exercise);
+        $d = $request->validate([
+            'nombre' => ['required', 'string', 'max:80'],
+            'musculo' => ['required', Rule::in(array_keys(Exercise::MUSCULOS))],
+        ], [
+            'nombre.required' => 'Ponle un nombre al ejercicio.',
+            'nombre.max' => 'El nombre es muy largo (máximo 80 letras).',
+        ]);
+        $nombre = preg_replace('/\s+/u', ' ', trim($d['nombre']));
+
+        $otro = $request->user()->exercises()->whereKeyNot($exercise->id)->get()
+            ->first(fn (Exercise $e) => mb_strtolower($e->name) === mb_strtolower($nombre));
+        if ($otro) {
+            return back()->withInput()->with('unir_con', $otro->id);
+        }
+
+        $exercise->update(['name' => $nombre, 'muscle' => $d['musculo']]);
+
+        return redirect("/app/gym/ejercicios/{$exercise->id}")->with('aviso', 'Ejercicio actualizado.');
+    }
+
+    /** Une este ejercicio con otro: sus series y rutinas pasan al otro, y este se borra. */
+    public function unir(Request $request, Exercise $exercise): RedirectResponse
+    {
+        $this->esSuyo($request, $exercise);
+        $destino = $request->user()->exercises()->whereKeyNot($exercise->id)->find($request->integer('destino'));
+        if (! $destino) {
+            return back()->withErrors(['destino' => 'Elige con cuál ejercicio unirlo.']);
+        }
+        if ($error = $this->enUso($request, $exercise)) {
+            return back()->withErrors(['ejercicio' => $error]);
+        }
+
+        DB::transaction(function () use ($exercise, $destino) {
+            WorkoutSet::where('exercise_id', $exercise->id)->update(['exercise_id' => $destino->id]);
+
+            // En las rutinas: si ya tenía el otro, se quita el repetido; si no, se reemplaza
+            foreach (DB::table('routine_exercise')->where('exercise_id', $exercise->id)->get() as $fila) {
+                $yaEsta = DB::table('routine_exercise')->where('routine_id', $fila->routine_id)->where('exercise_id', $destino->id)->exists();
+                $yaEsta
+                    ? DB::table('routine_exercise')->where('id', $fila->id)->delete()
+                    : DB::table('routine_exercise')->where('id', $fila->id)->update(['exercise_id' => $destino->id]);
+            }
+
+            if ($destino->muscle === 'otro' && $exercise->muscle !== 'otro') {
+                $destino->update(['muscle' => $exercise->muscle]);
+            }
+            $exercise->delete();
+        });
+
+        return redirect("/app/gym/ejercicios/{$destino->id}")
+            ->with('aviso', "Listo: el historial de «{$exercise->name}» ahora está en «{$destino->name}».");
+    }
+
+    /** Borra el ejercicio con todas sus series y lo quita de las rutinas. */
+    public function destroy(Request $request, Exercise $exercise): RedirectResponse
+    {
+        $this->esSuyo($request, $exercise);
+        if ($error = $this->enUso($request, $exercise)) {
+            return back()->withErrors(['ejercicio' => $error]);
+        }
+
+        DB::transaction(function () use ($request, $exercise) {
+            $entrenos = WorkoutSet::where('exercise_id', $exercise->id)->distinct()->pluck('workout_id');
+            WorkoutSet::where('exercise_id', $exercise->id)->delete();
+            DB::table('routine_exercise')->where('exercise_id', $exercise->id)->delete();
+            $exercise->delete();
+
+            // Entrenos que se quedaron sin ninguna serie
+            $request->user()->workouts()->whereIn('id', $entrenos)->whereNotNull('finished_at')
+                ->whereDoesntHave('sets')->delete();
+        });
+
+        return redirect('/app/gym/ejercicios')->with('aviso', "«{$exercise->name}» se eliminó.");
+    }
+
+    /** No se puede unir ni borrar un ejercicio del entreno en curso (el celular aún lo está usando). */
+    private function enUso(Request $request, Exercise $exercise): ?string
+    {
+        $enCurso = $request->user()->workouts()->whereNull('finished_at')
+            ->whereHas('sets', fn ($q) => $q->where('exercise_id', $exercise->id))->exists();
+
+        return $enCurso ? 'Este ejercicio está en tu entreno en curso. Termínalo primero.' : null;
+    }
+
+    private function esSuyo(Request $request, Exercise $exercise): void
+    {
+        abort_unless($exercise->user_id === $request->user()->id, 404);
     }
 
     /** Puntos de la gráfica (mejor peso de cada sesión) ya escalados a un lienzo de 600×220. */

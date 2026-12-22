@@ -30,6 +30,10 @@
         </p>
     </header>
 
+    @if (session('aviso'))
+        <p class="nota" role="status">{{ session('aviso') }}</p>
+    @endif
+
     <dl class="g-cifras g-cifras-grandes tarjeta">
         <div><dt>Duración</dt><dd>{{ $entreno->minutos() }}<small> min</small></dd></div>
         <div><dt>Series</dt><dd>{{ $hechas->count() }}</dd></div>
@@ -77,6 +81,9 @@
 
     <div class="e-final">
         <a href="/app/gym" class="g-boton">Volver al gym</a>
+        <a href="/app/gym/entrenos/{{ $entreno->id }}/editar" class="boton e-editar">
+            <svg aria-hidden="true"><use href="#i-lapiz"/></svg> Editar entreno
+        </a>
         <form method="POST" action="/app/gym/entrenos/{{ $entreno->id }}" onsubmit="return confirm('¿Eliminar este entreno del historial?')">
             @csrf
             @method('DELETE')

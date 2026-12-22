@@ -157,15 +157,17 @@
 .r-campo { display: grid; gap: .55rem; margin: 0 0 1.4rem; padding: 0; border: 0; }
 .r-campo > span, .r-campo legend { font-size: .85rem; color: var(--muted); padding: 0; margin-bottom: .55rem; }
 .r-campo legend small { color: var(--faint); }
-.r-form input[type=text], .r-form input[type=number], .r-form select, .e-nuevo input, .e-nuevo select {
+.r-form input[type=text], .r-form input[type=number], .r-form select, .e-nuevo input, .e-nuevo select,
+.campos input[type=text], .campos input[type=number], .campos input[type=date], .campos input[type=time], .campos select {
   width: 100%; min-width: 0; height: 48px; padding: 0 .9rem; font: inherit; font-size: .95rem;
   color: var(--text); background: var(--card); border: 1px solid rgba(255, 255, 255, .1); border-radius: 11px;
   outline: none; transition: border-color .2s, box-shadow .2s;
 }
-.r-form select, .e-nuevo select { color: var(--muted); }
-.r-form option, .e-nuevo option { background: #0c0d13; color: var(--text); }
-.r-form input::placeholder, .e-nuevo input::placeholder { color: var(--faint); }
-.r-form input:focus, .r-form select:focus, .e-nuevo input:focus, .e-nuevo select:focus { border-color: rgba(154, 166, 255, .55); box-shadow: 0 0 0 4px rgba(154, 166, 255, .1); }
+.r-form select, .e-nuevo select, .campos select { color: var(--muted); }
+.campos input[type=date], .campos input[type=time] { color-scheme: dark; }
+.r-form option, .e-nuevo option, .campos option { background: #0c0d13; color: var(--text); }
+.r-form input::placeholder, .e-nuevo input::placeholder, .campos input::placeholder { color: var(--faint); }
+.r-form input:focus, .r-form select:focus, .e-nuevo input:focus, .e-nuevo select:focus, .campos input:focus, .campos select:focus { border-color: rgba(154, 166, 255, .55); box-shadow: 0 0 0 4px rgba(154, 166, 255, .1); }
 .r-form input:user-invalid { border-color: rgba(255, 155, 138, .5); }
 
 .r-dias { display: flex; flex-wrap: wrap; gap: .45rem; }
@@ -512,4 +514,74 @@
 
 @media (max-width: 900px) {
   .alertas { top: calc(4.2rem + env(safe-area-inset-top)); left: .8rem; right: .8rem; width: auto; max-height: calc(100dvh - 10rem); }
+}
+
+/* ---------- Editar ejercicio ---------- */
+.ej-editar {
+  display: inline-flex; align-items: center; gap: .45rem; margin-top: 1rem; padding: .5rem .85rem; border-radius: 10px;
+  font: inherit; font-size: .85rem; color: var(--muted); background: rgba(255, 255, 255, .04); border: 1px solid var(--line); cursor: pointer;
+  transition: color .2s, border-color .2s;
+}
+.ej-editar:hover { color: var(--text); border-color: rgba(255, 255, 255, .2); }
+.ej-editar svg { width: 16px; height: 16px; }
+.ej-dialogo { position: relative; width: min(440px, calc(100% - 2rem)); }
+.ej-dialogo h2 { padding-right: 2.5rem; margin-bottom: 1.2rem; }
+.ej-cerrar {
+  position: absolute; top: 1rem; right: 1rem; display: grid; place-items: center; width: 38px; height: 38px; padding: 0;
+  border: 0; border-radius: 10px; cursor: pointer; color: var(--muted); background: rgba(255, 255, 255, .05);
+}
+.ej-cerrar svg { width: 17px; height: 17px; }
+.ej-seccion { margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+.g-dialogo .ej-ayuda { margin: 0 0 .7rem; font-size: .84rem; }
+.ej-ayuda strong { color: var(--text); font-weight: 600; }
+.ej-fila { display: grid; grid-template-columns: 1fr auto; gap: .5rem; }
+.ej-dialogo .r-borrar { margin-top: 1.2rem; }
+.ej-unir { margin-bottom: 1.2rem; border-color: rgba(154, 166, 255, .3); }
+.ej-unir p { margin: 0 0 1rem; color: var(--muted); font-size: .92rem; line-height: 1.55; }
+.ej-unir strong { color: var(--text); }
+.ej-unir form { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ej-unir .ej-unir-si { color: #000; background: #fff; border-color: #fff; }
+
+/* ---------- Editar entreno terminado ---------- */
+.ed-form { max-width: 760px; }
+.ed-cuando { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: .7rem; }
+.ed-cuando small { color: var(--faint); }
+.ed-bloques { display: grid; gap: .8rem; margin-bottom: .8rem; }
+.ed-ej { padding: 1rem 1.1rem .8rem; }
+.ed-cabeza { display: flex; align-items: center; gap: .6rem; margin-bottom: .6rem; }
+.ed-nombre {
+  flex: 1; min-width: 0; display: grid; gap: .1rem; padding: .35rem .5rem; margin: -.35rem -.5rem; border: 0; border-radius: 10px;
+  text-align: left; font: inherit; color: var(--text); background: none; cursor: pointer; transition: background .15s;
+}
+.ed-nombre:hover { background: rgba(255, 255, 255, .04); }
+.ed-nombre strong { font-size: 1.02rem; font-weight: 600; overflow-wrap: anywhere; }
+.ed-nombre small { font-size: .78rem; color: var(--faint); }
+.ed-nombre small::after { content: " · cambiar"; color: var(--accent); opacity: .8; }
+.ed-cabeza .r-mover { display: flex; gap: .1rem; flex: none; }
+.ed-titulos, .ed-serie { display: grid; grid-template-columns: 1.6rem 1fr 1rem 1fr 40px; align-items: center; gap: .45rem; }
+.ed-titulos { padding: 0 0 .35rem; font: 500 .6rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+.ed-titulos span:nth-child(2), .ed-titulos span:nth-child(4) { text-align: center; }
+.ed-series { display: grid; gap: .45rem; }
+.ed-n { font: 500 .85rem var(--mono); color: var(--muted); text-align: center; }
+.ed-x { text-align: center; color: var(--faint); }
+.campos .ed-serie input { height: 44px; text-align: center; }
+.ed-quitar {
+  display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px;
+  cursor: pointer; color: var(--faint); background: none; transition: color .15s, background .15s;
+}
+.ed-quitar:hover { color: var(--error); background: rgba(255, 155, 138, .06); }
+.ed-quitar svg { width: 16px; height: 16px; }
+.ed-mas {
+  display: inline-flex; align-items: center; gap: .4rem; margin-top: .6rem; padding: .45rem .6rem; border: 0; border-radius: 9px;
+  font: inherit; font-size: .88rem; color: var(--accent); background: none; cursor: pointer;
+}
+.ed-mas:hover { background: rgba(154, 166, 255, .08); }
+.ed-mas svg { width: 16px; height: 16px; }
+.ed-acciones { display: grid; gap: .5rem; justify-items: center; }
+.ed-cancelar { padding: .6rem 1rem; font-size: .9rem; color: var(--muted); text-decoration: none; }
+.ed-cancelar:hover { color: var(--text); }
+.e-final .e-editar { justify-content: center; width: 100%; height: 50px; }
+@media (max-width: 560px) {
+  .ed-cuando { grid-template-columns: 1fr 1fr; }
+  .ed-cuando label:first-child { grid-column: 1 / -1; }
 }

@@ -21,6 +21,10 @@
         <p class="sub">Toca uno para ver tu récord y cómo has avanzado.</p>
     </header>
 
+    @if (session('aviso'))
+        <p class="nota" role="status">{{ session('aviso') }}</p>
+    @endif
+
     @if ($ejercicios->isEmpty())
         <p class="t-vacio">Aún no tienes ejercicios. Se crean solos al armar una rutina o al entrenar.</p>
     @else

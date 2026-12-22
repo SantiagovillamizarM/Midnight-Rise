@@ -8,6 +8,7 @@ use App\Http\Controllers\Gym\ExerciseController;
 use App\Http\Controllers\Gym\GymController;
 use App\Http\Controllers\Gym\RoutineController;
 use App\Http\Controllers\Gym\WorkoutController;
+use App\Http\Controllers\Gym\WorkoutEditController;
 use App\Http\Controllers\TaskController;
 use App\Support\Modulos;
 use App\Support\Pwa;
@@ -84,6 +85,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/entrenos/{workout}', [WorkoutController::class, 'show']);
         Route::post('/entrenos/{workout}/terminar', [WorkoutController::class, 'finish']);
         Route::delete('/entrenos/{workout}', [WorkoutController::class, 'destroy']);
+        Route::get('/entrenos/{workout}/editar', [WorkoutEditController::class, 'edit']);
+        Route::put('/entrenos/{workout}', [WorkoutEditController::class, 'update']);
 
         // Series una por una (JSON). La pantalla en vivo usa /sincronizar; estas quedan como API simple.
         Route::post('/entrenos/{workout}/series', [WorkoutController::class, 'addSet']);
@@ -93,6 +96,9 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/ejercicios', [ExerciseController::class, 'index']);
         Route::get('/ejercicios/{exercise}', [ExerciseController::class, 'show']);
+        Route::put('/ejercicios/{exercise}', [ExerciseController::class, 'update']);
+        Route::post('/ejercicios/{exercise}/unir', [ExerciseController::class, 'unir']);
+        Route::delete('/ejercicios/{exercise}', [ExerciseController::class, 'destroy']);
     });
     Route::get('/app/{modulo}', [AppController::class, 'modulo'])
         ->whereIn('modulo', array_keys(array_filter(Modulos::todos(), fn ($m) => ! $m['listo'])))
