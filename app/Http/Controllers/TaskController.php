@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Task;
+use App\Support\Recordatorios;
 use App\Support\Zona;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -40,6 +41,11 @@ class TaskController extends Controller
         $this->llenar($task, $d);
 
         // Completar uno que se repite: no queda hecho, pasa a la próxima fecha
+        // "Deshacer" justo después de completar: no cuenta en el resumen
+        if ($request->boolean('deshacer')) {
+            Recordatorios::desanotar($task);
+        }
+
         $repetido = false;
         if (($d['done'] ?? false) && ! $task->getOriginal('done')) {
             $repetido = $task->completar();

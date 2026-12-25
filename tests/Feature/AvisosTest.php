@@ -190,4 +190,29 @@ class AvisosTest extends TestCase
         $this->actingAs(User::factory()->create())->get('/app/recordatorios')
             ->assertOk()->assertSee('id="avisos"', false)->assertSee(Push::clavePublica());
     }
+
+    public function test_el_resumen_cuenta_completados_y_racha(): void
+    {
+        $u = User::factory()->create();
+        Carbon::setTestNow('2026-12-22 17:00:00'); // 12:00 en Bogotá
+        $diaria = $this->tarea($u, '2026-12-22', '08:00', ['repeat' => 'diario']);
+        $suelta = $this->tarea($u, '2026-12-22', null, ['title' => 'Suelta']);
+
+        // Ayer y anteayer completó algo: racha de 2 (sin contar hoy)
+        foreach (['2026-12-20 15:00:00', '2026-12-21 15:00:00'] as $c) {
+            \DB::table('task_completions')->insert(['user_id' => $u->id, 'completed_at' => $c]);
+        }
+
+        $this->actingAs($u)->patchJson("/api/tasks/{$diaria->id}", ['done' => true])->assertOk()->assertJson(['repetido' => true]);
+        $this->actingAs($u)->patchJson("/api/tasks/{$suelta->id}", ['done' => true])->assertOk();
+        $r = \App\Support\Recordatorios::resumen($u);
+        $this->assertSame(2, end($r['semana'])['n'], 'Cuentan también los que se repiten');
+        $this->assertSame(2, $r['racha']);
+
+        // Deshacer justo después: ya no cuenta
+        $this->actingAs($u)->patchJson("/api/tasks/{$suelta->id}", ['done' => false, 'deshacer' => true])->assertOk();
+        $r = \App\Support\Recordatorios::resumen($u);
+        $this->assertSame(1, end($r['semana'])['n']);
+        $this->assertSame('2026-12-22', end($r['semana'])['fecha']);
+    }
 }

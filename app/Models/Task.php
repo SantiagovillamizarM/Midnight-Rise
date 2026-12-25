@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Recordatorios;
 use App\Support\Zona;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -148,6 +149,7 @@ class Task extends Model
     /** Completar. Si se repite no queda hecho: pasa a la próxima fecha (devuelve true). */
     public function completar(): bool
     {
+        Recordatorios::anotar($this);
         if ($this->repeat && $this->due_at) {
             $this->done = false;
             $this->due_at = $this->siguiente();

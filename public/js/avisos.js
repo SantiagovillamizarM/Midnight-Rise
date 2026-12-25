@@ -31,8 +31,8 @@
     probar.hidden = quitar.hidden = estado !== 'activo';
     const T = {
       cargando: ['Avisos', 'Revisando…'],
-      apagado: ['Activa los avisos', 'Te avisamos en este dispositivo cuando un recordatorio llegue a su hora, aunque la app esté cerrada. Los de todo el día, a las 8:00 a. m.'],
-      activo: ['Avisos activados', 'Este dispositivo te avisará a la hora de cada recordatorio. Desde la notificación puedes marcarlo como hecho o posponerlo 10 minutos.'],
+      apagado: ['Activa los avisos', 'Te avisamos a la hora de cada recordatorio, aunque la app esté cerrada (los de todo el día, a las 8:00 a. m.).'],
+      activo: ['Avisos activados', 'Desde la notificación puedes marcarlo como hecho o posponerlo 10 minutos.'],
       bloqueado: ['Los avisos están bloqueados', 'Diste "No permitir". Para activarlos, abre los ajustes del sitio o de la app en tu navegador y permite las notificaciones.'],
       nosoporta: ['Sin avisos en este navegador', esIOS ? 'En iPhone, los avisos funcionan con la app instalada en la pantalla de inicio (iOS 16.4 o más nuevo).' : 'Este navegador no permite notificaciones. Prueba con Chrome, Edge, Firefox o Safari actualizados.'],
       error: ['No se pudieron activar', extra || 'Inténtalo de nuevo en un momento.'],

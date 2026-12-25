@@ -13,6 +13,12 @@
   const REPETIR = DATOS.repetir;
   const COLORES = DATOS.colores;
   const barraListas = document.getElementById('rec-listas');
+  const RES = DATOS.resumen; // { semana: [{fecha, dia, n}] (hoy al final), racha (sin contar hoy) }
+  const cifras = document.getElementById('rc-cifras');
+  const anillo = document.getElementById('rc-anillo');
+  let primeraVez = true;
+  let recienCreado = null;
+  const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const dlgLista = document.getElementById('dlg-lista');
 
   let tasks = [];
@@ -192,9 +198,10 @@
   }
 
   function item(t) {
-    const clases = ['task', t.done && 'done', vencido(t) && 'vencido', t.important && 'importante'].filter(Boolean).join(' ');
+    const clases = ['task', t.done && 'done', vencido(t) && 'vencido', t.important && 'importante', recienCreado === t.id && 'nuevo'].filter(Boolean).join(' ');
+    const l = t.lista && listaDe(t.lista);
     return `
-      <li class="${clases}" data-id="${t.id}">
+      <li class="${clases}" data-id="${t.id}" style="--n:${indice++}${l ? `;--c:${COLORES[l.color]}` : ''}">
         <div class="task-fondo" aria-hidden="true">
           <span class="fondo-hecho">${icono('chulo')} ${t.done ? 'Pendiente' : 'Hecho'}</span>
           <span class="fondo-acciones">
@@ -225,12 +232,74 @@
       </button>`;
     barraListas.innerHTML = pestana('todos', 'Todos')
       + listas.map((l) => pestana(l.id, l.name, l.color)).join('')
-      + `<button type="button" class="rec-lista rec-lista-nueva" data-nueva-lista>${icono('mas')}<span>${listas.length ? 'Lista' : 'Nueva lista'}</span></button>`;
+      + `<button type="button" class="rec-lista rec-lista-nueva" data-nueva-lista>${icono('sumar')}<span>${listas.length ? 'Lista' : 'Nueva lista'}</span></button>`;
   }
 
+  // ---------- Resumen: anillo del día y cifras ----------
+  function falta(t) {
+    const [y, m, d] = t.fecha.split('-').map(Number);
+    const [hh, mm] = t.hora.split(':').map(Number);
+    const min = Math.round((new Date(y, m - 1, d, hh, mm) - new Date()) / 60000);
+    if (min < 60) return `en ${Math.max(min, 1)} min`;
+    if (min < 24 * 60) return `en ${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}`;
+    return cuandoTexto(t);
+  }
+
+  function renderResumen() {
+    const pendientes = tasks.filter((t) => !t.done);
+    const hoyN = RES.semana[6].n;
+    const vencidos = pendientes.filter(vencido);
+    const paraHoy = pendientes.filter((t) => vencido(t) || t.fecha === hoy()).length;
+    const total = hoyN + paraHoy;
+
+    // Anillo: lo hecho hoy de todo lo que tocaba hoy (incluye lo atrasado)
+    const pct = total ? (hoyN / total) * 100 : 100;
+    anillo.style.setProperty('--pct', pct.toFixed(1));
+    anillo.classList.toggle('completo', total > 0 && !paraHoy);
+    anillo.classList.toggle('libre', !total);
+    document.getElementById('rc-anillo-n').innerHTML = total ? `${hoyN}<small>/${total}</small>` : icono('chulo');
+    document.getElementById('rc-anillo-txt').textContent = !total ? 'día libre' : !paraHoy ? '¡todo listo!' : 'hechos hoy';
+
+    // Próximo con hora (lo que viene)
+    const ahora = hoy() + ahoraHM();
+    const proximo = pendientes.filter((t) => t.fecha && t.hora && t.fecha + t.hora >= ahora).sort(ordenar)[0];
+    const semanaTotal = RES.semana.reduce((a, d) => a + d.n, 0);
+    const max = Math.max(1, ...RES.semana.map((d) => d.n));
+    const racha = RES.racha + (hoyN > 0 ? 1 : 0);
+
+    cifras.innerHTML = `
+      <button type="button" class="rc-cifra rc-c-vencidos ${vencidos.length ? 'alerta' : ''}" data-ir="vencidos" ${vencidos.length ? '' : 'disabled'}>
+        <span class="rc-cifra-eti">${icono('alerta')}Vencidos</span>
+        <strong>${vencidos.length}</strong>
+        <small>${vencidos.length ? 'Ponte al día' : 'Nada atrasado'}</small>
+      </button>
+      <div class="rc-cifra rc-c-proximo">
+        <span class="rc-cifra-eti">${icono('reloj')}Próximo</span>
+        ${proximo ? `<strong class="rc-proximo-cuando">${escapar(falta(proximo))}</strong><small>${escapar(proximo.title)}</small>` : '<strong class="rc-proximo-cuando">—</strong><small>Nada con hora</small>'}
+      </div>
+      <div class="rc-cifra rc-c-semana">
+        <span class="rc-cifra-eti">${icono('grafica')}Semana</span>
+        <div class="rc-barras">${RES.semana.map((d, i) => `<span class="${i === 6 ? 'hoy' : ''}" style="--h:${(d.n / max) * 100}%;--i:${i}" title="${d.n}"><i></i><b>${d.dia}</b></span>`).join('')}</div>
+        <small><b>${semanaTotal}</b> completado${semanaTotal === 1 ? '' : 's'}</small>
+      </div>
+      <div class="rc-cifra rc-c-racha ${racha ? 'encendida' : ''}">
+        <span class="rc-cifra-eti">${icono('llama')}Racha</span>
+        <strong>${racha}<small> día${racha === 1 ? '' : 's'}</small></strong>
+        <small>${racha ? (hoyN ? 'Sigue así' : 'Completa uno hoy') : 'Completa uno hoy'}</small>
+      </div>`;
+  }
+  cifras.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-ir="vencidos"]')) return;
+    if (activa !== 'todos') elegirLista('todos');
+    list.querySelector('.rec-vencidos')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  let indice = 0;
   function render() {
     tasks.sort(ordenar);
     renderListas();
+    renderResumen();
+    indice = 0;
     const visibles = activa === 'todos' ? tasks : tasks.filter((t) => t.lista === activa);
     const porGrupo = Object.groupBy ? Object.groupBy(visibles, grupo) : visibles.reduce((m, t) => ((m[grupo(t)] ??= []).push(t), m), {});
     list.innerHTML = GRUPOS.filter(([k]) => porGrupo[k]?.length).map(([k, nombre]) => {
@@ -250,6 +319,17 @@
          vencidos && `${vencidos} vencido${vencidos === 1 ? '' : 's'}`,
          paraHoy && `${paraHoy} para hoy`].filter(Boolean).join(' · ');
     empty.hidden = visibles.length > 0;
+    if (!visibles.length) {
+      document.getElementById('empty-titulo').textContent = activa === 'todos' ? 'Nada pendiente' : 'Esta lista está vacía';
+      document.getElementById('empty-texto').textContent = activa === 'todos' ? 'Escribe arriba lo próximo que tengas que hacer.' : 'Escribe arriba: lo nuevo se guarda en esta lista.';
+    }
+    recienCreado = null;
+    // La entrada escalonada solo la primera vez (no en cada cambio)
+    if (primeraVez && tasks.length) {
+      primeraVez = false;
+      list.classList.add('rc-entra');
+      setTimeout(() => list.classList.remove('rc-entra'), 1600);
+    }
   }
 
   // ---------- Acciones ----------
@@ -284,15 +364,31 @@
   }
 
   // Completar (o volver a pendiente), con "Deshacer"
-  async function completar(t) {
+  async function completar(t, li = null) {
     const antes = { fecha: t.fecha, hora: t.hora };
-    const r = await cambiar(t, { done: !t.done });
-    if (!r) return;
-    if (r.repetido) {
-      avisarHecho(`Listo. Se repite: ${cuandoTexto(r)}`, () => cambiar(r, antes, 'No se pudo deshacer.'));
-    } else if (r.done) {
-      avisarHecho('Hecho.', () => cambiar(r, { done: false }, 'No se pudo deshacer.'));
+    const marcando = !t.done;
+    // El círculo se llena y el texto se tacha antes de que se mueva a su nuevo lugar
+    if (marcando && li) {
+      li.classList.add('completando');
+      navigator.vibrate?.(12);
     }
+    let r;
+    try {
+      [r] = await Promise.all([api('PATCH', `/api/tasks/${t.id}`, { done: !t.done }), marcando && li ? espera(520) : null]);
+    } catch (e) {
+      li?.classList.remove('completando');
+      showStatus(e.mensaje || 'No se pudo guardar el cambio.');
+      return;
+    }
+    reemplazar(r);
+    if (marcando) RES.semana[6].n++;
+    render();
+    if (!marcando) return;
+    const deshacerlo = async (datos) => {
+      if (await cambiar(r, { ...datos, deshacer: true }, 'No se pudo deshacer.')) { RES.semana[6].n = Math.max(0, RES.semana[6].n - 1); render(); }
+    };
+    if (r.repetido) avisarHecho(`Listo. Se repite: ${cuandoTexto(r)}`, () => deshacerlo(antes));
+    else avisarHecho('Hecho.', () => deshacerlo({ done: false }));
   }
 
   // Eliminar: desaparece al instante y se borra de verdad a los segundos (si no se deshace)
@@ -344,7 +440,7 @@
     const t = tasks.find((x) => x.id === +li.dataset.id);
     if (!t) return;
 
-    if (ev.target.closest('[data-check]')) return completar(t);
+    if (ev.target.closest('[data-check]')) return completar(t, li);
     if (ev.target.closest('[data-abrir-posponer]')) {
       posponiendo = posponiendo === t.id ? null : t.id;
       editando = null;
@@ -631,6 +727,7 @@
     try {
       const task = await api('POST', '/api/tasks', { title, ...nuevo, ...(activa !== 'todos' ? { lista: activa } : {}) });
       tasks.push(task);
+      recienCreado = task.id;
       input.value = '';
       Object.assign(nuevo, { fecha: null, hora: null, repeat: null, important: false });
       pintarNuevo();

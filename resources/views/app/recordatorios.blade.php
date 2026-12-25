@@ -7,20 +7,38 @@
 @endpush
 
 @section('content')
-    <header class="cabeza">
-        <p class="eyebrow"><span class="pulso"></span>Recordatorios</p>
-        <h1>Lo que tienes pendiente</h1>
-        <p class="sub" id="counter">Cargando…</p>
-    </header>
+<div class="rc">
+    {{-- ================= Portada: lo de hoy + anillo del día ================= --}}
+    <section class="rc-portada">
+        <div class="rc-portada-txt">
+            <p class="eyebrow"><span class="pulso"></span>Recordatorios<span class="rc-fecha"> · {{ \App\Support\Zona::ahora()->translatedFormat('l j \d\e F') }}</span></p>
+            <h1><span class="rc-brillo">Lo que tienes pendiente</span></h1>
+            <p class="sub" id="counter">Cargando…</p>
+        </div>
+        <div class="rc-anillo" id="rc-anillo" aria-hidden="true">
+            <svg viewBox="0 0 120 120">
+                <defs>
+                    <linearGradient id="rc-grad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#c9cfff"/><stop offset="1" stop-color="#7fe0a8"/>
+                    </linearGradient>
+                </defs>
+                <circle class="rc-anillo-guia" cx="60" cy="60" r="52"/>
+                <circle class="rc-anillo-fondo" cx="60" cy="60" r="44"/>
+                <circle class="rc-anillo-v" cx="60" cy="60" r="44" pathLength="100"/>
+            </svg>
+            <div class="rc-anillo-centro"><strong id="rc-anillo-n">–</strong><span id="rc-anillo-txt">hoy</span></div>
+        </div>
+    </section>
 
-    <nav class="rec-listas" id="rec-listas" aria-label="Listas"></nav>
+    {{-- Cifras: vencidos, próximo, semana y racha (las llena tasks.js) --}}
+    <div class="rc-cifras" id="rc-cifras"></div>
 
-    <form id="task-form" class="nueva-rec" autocomplete="off">
-        <div class="nueva">
+    {{-- ================= Nuevo recordatorio ================= --}}
+    <form id="task-form" class="rc-nuevo" autocomplete="off">
+        <div class="rc-nuevo-fila">
+            <span class="rc-nuevo-icono" aria-hidden="true"><svg><use href="#i-sumar"/></svg></span>
             <input id="task-input" type="text" placeholder="¿Qué tienes que hacer?" maxlength="255" required aria-label="Nuevo recordatorio">
-            <button type="submit" aria-label="Agregar">
-                <svg aria-hidden="true"><use href="#i-sumar"/></svg>
-            </button>
+            <button type="submit" class="rc-nuevo-boton" aria-label="Agregar">Agregar <svg aria-hidden="true"><use href="#i-flecha"/></svg></button>
         </div>
         <div class="rec-opciones" role="group" aria-label="Cuándo">
             <button type="button" class="rec-chip" data-cuando="" aria-pressed="true">Sin fecha</button>
@@ -52,15 +70,19 @@
         </div>
     </section>
 
+    <nav class="rec-listas" id="rec-listas" aria-label="Listas"></nav>
+
     <p id="status" class="aviso" role="status" hidden></p>
-    <p id="hecho" class="nota rec-hecho" role="status" hidden></p>
+    <div id="hecho" class="rec-hecho" role="status" hidden></div>
 
     <div id="task-list" class="rec-grupos"></div>
 
-    <div id="empty" class="vacio" hidden>
-        <span class="icono"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
-        <p>Nada pendiente. Escribe arriba lo próximo que tengas que hacer.</p>
+    <div id="empty" class="rc-vacio" hidden>
+        <div class="rc-vacio-orbita" aria-hidden="true"><i></i><i></i><span><svg><use href="#i-chulo"/></svg></span></div>
+        <strong id="empty-titulo">Nada pendiente</strong>
+        <p id="empty-texto">Escribe arriba lo próximo que tengas que hacer.</p>
     </div>
+</div>
 
     <script type="application/json" id="datos-avisos">@json(['clave' => \App\Support\Push::clavePublica()])</script>
     {{-- Crear / editar una lista --}}
@@ -90,6 +112,7 @@
         'repetir' => \App\Models\Task::REPETIR,
         'colores' => \App\Models\TaskList::COLORES,
         'listas' => auth()->user()->taskLists()->orderBy('position')->orderBy('id')->get()->map->json(),
+        'resumen' => \App\Support\Recordatorios::resumen(auth()->user()),
     ])
     <script type="application/json" id="datos-rec">@json($datosRec)</script>
 @endsection
