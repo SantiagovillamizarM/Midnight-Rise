@@ -13,6 +13,8 @@
         <p class="sub" id="counter">Cargando…</p>
     </header>
 
+    <nav class="rec-listas" id="rec-listas" aria-label="Listas"></nav>
+
     <form id="task-form" class="nueva-rec" autocomplete="off">
         <div class="nueva">
             <input id="task-input" type="text" placeholder="¿Qué tienes que hacer?" maxlength="255" required aria-label="Nuevo recordatorio">
@@ -61,7 +63,35 @@
     </div>
 
     <script type="application/json" id="datos-avisos">@json(['clave' => \App\Support\Push::clavePublica()])</script>
-    <script type="application/json" id="datos-rec">@json(['repetir' => \App\Models\Task::REPETIR])</script>
+    {{-- Crear / editar una lista --}}
+    <dialog id="dlg-lista" class="rec-dialogo" aria-labelledby="dlg-lista-titulo">
+        <form method="dialog" autocomplete="off">
+            <h2 id="dlg-lista-titulo" data-titulo-lista>Nueva lista</h2>
+            <label class="rec-dlg-campo">
+                <span>Nombre</span>
+                <input type="text" name="name" maxlength="40" required placeholder="Ej: Trabajo, Compras, Casa">
+            </label>
+            <fieldset class="rec-colores">
+                <legend>Color</legend>
+                @foreach (\App\Models\TaskList::COLORES as $clave => $color)
+                    <label style="--c: {{ $color }}"><input type="radio" name="color" value="{{ $clave }}" aria-label="{{ ucfirst($clave) }}"><i></i></label>
+                @endforeach
+            </fieldset>
+            <p class="aviso" data-error-lista hidden></p>
+            <div class="rec-dlg-pie">
+                <button type="button" class="rec-borrar" data-borrar-lista hidden><svg aria-hidden="true"><use href="#i-basura"/></svg> Eliminar</button>
+                <button type="button" class="boton" data-cerrar-lista>Cancelar</button>
+                <button type="submit" class="rec-guardar">Guardar</button>
+            </div>
+        </form>
+    </dialog>
+
+    @php($datosRec = [
+        'repetir' => \App\Models\Task::REPETIR,
+        'colores' => \App\Models\TaskList::COLORES,
+        'listas' => auth()->user()->taskLists()->orderBy('position')->orderBy('id')->get()->map->json(),
+    ])
+    <script type="application/json" id="datos-rec">@json($datosRec)</script>
 @endsection
 
 @push('scripts')

@@ -9,9 +9,17 @@
   const hecho = document.getElementById('hecho');
   const counter = document.getElementById('counter');
   const csrf = document.querySelector('meta[name="csrf-token"]').content;
-  const REPETIR = JSON.parse(document.getElementById('datos-rec').textContent).repetir;
+  const DATOS = JSON.parse(document.getElementById('datos-rec').textContent);
+  const REPETIR = DATOS.repetir;
+  const COLORES = DATOS.colores;
+  const barraListas = document.getElementById('rec-listas');
+  const dlgLista = document.getElementById('dlg-lista');
 
   let tasks = [];
+  let listas = DATOS.listas;
+  // Lista que se está viendo: 'todos' o el id de una lista (se recuerda en este dispositivo)
+  let activa = (() => { const v = localStorage.getItem('mr-rec-lista'); return v && v !== 'todos' ? +v : 'todos'; })();
+  if (activa !== 'todos' && !listas.some((l) => l.id === activa)) activa = 'todos';
   let editando = null; // id del que está abierto para editar
   let posponiendo = null; // id con el menú de posponer abierto
   let verHechos = false;
@@ -79,7 +87,10 @@
       location.reload(); // token vencido: se recarga
       throw new Error('Sesión expirada');
     }
-    if (res.status === 422) throw Object.assign(new Error('Datos'), { mensaje: Object.values((await res.json()).errors ?? {})[0]?.[0] });
+    if (res.status === 422) {
+      const j = await res.json().catch(() => ({}));
+      throw Object.assign(new Error('Datos'), { mensaje: Object.values(j.errors ?? {})[0]?.[0] ?? j.message });
+    }
     if (!res.ok) throw new Error(`Error ${res.status}`);
     return res.status === 204 ? null : res.json();
   }
@@ -120,8 +131,33 @@
     const partes = [];
     if (t.fecha) partes.push(`<span class="rec-cuando">${icono(t.hora ? 'reloj' : 'calendario')}${escapar(textoFecha(t.fecha))}${t.hora ? ' · ' + escapar(textoHora(t.hora)) : ''}</span>`);
     if (t.repeat) partes.push(`<span>${icono('repetir')}${escapar(REPETIR[t.repeat] ?? '')}</span>`);
+    if (t.pasos?.length) {
+      const hechos = t.pasos.filter((x) => x.d).length;
+      partes.push(`<span class="rec-pasos-meta ${hechos === t.pasos.length ? 'completos' : ''}">${icono('check')}${hechos}/${t.pasos.length}</span>`);
+    }
     if (t.notes) partes.push(`<span class="rec-nota-icono">${icono('apunte')}Nota</span>`);
+    const l = activa === 'todos' && t.lista && listaDe(t.lista);
+    if (l) partes.push(`<span class="rec-lista-meta" style="--c:${COLORES[l.color]}"><i></i>${escapar(l.name)}</span>`);
     return partes.length ? `<span class="task-meta">${partes.join('')}</span>` : '';
+  }
+
+  const listaDe = (id) => listas.find((l) => l.id === id);
+
+  function pasosHtml(t) {
+    const pasos = t.pasos ?? [];
+    const hechos = pasos.filter((x) => x.d).length;
+    return `
+      <div class="rec-pasos-cabeza"><span>Pasos</span>${pasos.length ? `<small>${hechos} de ${pasos.length}</small><span class="rec-pasos-barra"><i style="width:${(hechos / pasos.length) * 100}%"></i></span>` : ''}</div>
+      <ul>${pasos.map((x, i) => `
+        <li class="${x.d ? 'hecho' : ''}">
+          <button type="button" class="rec-paso-check" data-paso-check="${i}" aria-pressed="${x.d}" aria-label="${x.d ? 'Desmarcar' : 'Marcar'} «${escapar(x.t)}»">${icono('chulo')}</button>
+          <span>${escapar(x.t)}</span>
+          <button type="button" class="rec-paso-quitar" data-paso-quitar="${i}" aria-label="Quitar paso">${icono('cerrar')}</button>
+        </li>`).join('')}</ul>
+      <div class="rec-paso-nuevo">
+        <input type="text" data-paso-input maxlength="200" placeholder="${pasos.length ? 'Otro paso' : 'Dividirlo en pasos (opcional)'}" aria-label="Nuevo paso" ${pasos.length >= 30 ? 'disabled' : ''}>
+        <button type="button" data-paso-agregar aria-label="Agregar paso">${icono('sumar')}</button>
+      </div>`;
   }
 
   function editor(t) {
@@ -134,7 +170,9 @@
           <label>Fecha <input type="date" name="fecha" value="${t.fecha ?? ''}"></label>
           <label>Hora <input type="time" name="hora" value="${t.hora ?? ''}"></label>
           <label>Repetir <select name="repeat"><option value="">No</option>${opciones}</select></label>
+          ${listas.length ? `<label>Lista <select name="lista"><option value="">Sin lista</option>${listas.map((l) => `<option value="${l.id}" ${t.lista === l.id ? 'selected' : ''}>${escapar(l.name)}</option>`).join('')}</select></label>` : ''}
         </div>
+        <div class="rec-pasos" data-pasos>${pasosHtml(t)}</div>
         <div class="rec-editor-pie">
           <button type="button" class="rec-borrar" data-borrar>${icono('basura')} Eliminar</button>
           <button type="button" class="boton" data-cancelar>Cancelar</button>
@@ -177,9 +215,24 @@
       </li>`;
   }
 
+  // Pestañas: Todos, cada lista y "Nueva lista"
+  function renderListas() {
+    const cuenta = (id) => tasks.filter((t) => !t.done && (id === 'todos' || t.lista === id)).length;
+    const pestana = (id, nombre, color) => `
+      <button type="button" class="rec-lista ${activa === id ? 'activa' : ''}" data-lista="${id}" ${color ? `style="--c:${COLORES[color]}"` : ''} aria-pressed="${activa === id}">
+        ${color ? '<i></i>' : ''}<span>${escapar(nombre)}</span><small>${cuenta(id) || ''}</small>
+        ${activa === id && id !== 'todos' ? `<span class="rec-lista-editar" data-editar-lista aria-label="Editar lista" title="Editar lista">${icono('lapiz')}</span>` : ''}
+      </button>`;
+    barraListas.innerHTML = pestana('todos', 'Todos')
+      + listas.map((l) => pestana(l.id, l.name, l.color)).join('')
+      + `<button type="button" class="rec-lista rec-lista-nueva" data-nueva-lista>${icono('mas')}<span>${listas.length ? 'Lista' : 'Nueva lista'}</span></button>`;
+  }
+
   function render() {
     tasks.sort(ordenar);
-    const porGrupo = Object.groupBy ? Object.groupBy(tasks, grupo) : tasks.reduce((m, t) => ((m[grupo(t)] ??= []).push(t), m), {});
+    renderListas();
+    const visibles = activa === 'todos' ? tasks : tasks.filter((t) => t.lista === activa);
+    const porGrupo = Object.groupBy ? Object.groupBy(visibles, grupo) : visibles.reduce((m, t) => ((m[grupo(t)] ??= []).push(t), m), {});
     list.innerHTML = GRUPOS.filter(([k]) => porGrupo[k]?.length).map(([k, nombre]) => {
       const lista = `<ul class="tareas">${porGrupo[k].map(item).join('')}</ul>`;
       const titulo = `${nombre} <small>${porGrupo[k].length}</small>`;
@@ -188,22 +241,23 @@
         : `<section class="rec-grupo rec-${k}"><h2 class="seccion">${titulo}</h2>${lista}</section>`;
     }).join('');
 
-    const pendientes = tasks.filter((t) => !t.done);
+    const pendientes = visibles.filter((t) => !t.done);
     const vencidos = pendientes.filter(vencido).length;
     const paraHoy = pendientes.filter((t) => t.fecha === hoy()).length;
-    counter.textContent = !tasks.length ? 'Aún no tienes recordatorios.'
+    counter.textContent = !visibles.length ? (activa === 'todos' ? 'Aún no tienes recordatorios.' : 'Esta lista está vacía.')
       : !pendientes.length ? 'Todo al día. Buen trabajo.'
       : [`${pendientes.length} pendiente${pendientes.length === 1 ? '' : 's'}`,
          vencidos && `${vencidos} vencido${vencidos === 1 ? '' : 's'}`,
          paraHoy && `${paraHoy} para hoy`].filter(Boolean).join(' · ');
-    empty.hidden = tasks.length > 0;
+    empty.hidden = visibles.length > 0;
   }
 
   // ---------- Acciones ----------
   async function load() {
     if (editando) return; // no se pierde lo que está escribiendo
     try {
-      tasks = await api('GET', '/api/tasks');
+      [tasks, listas] = await Promise.all([api('GET', '/api/tasks'), api('GET', '/api/listas')]);
+      if (activa !== 'todos' && !listas.some((l) => l.id === activa)) elegirLista('todos', false);
       showStatus('');
       render();
     } catch {
@@ -314,6 +368,119 @@
     if (ev.target.closest('[data-borrar]')) return eliminar(t);
   });
 
+  // ---------- Pasos (dentro del editor: se guardan al instante, sin tocar lo demás que esté escribiendo) ----------
+  async function guardarPasos(t, pasos, caja) {
+    const antes = t.pasos;
+    t.pasos = pasos;
+    caja.innerHTML = pasosHtml(t);
+    try {
+      const r = await api('PATCH', `/api/tasks/${t.id}`, { pasos });
+      t.pasos = r.pasos;
+    } catch (e) {
+      t.pasos = antes;
+      showStatus(e.mensaje || 'No se pudo guardar el paso.');
+    }
+    caja.innerHTML = pasosHtml(t);
+    return caja;
+  }
+  function agregarPaso(t, caja) {
+    const input = caja.querySelector('[data-paso-input]');
+    const texto = input.value.trim();
+    if (!texto) return;
+    guardarPasos(t, [...(t.pasos ?? []), { t: texto, d: false }], caja).then((c) => c.querySelector('[data-paso-input]')?.focus());
+  }
+  list.addEventListener('click', (ev) => {
+    const caja = ev.target.closest('[data-pasos]');
+    if (!caja) return;
+    ev.stopPropagation();
+    const t = tasks.find((x) => x.id === +caja.closest('li[data-id]').dataset.id);
+    const check = ev.target.closest('[data-paso-check]');
+    const quitar = ev.target.closest('[data-paso-quitar]');
+    if (check) {
+      const i = +check.dataset.pasoCheck;
+      guardarPasos(t, t.pasos.map((x, k) => (k === i ? { ...x, d: !x.d } : x)), caja);
+    } else if (quitar) {
+      guardarPasos(t, t.pasos.filter((_, k) => k !== +quitar.dataset.pasoQuitar), caja);
+    } else if (ev.target.closest('[data-paso-agregar]')) {
+      agregarPaso(t, caja);
+    }
+  }, true);
+  list.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Enter' || !ev.target.matches('[data-paso-input]')) return;
+    ev.preventDefault(); // no guardar todo el formulario
+    const caja = ev.target.closest('[data-pasos]');
+    agregarPaso(tasks.find((x) => x.id === +caja.closest('li[data-id]').dataset.id), caja);
+  });
+
+  // ---------- Listas ----------
+  function elegirLista(id, pintar = true) {
+    activa = id;
+    localStorage.setItem('mr-rec-lista', String(id));
+    editando = null;
+    posponiendo = null;
+    if (!pintar) return;
+    render();
+    const b = barraListas.querySelector('.activa');
+    if (b) barraListas.scrollTo({ left: b.offsetLeft - barraListas.offsetLeft - 16, behavior: 'smooth' });
+  }
+
+  function abrirLista(l = null) {
+    const f = dlgLista.querySelector('form');
+    f.reset();
+    f.dataset.id = l?.id ?? '';
+    dlgLista.querySelector('[data-titulo-lista]').textContent = l ? 'Editar lista' : 'Nueva lista';
+    f.elements.name.value = l?.name ?? '';
+    (f.querySelector(`[name=color][value="${l?.color ?? Object.keys(COLORES)[listas.length % Object.keys(COLORES).length]}"]`) || f.color[0]).checked = true;
+    dlgLista.querySelector('[data-borrar-lista]').hidden = !l;
+    dlgLista.querySelector('[data-error-lista]').hidden = true;
+    dlgLista.showModal();
+    f.elements.name.focus();
+  }
+
+  barraListas.addEventListener('click', (ev) => {
+    if (ev.target.closest('[data-nueva-lista]')) return abrirLista();
+    const b = ev.target.closest('[data-lista]');
+    if (!b) return;
+    const id = b.dataset.lista === 'todos' ? 'todos' : +b.dataset.lista;
+    if (ev.target.closest('[data-editar-lista]') || (id === activa && id !== 'todos')) return abrirLista(listaDe(id));
+    elegirLista(id);
+  });
+
+  dlgLista.addEventListener('click', async (ev) => {
+    if (ev.target === dlgLista || ev.target.closest('[data-cerrar-lista]')) return dlgLista.close();
+    if (!ev.target.closest('[data-borrar-lista]')) return;
+    const f = dlgLista.querySelector('form');
+    const l = listaDe(+f.dataset.id);
+    const cuantos = tasks.filter((t) => t.lista === l.id && !t.done).length;
+    if (!confirm(`¿Eliminar la lista «${l.name}»?${cuantos ? ` Sus ${cuantos} recordatorio${cuantos === 1 ? '' : 's'} no se borra${cuantos === 1 ? '' : 'n'}: queda${cuantos === 1 ? '' : 'n'} sin lista.` : ''}`)) return;
+    try {
+      await api('DELETE', `/api/listas/${l.id}`);
+      listas = listas.filter((x) => x.id !== l.id);
+      tasks.forEach((t) => { if (t.lista === l.id) t.lista = null; });
+      dlgLista.close();
+      elegirLista('todos');
+    } catch {
+      showStatus('No se pudo eliminar la lista.');
+    }
+  });
+
+  dlgLista.querySelector('form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const f = ev.target;
+    const datos = { name: f.elements.name.value.trim(), color: f.color.value };
+    const error = dlgLista.querySelector('[data-error-lista]');
+    try {
+      const l = f.dataset.id ? await api('PATCH', `/api/listas/${f.dataset.id}`, datos) : await api('POST', '/api/listas', datos);
+      const i = listas.findIndex((x) => x.id === l.id);
+      if (i >= 0) listas[i] = l; else listas.push(l);
+      dlgLista.close();
+      elegirLista(l.id);
+    } catch (e) {
+      error.textContent = e.mensaje || 'No se pudo guardar la lista.';
+      error.hidden = false;
+    }
+  });
+
   // ---------- Deslizar (celular) ----------
   // Derecha: hecho. Izquierda: muestra Posponer y Eliminar; hasta el fondo: elimina.
   const ACCIONES = 172; // ancho de los botones de atrás
@@ -415,6 +582,7 @@
       fecha: f.fecha.value || null,
       hora: f.hora.value || null,
       repeat: f.repeat.value || null,
+      ...(f.lista ? { lista: f.lista.value ? +f.lista.value : null } : {}),
     };
     editando = null;
     if (!(await cambiar(t, datos))) editando = t.id;
@@ -461,7 +629,7 @@
     const title = input.value.trim();
     if (!title) return;
     try {
-      const task = await api('POST', '/api/tasks', { title, ...nuevo });
+      const task = await api('POST', '/api/tasks', { title, ...nuevo, ...(activa !== 'todos' ? { lista: activa } : {}) });
       tasks.push(task);
       input.value = '';
       Object.assign(nuevo, { fecha: null, hora: null, repeat: null, important: false });

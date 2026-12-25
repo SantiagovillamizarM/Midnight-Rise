@@ -32,7 +32,7 @@ class Task extends Model
         'manana' => ['Mañana', null],
     ];
 
-    protected $fillable = ['title', 'done', 'notes', 'due_at', 'all_day', 'repeat', 'repeat_from', 'important', 'timezone', 'done_at', 'notified_for'];
+    protected $fillable = ['title', 'done', 'notes', 'due_at', 'all_day', 'repeat', 'repeat_from', 'important', 'timezone', 'done_at', 'notified_for', 'task_list_id', 'steps'];
 
     protected $casts = [
         'done' => 'boolean',
@@ -42,6 +42,7 @@ class Task extends Model
         'repeat_from' => 'datetime',
         'done_at' => 'datetime',
         'notified_for' => 'datetime',
+        'steps' => 'array',
     ];
 
     /** Dueño de la tarea. */
@@ -49,6 +50,14 @@ class Task extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function lista(): BelongsTo
+    {
+        return $this->belongsTo(TaskList::class, 'task_list_id');
+    }
+
+    /** Máximo de pasos por recordatorio. */
+    public const MAX_PASOS = 30;
 
     public function zona(): string
     {
@@ -198,6 +207,8 @@ class Task extends Model
             'repeat' => $this->repeat,
             'fecha' => $v?->format('Y-m-d'),
             'hora' => $v && ! $this->all_day ? $v->format('H:i') : null,
+            'lista' => $this->task_list_id,
+            'pasos' => array_values($this->steps ?? []),
             'done_at' => $this->done_at?->toIso8601String(),
             'created_at' => $this->created_at?->toIso8601String(),
         ];

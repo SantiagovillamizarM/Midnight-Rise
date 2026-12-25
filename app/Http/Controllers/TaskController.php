@@ -80,7 +80,14 @@ class TaskController extends Controller
             'fecha' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
             'hora' => ['sometimes', 'nullable', 'date_format:H:i'],
             'repeat' => ['sometimes', 'nullable', Rule::in(array_keys(Task::REPETIR))],
+            'lista' => ['sometimes', 'nullable', 'integer', Rule::exists('task_lists', 'id')->where('user_id', $request->user()->id)],
+            'pasos' => ['sometimes', 'array', 'max:'.Task::MAX_PASOS],
+            'pasos.*.t' => ['nullable', 'string', 'max:200'],
+            'pasos.*.d' => ['sometimes', 'boolean'],
         ], [
+            'lista.*' => 'Esa lista no existe.',
+            'pasos.max' => 'Máximo '.Task::MAX_PASOS.' pasos por recordatorio.',
+            'pasos.*.t.*' => 'Revisa los pasos (máximo 200 letras cada uno).',
             'title.required' => 'Escribe qué tienes que hacer.',
             'fecha.*' => 'Revisa la fecha.',
             'hora.*' => 'Revisa la hora.',
@@ -96,6 +103,16 @@ class TaskController extends Controller
         }
         if (array_key_exists('notes', $d)) {
             $task->notes = $task->notes === '' ? null : $task->notes;
+        }
+        if (array_key_exists('lista', $d)) {
+            $task->task_list_id = $d['lista'];
+        }
+        if (array_key_exists('pasos', $d)) {
+            $pasos = collect($d['pasos'])
+                ->map(fn ($p) => ['t' => trim((string) ($p['t'] ?? '')), 'd' => (bool) ($p['d'] ?? false)])
+                ->filter(fn ($p) => $p['t'] !== '')
+                ->values()->all();
+            $task->steps = $pasos ?: null;
         }
 
         if (array_key_exists('fecha', $d) || array_key_exists('hora', $d)) {

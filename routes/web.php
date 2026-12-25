@@ -14,6 +14,7 @@ use App\Http\Controllers\Gym\WorkoutController;
 use App\Http\Controllers\Gym\WorkoutEditController;
 use App\Http\Controllers\PushController;
 use App\Http\Controllers\TaskController;
+use App\Http\Controllers\TaskListController;
 use App\Support\Modulos;
 use App\Support\Pwa;
 use Illuminate\Support\Facades\Route;
@@ -130,6 +131,10 @@ Route::middleware('auth')->group(function () {
         Route::patch('/tasks/{task}', [TaskController::class, 'update']);
         Route::delete('/tasks/{task}', [TaskController::class, 'destroy']);
         Route::post('/tasks/{task}/posponer', [TaskController::class, 'posponer']);
+        Route::get('/listas', [TaskListController::class, 'index']);
+        Route::post('/listas', [TaskListController::class, 'store']);
+        Route::patch('/listas/{lista}', [TaskListController::class, 'update']);
+        Route::delete('/listas/{lista}', [TaskListController::class, 'destroy']);
 
         // Notificaciones en este dispositivo
         Route::post('/push', [PushController::class, 'suscribir']);
