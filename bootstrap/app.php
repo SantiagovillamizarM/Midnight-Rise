@@ -19,6 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Zona horaria del dispositivo: la escribe el navegador (JS), así que no va cifrada
         $middleware->encryptCookies(except: ['tz']);
+
+        // Botones de la notificación: los manda el service worker sin token, con URL firmada
+        $middleware->validateCsrfTokens(except: ['avisos/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

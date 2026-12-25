@@ -12,6 +12,7 @@ use App\Http\Controllers\Gym\GymPerfilController;
 use App\Http\Controllers\Gym\RoutineController;
 use App\Http\Controllers\Gym\WorkoutController;
 use App\Http\Controllers\Gym\WorkoutEditController;
+use App\Http\Controllers\PushController;
 use App\Http\Controllers\TaskController;
 use App\Support\Modulos;
 use App\Support\Pwa;
@@ -58,6 +59,12 @@ Route::middleware('guest')->prefix('app')->group(function () {
     // Entrar con Google
     Route::get('/google', [GoogleController::class, 'redirect'])->name('google')->middleware('throttle:20,1');
     Route::get('/google/vuelta', [GoogleController::class, 'callback'])->middleware('throttle:20,1');
+});
+
+// Botones de la notificación (desde el service worker): URL firmada, sin sesión ni CSRF
+Route::middleware(['signed:relative', 'throttle:30,1'])->prefix('avisos/{task}')->group(function () {
+    Route::post('/hecho', [PushController::class, 'hecho'])->name('avisos.hecho');
+    Route::post('/posponer/{cuanto}', [PushController::class, 'posponer'])->name('avisos.posponer');
 });
 
 // Todo lo demás de la app exige sesión iniciada
@@ -122,5 +129,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/tasks', [TaskController::class, 'store']);
         Route::patch('/tasks/{task}', [TaskController::class, 'update']);
         Route::delete('/tasks/{task}', [TaskController::class, 'destroy']);
+        Route::post('/tasks/{task}/posponer', [TaskController::class, 'posponer']);
+
+        // Notificaciones en este dispositivo
+        Route::post('/push', [PushController::class, 'suscribir']);
+        Route::delete('/push', [PushController::class, 'desuscribir']);
+        Route::post('/push/probar', [PushController::class, 'probar'])->middleware('throttle:6,1');
     });
 });

@@ -64,4 +64,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(Task::class);
     }
+
+    /** Dispositivos donde activó las notificaciones. */
+    public function pushSubscriptions(): HasMany
+    {
+        return $this->hasMany(PushSubscription::class);
+    }
 }

@@ -304,6 +304,11 @@
   });
   setInterval(() => { if (!editando && document.visibilityState === 'visible') render(); }, 60000);
 
+  // Un aviso llegó o se resolvió desde la notificación (hecho / posponer): se recarga la lista
+  navigator.serviceWorker?.addEventListener('message', (e) => {
+    if (e.data?.tipo === 'recordatorios' && !editando) load();
+  });
+
   pintarNuevo();
   load();
 })();

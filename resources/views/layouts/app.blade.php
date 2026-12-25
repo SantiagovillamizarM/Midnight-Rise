@@ -150,6 +150,22 @@
 
     {{-- Sube al servidor lo que se anotó en el gym sin señal (desde cualquier pantalla) --}}
     <script src="@v('/js/gym-sync.js')"></script>
+    <script>
+        // Al cerrar sesión, este dispositivo deja de recibir los avisos de esta cuenta
+        document.querySelectorAll('form[action="/app/salir"]').forEach((f) => f.addEventListener('submit', async (e) => {
+            if (f.dataset.listo || !navigator.serviceWorker?.controller) return;
+            e.preventDefault();
+            f.dataset.listo = '1';
+            const quitar = (async () => {
+                const sub = await (await navigator.serviceWorker.ready).pushManager?.getSubscription();
+                if (!sub) return;
+                await fetch('/api/push', { method: 'DELETE', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': f._token.value }, body: JSON.stringify({ endpoint: sub.endpoint }) });
+                await sub.unsubscribe();
+            })().catch(() => {});
+            await Promise.race([quitar, new Promise((ok) => setTimeout(ok, 1500))]);
+            f.submit();
+        }));
+    </script>
     @stack('scripts')
 </body>
 </html>

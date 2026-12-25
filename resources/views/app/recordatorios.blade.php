@@ -36,6 +36,20 @@
         </div>
     </form>
 
+    {{-- Avisos en este dispositivo (lo maneja avisos.js) --}}
+    <section class="rec-avisos" id="avisos" data-estado="cargando" aria-live="polite">
+        <span class="icono"><svg aria-hidden="true"><use href="#i-campana"/></svg></span>
+        <div class="rec-avisos-txt">
+            <strong data-titulo>Avisos</strong>
+            <p data-texto>Revisando…</p>
+        </div>
+        <div class="rec-avisos-botones">
+            <button type="button" class="rec-avisos-activar" data-activar hidden>Activar</button>
+            <button type="button" class="rec-avisos-sec" data-probar hidden>Probar</button>
+            <button type="button" class="rec-avisos-sec" data-quitar hidden>Desactivar</button>
+        </div>
+    </section>
+
     <p id="status" class="aviso" role="status" hidden></p>
     <p id="hecho" class="nota rec-hecho" role="status" hidden></p>
 
@@ -46,9 +60,11 @@
         <p>Nada pendiente. Escribe arriba lo próximo que tengas que hacer.</p>
     </div>
 
+    <script type="application/json" id="datos-avisos">@json(['clave' => \App\Support\Push::clavePublica()])</script>
     <script type="application/json" id="datos-rec">@json(['repetir' => \App\Models\Task::REPETIR])</script>
 @endsection
 
 @push('scripts')
     <script src="@v('/js/tasks.js')"></script>
+    <script src="@v('/js/avisos.js')" defer></script>
 @endpush

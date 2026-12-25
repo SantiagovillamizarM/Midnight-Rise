@@ -2,7 +2,7 @@
 // CSS y JS llevan ?v=<fecha del archivo> (lo pone @v() en Blade), así que NO hace falta
 // tocar este archivo cuando cambian: una URL nueva = descarga nueva.
 // Sube VERSION solo si cambias la lógica de este archivo o la lista de abajo.
-const VERSION = 'v46';
+const VERSION = 'v47';
 const CACHE = `midnight-rise-${VERSION}`;
 // Páginas del gym (para usarlo sin señal). Se borran al cerrar sesión (auth.js).
 const PAGINAS = 'mr-paginas';
@@ -184,9 +184,55 @@ function avisarDescanso(d) {
   });
 }
 
+// ---------- Avisos de los recordatorios (push desde el servidor) ----------
+self.addEventListener('push', (event) => {
+  let d = {};
+  try { d = event.data?.json() ?? {}; } catch { d = { title: event.data?.text() }; }
+  event.waitUntil((async () => {
+    await self.registration.showNotification(d.title || 'Midnight Rise', {
+      body: d.body || '',
+      tag: d.tag || 'mr-aviso',
+      renotify: true,
+      requireInteraction: !!d.actions,
+      vibrate: [200, 100, 200],
+      icon: '/app-icons/icon-192.png',
+      badge: '/app-icons/icon-192.png',
+      actions: d.actions || [],
+      data: { url: d.url || '/app/recordatorios', ...(d.data || {}) },
+    });
+    // La lista abierta se actualiza sola (por si se pospuso o completó desde otro lado)
+    const ventanas = await self.clients.matchAll({ type: 'window' });
+    ventanas.forEach((c) => c.postMessage({ tipo: 'recordatorios' }));
+  })());
+});
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = event.notification.data?.url || '/app/gym';
+  const datos = event.notification.data || {};
+  // Botones "Hecho" / "En 10 min": se resuelven sin abrir la app
+  const accion = event.action && datos[event.action];
+  if (accion) {
+    event.waitUntil((async () => {
+      const res = await fetch(accion, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' } }).catch(() => null);
+      if (!res?.ok) {
+        await self.registration.showNotification('No se pudo guardar', {
+          body: 'Revisa tu conexión y ábrelo en la app.', tag: 'mr-error', icon: '/app-icons/icon-192.png', data: { url: datos.url },
+        });
+      } else if (event.action === 'posponer') {
+        const r = await res.json().catch(() => ({}));
+        if (r.aviso) {
+          await self.registration.showNotification(`Te lo recuerdo a las ${r.aviso}`, {
+            body: event.notification.title, tag: 'mr-pospuesto', silent: true, icon: '/app-icons/icon-192.png', data: { url: datos.url },
+          });
+          setTimeout(() => self.registration.getNotifications({ tag: 'mr-pospuesto' }).then((n) => n.forEach((x) => x.close())), 4000);
+        }
+      }
+      const ventanas = await self.clients.matchAll({ type: 'window' });
+      ventanas.forEach((c) => c.postMessage({ tipo: 'recordatorios' }));
+    })());
+    return;
+  }
+  const url = datos.url || '/app/gym';
   event.waitUntil((async () => {
     const ventanas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const abierta = ventanas.find((c) => new URL(c.url).pathname === url) ?? ventanas[0];

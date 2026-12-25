@@ -41,16 +41,25 @@ class TaskController extends Controller
 
         // Completar uno que se repite: no queda hecho, pasa a la próxima fecha
         $repetido = false;
-        if (($d['done'] ?? false) && ! $task->getOriginal('done') && $task->repeat && $task->due_at) {
-            $task->done = false;
-            $task->due_at = $task->siguiente();
-            $repetido = true;
+        if (($d['done'] ?? false) && ! $task->getOriginal('done')) {
+            $repetido = $task->completar();
         } elseif (array_key_exists('done', $d)) {
             $task->done_at = $d['done'] ? now() : null;
         }
         $task->save();
 
         return response()->json($task->json() + ['repetido' => $repetido]);
+    }
+
+    /** Posponer solo esta vez: 10m, 1h, 3h o mañana. */
+    public function posponer(Request $request, Task $task): JsonResponse
+    {
+        $this->asegurarDueno($request, $task);
+        $d = $request->validate(['cuanto' => ['required', Rule::in(array_keys(Task::POSPONER))]]);
+        $task->posponer($d['cuanto']);
+        $task->save();
+
+        return response()->json($task->json());
     }
 
     public function destroy(Request $request, Task $task)

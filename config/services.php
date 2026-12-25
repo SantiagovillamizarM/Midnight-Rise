@@ -36,6 +36,12 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI', '/app/google/vuelta'),
     ],
 
+    // Notificaciones push. Sin estas variables, las claves se crean solas (ver App\Support\Push)
+    'webpush' => [
+        'public' => env('VAPID_PUBLIC_KEY'),
+        'private' => env('VAPID_PRIVATE_KEY'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

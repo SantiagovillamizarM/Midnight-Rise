@@ -21,7 +21,18 @@ class Task extends Model
         'anual' => 'Cada año',
     ];
 
-    protected $fillable = ['title', 'done', 'notes', 'due_at', 'all_day', 'repeat', 'repeat_from', 'important', 'timezone', 'done_at'];
+    /** Hora a la que se avisan los de todo el día (en la hora del usuario). */
+    public const HORA_AVISO_DIA = 8;
+
+    /** Posponer: [etiqueta, minutos] ('manana' = mañana a las 9:00). */
+    public const POSPONER = [
+        '10m' => ['10 minutos', 10],
+        '1h' => ['1 hora', 60],
+        '3h' => ['3 horas', 180],
+        'manana' => ['Mañana', null],
+    ];
+
+    protected $fillable = ['title', 'done', 'notes', 'due_at', 'all_day', 'repeat', 'repeat_from', 'important', 'timezone', 'done_at', 'notified_for'];
 
     protected $casts = [
         'done' => 'boolean',
@@ -30,6 +41,7 @@ class Task extends Model
         'due_at' => 'datetime',
         'repeat_from' => 'datetime',
         'done_at' => 'datetime',
+        'notified_for' => 'datetime',
     ];
 
     /** Dueño de la tarea. */
@@ -122,6 +134,54 @@ class Task extends Model
         } while ($t->lte($limite) && $n < 5000);
 
         return $t->utc();
+    }
+
+    /** Completar. Si se repite no queda hecho: pasa a la próxima fecha (devuelve true). */
+    public function completar(): bool
+    {
+        if ($this->repeat && $this->due_at) {
+            $this->done = false;
+            $this->due_at = $this->siguiente();
+
+            return true;
+        }
+        $this->done = true;
+        $this->done_at = now();
+
+        return false;
+    }
+
+    /** Cuándo avisar: a su hora, o a las 8:00 de su día si es de todo el día. Null si no tiene fecha. */
+    public function momentoAviso(): ?Carbon
+    {
+        $v = $this->vence();
+        if (! $v) {
+            return null;
+        }
+
+        return ($this->all_day ? $v->copy()->startOfDay()->setTime(self::HORA_AVISO_DIA, 0) : $v)->utc();
+    }
+
+    /** ¿Ya se avisó para la fecha que tiene ahora? */
+    public function yaAvisado(): bool
+    {
+        return $this->notified_for && $this->due_at && $this->notified_for->equalTo($this->due_at);
+    }
+
+    /**
+     * Pospone solo esta vez (si se repite, la serie sigue igual: se cuenta desde repeat_from).
+     * '10m', '1h', '3h' desde ahora; 'manana' = mañana a las 9:00.
+     */
+    public function posponer(string $cuanto, ?Carbon $ahora = null): void
+    {
+        $ahora = ($ahora ?? now())->copy()->setTimezone($this->zona())->startOfMinute();
+        $minutos = self::POSPONER[$cuanto][1] ?? null;
+        $nueva = $minutos ? $ahora->addMinutes($minutos) : $ahora->addDay()->setTime(9, 0);
+
+        $desde = $this->repeat ? ($this->repeat_from ?? $this->due_at) : null;
+        $this->all_day = false;
+        $this->due_at = $nueva->utc();
+        $this->repeat_from = $desde ?? $this->due_at;
     }
 
     /** Lo que recibe la pantalla (fechas ya en la hora del usuario). */
