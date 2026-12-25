@@ -258,7 +258,7 @@
     anillo.classList.toggle('completo', total > 0 && !paraHoy);
     anillo.classList.toggle('libre', !total);
     document.getElementById('rc-anillo-n').innerHTML = total ? `${hoyN}<small>/${total}</small>` : icono('chulo');
-    document.getElementById('rc-anillo-txt').textContent = !total ? 'día libre' : !paraHoy ? '¡todo listo!' : 'hechos hoy';
+    document.getElementById('rc-anillo-txt').textContent = !total ? 'nada para hoy' : !paraHoy ? '¡todo listo!' : 'hechos hoy';
 
     // Próximo con hora (lo que viene)
     const ahora = hoy() + ahoraHM();
