@@ -305,8 +305,12 @@ select.rec-chip option { color: var(--text); background: #0c0d13; }
 @media (hover: none) { .rec-posponer-item { display: none; } }
 
 /* ---------- Deslizar (celular) ---------- */
-.task-fondo { position: absolute; inset: 0; display: flex; align-items: stretch; justify-content: space-between; opacity: 0; transition: opacity .15s; }
+/* El fondo con las acciones cubre solo la fila (no el editor ni el menú de posponer)
+   y no recibe clics mientras está escondido: antes tapaba el botón Guardar */
+.task-fila { position: relative; border-radius: inherit; overflow: hidden; isolation: isolate; }
+.task-fondo { position: absolute; inset: 0; display: flex; align-items: stretch; justify-content: space-between; opacity: 0; pointer-events: none; transition: opacity .15s; }
 .task[data-lado="hecho"] .task-fondo, .task[data-lado="acciones"] .task-fondo { opacity: 1; }
+.task[data-lado="acciones"] .task-fondo { pointer-events: auto; }
 .fondo-hecho {
   display: flex; align-items: center; gap: .45rem; flex: 1; padding-left: 1.2rem;
   font-size: .88rem; font-weight: 600; color: #04140b; background: var(--verde);

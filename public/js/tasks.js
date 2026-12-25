@@ -203,6 +203,7 @@
     const l = t.lista && listaDe(t.lista);
     return `
       <li class="${clases}" data-id="${t.id}" style="--n:${indice++}${l ? `;--c:${COLORES[l.color]}` : ''}">
+        <div class="task-fila">
         <div class="task-fondo" aria-hidden="true">
           <span class="fondo-hecho">${icono('chulo')} ${t.done ? 'Pendiente' : 'Hecho'}</span>
           <span class="fondo-acciones">
@@ -219,6 +220,7 @@
           ${puedePosponer(t) ? `<button type="button" class="rec-icono-item rec-posponer-item" data-abrir-posponer aria-expanded="${posponiendo === t.id}" aria-label="Posponer" title="Posponer">${icono('reloj')}</button>` : ''}
           <button type="button" class="rec-icono-item rec-editar-item" data-editar aria-label="Editar «${escapar(t.title)}»" title="Editar">${icono('lapiz')}</button>
           <button type="button" class="rec-icono-item rec-estrella-item" data-estrella aria-pressed="${t.important}" aria-label="Importante" title="Importante">${icono('estrella')}</button>
+        </div>
         </div>
         ${posponiendo === t.id ? menuPosponer(t) : ''}
         ${editando === t.id ? editor(t) : ''}
