@@ -32,7 +32,7 @@ class AvisarRecordatorios extends Command
             // Margen amplio en la consulta (los de todo el día se avisan a las 8:00 de su día);
             // el momento exacto se revisa abajo
             ->whereBetween('due_at', [$ahora->copy()->subDays(2), $ahora->copy()->addDay()])
-            ->whereHas('user.pushSubscriptions')
+            ->whereHas('user', fn ($q) => $q->where('aviso_recordatorios', true)->whereHas('pushSubscriptions'))
             ->with('user')
             ->chunkById(200, function ($tareas) use ($ahora, &$enviados) {
                 foreach ($tareas as $t) {

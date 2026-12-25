@@ -58,6 +58,25 @@
             </div>
         </fieldset>
 
+        {{-- Grupo de avisos "Gym": "prepárate para entrenar" un rato antes --}}
+        @php($usuario = auth()->user())
+        <div class="r-campo r-hora">
+            <label for="r-hora">Hora de entrenar <small>(opcional)</small></label>
+            <div class="r-hora-fila">
+                <span class="r-hora-input"><input type="time" id="r-hora" name="hora" value="{{ old('hora', $rutina->hora) }}"></span>
+                <p class="r-hora-nota">
+                    @if ($usuario->aviso_gym)
+                        <svg aria-hidden="true"><use href="#i-campana"/></svg>
+                        Te avisamos <strong>{{ $usuario->aviso_gym_min }} min antes</strong> los días que toca: «Prepárate para entrenar».
+                    @else
+                        <svg aria-hidden="true"><use href="#i-campana"/></svg>
+                        Los avisos del gym están apagados.
+                    @endif
+                    <a href="/app/recordatorios#ajustes-avisos">Cambiar</a>
+                </p>
+            </div>
+        </div>
+
         @unless ($editando)
             <div class="r-plantillas" id="plantillas">
                 <span>Plantillas:</span>

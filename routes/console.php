@@ -10,3 +10,5 @@ Artisan::command('inspire', function () {
 
 // Avisos de los recordatorios. En el servidor: cron cada minuto con `php artisan schedule:run`
 Schedule::command('recordatorios:avisar')->everyMinute()->withoutOverlapping(5);
+// Grupo "Gym": "prepárate para entrenar" antes de la hora de cada rutina
+Schedule::command('gym:avisar')->everyMinute()->withoutOverlapping(5);

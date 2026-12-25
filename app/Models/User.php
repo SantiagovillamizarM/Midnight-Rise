@@ -13,12 +13,22 @@ use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'email', 'password', 'google_id', 'avatar', 'gym_goal',
     'gym_birthdate', 'gym_sex', 'gym_height', 'gym_level', 'gym_objective', 'gym_minutes', 'gym_limits', 'gym_profile_at',
-    'rec_tono', 'rec_tono_archivo', 'rec_tono_nombre', 'rec_alarma'])]
+    'rec_tono', 'rec_tono_archivo', 'rec_tono_nombre', 'rec_alarma',
+    'aviso_recordatorios', 'aviso_gym', 'aviso_gym_min'])]
 #[Hidden(['password', 'remember_token', 'google_id', 'rec_tono_archivo'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    /** Los mismos valores por defecto de la base de datos (para un usuario recién creado en memoria). */
+    protected $attributes = [
+        'rec_tono' => 'campana',
+        'rec_alarma' => true,
+        'aviso_recordatorios' => true,
+        'aviso_gym' => true,
+        'aviso_gym_min' => 30,
+    ];
 
     /**
      * Get the attributes that should be cast.
@@ -35,6 +45,9 @@ class User extends Authenticatable
             'gym_limits' => 'array',
             'gym_profile_at' => 'datetime',
             'rec_alarma' => 'boolean',
+            'aviso_recordatorios' => 'boolean',
+            'aviso_gym' => 'boolean',
+            'aviso_gym_min' => 'integer',
         ];
     }
 
@@ -91,6 +104,12 @@ class User extends Authenticatable
             'tono' => $this->rec_tono === 'propio' && ! $propio ? 'campana' : ($this->rec_tono ?: 'campana'),
             'alarma' => (bool) ($this->rec_alarma ?? true),
             'tonos' => self::TONOS,
+            // Grupos de avisos (cada uno se puede apagar)
+            'grupos' => [
+                'recordatorios' => (bool) ($this->aviso_recordatorios ?? true),
+                'gym' => (bool) ($this->aviso_gym ?? true),
+                'gym_min' => (int) ($this->aviso_gym_min ?: 30),
+            ],
             'propio' => $propio ? [
                 'nombre' => $this->rec_tono_nombre,
                 // El nombre del archivo cambia con cada subida: sirve para que no quede uno viejo en caché

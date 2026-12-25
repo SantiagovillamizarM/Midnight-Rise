@@ -272,7 +272,7 @@
                                 <span class="g-rutina-icono" aria-hidden="true"><svg><use href="#i-pesa"/></svg></span>
                                 <span class="g-rutina-txt">
                                     <strong>{{ $rt->name }}</strong>
-                                    <small>{{ $rt->exercises->count() }} ejercicios · {{ $rt->exercises->sum('pivot.sets') }} series</small>
+                                    <small>{{ $rt->exercises->count() }} ejercicios · {{ $rt->exercises->sum('pivot.sets') }} series @if ($rt->hora && $rt->days)· a las {{ $rt->horaTexto() }}@endif</small>
                                     @include('app.gym._musculos', ['ejercicios' => $rt->exercises, 'leyenda' => false])
                                 </span>
                                 <span class="g-chips">

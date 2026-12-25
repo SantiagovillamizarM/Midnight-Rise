@@ -68,11 +68,11 @@
             <button type="button" class="rec-avisos-activar" data-activar hidden>Activar</button>
             <button type="button" class="rec-avisos-sec" data-probar hidden>Probar</button>
             <button type="button" class="rec-avisos-sec" data-quitar hidden>Desactivar</button>
-            <button type="button" class="rec-avisos-sec rec-avisos-sonido" data-sonido aria-expanded="false" aria-controls="rec-sonido"><svg aria-hidden="true"><use href="#i-sonido"/></svg><span>Sonido</span></button>
+            <button type="button" class="rec-avisos-sec rec-avisos-sonido" data-sonido aria-expanded="false" aria-controls="rec-sonido"><svg aria-hidden="true"><use href="#i-ajustes"/></svg><span>Ajustes</span></button>
         </div>
     </section>
-    {{-- Cómo suenan: tono o solo notificación, tono de la app o uno propio (lo maneja avisos.js) --}}
-    <section class="rec-sonido" id="rec-sonido" aria-label="Sonido de los recordatorios" hidden></section>
+    {{-- Grupos de avisos (recordatorios, gym) y cómo suenan (lo maneja avisos.js) --}}
+    <section class="rec-sonido" id="rec-sonido" aria-label="Ajustes de los avisos" hidden></section>
 
     <nav class="rec-listas" id="rec-listas" aria-label="Listas"></nav>
 
@@ -88,7 +88,7 @@
     </div>
 </div>
 
-    <script type="application/json" id="datos-avisos">@json(['clave' => \App\Support\Push::clavePublica()])</script>
+    <script type="application/json" id="datos-avisos">@json(['clave' => \App\Support\Push::clavePublica(), 'rutinas' => $rutinasConHora])</script>
     {{-- Crear / editar una lista --}}
     <dialog id="dlg-lista" class="rec-dialogo" aria-labelledby="dlg-lista-titulo">
         <form method="dialog" autocomplete="off">

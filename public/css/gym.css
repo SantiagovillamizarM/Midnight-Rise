@@ -1448,3 +1448,15 @@ a.cal-dia:hover { transform: scale(1.08); filter: brightness(1.15); }
   .g-cifras-grandes > div + div { padding-left: .6rem; }
   .g-cifras-grandes dd { font-size: 1.3rem; }
 }
+
+/* Hora de entrenar (aviso "prepárate para entrenar") */
+.r-hora > label { font-size: .85rem; color: var(--muted); }
+.r-hora-fila { display: flex; align-items: center; gap: .6rem 1rem; flex-wrap: wrap; }
+.r-hora-input { display: inline-flex; align-items: center; gap: .5rem; height: 44px; padding: 0 .85rem; border-radius: 12px; border: 1px solid var(--borde); background: var(--card); }
+.r-hora-input:focus-within { border-color: var(--borde-2); }
+.r-hora-input input { width: auto; padding: 0; border: 0; background: none; font: inherit; color: var(--text); color-scheme: dark; outline: none; }
+.r-hora-nota { flex: 1 1 16rem; margin: 0; font-size: .8rem; line-height: 1.55; color: var(--faint); }
+.r-hora-nota svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: .2rem; }
+.r-hora-nota strong { color: var(--muted); font-weight: 600; }
+.r-hora-nota a { color: var(--accent); text-decoration: none; }
+.r-hora-nota a:hover { text-decoration: underline; }

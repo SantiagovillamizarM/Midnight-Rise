@@ -113,13 +113,16 @@
   revisar().catch(() => pintar('apagado'));
 })();
 
-// Sonido de los recordatorios: si suenan con tono o solo notifican, qué tono, y subir uno propio.
+// Ajustes de los avisos: grupos (recordatorios, gym) que se pueden apagar, y el sonido:
+// si suenan con tono o solo notifican, qué tono, y subir uno propio.
 (() => {
   const panel = document.getElementById('rec-sonido');
   const boton = document.querySelector('[data-sonido]');
   if (!panel || !boton) return;
   const csrf = document.querySelector('meta[name="csrf-token"]').content;
   let a = JSON.parse(document.getElementById('datos-tono').textContent);
+  const { rutinas = [] } = JSON.parse(document.getElementById('datos-avisos').textContent);
+  const MINUTOS = [10, 15, 30, 45, 60];
   let mensaje = '';
   const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icono = (n) => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -139,8 +142,35 @@
   function pintar() {
     const tonos = Object.entries(a.tonos).map(([k, n]) => [k, n]);
     if (a.propio) tonos.push(['propio', a.propio.nombre || 'Mi tono']);
+    const g = a.grupos;
     panel.dataset.alarma = String(a.alarma);
     panel.innerHTML = `
+      <h3 class="rec-sonido-h">Grupos de avisos</h3>
+      <div class="rec-grupos-avisos">
+        <div class="rec-grupo-aviso" data-on="${g.recordatorios}">
+          <span class="rec-grupo-icono">${icono('check')}</span>
+          <div class="rec-grupo-txt">
+            <strong>Recordatorios</strong>
+            <small>A la hora de cada recordatorio.</small>
+          </div>
+          <button type="button" class="rec-switch" role="switch" aria-checked="${g.recordatorios}" data-grupo="recordatorios" aria-label="Avisos de recordatorios"><i></i></button>
+        </div>
+        <div class="rec-grupo-aviso" data-on="${g.gym}">
+          <span class="rec-grupo-icono gym">${icono('pesa')}</span>
+          <div class="rec-grupo-txt">
+            <strong>Gym</strong>
+            <small>«Prepárate para entrenar»
+              <select data-gym-min aria-label="Cuánto antes" ${g.gym ? '' : 'disabled'}>${MINUTOS.map((m) => `<option value="${m}" ${g.gym_min === m ? 'selected' : ''}>${m} min</option>`).join('')}</select>
+              antes de la hora de cada rutina.</small>
+            ${rutinas.length
+              ? `<ul class="rec-grupo-rutinas">${rutinas.map((r) => `<li>${icono('reloj')}<b>${escapar(r.nombre)}</b> ${escapar(r.dias)} · ${escapar(r.hora)}</li>`).join('')}</ul>`
+              : `<p class="rec-grupo-vacio">Ninguna rutina tiene hora todavía. <a href="/app/gym">Ponla en tus rutinas del gym</a>.</p>`}
+          </div>
+          <button type="button" class="rec-switch" role="switch" aria-checked="${g.gym}" data-grupo="gym" aria-label="Avisos del gym"><i></i></button>
+        </div>
+      </div>
+
+      <h3 class="rec-sonido-h">Sonido de los recordatorios</h3>
       <div class="rec-sonido-fila">
         <span class="rec-sonido-etq">Cuando llegue la hora</span>
         <div class="rec-seg" role="radiogroup" aria-label="Cuando llegue la hora">
@@ -165,18 +195,30 @@
 
   const decir = (t) => { mensaje = t; const m = panel.querySelector('.rec-sonido-msj'); if (m) m.textContent = t; };
 
-  boton.addEventListener('click', () => {
-    const abrir = panel.hidden;
+  function alternar(abrir = panel.hidden) {
     panel.hidden = !abrir;
     boton.setAttribute('aria-expanded', String(abrir));
     if (abrir) { mensaje = ''; pintar(); } else window.MRAlarma?.parar();
-  });
+  }
+  boton.addEventListener('click', () => alternar());
+  // Desde el gym ("Cambiar"): llega abierto
+  if (location.hash === '#ajustes-avisos') {
+    alternar(true);
+    requestAnimationFrame(() => panel.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+  }
 
   panel.addEventListener('click', async (e) => {
     const modo = e.target.closest('[data-modo]');
     const tono = e.target.closest('[data-tono]');
+    const grupo = e.target.closest('[data-grupo]');
     try {
-      if (modo) {
+      if (grupo) {
+        const k = grupo.dataset.grupo;
+        const valor = !a.grupos[k];
+        a.grupos[k] = valor; pintar();
+        await enviar('PATCH', '/api/tono', { [k]: valor });
+        decir(`${k === 'gym' ? 'Avisos del gym' : 'Avisos de recordatorios'} ${valor ? 'activados' : 'apagados'}.`);
+      } else if (modo) {
         const alarma = modo.dataset.modo === '1';
         if (alarma === a.alarma) return;
         a.alarma = alarma; pintar();
@@ -201,6 +243,14 @@
   });
 
   panel.addEventListener('change', async (e) => {
+    const min = e.target.closest('[data-gym-min]');
+    if (min) {
+      try {
+        await enviar('PATCH', '/api/tono', { gym_min: +min.value });
+        decir(`Listo: te aviso ${min.value} min antes de entrenar.`);
+      } catch (err) { decir(err.message); }
+      return;
+    }
     const input = e.target.closest('[data-subir]');
     if (!input?.files[0]) return;
     const archivo = input.files[0];

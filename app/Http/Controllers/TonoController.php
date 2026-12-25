@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Routine;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -11,7 +12,7 @@ use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
- * Cómo suenan los recordatorios: elegir un tono de la app, subir uno propio (queda privado,
+ * Ajustes de los avisos: qué grupos están prendidos (recordatorios, gym) y cómo suenan los recordatorios: elegir un tono de la app, subir uno propio (queda privado,
  * solo lo descarga su dueño) y decidir si por defecto suenan o solo llega la notificación.
  */
 class TonoController extends Controller
@@ -25,13 +26,18 @@ class TonoController extends Controller
         $d = $request->validate([
             'tono' => ['sometimes', Rule::in([...array_keys(User::TONOS), ...($u->rec_tono_archivo ? ['propio'] : [])])],
             'alarma' => ['sometimes', 'boolean'],
-        ], ['tono.*' => 'Ese tono no existe.']);
+            'recordatorios' => ['sometimes', 'boolean'],
+            'gym' => ['sometimes', 'boolean'],
+            'gym_min' => ['sometimes', 'integer', Rule::in(Routine::AVISO_MINUTOS)],
+        ], ['tono.*' => 'Ese tono no existe.', 'gym_min.*' => 'Elige cuánto antes avisar.']);
 
         if (array_key_exists('tono', $d)) {
             $u->rec_tono = $d['tono'];
         }
-        if (array_key_exists('alarma', $d)) {
-            $u->rec_alarma = $d['alarma'];
+        foreach (['alarma' => 'rec_alarma', 'recordatorios' => 'aviso_recordatorios', 'gym' => 'aviso_gym', 'gym_min' => 'aviso_gym_min'] as $de => $a) {
+            if (array_key_exists($de, $d)) {
+                $u->{$a} = $d[$de];
+            }
         }
         $u->save();
 

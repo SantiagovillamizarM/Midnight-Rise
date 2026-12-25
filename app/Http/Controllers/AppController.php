@@ -27,7 +27,13 @@ class AppController extends Controller
 
     public function recordatorios(): View
     {
-        return view('app.recordatorios', ['actual' => 'recordatorios']);
+        // Para el grupo de avisos "Gym": qué rutinas tienen hora de entrenar
+        $rutinas = request()->user()->routines()->whereNotNull('hora')->orderBy('hora')->get()
+            ->filter(fn ($r) => $r->days)
+            ->map(fn ($r) => ['nombre' => $r->name, 'dias' => $r->diasTexto(), 'hora' => $r->horaTexto()])
+            ->values();
+
+        return view('app.recordatorios', ['actual' => 'recordatorios', 'rutinasConHora' => $rutinas]);
     }
 
     /** Módulos que aún no existen: "En construcción" con lo que traerán. */

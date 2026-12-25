@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Exercise;
 use App\Models\Routine;
 use App\Models\User;
+use App\Support\Zona;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -64,6 +65,7 @@ class RoutineController extends Controller
             'nombre' => ['required', 'string', 'max:60'],
             'dias' => ['nullable', 'array'],
             'dias.*' => ['integer', 'between:1,7'],
+            'hora' => ['nullable', 'date_format:H:i'],
             'ejercicios' => ['required', 'array', 'min:1', 'max:30'],
             'ejercicios.*.nombre' => ['required', 'string', 'max:80'],
             'ejercicios.*.musculo' => ['nullable', Rule::in(array_keys(Exercise::MUSCULOS))],
@@ -72,6 +74,7 @@ class RoutineController extends Controller
             'ejercicios.*.superserie' => ['nullable', 'boolean'],
         ], [
             'nombre.required' => 'Ponle un nombre a la rutina.',
+            'hora.*' => 'Revisa la hora de entrenar.',
             'ejercicios.required' => 'Agrega al menos un ejercicio.',
             'ejercicios.min' => 'Agrega al menos un ejercicio.',
             'ejercicios.*.nombre.required' => 'Cada ejercicio necesita un nombre.',
@@ -83,7 +86,15 @@ class RoutineController extends Controller
             $routine->fill([
                 'name' => trim($datos['nombre']),
                 'days' => collect($datos['dias'] ?? [])->map(fn ($d) => (int) $d)->unique()->sort()->values()->all(),
-            ])->save();
+                'hora' => $datos['hora'] ?? null,
+                // La hora es la de quien la guarda (para avisar a tiempo aunque el servidor esté en otra zona)
+                'timezone' => Zona::actual(),
+            ]);
+            // Si cambió la hora o los días, se puede volver a avisar hoy
+            if ($routine->isDirty(['hora', 'days'])) {
+                $routine->notified_on = null;
+            }
+            $routine->save();
 
             $routine->exercises()->detach();
 
