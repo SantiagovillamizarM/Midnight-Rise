@@ -170,6 +170,7 @@
     const opciones = Object.entries(REPETIR).map(([k, n]) => `<option value="${k}" ${t.repeat === k ? 'selected' : ''}>${escapar(n)}</option>`).join('');
     return `
       <form class="rec-editor" data-id="${t.id}">
+        <p class="rec-editor-titulo">${icono('lapiz')} Editar recordatorio</p>
         <input type="text" name="title" value="${escapar(t.title)}" maxlength="255" required aria-label="Recordatorio">
         <textarea name="notes" rows="2" maxlength="2000" placeholder="Nota (opcional)" aria-label="Nota">${escapar(t.notes ?? '')}</textarea>
         <div class="rec-editor-fila">
@@ -205,6 +206,7 @@
         <div class="task-fondo" aria-hidden="true">
           <span class="fondo-hecho">${icono('chulo')} ${t.done ? 'Pendiente' : 'Hecho'}</span>
           <span class="fondo-acciones">
+            <button type="button" tabindex="-1" data-editar>${icono('lapiz')}Editar</button>
             ${puedePosponer(t) ? `<button type="button" tabindex="-1" data-abrir-posponer>${icono('reloj')}Posponer</button>` : ''}
             <button type="button" tabindex="-1" data-borrar>${icono('basura')}Eliminar</button>
           </span>
@@ -215,6 +217,7 @@
             <span class="title">${escapar(t.title)}</span>${meta(t)}
           </button>
           ${puedePosponer(t) ? `<button type="button" class="rec-icono-item rec-posponer-item" data-abrir-posponer aria-expanded="${posponiendo === t.id}" aria-label="Posponer" title="Posponer">${icono('reloj')}</button>` : ''}
+          <button type="button" class="rec-icono-item rec-editar-item" data-editar aria-label="Editar «${escapar(t.title)}»" title="Editar">${icono('lapiz')}</button>
           <button type="button" class="rec-icono-item rec-estrella-item" data-estrella aria-pressed="${t.important}" aria-label="Importante" title="Importante">${icono('estrella')}</button>
         </div>
         ${posponiendo === t.id ? menuPosponer(t) : ''}
@@ -453,8 +456,13 @@
     if (ev.target.closest('[data-editar]')) {
       editando = editando === t.id ? null : t.id;
       posponiendo = null;
+      abierto = null;
       render();
-      list.querySelector(`.rec-editor[data-id="${t.id}"] [name=title]`)?.focus();
+      const f = list.querySelector(`.rec-editor[data-id="${t.id}"]`);
+      if (f) {
+        f.querySelector('[name=title]').focus({ preventScroll: true });
+        f.closest('li').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
       return;
     }
     if (ev.target.closest('[data-cancelar]')) {
@@ -579,7 +587,8 @@
 
   // ---------- Deslizar (celular) ----------
   // Derecha: hecho. Izquierda: muestra Posponer y Eliminar; hasta el fondo: elimina.
-  const ACCIONES = 172; // ancho de los botones de atrás
+  // Ancho de los botones de atrás (Editar, Posponer si tiene fecha, Eliminar)
+  const accionesDe = (li) => li.querySelectorAll('.fondo-acciones button').length * 86;
   let gesto = null;
   let abierto = null; // li con los botones de atrás a la vista
   let recienDeslizado = false;
@@ -602,7 +611,7 @@
     if (!frente) return;
     const li = frente.closest('li');
     if (editando === +li.dataset.id) return;
-    gesto = { li, x: e.clientX, y: e.clientY, base: li === abierto ? -ACCIONES : 0, dx: 0, activo: false, id: e.pointerId };
+    gesto = { li, x: e.clientX, y: e.clientY, base: li === abierto ? -accionesDe(li) : 0, dx: 0, activo: false, id: e.pointerId };
   });
 
   list.addEventListener('pointermove', (e) => {
@@ -650,7 +659,7 @@
       li.classList.add('saliendo');
       setTimeout(() => eliminar(t), 260);
     } else if (dx < -56) {
-      mover(li, -ACCIONES, true);
+      mover(li, -accionesDe(li), true);
       abierto = li;
     } else {
       mover(li, 0, true);
