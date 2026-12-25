@@ -29,7 +29,10 @@
   let editando = null; // id del que está abierto para editar
   let posponiendo = null; // id con el menú de posponer abierto
   let verHechos = false;
-  const nuevo = { fecha: null, hora: null, repeat: null, important: false };
+  const nuevo = { fecha: null, hora: null, repeat: null, important: false, alarma: null };
+  // Preferencia de sonido (la cambia el panel "Sonido"): null en un recordatorio = usar esta
+  let PREF = JSON.parse(document.getElementById('datos-tono')?.textContent || '{"alarma":true}');
+  const suena = (t) => t.alarma ?? PREF.alarma;
 
   // ---------- Utilidades ----------
   const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -177,6 +180,7 @@
           <label>Fecha <input type="date" name="fecha" value="${t.fecha ?? ''}"></label>
           <label>Hora <input type="time" name="hora" value="${t.hora ?? ''}"></label>
           <label>Repetir <select name="repeat"><option value="">No</option>${opciones}</select></label>
+          <label>Al llegar la hora <select name="alarma"><option value="1" ${suena(t) ? 'selected' : ''}>Tono y notificación</option><option value="0" ${suena(t) ? '' : 'selected'}>Solo notificación</option></select></label>
           ${listas.length ? `<label>Lista <select name="lista"><option value="">Sin lista</option>${listas.map((l) => `<option value="${l.id}" ${t.lista === l.id ? 'selected' : ''}>${escapar(l.name)}</option>`).join('')}</select></label>` : ''}
         </div>
         <div class="rec-pasos" data-pasos>${pasosHtml(t)}</div>
@@ -689,6 +693,8 @@
       fecha: f.fecha.value || null,
       hora: f.hora.value || null,
       repeat: f.repeat.value || null,
+      // Solo se guarda si se cambió: si no, sigue lo que diga la preferencia
+      ...(f.alarma.value === '1' !== suena(t) || t.alarma !== null ? { alarma: f.alarma.value === '1' } : {}),
       ...(f.lista ? { lista: f.lista.value ? +f.lista.value : null } : {}),
     };
     editando = null;
@@ -702,6 +708,7 @@
   const nuevaHora = document.getElementById('nueva-hora');
   const nuevaRepetir = document.getElementById('nueva-repetir');
   const nuevaImportante = document.getElementById('nueva-importante');
+  const nuevaAlarma = document.getElementById('nueva-alarma');
 
   function pintarNuevo() {
     const cuando = nuevo.fecha === hoy() ? 'hoy' : nuevo.fecha === masDias(1) ? 'manana' : nuevo.fecha ? 'otra' : '';
@@ -713,6 +720,10 @@
     nuevaRepetir.value = nuevo.repeat ?? '';
     nuevaRepetir.classList.toggle('activo', !!nuevo.repeat);
     nuevaImportante.setAttribute('aria-pressed', String(nuevo.important));
+    const conTono = nuevo.alarma ?? PREF.alarma;
+    nuevaAlarma.setAttribute('aria-pressed', String(conTono));
+    nuevaAlarma.querySelector('span').textContent = conTono ? 'Con tono' : 'Solo notificación';
+    nuevaAlarma.querySelector('use').setAttribute('href', conTono ? '#i-sonido' : '#i-campana');
   }
 
   form.addEventListener('click', (ev) => {
@@ -720,6 +731,11 @@
     if (c) {
       nuevo.fecha = c.dataset.cuando === 'hoy' ? hoy() : c.dataset.cuando === 'manana' ? masDias(1) : null;
       if (!nuevo.fecha) { nuevo.hora = null; nuevo.repeat = null; }
+      pintarNuevo();
+    }
+    if (ev.target.closest('#nueva-alarma')) {
+      const valor = !(nuevo.alarma ?? PREF.alarma);
+      nuevo.alarma = valor === PREF.alarma ? null : valor;
       pintarNuevo();
     }
     if (ev.target.closest('#nueva-importante')) {
@@ -740,7 +756,7 @@
       tasks.push(task);
       recienCreado = task.id;
       input.value = '';
-      Object.assign(nuevo, { fecha: null, hora: null, repeat: null, important: false });
+      Object.assign(nuevo, { fecha: null, hora: null, repeat: null, important: false, alarma: null });
       pintarNuevo();
       showStatus('');
       render();
@@ -759,6 +775,10 @@
   navigator.serviceWorker?.addEventListener('message', (e) => {
     if (e.data?.tipo === 'recordatorios' && !editando) load();
   });
+
+  // La alarma se atendió en esta misma ventana, o cambió la preferencia de sonido
+  addEventListener('mr-recordatorios', () => { if (!editando) load(); });
+  addEventListener('mr-tono', (e) => { PREF = e.detail; pintarNuevo(); });
 
   pintarNuevo();
   load();

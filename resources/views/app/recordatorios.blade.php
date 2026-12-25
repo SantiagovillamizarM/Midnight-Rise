@@ -53,6 +53,7 @@
                 @endforeach
             </select>
             <button type="button" class="rec-chip rec-estrella" id="nueva-importante" aria-pressed="false" aria-label="Importante"><svg aria-hidden="true"><use href="#i-estrella"/></svg></button>
+            <button type="button" class="rec-chip rec-sonar" id="nueva-alarma" aria-pressed="true" title="Cambiar si suena con tono o solo notifica"><svg aria-hidden="true"><use href="#i-sonido"/></svg><span>Con tono</span></button>
         </div>
     </form>
 
@@ -67,8 +68,11 @@
             <button type="button" class="rec-avisos-activar" data-activar hidden>Activar</button>
             <button type="button" class="rec-avisos-sec" data-probar hidden>Probar</button>
             <button type="button" class="rec-avisos-sec" data-quitar hidden>Desactivar</button>
+            <button type="button" class="rec-avisos-sec rec-avisos-sonido" data-sonido aria-expanded="false" aria-controls="rec-sonido"><svg aria-hidden="true"><use href="#i-sonido"/></svg><span>Sonido</span></button>
         </div>
     </section>
+    {{-- Cómo suenan: tono o solo notificación, tono de la app o uno propio (lo maneja avisos.js) --}}
+    <section class="rec-sonido" id="rec-sonido" aria-label="Sonido de los recordatorios" hidden></section>
 
     <nav class="rec-listas" id="rec-listas" aria-label="Listas"></nav>
 

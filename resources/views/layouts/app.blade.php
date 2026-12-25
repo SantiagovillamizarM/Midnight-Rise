@@ -150,6 +150,9 @@
 
     {{-- Sube al servidor lo que se anotó en el gym sin señal (desde cualquier pantalla) --}}
     <script src="@v('/js/gym-sync.js')"></script>
+    {{-- Alarma de los recordatorios (suena el tono si la app está abierta cuando llega el aviso) --}}
+    <script type="application/json" id="datos-tono">@json($usuario->tonoJson())</script>
+    <script src="@v('/js/alarma.js')" defer></script>
     <script>
         // Al cerrar sesión, este dispositivo deja de recibir los avisos de esta cuenta
         document.querySelectorAll('form[action="/app/salir"]').forEach((f) => f.addEventListener('submit', async (e) => {

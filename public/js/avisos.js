@@ -112,3 +112,108 @@
   pintar('cargando');
   revisar().catch(() => pintar('apagado'));
 })();
+
+// Sonido de los recordatorios: si suenan con tono o solo notifican, qué tono, y subir uno propio.
+(() => {
+  const panel = document.getElementById('rec-sonido');
+  const boton = document.querySelector('[data-sonido]');
+  if (!panel || !boton) return;
+  const csrf = document.querySelector('meta[name="csrf-token"]').content;
+  let a = JSON.parse(document.getElementById('datos-tono').textContent);
+  let mensaje = '';
+  const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const icono = (n) => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
+
+  async function enviar(method, url, body) {
+    const r = await fetch(url, {
+      method,
+      headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf, ...(body instanceof FormData ? {} : { 'Content-Type': 'application/json' }) },
+      body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined,
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(Object.values(j.errors ?? {})[0]?.[0] ?? (r.status === 413 ? 'El archivo pesa mucho (máximo 2 MB).' : 'No se pudo guardar.'));
+    a = j;
+    window.MRAlarma?.actualizar(j);
+  }
+
+  function pintar() {
+    const tonos = Object.entries(a.tonos).map(([k, n]) => [k, n]);
+    if (a.propio) tonos.push(['propio', a.propio.nombre || 'Mi tono']);
+    panel.dataset.alarma = String(a.alarma);
+    panel.innerHTML = `
+      <div class="rec-sonido-fila">
+        <span class="rec-sonido-etq">Cuando llegue la hora</span>
+        <div class="rec-seg" role="radiogroup" aria-label="Cuando llegue la hora">
+          <button type="button" role="radio" aria-checked="${a.alarma}" data-modo="1">${icono('sonido')} Tono y notificación</button>
+          <button type="button" role="radio" aria-checked="${!a.alarma}" data-modo="0">${icono('campana')} Solo notificación</button>
+        </div>
+      </div>
+      <p class="rec-sonido-ayuda">Es lo que usan los recordatorios nuevos; cada uno se puede cambiar al editarlo.</p>
+      <div class="rec-sonido-fila rec-sonido-tonos">
+        <span class="rec-sonido-etq">Tono</span>
+        <div class="rec-tonos" role="radiogroup" aria-label="Tono">
+          ${tonos.map(([k, n]) => `<button type="button" role="radio" aria-checked="${a.tono === k}" data-tono="${k}" title="Elegir y escuchar">${icono('play')}<span>${escapar(n)}</span></button>`).join('')}
+        </div>
+      </div>
+      <div class="rec-sonido-subir">
+        <label class="rec-avisos-sec">${icono('sumar')} ${a.propio ? 'Cambiar mi tono' : 'Subir mi tono'}<input type="file" accept="audio/*,.mp3,.m4a,.ogg,.wav,.aac,.opus" data-subir hidden></label>
+        ${a.propio ? `<button type="button" class="rec-avisos-sec" data-quitar-tono>${icono('basura')} Quitar mi tono</button>` : ''}
+        <span class="rec-sonido-msj" role="status">${escapar(mensaje)}</span>
+      </div>
+      <p class="rec-sonido-nota">${icono('info')} El tono suena cuando Midnight Rise está abierto en este dispositivo, aunque estés en otra pantalla. Con la app cerrada te llega la notificación con el sonido de tu celular o PC (los navegadores no dejan cambiarlo) y se queda en pantalla, vibrando, hasta que la atiendas.</p>`;
+  }
+
+  const decir = (t) => { mensaje = t; const m = panel.querySelector('.rec-sonido-msj'); if (m) m.textContent = t; };
+
+  boton.addEventListener('click', () => {
+    const abrir = panel.hidden;
+    panel.hidden = !abrir;
+    boton.setAttribute('aria-expanded', String(abrir));
+    if (abrir) { mensaje = ''; pintar(); } else window.MRAlarma?.parar();
+  });
+
+  panel.addEventListener('click', async (e) => {
+    const modo = e.target.closest('[data-modo]');
+    const tono = e.target.closest('[data-tono]');
+    try {
+      if (modo) {
+        const alarma = modo.dataset.modo === '1';
+        if (alarma === a.alarma) return;
+        a.alarma = alarma; pintar();
+        await enviar('PATCH', '/api/tono', { alarma });
+        decir(alarma ? 'Listo: sonará el tono.' : 'Listo: solo llegará la notificación.');
+      } else if (tono) {
+        const k = tono.dataset.tono;
+        const ok = await window.MRAlarma?.probar(k);
+        if (k !== a.tono) {
+          a.tono = k; pintar();
+          await enviar('PATCH', '/api/tono', { tono: k });
+        }
+        decir(ok === false ? 'Sube el volumen o toca de nuevo para escucharlo.' : '');
+      } else if (e.target.closest('[data-quitar-tono]')) {
+        window.MRAlarma?.parar();
+        await enviar('DELETE', '/api/tono/archivo');
+        mensaje = 'Se quitó tu tono.'; pintar();
+      }
+    } catch (err) {
+      decir(err.message);
+    }
+  });
+
+  panel.addEventListener('change', async (e) => {
+    const input = e.target.closest('[data-subir]');
+    if (!input?.files[0]) return;
+    const archivo = input.files[0];
+    if (archivo.size > 2 * 1024 * 1024) return decir('El archivo pesa mucho (máximo 2 MB).');
+    decir('Subiendo…');
+    try {
+      const fd = new FormData();
+      fd.append('archivo', archivo);
+      await enviar('POST', '/api/tono/archivo', fd);
+      mensaje = 'Listo, ese es tu tono.'; pintar();
+      window.MRAlarma?.probar('propio');
+    } catch (err) {
+      decir(err.message);
+    }
+  });
+})();

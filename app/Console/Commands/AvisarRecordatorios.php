@@ -66,6 +66,8 @@ class AvisarRecordatorios extends Command
             'body' => $cuando.$nota,
             'tag' => 'rec-'.$t->id,
             'url' => '/app/recordatorios',
+            // Con tono: la notificación se queda en pantalla y, si la app está abierta, suena el tono elegido
+            'alarma' => $t->suena(),
             'actions' => [
                 ['action' => 'hecho', 'title' => 'Hecho'],
                 ['action' => 'posponer', 'title' => 'En 10 min'],

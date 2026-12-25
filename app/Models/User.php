@@ -12,8 +12,9 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'email', 'password', 'google_id', 'avatar', 'gym_goal',
-    'gym_birthdate', 'gym_sex', 'gym_height', 'gym_level', 'gym_objective', 'gym_minutes', 'gym_limits', 'gym_profile_at'])]
-#[Hidden(['password', 'remember_token', 'google_id'])]
+    'gym_birthdate', 'gym_sex', 'gym_height', 'gym_level', 'gym_objective', 'gym_minutes', 'gym_limits', 'gym_profile_at',
+    'rec_tono', 'rec_tono_archivo', 'rec_tono_nombre', 'rec_alarma'])]
+#[Hidden(['password', 'remember_token', 'google_id', 'rec_tono_archivo'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -33,6 +34,7 @@ class User extends Authenticatable
             'gym_birthdate' => 'date',
             'gym_limits' => 'array',
             'gym_profile_at' => 'datetime',
+            'rec_alarma' => 'boolean',
         ];
     }
 
@@ -75,5 +77,25 @@ class User extends Authenticatable
     public function pushSubscriptions(): HasMany
     {
         return $this->hasMany(PushSubscription::class);
+    }
+
+    /** Tonos que trae la app (se generan en el navegador, no son archivos). */
+    public const TONOS = ['campana' => 'Campana', 'digital' => 'Digital', 'suave' => 'Suave', 'pulso' => 'Pulso'];
+
+    /** Lo que necesita el navegador para sonar los recordatorios. */
+    public function tonoJson(): array
+    {
+        $propio = $this->rec_tono_archivo !== null;
+
+        return [
+            'tono' => $this->rec_tono === 'propio' && ! $propio ? 'campana' : ($this->rec_tono ?: 'campana'),
+            'alarma' => (bool) ($this->rec_alarma ?? true),
+            'tonos' => self::TONOS,
+            'propio' => $propio ? [
+                'nombre' => $this->rec_tono_nombre,
+                // El nombre del archivo cambia con cada subida: sirve para que no quede uno viejo en caché
+                'url' => '/api/tono/archivo?v='.substr(md5($this->rec_tono_archivo), 0, 8),
+            ] : null,
+        ];
     }
 }

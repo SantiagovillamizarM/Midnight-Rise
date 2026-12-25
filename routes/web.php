@@ -15,6 +15,7 @@ use App\Http\Controllers\Gym\WorkoutEditController;
 use App\Http\Controllers\PushController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskListController;
+use App\Http\Controllers\TonoController;
 use App\Support\Modulos;
 use App\Support\Pwa;
 use Illuminate\Support\Facades\Route;
@@ -140,5 +141,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/push', [PushController::class, 'suscribir']);
         Route::delete('/push', [PushController::class, 'desuscribir']);
         Route::post('/push/probar', [PushController::class, 'probar'])->middleware('throttle:6,1');
+
+        // Sonido de los recordatorios
+        Route::patch('/tono', [TonoController::class, 'ajustes']);
+        Route::get('/tono/archivo', [TonoController::class, 'archivo']);
+        Route::post('/tono/archivo', [TonoController::class, 'subir'])->middleware('throttle:10,1');
+        Route::delete('/tono/archivo', [TonoController::class, 'quitar']);
     });
 });

@@ -90,6 +90,7 @@ class TaskController extends Controller
             'pasos' => ['sometimes', 'array', 'max:'.Task::MAX_PASOS],
             'pasos.*.t' => ['nullable', 'string', 'max:200'],
             'pasos.*.d' => ['sometimes', 'boolean'],
+            'alarma' => ['sometimes', 'nullable', 'boolean'],
         ], [
             'lista.*' => 'Esa lista no existe.',
             'pasos.max' => 'Máximo '.Task::MAX_PASOS.' pasos por recordatorio.',
@@ -109,6 +110,9 @@ class TaskController extends Controller
         }
         if (array_key_exists('notes', $d)) {
             $task->notes = $task->notes === '' ? null : $task->notes;
+        }
+        if (array_key_exists('alarma', $d)) {
+            $task->alarm = $d['alarma'];
         }
         if (array_key_exists('lista', $d)) {
             $task->task_list_id = $d['lista'];

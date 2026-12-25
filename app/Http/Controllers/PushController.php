@@ -53,6 +53,7 @@ class PushController extends Controller
             'body' => 'Cuando un recordatorio llegue a su hora, lo verás aquí aunque la app esté cerrada.',
             'tag' => 'prueba',
             'url' => '/app/recordatorios',
+            'alarma' => (bool) $request->user()->rec_alarma,
         ]);
 
         return response()->json(['enviados' => $n], $n ? 200 : 422);

@@ -33,12 +33,13 @@ class Task extends Model
         'manana' => ['Mañana', null],
     ];
 
-    protected $fillable = ['title', 'done', 'notes', 'due_at', 'all_day', 'repeat', 'repeat_from', 'important', 'timezone', 'done_at', 'notified_for', 'task_list_id', 'steps'];
+    protected $fillable = ['title', 'done', 'notes', 'due_at', 'all_day', 'repeat', 'repeat_from', 'important', 'timezone', 'done_at', 'notified_for', 'task_list_id', 'steps', 'alarm'];
 
     protected $casts = [
         'done' => 'boolean',
         'all_day' => 'boolean',
         'important' => 'boolean',
+        'alarm' => 'boolean',
         'due_at' => 'datetime',
         'repeat_from' => 'datetime',
         'done_at' => 'datetime',
@@ -196,6 +197,12 @@ class Task extends Model
     }
 
     /** Lo que recibe la pantalla (fechas ya en la hora del usuario). */
+    /** Si al llegar la hora suena el tono (true) o solo llega la notificación (false). */
+    public function suena(): bool
+    {
+        return $this->alarm ?? (bool) ($this->user?->rec_alarma ?? true);
+    }
+
     public function json(): array
     {
         $v = $this->vence();
@@ -211,6 +218,7 @@ class Task extends Model
             'hora' => $v && ! $this->all_day ? $v->format('H:i') : null,
             'lista' => $this->task_list_id,
             'pasos' => array_values($this->steps ?? []),
+            'alarma' => $this->alarm,
             'done_at' => $this->done_at?->toIso8601String(),
             'created_at' => $this->created_at?->toIso8601String(),
         ];

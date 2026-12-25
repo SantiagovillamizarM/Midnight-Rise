@@ -2,7 +2,7 @@
 // CSS y JS llevan ?v=<fecha del archivo> (lo pone @v() en Blade), así que NO hace falta
 // tocar este archivo cuando cambian: una URL nueva = descarga nueva.
 // Sube VERSION solo si cambias la lógica de este archivo o la lista de abajo.
-const VERSION = 'v47';
+const VERSION = 'v48';
 const CACHE = `midnight-rise-${VERSION}`;
 // Páginas del gym (para usarlo sin señal). Se borran al cerrar sesión (auth.js).
 const PAGINAS = 'mr-paginas';
@@ -193,16 +193,22 @@ self.addEventListener('push', (event) => {
       body: d.body || '',
       tag: d.tag || 'mr-aviso',
       renotify: true,
-      requireInteraction: !!d.actions,
-      vibrate: [200, 100, 200],
+      // Con tono: se queda en pantalla y vibra largo hasta que lo atiendan. El sonido lo pone
+      // el sistema (las notificaciones web no permiten un tono propio); si la app está abierta,
+      // ella suena el tono elegido.
+      requireInteraction: !!d.alarma,
+      silent: false,
+      vibrate: d.alarma ? [700, 250, 700, 250, 700, 250, 700] : [200, 100, 200],
       icon: '/app-icons/icon-192.png',
       badge: '/app-icons/icon-192.png',
       actions: d.actions || [],
       data: { url: d.url || '/app/recordatorios', ...(d.data || {}) },
     });
-    // La lista abierta se actualiza sola (por si se pospuso o completó desde otro lado)
+    // Una sola ventana abierta suena la alarma (la que esté a la vista, si hay); las demás
+    // solo actualizan la lista
     const ventanas = await self.clients.matchAll({ type: 'window' });
-    ventanas.forEach((c) => c.postMessage({ tipo: 'recordatorios' }));
+    const elegida = ventanas.find((c) => c.focused) ?? ventanas.find((c) => c.visibilityState === 'visible') ?? ventanas[0];
+    ventanas.forEach((c) => c.postMessage(c === elegida ? { tipo: 'alarma', aviso: d } : { tipo: 'recordatorios' }));
   })());
 });
 
