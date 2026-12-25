@@ -13,6 +13,7 @@
 
   let tasks = [];
   let editando = null; // id del que está abierto para editar
+  let posponiendo = null; // id con el menú de posponer abierto
   let verHechos = false;
   const nuevo = { fecha: null, hora: null, repeat: null, important: false };
 
@@ -88,13 +89,31 @@
     status.hidden = !msg;
   }
 
+  // Aviso de abajo ("Hecho", "Eliminado"…), con "Deshacer" si se puede
   let relojHecho = null;
-  function avisarHecho(msg) {
-    hecho.textContent = msg;
-    hecho.hidden = !msg;
+  let deshacer = null;
+  function avisarHecho(msg, alDeshacer = null) {
     clearTimeout(relojHecho);
-    if (msg) relojHecho = setTimeout(() => { hecho.hidden = true; }, 4000);
+    deshacer = alDeshacer;
+    hecho.innerHTML = msg ? `<span>${escapar(msg)}</span>${alDeshacer ? '<button type="button" data-deshacer>Deshacer</button>' : ''}` : '';
+    hecho.hidden = !msg;
+    hecho.classList.remove('sale');
+    if (msg) relojHecho = setTimeout(cerrarAviso, alDeshacer ? 6000 : 3500);
   }
+  function cerrarAviso() {
+    hecho.classList.add('sale');
+    relojHecho = setTimeout(() => { hecho.hidden = true; deshacer = null; }, 250);
+  }
+  hecho.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-deshacer]') || !deshacer) return;
+    const f = deshacer;
+    deshacer = null;
+    cerrarAviso();
+    f();
+  });
+
+  const cuandoTexto = (t) => (t.fecha ? textoFecha(t.fecha) + (t.hora ? ' · ' + textoHora(t.hora) : '') : '');
+  const POSPONER = [['10m', '10 min'], ['1h', '1 hora'], ['3h', '3 horas'], ['manana', 'Mañana 9:00']];
 
   // ---------- Dibujar ----------
   function meta(t) {
@@ -124,15 +143,36 @@
       </form>`;
   }
 
+  const puedePosponer = (t) => !t.done && !!t.fecha;
+
+  function menuPosponer(t) {
+    return `
+      <div class="rec-posponer" role="group" aria-label="Posponer «${escapar(t.title)}»">
+        <span>${icono('reloj')} Posponer</span>
+        ${POSPONER.map(([k, n]) => `<button type="button" data-posponer="${k}">${n}</button>`).join('')}
+      </div>`;
+  }
+
   function item(t) {
     const clases = ['task', t.done && 'done', vencido(t) && 'vencido', t.important && 'importante'].filter(Boolean).join(' ');
     return `
       <li class="${clases}" data-id="${t.id}">
-        <button type="button" class="check" data-check aria-label="${t.done ? 'Marcar como pendiente' : t.repeat ? 'Hecho (pasa a la próxima fecha)' : 'Marcar como hecho'}">${icono('chulo')}</button>
-        <button type="button" class="task-cuerpo" data-editar aria-expanded="${editando === t.id}">
-          <span class="title">${escapar(t.title)}</span>${meta(t)}
-        </button>
-        <button type="button" class="rec-estrella-item" data-estrella aria-pressed="${t.important}" aria-label="Importante">${icono('estrella')}</button>
+        <div class="task-fondo" aria-hidden="true">
+          <span class="fondo-hecho">${icono('chulo')} ${t.done ? 'Pendiente' : 'Hecho'}</span>
+          <span class="fondo-acciones">
+            ${puedePosponer(t) ? `<button type="button" tabindex="-1" data-abrir-posponer>${icono('reloj')}Posponer</button>` : ''}
+            <button type="button" tabindex="-1" data-borrar>${icono('basura')}Eliminar</button>
+          </span>
+        </div>
+        <div class="task-frente">
+          <button type="button" class="check" data-check aria-label="${t.done ? 'Marcar como pendiente' : t.repeat ? 'Hecho (pasa a la próxima fecha)' : 'Marcar como hecho'}">${icono('chulo')}</button>
+          <button type="button" class="task-cuerpo" data-editar aria-expanded="${editando === t.id}">
+            <span class="title">${escapar(t.title)}</span>${meta(t)}
+          </button>
+          ${puedePosponer(t) ? `<button type="button" class="rec-icono-item rec-posponer-item" data-abrir-posponer aria-expanded="${posponiendo === t.id}" aria-label="Posponer" title="Posponer">${icono('reloj')}</button>` : ''}
+          <button type="button" class="rec-icono-item rec-estrella-item" data-estrella aria-pressed="${t.important}" aria-label="Importante" title="Importante">${icono('estrella')}</button>
+        </div>
+        ${posponiendo === t.id ? menuPosponer(t) : ''}
         ${editando === t.id ? editor(t) : ''}
       </li>`;
   }
@@ -189,21 +229,80 @@
     }
   }
 
+  // Completar (o volver a pendiente), con "Deshacer"
+  async function completar(t) {
+    const antes = { fecha: t.fecha, hora: t.hora };
+    const r = await cambiar(t, { done: !t.done });
+    if (!r) return;
+    if (r.repetido) {
+      avisarHecho(`Listo. Se repite: ${cuandoTexto(r)}`, () => cambiar(r, antes, 'No se pudo deshacer.'));
+    } else if (r.done) {
+      avisarHecho('Hecho.', () => cambiar(r, { done: false }, 'No se pudo deshacer.'));
+    }
+  }
+
+  // Eliminar: desaparece al instante y se borra de verdad a los segundos (si no se deshace)
+  const porBorrar = new Map(); // id → { t, reloj }
+  function borrarDeVerdad(id) {
+    const p = porBorrar.get(id);
+    if (!p) return;
+    clearTimeout(p.reloj);
+    porBorrar.delete(id);
+    fetch(`/api/tasks/${id}`, { method: 'DELETE', keepalive: true, headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf } })
+      .then((r) => { if (!r.ok && r.status !== 404) throw new Error(); })
+      .catch(() => { tasks.push(p.t); render(); showStatus('No se pudo eliminar.'); });
+  }
+  function eliminar(t) {
+    tasks = tasks.filter((x) => x.id !== t.id);
+    if (editando === t.id) editando = null;
+    render();
+    porBorrar.set(t.id, { t, reloj: setTimeout(() => borrarDeVerdad(t.id), 6000) });
+    avisarHecho(`Eliminado: ${t.title}`, () => {
+      const p = porBorrar.get(t.id);
+      if (!p) return;
+      clearTimeout(p.reloj);
+      porBorrar.delete(t.id);
+      tasks.push(p.t);
+      render();
+    });
+  }
+  // Si cierra la app antes de tiempo, se borra igual
+  addEventListener('pagehide', () => [...porBorrar.keys()].forEach(borrarDeVerdad));
+
+  async function posponer(t, cuanto) {
+    posponiendo = null;
+    try {
+      const antes = { fecha: t.fecha, hora: t.hora };
+      const r = await api('POST', `/api/tasks/${t.id}/posponer`, { cuanto });
+      reemplazar(r);
+      render();
+      avisarHecho(`Pospuesto: ${cuandoTexto(r)}`, () => cambiar(r, antes, 'No se pudo deshacer.'));
+    } catch (e) {
+      render();
+      showStatus(e.mensaje || 'No se pudo posponer.');
+    }
+  }
+
   list.addEventListener('click', async (ev) => {
+    if (recienDeslizado) { ev.preventDefault(); ev.stopPropagation(); return; }
     const li = ev.target.closest('li[data-id]');
     if (!li) return;
     const t = tasks.find((x) => x.id === +li.dataset.id);
     if (!t) return;
 
-    if (ev.target.closest('[data-check]')) {
-      const r = await cambiar(t, { done: !t.done });
-      if (r?.repetido) avisarHecho(`Listo. Se repite: ${textoFecha(r.fecha)}${r.hora ? ' · ' + textoHora(r.hora) : ''}`.replace(/\.?$/, '.'));
-      else if (r?.done) avisarHecho('Hecho.');
+    if (ev.target.closest('[data-check]')) return completar(t);
+    if (ev.target.closest('[data-abrir-posponer]')) {
+      posponiendo = posponiendo === t.id ? null : t.id;
+      editando = null;
+      render();
+      list.querySelector(`li[data-id="${t.id}"] [data-posponer]`)?.focus();
       return;
     }
+    if (ev.target.closest('[data-posponer]')) return posponer(t, ev.target.closest('[data-posponer]').dataset.posponer);
     if (ev.target.closest('[data-estrella]')) return cambiar(t, { important: !t.important });
     if (ev.target.closest('[data-editar]')) {
       editando = editando === t.id ? null : t.id;
+      posponiendo = null;
       render();
       list.querySelector(`.rec-editor[data-id="${t.id}"] [name=title]`)?.focus();
       return;
@@ -212,17 +311,93 @@
       editando = null;
       return render();
     }
-    if (ev.target.closest('[data-borrar]')) {
-      if (!confirm(`¿Eliminar «${t.title}»?`)) return;
-      try {
-        await api('DELETE', `/api/tasks/${t.id}`);
-        tasks = tasks.filter((x) => x.id !== t.id);
-        editando = null;
-        render();
-      } catch {
-        showStatus('No se pudo eliminar.');
-      }
+    if (ev.target.closest('[data-borrar]')) return eliminar(t);
+  });
+
+  // ---------- Deslizar (celular) ----------
+  // Derecha: hecho. Izquierda: muestra Posponer y Eliminar; hasta el fondo: elimina.
+  const ACCIONES = 172; // ancho de los botones de atrás
+  let gesto = null;
+  let abierto = null; // li con los botones de atrás a la vista
+  let recienDeslizado = false;
+
+  function mover(li, x, animar) {
+    const frente = li.querySelector('.task-frente');
+    frente.style.transition = animar ? 'transform .32s cubic-bezier(.2, .8, .2, 1)' : 'none';
+    frente.style.transform = x ? `translateX(${x}px)` : '';
+    li.dataset.lado = x > 0 ? 'hecho' : x < 0 ? 'acciones' : '';
+  }
+  function cerrarAcciones() {
+    if (abierto?.isConnected) mover(abierto, 0, true);
+    abierto = null;
+  }
+
+  list.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' || e.button) return;
+    const frente = e.target.closest('.task-frente');
+    if (abierto && (!frente || frente.closest('li') !== abierto) && !e.target.closest('.fondo-acciones')) cerrarAcciones();
+    if (!frente) return;
+    const li = frente.closest('li');
+    if (editando === +li.dataset.id) return;
+    gesto = { li, x: e.clientX, y: e.clientY, base: li === abierto ? -ACCIONES : 0, dx: 0, activo: false, id: e.pointerId };
+  });
+
+  list.addEventListener('pointermove', (e) => {
+    if (!gesto || e.pointerId !== gesto.id) return;
+    const dx = e.clientX - gesto.x, dy = e.clientY - gesto.y;
+    if (!gesto.activo) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { gesto = null; return; } // está haciendo scroll
+      if (Math.abs(dx) < 12) return;
+      gesto.activo = true;
+      gesto.li.querySelector('.task-frente').setPointerCapture(e.pointerId);
+      gesto.li.classList.add('deslizando');
     }
+    const ancho = gesto.li.offsetWidth;
+    let x = gesto.base + dx;
+    // Más allá del final cuesta (resistencia), como en las apps nativas
+    if (x > ancho * 0.5) x = ancho * 0.5 + (x - ancho * 0.5) * 0.5;
+    gesto.dx = Math.max(-ancho, Math.min(ancho, x));
+    mover(gesto.li, gesto.dx, false);
+    const pasa = gesto.dx > ancho * 0.32 || gesto.dx < -ancho * 0.62;
+    if (pasa !== gesto.li.classList.contains('pasa')) {
+      gesto.li.classList.toggle('pasa', pasa);
+      navigator.vibrate?.(8);
+    }
+  });
+
+  function soltarGesto(e) {
+    if (!gesto || e.pointerId !== gesto.id) return;
+    const { li, dx, activo } = gesto;
+    gesto = null;
+    if (!activo) return;
+    li.classList.remove('deslizando', 'pasa');
+    recienDeslizado = true;
+    setTimeout(() => { recienDeslizado = false; }, 60);
+    const t = tasks.find((x) => x.id === +li.dataset.id);
+    const ancho = li.offsetWidth;
+    if (!t) return;
+
+    if (dx > ancho * 0.32) {
+      mover(li, ancho, true);
+      abierto = null;
+      setTimeout(() => completar(t), 220);
+    } else if (dx < -ancho * 0.62) {
+      mover(li, -ancho, true);
+      abierto = null;
+      li.classList.add('saliendo');
+      setTimeout(() => eliminar(t), 260);
+    } else if (dx < -56) {
+      mover(li, -ACCIONES, true);
+      abierto = li;
+    } else {
+      mover(li, 0, true);
+      if (abierto === li) abierto = null;
+    }
+  }
+  list.addEventListener('pointerup', soltarGesto);
+  list.addEventListener('pointercancel', (e) => {
+    if (gesto?.activo) { mover(gesto.li, 0, true); gesto.li.classList.remove('deslizando', 'pasa'); }
+    gesto = null;
   });
 
   list.addEventListener('toggle', (ev) => {
@@ -302,7 +477,7 @@
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') load();
   });
-  setInterval(() => { if (!editando && document.visibilityState === 'visible') render(); }, 60000);
+  setInterval(() => { if (!editando && !posponiendo && !gesto && !abierto && document.visibilityState === 'visible') render(); }, 60000);
 
   // Un aviso llegó o se resolvió desde la notificación (hecho / posponer): se recarga la lista
   navigator.serviceWorker?.addEventListener('message', (e) => {
