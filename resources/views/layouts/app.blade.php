@@ -18,6 +18,7 @@
     <script>document.documentElement.classList.add('js'); try { if (localStorage.getItem('mr-lado') === 'cerrado') document.documentElement.classList.add('lado-cerrado'); } catch (e) {}</script>
     <link rel="stylesheet" href="@v('/css/app.css')">
     <link rel="stylesheet" href="@v('/css/nox.css')">
+    <link rel="stylesheet" href="@v('/css/escritura.css')">
     @stack('styles')
     {{-- Zona horaria del dispositivo, para que "hoy" sea tu hoy y no el del servidor --}}
     <script>document.cookie = 'tz=' + encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone) + ';path=/;max-age=31536000;samesite=lax';</script>
@@ -162,6 +163,8 @@
     <template id="nox-plantilla">@include('partials.nox', ['clase' => 'nox-andante'])</template>
     <script src="@v('/js/nox-core.js')" defer></script>
     <script src="@v('/js/nox-vivo.js')" defer></script>
+    {{-- El cursor se desliza al escribir --}}
+    <script src="@v('/js/escritura.js')" defer></script>
     <script>
         // Al cerrar sesión, este dispositivo deja de recibir los avisos de esta cuenta
         document.querySelectorAll('form[action="/app/salir"]').forEach((f) => f.addEventListener('submit', async (e) => {
