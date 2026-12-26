@@ -47,15 +47,6 @@ addEventListener('DOMContentLoaded', () => {
     if (visto) {
       intro.remove();
       contenido.classList.remove('pf-esperando');
-      // Si la saltó (o ya la vio), puede volver a verla mientras no termine el perfil
-      const repetir = document.getElementById('nox-repetir');
-      if (repetir) {
-        repetir.hidden = false;
-        repetir.addEventListener('click', () => {
-          try { localStorage.removeItem(VISTO); } catch {}
-          location.reload();
-        });
-      }
     } else {
       const nombre = intro.dataset.nombre;
       // [frase, expresión]

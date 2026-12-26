@@ -89,9 +89,6 @@
         <div class="nox-mini" id="nox-mini">
             @include('partials.nox', ['clase' => 'nox-chico'])
             <p id="nox-dice" aria-live="polite"></p>
-            @if ($conIntro)
-                <button type="button" class="nox-repetir" id="nox-repetir" hidden>Ver a Nox otra vez</button>
-            @endif
         </div>
 
         {{-- 1. Sobre ti --}}
