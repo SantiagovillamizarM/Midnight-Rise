@@ -102,6 +102,9 @@
   document.addEventListener('pointerup', pedir);
   addEventListener('scroll', pedir, { capture: true, passive: true });
   addEventListener('resize', pedir, { passive: true });
+  // Si el campo (o la ventana donde está) se anima al abrir, al terminar se vuelve a medir
+  document.addEventListener('animationend', pedir, true);
+  document.addEventListener('transitionend', (e) => { if (e.target !== cursor) pedir(); }, true);
   visualViewport?.addEventListener('resize', pedir);
   visualViewport?.addEventListener('scroll', pedir);
 
