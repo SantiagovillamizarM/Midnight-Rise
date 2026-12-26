@@ -14,6 +14,7 @@ use App\Http\Controllers\Gym\WorkoutController;
 use App\Http\Controllers\Gym\WorkoutEditController;
 use App\Http\Controllers\PushController;
 use App\Http\Controllers\TaskController;
+use App\Http\Controllers\TaskImagenController;
 use App\Http\Controllers\TaskListController;
 use App\Http\Controllers\TonoController;
 use App\Support\Modulos;
@@ -76,6 +77,7 @@ Route::middleware('auth')->group(function () {
 
     // Módulos (la lista está en App\Support\Modulos)
     Route::get('/app/recordatorios', [AppController::class, 'recordatorios'])->name('recordatorios');
+    Route::get('/app/recordatorios/imagen/{task}/{nombre}', [TaskImagenController::class, 'show'])->where('nombre', '[A-Za-z0-9\-]+\.[a-z]+');
 
     // Gym
     Route::prefix('app/gym')->group(function () {
@@ -132,6 +134,8 @@ Route::middleware('auth')->group(function () {
         Route::patch('/tasks/{task}', [TaskController::class, 'update']);
         Route::delete('/tasks/{task}', [TaskController::class, 'destroy']);
         Route::post('/tasks/{task}/posponer', [TaskController::class, 'posponer']);
+        Route::post('/tasks/{task}/imagenes', [TaskImagenController::class, 'store'])->middleware('throttle:30,1');
+        Route::delete('/tasks/{task}/imagenes/{nombre}', [TaskImagenController::class, 'destroy']);
         Route::get('/listas', [TaskListController::class, 'index']);
         Route::post('/listas', [TaskListController::class, 'store']);
         Route::patch('/listas/{lista}', [TaskListController::class, 'update']);

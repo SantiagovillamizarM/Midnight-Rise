@@ -104,6 +104,8 @@
       throw Object.assign(new Error('Datos'), { mensaje: Object.values(j.errors ?? {})[0]?.[0] ?? j.message });
     }
     if (!res.ok) throw new Error(`Error ${res.status}`);
+    // La alarma (alarma.js) vuelve a leer los recordatorios para sonar a tiempo
+    if (method !== 'GET') dispatchEvent(new CustomEvent('mr-tareas-cambiaron'));
     return res.status === 204 ? null : res.json();
   }
 
@@ -155,6 +157,59 @@
 
   const listaDe = (id) => listas.find((l) => l.id === id);
 
+  // ---------- Imágenes ----------
+  const MAX_IMG = DATOS.maxImagenes || 4;
+  // Se achica antes de subir (máx. 1600 px, WEBP o JPG): sube rápido y no gasta espacio
+  async function achicar(archivo) {
+    if (archivo.type === 'image/gif') return archivo; // las animadas se dejan igual
+    try {
+      const bmp = await createImageBitmap(archivo);
+      const escala = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * escala);
+      c.height = Math.round(bmp.height * escala);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      const tipo = c.toDataURL('image/webp').startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
+      const blob = await new Promise((ok) => c.toBlob(ok, tipo, 0.85));
+      return blob ? new File([blob], `imagen.${tipo === 'image/webp' ? 'webp' : 'jpg'}`, { type: tipo }) : archivo;
+    } catch {
+      return archivo;
+    }
+  }
+  async function subirImagen(id, archivo) {
+    const datos = new FormData();
+    datos.append('imagen', await achicar(archivo));
+    const res = await fetch(`/api/tasks/${id}/imagenes`, { method: 'POST', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf }, body: datos });
+    if (!res.ok) {
+      const j = await res.json().catch(() => ({}));
+      throw Object.assign(new Error('imagen'), { mensaje: Object.values(j.errors ?? {})[0]?.[0] ?? j.message ?? 'No se pudo subir la imagen.' });
+    }
+    dispatchEvent(new CustomEvent('mr-tareas-cambiaron'));
+    return res.json();
+  }
+  const miniaturas = (t) => (t.imagenes?.length
+    ? `<div class="rec-imgs">${t.imagenes.map((im) => `<button type="button" class="rec-img" data-ver-imagen="${escapar(im.url)}" aria-label="Ver imagen"><img src="${escapar(im.url)}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>`
+    : '');
+  function imagenesEditor(t) {
+    const ims = t.imagenes || [];
+    return `${ims.map((im) => `<span class="rec-img rec-img-editor"><img src="${escapar(im.url)}" alt="" loading="lazy" data-ver-imagen="${escapar(im.url)}"><button type="button" data-quitar-imagen="${escapar(im.nombre)}" aria-label="Quitar imagen">${icono('cerrar')}</button></span>`).join('')}
+      ${ims.length < MAX_IMG ? `<label class="rec-img-agregar">${icono('imagen')}<span>Agregar imagen</span><input type="file" accept="image/*" multiple data-subir-imagen hidden></label>` : ''}`;
+  }
+  // Ver una imagen en grande
+  function verImagen(url) {
+    let v = document.getElementById('rec-visor');
+    if (!v) {
+      v = document.createElement('dialog');
+      v.id = 'rec-visor';
+      v.className = 'rec-visor';
+      v.innerHTML = `<img alt=""><button type="button" class="rec-visor-cerrar" aria-label="Cerrar">${icono('cerrar')}</button>`;
+      v.addEventListener('click', () => v.close());
+      document.body.append(v);
+    }
+    v.querySelector('img').src = url;
+    v.showModal();
+  }
+
   function pasosHtml(t) {
     const pasos = t.pasos ?? [];
     const hechos = pasos.filter((x) => x.d).length;
@@ -187,6 +242,7 @@
           ${listas.length ? `<label>Grupo <select name="lista"><option value="">Sin grupo</option>${listas.map((l) => `<option value="${l.id}" ${t.lista === l.id ? 'selected' : ''}>${escapar(l.name)}</option>`).join('')}</select></label>` : ''}
         </div>
         <div class="rec-pasos" data-pasos>${pasosHtml(t)}</div>
+        <div class="rec-editor-imgs" data-imagenes>${imagenesEditor(t)}</div>
         <div class="rec-editor-pie">
           <button type="button" class="rec-borrar" data-borrar>${icono('basura')} Eliminar</button>
           <button type="button" class="boton" data-cancelar>Cancelar</button>
@@ -229,6 +285,7 @@
           <button type="button" class="rec-icono-item rec-estrella-item" data-estrella aria-pressed="${t.important}" aria-label="Importante" title="Importante">${icono('estrella')}</button>
         </div>
         </div>
+        ${editando === t.id ? '' : miniaturas(t)}
         ${posponiendo === t.id ? menuPosponer(t) : ''}
         ${editando === t.id ? editor(t) : ''}
       </li>`;
@@ -485,6 +542,24 @@
     if (!li) return;
     const t = tasks.find((x) => x.id === +li.dataset.id);
     if (!t) return;
+
+    const ver = ev.target.closest('[data-ver-imagen]');
+    if (ver) { ev.preventDefault(); return verImagen(ver.dataset.verImagen); }
+    const quitar = ev.target.closest('[data-quitar-imagen]');
+    if (quitar) {
+      ev.preventDefault();
+      quitar.disabled = true;
+      try {
+        const r = await api('DELETE', `/api/tasks/${t.id}/imagenes/${encodeURIComponent(quitar.dataset.quitarImagen)}`);
+        reemplazar(r);
+        li.querySelector('[data-imagenes]').innerHTML = imagenesEditor(r);
+      } catch {
+        quitar.disabled = false;
+        showStatus('No se pudo quitar la imagen.');
+      }
+      return;
+    }
+    if (ev.target.closest('.rec-img-agregar')) return;
 
     if (ev.target.closest('[data-check]')) return completar(t, li);
     if (ev.target.closest('[data-abrir-posponer]')) {
@@ -748,6 +823,34 @@
   const nuevaRepetir = document.getElementById('nueva-repetir');
   const nuevaImportante = document.getElementById('nueva-importante');
   const nuevaAlarma = document.getElementById('nueva-alarma');
+  const nuevaImagen = document.getElementById('nueva-imagen');
+  let archivosNuevos = []; // imágenes elegidas antes de crear el recordatorio
+  const pintarImagenNueva = () => {
+    const chip = nuevaImagen.closest('label');
+    chip.classList.toggle('activo', archivosNuevos.length > 0);
+    chip.querySelector('[data-imagen-txt]').textContent = archivosNuevos.length ? `${archivosNuevos.length} imagen${archivosNuevos.length === 1 ? '' : 'es'}` : 'Imagen';
+  };
+  nuevaImagen.addEventListener('change', () => {
+    archivosNuevos = [...archivosNuevos, ...nuevaImagen.files].slice(0, MAX_IMG);
+    nuevaImagen.value = '';
+    pintarImagenNueva();
+  });
+
+  // Agregar imágenes desde el editor (se suben al momento)
+  list.addEventListener('change', async (ev) => {
+    const campo = ev.target.closest('[data-subir-imagen]');
+    if (!campo) return;
+    const li = campo.closest('li[data-id]');
+    let t = tasks.find((x) => x.id === +li.dataset.id);
+    const caja = li.querySelector('[data-imagenes]');
+    const archivos = [...campo.files].slice(0, MAX_IMG - (t.imagenes?.length || 0));
+    caja.classList.add('subiendo');
+    for (const a of archivos) {
+      try { t = await subirImagen(t.id, a); reemplazar(t); } catch (e) { showStatus(e.mensaje || 'No se pudo subir la imagen.'); break; }
+    }
+    caja.classList.remove('subiendo');
+    if (li.isConnected) caja.innerHTML = imagenesEditor(t);
+  });
 
   function pintarNuevo() {
     const cuando = nuevo.fecha === hoy() ? 'hoy' : nuevo.fecha === masDias(1) ? 'manana' : nuevo.fecha ? 'otra' : '';
@@ -802,6 +905,20 @@
       tasks.push(task);
       recienCreado = task.id;
       input.value = '';
+      // Las imágenes elegidas se suben después de crearlo
+      const porSubir = archivosNuevos;
+      archivosNuevos = [];
+      pintarImagenNueva();
+      if (porSubir.length) {
+        (async () => {
+          let t = task;
+          for (const a of porSubir) {
+            try { t = await subirImagen(t.id, a); } catch (er) { showStatus(er.mensaje || 'No se pudo subir una imagen.'); break; }
+          }
+          reemplazar(t);
+          if (editando !== t.id) render();
+        })();
+      }
       Object.assign(nuevo, { fecha: null, hora: null, repeat: null, important: false, alarma: null });
       pintarNuevo();
       showStatus('');
@@ -824,6 +941,24 @@
 
   // La alarma se atendió en esta misma ventana, o cambió la preferencia de sonido
   addEventListener('mr-recordatorios', () => { if (!editando) load(); });
+
+  // Ventana flotante: se queda encima de todo (juegos, otros programas) y muestra los recordatorios al llegar su hora
+  const botonFlotante = document.querySelector('[data-flotante]');
+  if (botonFlotante && window.MRAlarma?.puedeFlotar) {
+    const pintarFlotante = () => {
+      const abierta = window.MRAlarma.flotanteAbierta();
+      botonFlotante.querySelector('span').textContent = abierta ? 'Cerrar ventana flotante' : 'Ventana flotante';
+      botonFlotante.setAttribute('aria-pressed', String(abierta));
+    };
+    botonFlotante.hidden = false;
+    botonFlotante.addEventListener('click', async () => {
+      if (window.MRAlarma.flotanteAbierta()) window.MRAlarma.cerrarFlotante();
+      else if (!(await window.MRAlarma.abrirFlotante())) showStatus('Tu navegador no permitió abrir la ventana flotante.');
+      pintarFlotante();
+    });
+    addEventListener('mr-flotante', pintarFlotante);
+    pintarFlotante();
+  }
   addEventListener('mr-tono', (e) => { PREF = e.detail; pintarNuevo(); });
 
   pintarNuevo();

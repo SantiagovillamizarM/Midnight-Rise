@@ -493,6 +493,9 @@ a.tarjeta:hover .t-ir { transform: translateX(3px); color: var(--text); }
 .alarma-eyebrow { margin: 0 0 .35rem; font: 600 .68rem/1 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--accent); }
 .alarma-caja strong { display: block; font-size: 1.3rem; line-height: 1.25; overflow-wrap: anywhere; }
 .alarma-cuerpo { margin: .45rem 0 0; color: var(--muted); font-size: .9rem; line-height: 1.45; overflow-wrap: anywhere; }
+.alarma-imgs { display: flex; gap: .5rem; justify-content: center; margin-top: .9rem; }
+.alarma-imgs img { max-width: 100%; max-height: 180px; min-width: 0; flex: 1 1 0; object-fit: cover; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .12); }
+.alarma-imgs img:only-child { flex: none; object-fit: contain; }
 .alarma-estado { margin: .6rem 0 0; min-height: 1.1em; font-size: .82rem; color: var(--accent); }
 .alarma-estado:empty { margin: 0; min-height: 0; }
 .alarma-botones { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; margin-top: 1.3rem; }
@@ -507,6 +510,14 @@ a.tarjeta:hover .t-ir { transform: translateX(3px); color: var(--text); }
 .alarma-botones button svg { width: 17px; height: 17px; }
 .alarma-botones .alarma-hecho { color: #000; background: #fff; border-color: transparent; }
 .alarma-botones button:last-child:nth-child(odd) { grid-column: 1 / -1; background: transparent; color: var(--muted); }
+/* Importante: ocupa toda la pantalla, dorado y latiendo para que no pase desapercibido */
+.alarma.importante { background: radial-gradient(80% 60% at 50% 40%, rgba(245, 196, 107, .22), rgba(0, 0, 0, .88)); }
+.alarma.importante .alarma-caja { width: min(480px, calc(100vw - 2rem)); padding: 2.2rem 1.8rem 1.6rem; border-color: rgba(245, 196, 107, .55); box-shadow: 0 0 0 1px rgba(245, 196, 107, .25), 0 0 60px rgba(245, 196, 107, .25), 0 30px 80px rgba(0, 0, 0, .7); animation: alarma-caja .42s cubic-bezier(.2, .9, .25, 1.15) both, alarma-late 1.6s ease-in-out .5s infinite; }
+.alarma.importante .alarma-eyebrow { color: #f5c46b; font-size: .78rem; }
+.alarma.importante .alarma-caja strong { font-size: 1.6rem; }
+.alarma.importante .alarma-icono::before { background: radial-gradient(circle at 35% 30%, #ffe3a8, #f5c46b 60%, #c9922e); box-shadow: 0 0 40px rgba(245, 196, 107, .6); }
+.alarma.importante .alarma-icono i { border-color: rgba(245, 196, 107, .6); }
+@keyframes alarma-late { 50% { box-shadow: 0 0 0 1px rgba(245, 196, 107, .5), 0 0 90px rgba(245, 196, 107, .45), 0 30px 80px rgba(0, 0, 0, .7); } }
 @keyframes alarma-fondo { from { opacity: 0; } }
 @keyframes alarma-caja { from { opacity: 0; transform: translateY(18px) scale(.94); } }
 @keyframes alarma-onda { from { transform: scale(.7); opacity: .9; } to { transform: scale(1.45); opacity: 0; } }

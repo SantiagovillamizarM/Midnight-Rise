@@ -7,6 +7,7 @@ use App\Support\Zona;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Un recordatorio. Puede tener fecha (con o sin hora), repetirse, una nota y ser importante.
@@ -22,6 +23,11 @@ class Task extends Model
         'anual' => 'Cada año',
     ];
 
+    /** Imágenes por recordatorio y peso máximo de cada una (KB). */
+    public const MAX_IMAGENES = 4;
+
+    public const MAX_KB_IMAGEN = 5120;
+
     /** Hora a la que se avisan los de todo el día (en la hora del usuario). */
     public const HORA_AVISO_DIA = 8;
 
@@ -33,7 +39,7 @@ class Task extends Model
         'manana' => ['Mañana', null],
     ];
 
-    protected $fillable = ['title', 'done', 'notes', 'due_at', 'all_day', 'repeat', 'repeat_from', 'important', 'timezone', 'done_at', 'notified_for', 'task_list_id', 'steps', 'alarm'];
+    protected $fillable = ['title', 'done', 'notes', 'due_at', 'all_day', 'repeat', 'repeat_from', 'important', 'timezone', 'done_at', 'notified_for', 'task_list_id', 'steps', 'alarm', 'images'];
 
     protected $casts = [
         'done' => 'boolean',
@@ -45,7 +51,24 @@ class Task extends Model
         'done_at' => 'datetime',
         'notified_for' => 'datetime',
         'steps' => 'array',
+        'images' => 'array',
     ];
+
+    /** Carpeta (en el disco privado) con las imágenes de los recordatorios de un usuario. */
+    public static function carpetaImagenes(int $userId): string
+    {
+        return "recordatorios/{$userId}";
+    }
+
+    protected static function booted(): void
+    {
+        // Al borrar un recordatorio se borran también sus imágenes
+        static::deleted(function (Task $t) {
+            foreach ($t->images ?? [] as $nombre) {
+                Storage::delete(self::carpetaImagenes($t->user_id).'/'.$nombre);
+            }
+        });
+    }
 
     /** Dueño de la tarea. */
     public function user(): BelongsTo
@@ -219,6 +242,7 @@ class Task extends Model
             'lista' => $this->task_list_id,
             'pasos' => array_values($this->steps ?? []),
             'alarma' => $this->alarm,
+            'imagenes' => array_map(fn ($n) => ['nombre' => $n, 'url' => "/app/recordatorios/imagen/{$this->id}/{$n}"], $this->images ?? []),
             'done_at' => $this->done_at?->toIso8601String(),
             'created_at' => $this->created_at?->toIso8601String(),
         ];

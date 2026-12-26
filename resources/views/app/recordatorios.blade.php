@@ -63,6 +63,7 @@
             </div>
             <div class="rec-op-grupo rec-op-extras">
                 <button type="button" class="rec-chip rec-estrella" id="nueva-importante" aria-pressed="false" title="Los importantes te avisan con más insistencia"><svg aria-hidden="true"><use href="#i-estrella"/></svg><span>Importante</span></button>
+                <label class="rec-chip rec-imagen-chip" title="Adjuntar imágenes (se achican antes de subir)"><svg aria-hidden="true"><use href="#i-imagen"/></svg><span data-imagen-txt>Imagen</span><input type="file" id="nueva-imagen" accept="image/*" multiple hidden></label>
                 <button type="button" class="rec-chip rec-sonar" id="nueva-alarma" aria-pressed="true" title="Cambiar si suena con tono o solo notifica"><svg aria-hidden="true"><use href="#i-sonido"/></svg><span>Con tono</span></button>
             </div>
         </div>
@@ -79,6 +80,8 @@
             <button type="button" class="rec-avisos-activar" data-activar hidden>Activar</button>
             <button type="button" class="rec-avisos-sec" data-probar hidden>Probar</button>
             <button type="button" class="rec-avisos-sec" data-quitar hidden>Desactivar</button>
+            <button type="button" class="rec-avisos-sec" data-flotante aria-pressed="false" hidden
+                    title="Una ventanita que se queda encima de todo (juegos, otros programas) y te muestra el recordatorio cuando llega su hora"><svg aria-hidden="true"><use href="#i-campana"/></svg><span>Ventana flotante</span></button>
             <button type="button" class="rec-avisos-sec rec-avisos-sonido" data-sonido aria-expanded="false" aria-controls="rec-sonido"><svg aria-hidden="true"><use href="#i-ajustes"/></svg><span>Ajustes</span></button>
         </div>
     </section>
@@ -133,6 +136,7 @@
     @php($datosRec = [
         'repetir' => \App\Models\Task::REPETIR,
         'colores' => \App\Models\TaskList::COLORES,
+        'maxImagenes' => \App\Models\Task::MAX_IMAGENES,
         'listas' => auth()->user()->taskLists()->orderBy('position')->orderBy('id')->get()->map->json(),
         'resumen' => \App\Support\Recordatorios::resumen(auth()->user()),
     ])

@@ -617,3 +617,37 @@ select.rec-chip option { color: var(--text); background: #0c0d13; }
 .rec-switch[aria-checked="true"] { background: var(--verde); }
 .rec-switch[aria-checked="true"] i { transform: translateX(18px); }
 .rec-switch:focus-visible { outline: 2px solid rgba(255, 255, 255, .6); outline-offset: 2px; }
+
+/* ---------- Imágenes de un recordatorio ---------- */
+.rec-imgs { display: flex; gap: .45rem; flex-wrap: wrap; padding: 0 1rem .85rem 3.25rem; }
+.rec-img { position: relative; display: block; width: 64px; height: 64px; padding: 0; overflow: hidden; border-radius: 12px; cursor: zoom-in; background: rgba(255, 255, 255, .05); border: 1px solid var(--borde); }
+.rec-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s var(--e); }
+.rec-img:hover img { transform: scale(1.06); }
+.rec-editor-imgs { display: flex; gap: .55rem; flex-wrap: wrap; align-items: center; }
+.rec-editor-imgs.subiendo { opacity: .55; pointer-events: none; }
+.rec-img-editor { width: 76px; height: 76px; cursor: default; }
+.rec-img-editor img { cursor: zoom-in; }
+.rec-img-editor button {
+  position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border-radius: 50%; cursor: pointer;
+  color: #fff; background: rgba(0, 0, 0, .7); border: 1px solid rgba(255, 255, 255, .25);
+}
+.rec-img-editor button svg { width: 12px; height: 12px; }
+.rec-img-agregar {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; width: 76px; height: 76px; border-radius: 12px; cursor: pointer;
+  font-size: .66rem; text-align: center; color: var(--muted); border: 1px dashed rgba(255, 255, 255, .22); transition: color .2s, border-color .2s;
+}
+.rec-img-agregar svg { width: 20px; height: 20px; }
+.rec-img-agregar:hover { color: var(--text); border-color: rgba(255, 255, 255, .45); }
+.rec-imagen-chip input { display: none; }
+/* Visor en grande */
+.rec-visor { max-width: 100vw; max-height: 100dvh; width: 100vw; height: 100dvh; margin: 0; padding: 1.5rem; border: 0; background: transparent; display: none; place-items: center; cursor: zoom-out; }
+.rec-visor[open] { display: grid; animation: rc-dlg .3s cubic-bezier(.2, .8, .2, 1); }
+.rec-visor::backdrop { background: rgba(0, 0, 0, .88); }
+.rec-visor img { max-width: 100%; max-height: 100%; border-radius: 14px; box-shadow: 0 30px 80px rgba(0, 0, 0, .7); }
+.rec-visor-cerrar { position: fixed; top: 1rem; right: 1rem; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; color: #fff; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .2); }
+.rec-visor-cerrar svg { width: 18px; height: 18px; }
+@media (max-width: 620px) { .rec-imgs { padding-left: 1rem; } }
+/* Hora 12 h dentro del editor: las tres casillas se reparten el ancho sin recortarse */
+.rec-editor .hora12 { display: flex; width: 100%; gap: .3rem; }
+.rec-editor .hora12 select { width: auto !important; flex: 1 1 0; min-width: 0; padding-left: .3rem !important; padding-right: .3rem !important; text-align: center; text-align-last: center; }
+.rec-editor .hora12 .hora12-ap { flex: 0 0 3.8rem; margin-left: 0 !important; }

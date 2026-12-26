@@ -21,12 +21,18 @@ class LimpiarRecordatorios extends Command
     public function handle(): int
     {
         $limite = now()->subDays(self::DIAS);
-        $borrados = Task::query()
+        $borrados = 0;
+        // Uno por uno (no en bloque) para que también se borren sus imágenes
+        Task::query()
             ->where('done', true)
             ->whereNull('repeat')
             ->where(fn ($q) => $q->where('done_at', '<', $limite)
                 ->orWhere(fn ($q) => $q->whereNull('done_at')->where('updated_at', '<', $limite)))
-            ->delete();
+            ->lazyById()
+            ->each(function (Task $t) use (&$borrados) {
+                $t->delete();
+                $borrados++;
+            });
 
         $this->info("Recordatorios borrados: {$borrados}");
 
