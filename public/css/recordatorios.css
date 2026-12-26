@@ -123,7 +123,9 @@ button.rc-cifra:not(:disabled):hover { border-color: rgba(255, 255, 255, .16); t
 .rc-nuevo-boton:hover { box-shadow: 0 10px 32px rgba(160, 172, 255, .38); }
 .rc-nuevo-boton:hover svg { transform: translateX(2px); }
 .rc-nuevo-boton:active { transform: scale(.97); }
-.rec-opciones { display: flex; flex-wrap: wrap; gap: .4rem; padding-left: .15rem; }
+.rec-opciones { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1.1rem; padding-left: .15rem; }
+.rec-op-grupo { display: flex; align-items: center; gap: .35rem; min-width: 0; }
+.rec-op-eti { margin-right: .15rem; font: 600 .58rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
 .rec-chip {
   display: inline-flex; align-items: center; gap: .35rem; height: 32px; padding: 0 .75rem; border-radius: 99px; cursor: pointer;
   font: inherit; font-size: .78rem; color: var(--muted); background: rgba(255, 255, 255, .035); border: 1px solid rgba(255, 255, 255, .08);
@@ -135,11 +137,12 @@ button.rc-cifra:not(:disabled):hover { border-color: rgba(255, 255, 255, .16); t
 .rec-chip svg { width: 14px; height: 14px; flex: none; }
 .rec-chip input { width: auto; min-width: 0; padding: 0; border: 0; font: inherit; font-size: .78rem; color: inherit; background: none; color-scheme: dark; outline: none; }
 .rec-chip.activo input { color-scheme: light; }
-.rec-fecha input { width: 7.4rem; }
-.rec-hora input { width: 5.4rem; }
+.rec-fecha { position: relative; }
+/* El campo de fecha queda escondido detrás del texto ("Otro día" o la fecha elegida) */
+.rec-fecha input { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 select.rec-chip { appearance: none; padding-right: .85rem; }
 select.rec-chip option { color: var(--text); background: #0c0d13; }
-.rec-estrella { width: 32px; padding: 0; justify-content: center; }
+.rec-estrella { justify-content: center; }
 .rec-estrella[aria-pressed="true"] { color: #000; background: var(--oro); border-color: var(--oro); }
 .rec-estrella[aria-pressed="true"] svg { fill: #000; }
 
@@ -510,9 +513,12 @@ select.rec-chip option { color: var(--text); background: #0c0d13; }
 }
 @media (max-width: 620px) {
   .rc-fecha { display: none; }
-  .rec-opciones { flex-wrap: nowrap; overflow-x: auto; margin: 0 -.55rem; padding: 0 .7rem 2px; scrollbar-width: none; }
-  .rec-opciones::-webkit-scrollbar { display: none; }
-  .rec-opciones > * { flex: none; }
+  /* En el celular cada grupo va en su fila; el de "Cuándo" se desliza de lado si no cabe */
+  .rec-opciones { gap: .6rem .9rem; }
+  .rec-op-cuando { flex-basis: 100%; overflow-x: auto; margin: 0 -.55rem; padding: 0 .7rem 2px; scrollbar-width: none; }
+  .rec-op-cuando::-webkit-scrollbar { display: none; }
+  .rec-op-grupo > * { flex: none; }
+  .rec-op-extras { flex-basis: 100%; }
   .rc-nuevo-boton { width: 42px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
   .rc-nuevo-boton svg { width: 19px; height: 19px; }
   .rec-avisos { flex-wrap: wrap; }

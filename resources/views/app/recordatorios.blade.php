@@ -40,20 +40,31 @@
             <input id="task-input" type="text" placeholder="¿Qué tienes que hacer?" maxlength="255" required aria-label="Nuevo recordatorio">
             <button type="submit" class="rc-nuevo-boton" aria-label="Agregar">Agregar <svg aria-hidden="true"><use href="#i-flecha"/></svg></button>
         </div>
-        <div class="rec-opciones" role="group" aria-label="Cuándo">
-            <button type="button" class="rec-chip" data-cuando="" aria-pressed="true">Sin fecha</button>
-            <button type="button" class="rec-chip" data-cuando="hoy" aria-pressed="false">Hoy</button>
-            <button type="button" class="rec-chip" data-cuando="manana" aria-pressed="false">Mañana</button>
-            <label class="rec-chip rec-fecha"><svg aria-hidden="true"><use href="#i-calendario"/></svg><input type="date" id="nueva-fecha" aria-label="Fecha"></label>
-            <label class="rec-chip rec-hora"><svg aria-hidden="true"><use href="#i-reloj"/></svg><input type="time" id="nueva-hora" aria-label="Hora"></label>
-            <select class="rec-chip" id="nueva-repetir" aria-label="Repetir">
-                <option value="">No repetir</option>
-                @foreach (\App\Models\Task::REPETIR as $k => $nombre)
-                    <option value="{{ $k }}">{{ $nombre }}</option>
-                @endforeach
-            </select>
-            <button type="button" class="rec-chip rec-estrella" id="nueva-importante" aria-pressed="false" aria-label="Importante"><svg aria-hidden="true"><use href="#i-estrella"/></svg></button>
-            <button type="button" class="rec-chip rec-sonar" id="nueva-alarma" aria-pressed="true" title="Cambiar si suena con tono o solo notifica"><svg aria-hidden="true"><use href="#i-sonido"/></svg><span>Con tono</span></button>
+        <div class="rec-opciones">
+            <div class="rec-op-grupo rec-op-cuando" role="group" aria-labelledby="eti-cuando">
+                <span class="rec-op-eti" id="eti-cuando">Cuándo</span>
+                <button type="button" class="rec-chip" data-cuando="" aria-pressed="true">Sin fecha</button>
+                <button type="button" class="rec-chip" data-cuando="hoy" aria-pressed="false">Hoy</button>
+                <button type="button" class="rec-chip" data-cuando="manana" aria-pressed="false">Mañana</button>
+                <label class="rec-chip rec-fecha"><svg aria-hidden="true"><use href="#i-calendario"/></svg><span data-fecha-txt>Otro día</span><input type="date" id="nueva-fecha" aria-label="Elegir otro día"></label>
+            </div>
+            <div class="rec-op-grupo" role="group" aria-labelledby="eti-hora">
+                <span class="rec-op-eti" id="eti-hora">Hora</span>
+                <label class="rec-chip rec-hora"><svg aria-hidden="true"><use href="#i-reloj"/></svg><input type="time" id="nueva-hora" aria-label="Hora"></label>
+            </div>
+            <div class="rec-op-grupo" role="group" aria-labelledby="eti-repetir">
+                <span class="rec-op-eti" id="eti-repetir">Repetir</span>
+                <select class="rec-chip" id="nueva-repetir" aria-labelledby="eti-repetir">
+                    <option value="">No se repite</option>
+                    @foreach (\App\Models\Task::REPETIR as $k => $nombre)
+                        <option value="{{ $k }}">{{ $nombre }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="rec-op-grupo rec-op-extras">
+                <button type="button" class="rec-chip rec-estrella" id="nueva-importante" aria-pressed="false" title="Los importantes te avisan con más insistencia"><svg aria-hidden="true"><use href="#i-estrella"/></svg><span>Importante</span></button>
+                <button type="button" class="rec-chip rec-sonar" id="nueva-alarma" aria-pressed="true" title="Cambiar si suena con tono o solo notifica"><svg aria-hidden="true"><use href="#i-sonido"/></svg><span>Con tono</span></button>
+            </div>
         </div>
     </form>
 

@@ -168,6 +168,8 @@
     <script src="@v('/js/escritura.js')" defer></script>
     {{-- Todo lo que se abre o se cierra lo hace suave --}}
     <script src="@v('/js/despliegue.js')" defer></script>
+    {{-- Los campos de hora en a. m. / p. m. --}}
+    <script src="@v('/js/hora12.js')" defer></script>
     <script>
         // Al cerrar sesión, este dispositivo deja de recibir los avisos de esta cuenta
         document.querySelectorAll('form[action="/app/salir"]').forEach((f) => f.addEventListener('submit', async (e) => {

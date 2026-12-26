@@ -754,6 +754,7 @@
     chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.cuando === cuando)));
     nuevaFecha.value = nuevo.fecha ?? '';
     nuevaFecha.closest('label').classList.toggle('activo', cuando === 'otra');
+    nuevaFecha.closest('label').querySelector('[data-fecha-txt]').textContent = cuando === 'otra' ? textoFecha(nuevo.fecha) : 'Otro día';
     nuevaHora.value = nuevo.hora ?? '';
     nuevaHora.closest('label').classList.toggle('activo', !!nuevo.hora);
     nuevaRepetir.value = nuevo.repeat ?? '';
@@ -781,6 +782,12 @@
       nuevo.important = !nuevo.important;
       pintarNuevo();
     }
+  });
+  // El calendario se abre al tocar el chip (el campo de fecha está escondido detrás del texto)
+  nuevaFecha.closest('label').addEventListener('click', (e) => {
+    if (e.target === nuevaFecha) return;
+    e.preventDefault();
+    try { nuevaFecha.showPicker(); } catch { nuevaFecha.focus(); }
   });
   nuevaFecha.addEventListener('change', () => { nuevo.fecha = nuevaFecha.value || null; pintarNuevo(); });
   nuevaHora.addEventListener('change', () => { nuevo.hora = nuevaHora.value || null; if (nuevo.hora && !nuevo.fecha) nuevo.fecha = hoy(); pintarNuevo(); });

@@ -27,7 +27,7 @@
             t.textContent = `${saludo}, ${t.dataset.nombre}`;
             document.getElementById('hoy-frase').textContent = frase;
             const f = new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
-            const hora = new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit', hour12: false });
+            const hora = new Date().toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit', hour12: true });
             document.getElementById('hoy-fecha').textContent = `${f} · ${hora}`;
         })();
     </script>
