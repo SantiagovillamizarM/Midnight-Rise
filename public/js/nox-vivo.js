@@ -40,6 +40,13 @@
   ];
   const ENOJADO = ['¡Ey! Ya, ya.', 'Me vas a fundir un circuito.', 'Suficiente.'];
   const unaDe = (lista) => lista[Math.floor(Math.random() * lista.length)];
+  // Una frase al azar que no sea la misma que acaba de decir
+  let ultima = '';
+  const otraFrase = () => {
+    const f = unaDe(FRASES.filter((x) => x !== ultima));
+    ultima = f;
+    return f;
+  };
   let globo = null;
   let tecleo = 0;
   let salida = 0;
@@ -87,7 +94,7 @@
     { peso: 3, hacer: () => N.expresion(svg, 'travieso', 1800) },
     { peso: 2, hacer: () => N.expresion(svg, 'feliz', 1600) },
     { peso: 1, hacer: () => N.expresion(svg, 'sorprendido', 1200) },
-    { peso: 2, hablar: true, hacer: () => { N.expresion(svg, 'normal'); decir(unaDe(FRASES)); } },
+    { peso: 2, hablar: true, hacer: () => { N.expresion(svg, 'normal'); decir(otraFrase()); } },
   ];
   const escribiendo = () => document.activeElement?.matches('input, textarea, select, [contenteditable]');
 
@@ -115,7 +122,7 @@
       decir(unaDe(ENOJADO), 1800);
     } else {
       N.expresion(svg, unaDe(['sorprendido', 'travieso', 'feliz']), 1800);
-      if (Math.random() < .5) decir(unaDe(FRASES));
+      decir(otraFrase());
     }
     programar();
   });
