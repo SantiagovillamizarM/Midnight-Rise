@@ -44,7 +44,7 @@
                  data-nombre="{{ \Illuminate\Support\Str::of($user->name)->trim()->explode(' ')->first() }}">
             <div class="nox-escena">
                 <div class="nox-aura" aria-hidden="true"><i></i><i></i><i></i></div>
-                @include('partials.nox', ['clase' => 'nox-grande entra'])
+                @include('partials.nox', ['clase' => 'nox-grande'])
             </div>
             <div class="nox-globo">
                 <p class="nox-quien"><span class="nox-punto"></span>NOX <small>· tu compañero de entreno</small></p>
@@ -87,7 +87,7 @@
 
         {{-- Nox comenta cada paso (lo cambia nox.js) --}}
         <div class="nox-mini" id="nox-mini">
-            @include('partials.nox', ['clase' => 'nox-chico', 'vista' => 'cara'])
+            @include('partials.nox', ['clase' => 'nox-chico'])
             <p id="nox-dice" aria-live="polite"></p>
         </div>
 
