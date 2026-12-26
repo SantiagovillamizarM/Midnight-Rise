@@ -638,7 +638,6 @@
     function pintarDeportesCrono() {
       const elegido = e?.sport || localStorage.getItem('mr-crono-dep') || D?.sesiones[0]?.sport || 'correr';
       $('#dp-crono-deportes').innerHTML = (D?.deportes || []).map((d) => `<button type="button" data-crono-dep="${d.clave}" aria-pressed="${d.clave === elegido}" style="--c:${COLOR[d.tipo]}">${icono(d.icono)}${escapar(d.nombre)}</button>`).join('');
-      $('#dp-crono-deportes').querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
     }
 
     function pintar() {

@@ -345,8 +345,7 @@
 .dp-crono-cab { display: flex; align-items: center; justify-content: space-between; width: min(560px, 100%); }
 .dp-crono-estado { font: 600 .66rem/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
 .dp-crono.corriendo .dp-crono-estado { color: var(--verde); }
-.dp-crono-deportes { display: flex; gap: .4rem; max-width: min(560px, 100%); padding: .2rem; overflow-x: auto; scrollbar-width: none; }
-.dp-crono-deportes::-webkit-scrollbar { display: none; }
+.dp-crono-deportes { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; width: min(640px, 100%); padding: .2rem; }
 .dp-crono-deportes button {
   display: inline-flex; align-items: center; gap: .35rem; flex: none; height: 36px; padding: 0 .85rem; border-radius: 12px; cursor: pointer;
   font: inherit; font-size: .82rem; color: var(--muted); background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .09); transition: all .2s;
@@ -423,6 +422,10 @@
   .dp-tres { grid-template-columns: 1fr 1fr; }
   .dp-tres > :last-child { grid-column: 1 / -1; }
   .dp-paso { grid-template-columns: 36px 56px 36px; }
+  .dp-crono-deportes { gap: .3rem; }
+  .dp-crono-deportes button { height: 32px; padding: 0 .65rem; font-size: .76rem; border-radius: 10px; }
+  .dp-crono-deportes button svg { width: 14px; height: 14px; }
+  .dp-crono-reloj { margin-top: .4rem; }
 }
 @keyframes dp-hoja { from { transform: translateY(100%); } }
 @keyframes dp-hoja-sale { to { transform: translateY(100%); } }
