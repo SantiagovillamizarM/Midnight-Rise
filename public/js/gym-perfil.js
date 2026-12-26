@@ -109,6 +109,7 @@
       p.classList.toggle('pf-puede', n <= hecho && n !== actual);
     });
     barra.style.transform = `scaleX(${(actual + 1) / total})`;
+    form.dispatchEvent(new CustomEvent('pf-paso', { detail: actual }));
     atras.disabled = actual === 0;
     const ultimo = actual === total - 1;
     siguiente.hidden = ultimo;

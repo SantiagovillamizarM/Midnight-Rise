@@ -29,6 +29,7 @@
 @push('styles')
     <link rel="stylesheet" href="@v('/css/gym.css')">
     <script src="@v('/js/gym-perfil.js')" defer></script>
+    <script src="@v('/js/nox.js')" defer></script>
 @endpush
 
 @section('content')
@@ -36,6 +37,28 @@
         <a href="/app/gym" class="volver"><svg aria-hidden="true"><use href="#i-volver"/></svg> Gym</a>
     @endunless
 
+    {{-- Nox se presenta antes del formulario (la primera vez; sin JavaScript se ve el formulario directo) --}}
+    @php($conIntro = $primeraVez && ! $errors->any())
+    @if ($conIntro)
+        <section class="nox-intro" id="nox-intro" aria-label="Nox, tu compañero de entreno"
+                 data-nombre="{{ \Illuminate\Support\Str::of($user->name)->trim()->explode(' ')->first() }}">
+            <div class="nox-escena">
+                <div class="nox-aura" aria-hidden="true"><i></i><i></i><i></i></div>
+                @include('partials.nox', ['id' => 'nox-grande', 'clase' => 'nox-grande'])
+            </div>
+            <div class="nox-globo">
+                <p class="nox-quien"><span class="nox-punto"></span>NOX <small>· tu compañero de entreno</small></p>
+                <p class="nox-texto" id="nox-texto" aria-live="polite"></p>
+                <div class="nox-pie">
+                    <span class="nox-pasos" id="nox-pasos" aria-hidden="true"></span>
+                    <button type="button" class="nox-saltar" id="nox-saltar">Saltar</button>
+                    <button type="button" class="nox-seguir" id="nox-seguir">Siguiente <svg aria-hidden="true"><use href="#i-flecha"/></svg></button>
+                </div>
+            </div>
+        </section>
+    @endif
+
+    <div class="pf-contenido @if ($conIntro) pf-esperando @endif" id="pf-contenido">
     <header class="cabeza pf-cabeza">
         <p class="eyebrow"><span class="pulso"></span>{{ $primeraVez ? 'Antes de empezar' : 'Perfil del gym' }}</p>
         <h1>{{ $primeraVez ? 'Cuéntanos de ti' : 'Tu perfil' }}</h1>
@@ -60,6 +83,12 @@
                     <li data-ir="{{ $i }}"><span>{{ $i + 1 }}</span><small>{{ $p[1] }}</small></li>
                 @endforeach
             </ol>
+        </div>
+
+        {{-- Nox comenta cada paso (lo cambia nox.js) --}}
+        <div class="nox-mini" id="nox-mini">
+            @include('partials.nox', ['id' => 'nox-mini-svg', 'clase' => 'nox-chico'])
+            <p id="nox-dice" aria-live="polite"></p>
         </div>
 
         {{-- 1. Sobre ti --}}
@@ -208,4 +237,5 @@
             </button>
         </div>
     </form>
+    </div>
 @endsection

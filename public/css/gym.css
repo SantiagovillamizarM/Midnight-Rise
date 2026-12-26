@@ -1460,3 +1460,95 @@ a.cal-dia:hover { transform: scale(1.08); filter: brightness(1.15); }
 .r-hora-nota strong { color: var(--muted); font-weight: 600; }
 .r-hora-nota a { color: var(--accent); text-decoration: none; }
 .r-hora-nota a:hover { text-decoration: underline; }
+
+/* ===================== Nox, la mascota ===================== */
+.nox { display: block; overflow: visible; }
+.nox-cabeza { transform-box: view-box; transform-origin: 100px 150px; }
+.nox-ojos { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px rgba(255, 255, 255, .7)); animation: nox-parpadeo 5.5s infinite; }
+.nox-brillo { animation: nox-barrido 4.2s ease-in-out infinite; }
+.nox-luz { animation: nox-luz 2.4s ease-in-out infinite; }
+.nox-boca rect { transform-box: fill-box; transform-origin: center; transition: transform .15s; }
+.nox.hablando .nox-boca rect { animation: nox-habla .32s ease-in-out infinite alternate; }
+.nox.hablando .nox-boca rect:nth-child(2) { animation-delay: -.12s; animation-duration: .26s; }
+.nox.hablando .nox-boca rect:nth-child(3) { animation-delay: -.2s; animation-duration: .36s; }
+.nox.hablando .nox-boca rect:nth-child(4) { animation-delay: -.06s; animation-duration: .28s; }
+.nox.hablando .nox-boca rect:nth-child(5) { animation-delay: -.16s; animation-duration: .34s; }
+.nox.hablando .nox-cabeza { animation: nox-asiente 1.6s ease-in-out infinite; }
+@keyframes nox-parpadeo { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(.08); } }
+@keyframes nox-barrido { 0%, 55% { transform: translateX(0) skewX(-20deg); } 85%, 100% { transform: translateX(140px) skewX(-20deg); } }
+@keyframes nox-luz { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes nox-habla { from { transform: scaleY(.35); } to { transform: scaleY(1.7); } }
+@keyframes nox-asiente { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-1.6deg) translateY(-1px); } 70% { transform: rotate(1.2deg); } }
+
+/* --- Presentación antes del formulario --- */
+html.js .pf-esperando { display: none; }
+html:not(.js) .nox-intro { display: none; }
+.pf-aparece { animation: nox-aparece .55s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes nox-aparece { from { opacity: 0; transform: translateY(14px); } }
+
+.nox-intro {
+  min-height: calc(100dvh - 9rem); max-width: 860px; margin: 0 auto; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2.5rem;
+  animation: nox-aparece .6s cubic-bezier(.2, .8, .2, 1) both;
+}
+.nox-intro.saliendo { animation: nox-sale .42s ease both; }
+@keyframes nox-sale { to { opacity: 0; transform: translateY(-12px) scale(.98); } }
+
+.nox-escena { position: relative; width: 260px; height: 260px; display: grid; place-items: center; }
+.nox-grande { width: 230px; height: 230px; position: relative; animation: nox-flota 5s ease-in-out infinite; filter: drop-shadow(0 18px 40px rgba(0, 0, 0, .8)); }
+@keyframes nox-flota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.nox-aura { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, .13), transparent 62%); }
+.nox-aura i { position: absolute; inset: 8%; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .14); animation: nox-gira 18s linear infinite; }
+.nox-aura i:nth-child(2) { inset: -2%; border-style: dashed; border-color: rgba(255, 255, 255, .09); animation-duration: 30s; animation-direction: reverse; }
+.nox-aura i:nth-child(3) { inset: 18%; border: 0; border-top: 1.5px solid rgba(255, 255, 255, .5); animation-duration: 6s; }
+@keyframes nox-gira { to { transform: rotate(360deg); } }
+
+.nox-globo {
+  position: relative; padding: 1.4rem 1.5rem 1.1rem; border-radius: 22px; cursor: pointer;
+  background: linear-gradient(180deg, rgba(20, 20, 22, .92), rgba(8, 8, 10, .92));
+  border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 30px 70px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+/* El piquito del globo apunta a Nox */
+.nox-globo::before {
+  content: ""; position: absolute; left: -9px; top: 44px; width: 16px; height: 16px; transform: rotate(45deg);
+  background: rgba(18, 18, 20, .95); border-left: 1px solid rgba(255, 255, 255, .16); border-bottom: 1px solid rgba(255, 255, 255, .16);
+}
+.nox-quien { display: flex; align-items: center; gap: .5rem; margin: 0 0 .8rem; font: 700 .72rem/1 var(--mono); letter-spacing: .24em; color: #fff; }
+.nox-quien small { font-weight: 500; letter-spacing: .08em; color: var(--faint); }
+.nox-punto { width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px #fff; animation: nox-luz 1.6s ease-in-out infinite; }
+.nox-texto { min-height: 4.6em; margin: 0; font-size: 1.22rem; line-height: 1.5; color: var(--text); }
+.nox-texto::after { content: ""; display: inline-block; width: .55em; height: 1.05em; margin-left: .12em; vertical-align: -.15em; background: #fff; animation: nox-cursor 1s steps(1) infinite; }
+@keyframes nox-cursor { 50% { opacity: 0; } }
+.nox-pie { display: flex; align-items: center; gap: .6rem; margin-top: 1.2rem; }
+.nox-pasos { display: flex; gap: .35rem; margin-right: auto; }
+.nox-pasos i { width: 18px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .15); transition: background .3s, width .3s; }
+.nox-pasos i.on { background: #fff; width: 26px; }
+.nox-saltar, .nox-seguir {
+  display: inline-flex; align-items: center; gap: .45rem; height: 42px; padding: 0 1.1rem; border-radius: 12px;
+  font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; transition: transform .15s, background .2s, color .2s, box-shadow .2s;
+}
+.nox-saltar { color: var(--faint); background: transparent; border: 0; }
+.nox-saltar:hover { color: var(--text); }
+.nox-seguir { color: #000; background: #fff; border: 0; box-shadow: 0 8px 26px rgba(255, 255, 255, .16); }
+.nox-seguir svg { width: 16px; height: 16px; }
+.nox-seguir.final { padding: 0 1.4rem; box-shadow: 0 0 0 4px rgba(255, 255, 255, .12), 0 10px 34px rgba(255, 255, 255, .25); }
+.nox-saltar:active, .nox-seguir:active { transform: scale(.97); }
+
+/* --- Comentario de Nox en cada paso --- */
+.nox-mini { display: flex; align-items: center; gap: .75rem; margin: 0 0 .9rem; }
+.nox-chico { width: 46px; height: 46px; flex: none; padding: 3px; border-radius: 14px; background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, .12), rgba(255, 255, 255, .02)); border: 1px solid var(--borde); }
+.nox-mini p {
+  position: relative; flex: 1; margin: 0; padding: .6rem .85rem; min-height: 2.6em; border-radius: 12px; font-size: .84rem; line-height: 1.45; color: var(--muted);
+  background: rgba(255, 255, 255, .035); border: 1px solid var(--borde);
+}
+
+@media (max-width: 720px) {
+  .nox-intro { grid-template-columns: 1fr; justify-items: center; gap: 1rem; min-height: calc(100dvh - 12rem); align-content: center; }
+  .nox-escena { width: 200px; height: 200px; }
+  .nox-grande { width: 180px; height: 180px; }
+  .nox-globo { width: 100%; }
+  .nox-globo::before { left: 50%; top: -9px; margin-left: -8px; transform: rotate(135deg); }
+  .nox-texto { font-size: 1.08rem; min-height: 6em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nox *, .nox-grande, .nox-aura i, .nox-intro, .pf-aparece { animation: none !important; }
+}
