@@ -1,44 +1,38 @@
-{{-- Nox: la mascota de Midnight Rise. Estilo eléctrico y anguloso, solo blanco y negro. --}}
-<svg class="nox {{ $clase ?? '' }}" viewBox="0 0 200 220" aria-hidden="true" focusable="false">
-    {{-- Arcos eléctricos alrededor --}}
-    <g class="nox-rayos" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="bevel" stroke-linecap="square">
-        <polyline points="8,34 26,42 19,50 40,60"/>
-        <polyline points="192,22 172,32 180,40 158,50"/>
-        <polyline points="14,120 34,112 27,103 50,95"/>
-        <polyline points="188,132 166,123 174,114 151,108"/>
-        <polyline points="10,196 32,180 25,171 50,162"/>
-        <polyline points="190,192 168,180 176,171 151,165"/>
+{{-- Nox: la mascota de Midnight Rise. Figura blanca y plana con contorno eléctrico.
+     $vista = 'cara' recorta solo la cabeza (para el avatar chico). --}}
+<svg class="nox {{ $clase ?? '' }}" viewBox="{{ ($vista ?? '') === 'cara' ? '42 4 116 128' : '0 0 200 220' }}" aria-hidden="true" focusable="false">
+    {{-- Rayos detrás --}}
+    <g class="nox-rayos">
+        <polygon points="-22,26 16,84 1,87 30,136 -16,92 0,89"/>
+        <polygon points="224,14 196,64 209,66 178,108 216,70 203,68"/>
+        <polygon points="228,116 198,152 211,155 176,200 220,159 207,156"/>
+        <polygon points="-26,148 14,170 -1,175 28,214 -18,181 -3,177"/>
     </g>
 
-    <g class="nox-cabeza">
-        {{-- Pelo: puntas como descargas --}}
-        <g class="nox-pelo">
-            <polygon fill="#fff" points="66,96 28,94 52,80 8,64 54,64 30,30 72,50 66,6 94,40 114,0 120,40 156,4 142,46 198,22 152,66 198,72 140,86 134,96 100,90"/>
-            <path d="M82 62 L74 22 M106 58 L112 16 M124 62 L150 18 M68 70 L42 44 M140 70 L184 34 M138 80 L180 72 M62 84 L24 74" stroke="#000" stroke-width="2.2" stroke-linecap="square"/>
-            <circle class="nox-luz" cx="66" cy="6" r="1.8" fill="#fff"/>
-            <circle class="nox-luz" cx="198" cy="22" r="1.8" fill="#fff"/>
-            <circle class="nox-luz" cx="8" cy="64" r="1.8" fill="#fff"/>
+    <g class="nox-figura">
+        {{-- Cuerpo --}}
+        <g class="nox-cuerpo">
+            <polygon class="nox-blanco" points="90,116 112,116 108,138 94,138"/>
+            <polygon class="nox-blanco" points="50,148 94,134 108,134 150,146 142,176 132,220 72,220 62,176"/>
+            <polygon class="nox-faceta nox-suave" points="104,154 146,150 140,170 112,167"/>
+            <path d="M66 148 L100 156" stroke="#000" stroke-width="1.6" stroke-linecap="round"/>
+            {{-- Brazo en jarra y brazo suelto --}}
+            <polygon class="nox-blanco" points="50,148 62,156 60,178 44,196 74,204 72,212 30,202 28,194 44,170"/>
+            <polygon class="nox-blanco nox-brazo" points="150,146 160,154 166,196 160,220 148,220 152,196 144,170"/>
+            {{-- Sombra en V bajo la barbilla --}}
+            <polygon points="91,122 111,119 100,142" fill="#000"/>
         </g>
 
-        {{-- Máscara negra angulosa --}}
-        <polygon points="71,78 129,78 136,99 119,128 100,140 81,128 64,99" fill="#050505" stroke="#fff" stroke-width="1.8" stroke-linejoin="miter"/>
-
-        {{-- Ojos rasgados que brillan --}}
-        <g class="nox-ojos" fill="#fff">
-            <polygon points="75,95 95,100 91,107 78,103"/>
-            <polygon points="125,95 105,100 109,107 122,103"/>
+        {{-- Cabeza y pelo (una sola forma) --}}
+        <g class="nox-cabeza">
+            <polygon class="nox-blanco" points="84,116 70,100 54,102 62,88 36,76 62,73 50,50 75,62 80,24 93,52 102,6 113,46 152,0 132,56 164,44 139,72 158,86 135,89 132,101 118,114 101,126"/>
+            <polygon class="nox-faceta" points="88,60 104,10 106,54"/>
+            <polygon class="nox-faceta" points="120,60 146,10 130,62"/>
+            <g class="nox-ojos" fill="#000">
+                <polygon points="75,87 96,95 93,100 79,94"/>
+                <polygon points="127,87 106,95 109,100 123,94"/>
+            </g>
+            <path class="nox-boca" d="M79 103 Q101 115 124 101 L115 112 Q101 121 88 112 Z" fill="#000"/>
         </g>
-
-        {{-- Sonrisa en zigzag (se mueve cuando habla) --}}
-        <polyline class="nox-boca" points="86,117 90,122 94,117 98,122 102,117 106,122 110,117 114,122" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="miter"/>
-    </g>
-
-    {{-- Cuerpo delgado con un rayo en el pecho --}}
-    <g class="nox-cuerpo">
-        <polygon points="94,137 106,137 104,150 96,150" fill="#050505" stroke="#fff" stroke-width="1.4"/>
-        <polygon points="44,176 51,180 37,200 56,209 53,216 27,202" fill="#050505" stroke="#fff" stroke-width="1.4" stroke-linejoin="miter"/>
-        <polygon points="156,176 149,180 163,200 144,209 147,216 173,202" fill="#050505" stroke="#fff" stroke-width="1.4" stroke-linejoin="miter"/>
-        <polygon points="54,160 96,148 104,148 146,160 160,176 138,172 112,214 100,220 88,214 62,172 40,176" fill="#050505" stroke="#fff" stroke-width="1.6" stroke-linejoin="miter"/>
-        <polygon class="nox-emblema" points="107,156 92,184 101,184 96,206 114,176 105,176 113,156" fill="#fff"/>
     </g>
 </svg>

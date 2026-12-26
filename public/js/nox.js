@@ -33,6 +33,15 @@
     return { listo, terminar };
   }
 
+  // Chispazo cuando dice algo nuevo
+  function chispa(nox) {
+    if (!nox || !suave) return;
+    nox.classList.remove('zap');
+    void nox.getBoundingClientRect();
+    nox.classList.add('zap');
+    setTimeout(() => nox.classList.remove('zap'), 500);
+  }
+
   // ---------- Presentación ----------
   if (intro) {
     let visto = false;
@@ -64,6 +73,7 @@
         seguir.innerHTML = `${ultima ? 'Empecemos' : 'Siguiente'} <svg aria-hidden="true"><use href="#i-flecha"/></svg>`;
         seguir.classList.toggle('final', ultima);
         saltar.hidden = ultima;
+        chispa(nox);
         actual = escribir(texto, FRASES[n], nox);
         actual.listo.then(() => { actual = null; });
       };
@@ -71,14 +81,15 @@
       const empezar = () => {
         try { localStorage.setItem(VISTO, '1'); } catch {}
         actual?.terminar();
-        intro.classList.add('saliendo');
+        nox.classList.add('poder');
+        setTimeout(() => intro.classList.add('saliendo'), suave ? 250 : 0);
         setTimeout(() => {
           intro.remove();
           contenido.classList.remove('pf-esperando');
           contenido.classList.add('pf-aparece');
           scrollTo({ top: 0 });
           form.querySelector('.pf-paso:not([hidden]) input')?.focus({ preventScroll: true });
-        }, suave ? 420 : 0);
+        }, suave ? 650 : 0);
       };
 
       const avanzar = () => {
@@ -117,6 +128,7 @@
   const comentar = (i) => {
     if (!POR_PASO[i]) return;
     hablando?.terminar();
+    chispa(mini.querySelector('.nox'));
     hablando = escribir(dice, POR_PASO[i], mini.querySelector('.nox'));
   };
   form.addEventListener('pf-paso', (e) => comentar(e.detail));

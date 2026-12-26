@@ -1462,30 +1462,51 @@ a.cal-dia:hover { transform: scale(1.08); filter: brightness(1.15); }
 .r-hora-nota a:hover { text-decoration: underline; }
 
 /* ===================== Nox, la mascota ===================== */
-.nox { display: block; overflow: visible; }
-.nox-cabeza { transform-box: view-box; transform-origin: 100px 140px; animation: nox-glitch 6s steps(1) infinite; }
-.nox-ojos { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 7px rgba(255, 255, 255, .8)); transform-box: fill-box; transform-origin: center; animation: nox-parpadeo 5s infinite; }
-.nox-emblema { filter: drop-shadow(0 0 4px rgba(255, 255, 255, .7)); animation: nox-carga 3.2s ease-in-out infinite; }
-.nox-pelo { transform-box: view-box; transform-origin: 100px 90px; animation: nox-estatica 4.5s steps(1) infinite; }
-.nox-luz { animation: nox-chispa 1.3s steps(1) infinite; }
-.nox-luz:nth-of-type(2) { animation-delay: -.5s; }
-.nox-luz:nth-of-type(3) { animation-delay: -.9s; }
-.nox-rayos polyline { opacity: 0; filter: drop-shadow(0 0 3px #fff); animation: nox-rayo 2.6s steps(1) infinite; }
-.nox-rayos polyline:nth-child(2) { animation-delay: -.7s; animation-duration: 3.1s; }
-.nox-rayos polyline:nth-child(3) { animation-delay: -1.5s; animation-duration: 2.2s; }
-.nox-rayos polyline:nth-child(4) { animation-delay: -.3s; animation-duration: 3.6s; }
-.nox-rayos polyline:nth-child(5) { animation-delay: -2s; animation-duration: 2.9s; }
-.nox-rayos polyline:nth-child(6) { animation-delay: -1.1s; animation-duration: 2.4s; }
-.nox-boca { transform-box: fill-box; transform-origin: center; }
-.nox.hablando .nox-boca { animation: nox-habla .18s steps(2) infinite alternate; }
-.nox.hablando .nox-rayos polyline { animation-duration: 1s; }
-@keyframes nox-parpadeo { 0%, 92%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.1); } }
-@keyframes nox-carga { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
-@keyframes nox-chispa { 0%, 100% { opacity: 1; } 30% { opacity: .1; } 45% { opacity: .9; } 60% { opacity: .2; } }
-@keyframes nox-rayo { 0%, 100% { opacity: 0; } 8% { opacity: 1; } 12% { opacity: .2; } 16% { opacity: .95; } 24% { opacity: 0; } }
-@keyframes nox-habla { from { transform: scaleY(.5); } to { transform: scaleY(1.9); } }
-@keyframes nox-glitch { 0%, 100% { transform: none; } 91% { transform: translate(3px, -1px) skewX(-4deg); } 92.5% { transform: translate(-3px, 1px); } 94% { transform: none; } }
-@keyframes nox-estatica { 0%, 100% { transform: none; } 40% { transform: skewX(2deg); } 41.5% { transform: none; } 77% { transform: translateX(-1.5px) skewX(-2deg); } 78.5% { transform: none; } }
+.nox { display: block; overflow: visible; --nox-azul: #4c9bff; --nox-celeste: #a9dcff; }
+.nox-blanco { fill: #f6f8ff; }
+.nox-faceta { fill: #d5dbec; }
+/* Contorno eléctrico: late suave y se enciende cuando habla o "chispea" */
+.nox-figura { filter: drop-shadow(0 0 1.2px var(--nox-celeste)) drop-shadow(0 0 5px var(--nox-azul)); animation: nox-aura 3.4s ease-in-out infinite; }
+.nox-cuerpo { transform-box: view-box; transform-origin: 100px 220px; animation: nox-respira 4.2s ease-in-out infinite; }
+.nox-cabeza { transform-box: view-box; transform-origin: 100px 128px; animation: nox-mira 9s ease-in-out infinite; }
+.nox-brazo { transform-box: view-box; transform-origin: 155px 150px; animation: nox-balanceo 4.2s ease-in-out infinite; }
+.nox-ojos { transform-box: fill-box; transform-origin: center; animation: nox-parpadeo 5.2s infinite; }
+.nox-boca { transform-box: fill-box; transform-origin: 50% 0; }
+.nox-rayos polygon { fill: var(--nox-azul); opacity: 0; filter: drop-shadow(0 0 3px var(--nox-azul)) drop-shadow(0 0 8px rgba(76, 155, 255, .6)); animation: nox-rayo 3.6s steps(1) infinite; }
+.nox-rayos polygon:nth-child(2) { animation-delay: -1.1s; animation-duration: 4.4s; }
+.nox-rayos polygon:nth-child(3) { animation-delay: -2.3s; animation-duration: 3.1s; }
+.nox-rayos polygon:nth-child(4) { animation-delay: -.6s; animation-duration: 5s; }
+
+/* Hablando: la sonrisa se abre y cierra, el contorno brilla más */
+.nox.hablando .nox-boca { animation: nox-habla .22s ease-in-out infinite alternate; }
+.nox.hablando .nox-figura { animation: nox-aura-fuerte .9s ease-in-out infinite; }
+.nox.hablando .nox-rayos polygon { animation-duration: 1.4s; }
+/* Chispazo al decir algo nuevo: sacudida corta y todos los rayos a la vez */
+.nox.zap .nox-figura { animation: nox-sacudida .45s steps(1) 1; }
+.nox.zap .nox-rayos polygon { animation: nox-destello .45s ease-out 1; }
+/* Encendido al aparecer y "a tope" al empezar */
+.nox.entra { animation: nox-enciende .9s ease-out both; }
+.nox.poder .nox-figura { animation: nox-poder .5s ease-in forwards; }
+.nox.poder .nox-rayos polygon { animation: nox-destello .5s ease-out forwards; }
+
+@keyframes nox-aura { 0%, 100% { filter: drop-shadow(0 0 1.2px var(--nox-celeste)) drop-shadow(0 0 4px var(--nox-azul)); } 50% { filter: drop-shadow(0 0 1.6px var(--nox-celeste)) drop-shadow(0 0 8px var(--nox-azul)); } }
+@keyframes nox-aura-fuerte { 0%, 100% { filter: drop-shadow(0 0 2px var(--nox-celeste)) drop-shadow(0 0 7px var(--nox-azul)); } 50% { filter: drop-shadow(0 0 2.5px #fff) drop-shadow(0 0 12px var(--nox-azul)); } }
+@keyframes nox-respira { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.012, 1.02); } }
+@keyframes nox-mira { 0%, 40%, 100% { transform: none; } 48%, 60% { transform: rotate(-4deg) translateX(-1px); } 70%, 80% { transform: rotate(3deg); } }
+@keyframes nox-balanceo { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-2deg); } }
+@keyframes nox-parpadeo { 0%, 91%, 97%, 100% { transform: scaleY(1); } 93%, 95% { transform: scaleY(.1); } }
+@keyframes nox-habla { from { transform: scaleY(.55); } to { transform: scaleY(1.35); } }
+@keyframes nox-rayo { 0%, 100% { opacity: 0; } 6% { opacity: 1; } 9% { opacity: .15; } 12% { opacity: .9; } 20% { opacity: 0; } }
+@keyframes nox-destello { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes nox-sacudida { 0% { transform: translate(2px, -1px); } 25% { transform: translate(-2px, 1px); } 50% { transform: translate(1px, 0); } 75%, 100% { transform: none; } }
+@keyframes nox-enciende {
+  0% { opacity: 0; filter: brightness(3) blur(2px); transform: scaleY(.02); }
+  18% { opacity: 1; transform: scaleY(1.04); }
+  24% { opacity: .3; }
+  30% { opacity: 1; filter: brightness(1.6) blur(0); transform: none; }
+  100% { filter: none; }
+}
+@keyframes nox-poder { to { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 22px var(--nox-azul)) brightness(1.3); transform: translateY(-6px); } }
 
 /* --- Presentación antes del formulario --- */
 html.js .pf-esperando { display: none; }
@@ -1494,7 +1515,7 @@ html:not(.js) .nox-intro { display: none; }
 @keyframes nox-aparece { from { opacity: 0; transform: translateY(14px); } }
 
 .nox-intro {
-  min-height: calc(100dvh - 9rem); max-width: 860px; margin: 0 auto; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2.5rem;
+  min-height: calc(100dvh - 9rem); max-width: 860px; margin: 0 auto; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 3.2rem;
   animation: nox-aparece .6s cubic-bezier(.2, .8, .2, 1) both;
 }
 .nox-intro.saliendo { animation: nox-sale .42s ease both; }
@@ -1556,3 +1577,6 @@ html:not(.js) .nox-intro { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .nox *, .nox-grande, .nox-aura i, .nox-intro, .pf-aparece { animation: none !important; }
 }
+.nox-grande.entra { animation: nox-enciende .9s ease-out both, nox-flota 5s ease-in-out .9s infinite; }
+.nox-suave { fill: #e4e8f4; }
+.nox-chico { overflow: hidden; }
