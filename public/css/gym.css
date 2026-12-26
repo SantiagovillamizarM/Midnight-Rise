@@ -1512,11 +1512,16 @@ html:not(.js) .nox-intro { display: none; }
 .nox-saltar:active, .nox-seguir:active { transform: scale(.97); }
 
 /* --- Comentario de Nox en cada paso --- */
-.nox-mini { display: flex; align-items: center; gap: .75rem; margin: 0 0 .9rem; }
-.nox-chico { width: 46px; height: 46px; flex: none; padding: 5px; border-radius: 14px; background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, .12), rgba(255, 255, 255, .02)); border: 1px solid var(--borde); }
+.nox-mini { display: flex; align-items: center; gap: 1rem; margin: 0 0 1.1rem; }
+.nox-chico { width: 72px; height: 72px; flex: none; padding: 8px; border-radius: 18px; background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, .12), rgba(255, 255, 255, .02)); border: 1px solid var(--borde); }
 .nox-mini p {
-  position: relative; flex: 1; margin: 0; padding: .6rem .85rem; min-height: 2.6em; border-radius: 12px; font-size: .84rem; line-height: 1.45; color: var(--muted);
-  background: rgba(255, 255, 255, .035); border: 1px solid var(--borde);
+  position: relative; flex: 1; margin: 0; padding: .95rem 1.15rem; min-height: 3.2em; border-radius: 16px; font-size: 1.02rem; line-height: 1.5; color: var(--text);
+  background: rgba(255, 255, 255, .045); border: 1px solid var(--borde);
+}
+/* Piquito del globo hacia Nox */
+.nox-mini p::before {
+  content: ""; position: absolute; left: -7px; top: 50%; width: 12px; height: 12px; margin-top: -6px; transform: rotate(45deg);
+  background: #121214; border-left: 1px solid var(--borde); border-bottom: 1px solid var(--borde);
 }
 
 @media (max-width: 720px) {
@@ -1526,6 +1531,9 @@ html:not(.js) .nox-intro { display: none; }
   .nox-globo { width: 100%; }
   .nox-globo::before { left: 50%; top: -9px; margin-left: -8px; transform: rotate(135deg); }
   .nox-texto { font-size: 1.08rem; min-height: 6em; }
+  .nox-mini { gap: .8rem; }
+  .nox-chico { width: 58px; height: 58px; padding: 6px; border-radius: 15px; }
+  .nox-mini p { font-size: .95rem; padding: .8rem .95rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .nox-intro, .pf-aparece { animation: none !important; }
