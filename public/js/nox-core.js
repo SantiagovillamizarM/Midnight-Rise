@@ -6,7 +6,7 @@
   const azar = (a, b) => a + Math.random() * (b - a);
   const relojes = new WeakMap(); // svg → temporizador de la expresión
 
-  const EXPRESIONES = ['normal', 'feliz', 'curioso', 'pensativo', 'sorprendido', 'travieso', 'enfadado', 'energizado'];
+  const EXPRESIONES = ['normal', 'feliz', 'pensativo', 'sorprendido', 'travieso', 'enfadado', 'energizado'];
 
   /** Cambia la expresión de los ojos. Si se da `ms`, vuelve a la normal después. */
   function expresion(svg, nombre, ms) {

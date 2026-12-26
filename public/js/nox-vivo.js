@@ -58,7 +58,6 @@
   // ---------- De vez en cuando (peso = qué tan seguido) ----------
   const EVENTOS = [
     { peso: 4, hacer: () => N.expresion(svg, 'pensativo', 3000) },
-    { peso: 3, hacer: () => N.expresion(svg, 'curioso', 2200) },
     { peso: 3, hacer: () => N.expresion(svg, 'travieso', 1800) },
     { peso: 2, hacer: () => N.expresion(svg, 'feliz', 1600) },
     { peso: 1, hacer: () => N.expresion(svg, 'sorprendido', 1200) },
@@ -89,7 +88,7 @@
       N.expresion(svg, 'enfadado', 2200);
       decir(unaDe(ENOJADO), 1800);
     } else {
-      N.expresion(svg, unaDe(['sorprendido', 'curioso', 'travieso', 'feliz']), 1800);
+      N.expresion(svg, unaDe(['sorprendido', 'travieso', 'feliz']), 1800);
       if (Math.random() < .5) decir(unaDe(FRASES));
     }
     programar();

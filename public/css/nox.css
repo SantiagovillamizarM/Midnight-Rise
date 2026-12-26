@@ -6,7 +6,7 @@
 
 /* --- Expresiones: una visible a la vez (los ojos se cierran un poco y abren con la nueva) --- */
 .nox-cara { opacity: 0; transform-box: view-box; transform-origin: 118px 90px; transform: scaleY(.5); transition: opacity .12s, transform .2s ease-out; }
-.nox[data-exp="normal"] [data-c="normal"], .nox[data-exp="feliz"] [data-c="feliz"], .nox[data-exp="curioso"] [data-c="curioso"],
+.nox[data-exp="normal"] [data-c="normal"], .nox[data-exp="feliz"] [data-c="feliz"],
 .nox[data-exp="pensativo"] [data-c="pensativo"], .nox[data-exp="sorprendido"] [data-c="sorprendido"], .nox[data-exp="travieso"] [data-c="travieso"],
 .nox[data-exp="enfadado"] [data-c="enfadado"], .nox[data-exp="energizado"] [data-c="energizado"] { opacity: 1; transform: none; }
 

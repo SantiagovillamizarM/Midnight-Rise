@@ -13,10 +13,6 @@
             <g class="nox-cara" data-c="feliz">
                 <g class="nox-ojos"><polygon points="95,88 106,83 116,88 113,91 106,87 98,91"/><polygon points="142,88 131,83 121,88 124,91 131,87 139,91"/></g>
             </g>
-            {{-- Curioso: un ojo grande y el otro entrecerrado y alzado --}}
-            <g class="nox-cara" data-c="curioso">
-                <g class="nox-ojos"><polygon points="96,79 116,86 112,95 99,91"/><polygon points="122,84 142,78 141,81 123,87"/></g>
-            </g>
             {{-- Pensativo: párpados a media altura, quietos --}}
             <g class="nox-cara" data-c="pensativo">
                 <g class="nox-ojos"><polygon points="96,87 116,90 115,93 97,91"/><polygon points="141,87 121,90 122,93 140,91"/></g>
