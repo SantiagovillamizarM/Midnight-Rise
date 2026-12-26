@@ -17,6 +17,16 @@
 /* Hablando (no tiene boca): los ojos se abren y se entrecierran al ritmo de las palabras */
 .nox.hablando .nox-ojos { animation: nox-habla .3s ease-in-out infinite alternate; }
 .nox.hablando .nox-ojos polygon:last-child { animation: nox-habla-d .3s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+/* …y la cabeza acompaña: asiente un poco y se ladea, pivotando desde la barbilla */
+.nox-cabeza { transform-box: view-box; transform-origin: 118px 106px; }
+.nox.hablando .nox-cabeza { animation: nox-cabeceo 1.3s ease-in-out infinite; }
+@keyframes nox-cabeceo {
+  0%, 100% { transform: rotate(0) translateY(0); }
+  20% { transform: rotate(-3deg) translateY(1.5px); }
+  45% { transform: rotate(1deg) translateY(-1px); }
+  70% { transform: rotate(3deg) translateY(1.5px); }
+  85% { transform: rotate(-.5deg) translateY(0); }
+}
 @keyframes nox-habla { from { transform: scaleY(.55); } to { transform: scaleY(1.1); } }
 @keyframes nox-habla-d { from { transform: scaleY(1.08); } to { transform: scaleY(.85); } }
 
