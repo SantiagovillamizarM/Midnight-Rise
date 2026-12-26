@@ -289,3 +289,33 @@
 .cal-cargando { height: 62px; border-radius: 14px; background: linear-gradient(90deg, rgba(255, 255, 255, .03), rgba(255, 255, 255, .07), rgba(255, 255, 255, .03)); background-size: 200% 100%; animation: cal-brillo 1.2s linear infinite; }
 .cal-cargando + .cal-cargando { opacity: .6; }
 @keyframes cal-brillo { to { background-position: -200% 0; } }
+
+/* ---------- Todo lo que carga o cambia aparece con suavidad ---------- */
+/* El mes cambia de nombre */
+.cal-titulo.cambia { animation: cal-titulo .4s var(--e); }
+@keyframes cal-titulo { from { opacity: 0; transform: translateY(6px); filter: blur(3px); } }
+/* Al llegar los datos, las barritas y los puntitos aparecen en cascada */
+.cal-dias.llegan .cal-chip, .cal-dias.llegan .cal-mas, .cal-dias.llegan .cal-puntos i {
+  animation: cal-chip .42s var(--e) backwards; animation-delay: calc(var(--i, 0) * 9ms + var(--k, 0) * 45ms);
+}
+@keyframes cal-chip { from { opacity: 0; transform: translateY(4px) scale(.94); } }
+/* El evento recién guardado brilla un momento */
+.cal-item.resaltado > button { animation: cal-resalta 1.6s var(--e); }
+@keyframes cal-resalta {
+  0% { box-shadow: 0 0 0 0 var(--c); border-color: var(--c); }
+  35% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 25%, transparent), 0 0 30px -6px var(--c); border-color: var(--c); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+/* El diálogo se va con animación */
+.cal-dlg.cerrando { animation: cal-dlg-sale .24s cubic-bezier(.4, 0, 1, 1) forwards; }
+.cal-dlg.cerrando::backdrop { opacity: 0; transition: opacity .24s; }
+@keyframes cal-dlg-sale { to { opacity: 0; transform: translateY(10px) scale(.98); } }
+@media (max-width: 620px) {
+  .cal-dlg.cerrando { animation-name: cal-hoja-sale; }
+  @keyframes cal-hoja-sale { to { transform: translateY(100%); } }
+}
+/* Los skeletons de carga entran suaves */
+.cal-cargando { animation: cal-brillo 1.2s linear infinite, cal-item .3s var(--e) backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .cal-titulo.cambia, .cal-dias.llegan .cal-chip, .cal-dias.llegan .cal-mas, .cal-dias.llegan .cal-puntos i, .cal-item.resaltado > button, .cal-dlg.cerrando { animation: none; }
+}

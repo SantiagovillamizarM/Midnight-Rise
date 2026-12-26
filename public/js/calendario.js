@@ -70,7 +70,7 @@
     if (n !== pedido) return; // ya se pidió otro mes
     cargando = false;
     agrupar(cache.get(clave), desde, hasta);
-    pintar();
+    pintar(true); // llegaron los datos: aparecen con animación
   }
 
   // Todo junto, por día
@@ -95,22 +95,53 @@
   }
 
   // ---------- Dibujar ----------
-  function pintar() {
-    pintarMes();
-    pintarAgenda();
+  function pintar(animar = false) {
+    suave($('.cal-mes'), () => pintarMes(animar));
+    suave($('.cal-agenda'), () => pintarAgenda(animar));
   }
 
-  function pintarMes() {
-    $('#cal-titulo').innerHTML = `${MESES[mes.getMonth()]} <span>${mes.getFullYear()}</span>`;
+  // Cambia el contenido de un bloque y su alto se ajusta con suavidad (en vez de saltar)
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+  function suave(el, cambiar) {
+    const antes = el.getBoundingClientRect().height;
+    el.getAnimations().forEach((a) => { if (a.id === 'alto') a.cancel(); });
+    cambiar();
+    const despues = el.getBoundingClientRect().height;
+    if (quieto.matches || Math.abs(antes - despues) < 2) return;
+    el.style.overflow = 'hidden';
+    const a = el.animate([{ height: `${antes}px` }, { height: `${despues}px` }], { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    a.id = 'alto';
+    const fin = () => { el.style.overflow = ''; };
+    a.onfinish = fin;
+    a.oncancel = fin;
+  }
+
+  // Vuelve a arrancar una animación de CSS (quitar la clase, forzar el cálculo y ponerla)
+  function reanimar(el, clase) {
+    el.classList.remove(clase);
+    void el.offsetWidth;
+    el.classList.add(clase);
+  }
+
+  let tituloAntes = '';
+  let resaltar = null; // evento recién creado o editado: brilla un momento en la agenda
+
+  function pintarMes(animar = false) {
+    const titulo = `${MESES[mes.getMonth()]} <span>${mes.getFullYear()}</span>`;
+    if (titulo !== tituloAntes) {
+      $('#cal-titulo').innerHTML = titulo;
+      if (tituloAntes) reanimar($('#cal-titulo'), 'cambia');
+      tituloAntes = titulo;
+    }
     const { desde, hasta } = rango(mes);
     const celdas = [];
     for (let f = desde; f <= hasta; f = sumarDias(f, 1)) {
       const d = deTexto(f);
       const items = porDia[f] || [];
       const clases = ['cal-dia', d.getMonth() !== mes.getMonth() && 'otro', f === hoy && 'hoy', f === elegido && 'elegido', f < hoy && 'pasado', items.length && 'con'].filter(Boolean).join(' ');
-      const chips = items.slice(0, 3).map((it) => `<span class="cal-chip ${it.hecho ? 'hecho' : ''} ${it.sigue ? `sigue-${it.sigue}` : ''}" style="--c:${it.color}">${it.hora && !it.todoDia ? `<b>${horaCorta(it.hora)}</b>` : ''}${escapar(it.title)}</span>`).join('');
+      const chips = items.slice(0, 3).map((it, k) => `<span class="cal-chip ${it.hecho ? 'hecho' : ''} ${it.sigue ? `sigue-${it.sigue}` : ''}" style="--c:${it.color};--k:${k}">${it.hora && !it.todoDia ? `<b>${horaCorta(it.hora)}</b>` : ''}${escapar(it.title)}</span>`).join('');
       const puntos = [...new Set(items.map((it) => it.color))].slice(0, 4).map((c) => `<i style="--c:${c}"></i>`).join('');
-      celdas.push(`<button type="button" class="${clases}" data-dia="${f}" role="gridcell" aria-selected="${f === elegido}" aria-label="${d.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' })}${items.length ? `, ${items.length} ${items.length === 1 ? 'cosa' : 'cosas'}` : ''}" tabindex="${f === elegido ? 0 : -1}">
+      celdas.push(`<button type="button" class="${clases}" style="--i:${celdas.length}" data-dia="${f}" role="gridcell" aria-selected="${f === elegido}" aria-label="${d.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' })}${items.length ? `, ${items.length} ${items.length === 1 ? 'cosa' : 'cosas'}` : ''}" tabindex="${f === elegido ? 0 : -1}">
         <span class="cal-num">${d.getDate()}</span>
         <span class="cal-chips">${chips}${items.length > 3 ? `<span class="cal-mas">+${items.length - 3} más</span>` : ''}</span>
         <span class="cal-puntos">${puntos}</span>
@@ -118,9 +149,11 @@
     }
     dias.innerHTML = celdas.join('');
     dias.style.setProperty('--filas', celdas.length / 7);
+    if (animar) reanimar(dias, 'llegan'); else dias.classList.remove('llegan');
   }
 
-  function pintarAgenda() {
+  function pintarAgenda(animar = false) {
+    if (animar) reanimar(lista, 'cambia');
     const d = deTexto(elegido);
     const rel = elegido === hoy ? 'Hoy' : elegido === sumarDias(hoy, 1) ? 'Mañana' : elegido === sumarDias(hoy, -1) ? 'Ayer' : '';
     const semana = d.toLocaleDateString('es-CO', { weekday: 'long' });
@@ -159,7 +192,7 @@
         tipo = `<span class="cal-item-tipo gym">${icono('pesa')}Gym</span>`;
         meta.push(it.hecho ? `${icono('chulo')}Entrenaste${it.gym.minutos ? ` · ${it.gym.minutos} min` : ''}` : `${icono('rayo')}Toca entrenar`);
       }
-      return `<li class="cal-item t-${it.tipo} ${it.hecho ? 'hecho' : ''}" style="--c:${it.color};--n:${i}">
+      return `<li class="cal-item t-${it.tipo} ${it.hecho ? 'hecho' : ''} ${it.ev && it.ev.id === resaltar ? 'resaltado' : ''}" style="--c:${it.color};--n:${i}">
         <button type="button" data-item="${i}">
           <span class="cal-item-hora">${hora}</span>
           <span class="cal-item-txt">
@@ -206,7 +239,7 @@
       b.setAttribute('aria-selected', si);
       b.tabIndex = si ? 0 : -1;
     });
-    pintarAgenda();
+    suave($('.cal-agenda'), () => pintarAgenda(true));
     lista.classList.remove('cambia');
     void lista.offsetWidth;
     lista.classList.add('cambia');
@@ -325,8 +358,18 @@
     if (['todo_dia', 'repeat', 'aviso'].includes(n)) visibles();
   });
   form.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))));
-  form.querySelectorAll('[data-cerrar]').forEach((b) => b.addEventListener('click', () => dlg.close()));
-  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  // El diálogo también se va con animación (Esc, la X, Cancelar, tocar afuera o al guardar)
+  function cerrarDlg() {
+    if (!dlg.open || dlg.classList.contains('cerrando')) return;
+    if (quieto.matches) return dlg.close();
+    dlg.classList.add('cerrando');
+    const listo = () => { dlg.classList.remove('cerrando'); dlg.close(); };
+    dlg.addEventListener('animationend', listo, { once: true });
+    setTimeout(() => { if (dlg.classList.contains('cerrando')) listo(); }, 400);
+  }
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); cerrarDlg(); });
+  form.querySelectorAll('[data-cerrar]').forEach((b) => b.addEventListener('click', cerrarDlg));
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) cerrarDlg(); });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -352,7 +395,9 @@
     boton.disabled = true;
     try {
       const ev = editando ? await api('PATCH', `/api/eventos/${editando.id}`, datos) : await api('POST', '/api/eventos', datos);
-      dlg.close();
+      cerrarDlg();
+      resaltar = ev.id;
+      setTimeout(() => { resaltar = null; }, 2500);
       cambiaron();
       elegir(editando ? elegido : ev.inicio);
       avisar(editando ? 'Evento guardado' : 'Evento creado');
@@ -369,7 +414,7 @@
     if (!confirm(editando.repeat ? `¿Eliminar «${editando.title}» y todas sus repeticiones?` : `¿Eliminar «${editando.title}»?`)) return;
     try {
       await api('DELETE', `/api/eventos/${editando.id}`);
-      dlg.close();
+      cerrarDlg();
       cambiaron();
       avisar('Evento eliminado');
     } catch (er) {
