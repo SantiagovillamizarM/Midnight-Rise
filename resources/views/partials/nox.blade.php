@@ -5,10 +5,10 @@
 <svg class="nox {{ $clase ?? '' }}" data-exp="normal" viewBox="{{ ($vista ?? '') === 'cara' ? '48 -2 152 136' : '0 0 240 240' }}" aria-hidden="true" focusable="false">
     {{-- Rayos detrás --}}
     <g class="nox-rayos">
-        <polygon points="6,26 46,98 19,90 42,142 37,141 12,96 36,103 3,29"/>
-        <polygon points="189,84 192,118 230,106 206,160 207,152 223,113 188,123 186,86"/>
-        <polygon points="20,156 48,186 26,190 50,228 44,227 20,194 40,190 17,158"/>
-        <polygon points="226,170 206,206 216,206 196,238 200,239 222,210 210,210 229,171"/>
+        <polygon points="-10,24 32,98 5,90 28,142 23,141 -2,96 22,103 -13,27"/>
+        <polygon points="200,84 203,118 241,106 217,160 218,152 234,113 199,123 197,86"/>
+        <polygon points="2,152 30,184 8,188 32,228 26,227 2,192 22,188 -1,154"/>
+        <polygon points="238,170 218,206 228,206 208,238 212,239 234,210 222,210 241,171"/>
     </g>
 
     <g class="nox-figura">
@@ -17,18 +17,22 @@
             {{-- Cuello --}}
             <polygon class="nox-blanco" points="106,102 136,98 134,124 110,126"/>
             {{-- Brazo suelto (derecha) --}}
-            <polygon class="nox-blanco nox-brazo-d" points="186,147 191,160 196,210 192,240 175,240 177,206 169,157"/>
-            {{-- Torso: hombros anchos, cintura más angosta --}}
-            <polygon class="nox-blanco" points="56,123 110,113 136,114 184,137 187,147 168,152 161,196 157,240 88,240 92,206 97,180 72,151"/>
+            <polygon class="nox-blanco nox-brazo-d" points="196,137 203,150 210,168 212,214 208,240 188,240 187,210 180,171"/>
+            {{-- Torso: hombros muy anchos, cintura que se cierra y cadera que se abre --}}
+            <polygon class="nox-blanco" points="108,113 40,122 33,134 66,156 92,189 83,214 87,240 167,240 171,216 162,196 172,158 203,150 196,137 136,114"/>
             {{-- Brazo en jarra (izquierda) --}}
-            <polygon class="nox-blanco nox-brazo-i" points="55,123 72,151 47,188 88,197 93,212 34,205 24,195"/>
+            <polygon class="nox-blanco nox-brazo-i" points="40,122 66,156 36,188 86,199 92,214 29,206 13,194 29,136"/>
             {{-- Facetas --}}
-            <polygon class="nox-faceta" points="92,142 121,183 101,171"/>
-            <polygon class="nox-faceta" points="164,139 184,141 180,173 166,169"/>
-            <polygon class="nox-faceta" points="134,165 160,165 150,170"/>
-            {{-- Huecos negros: clavícula y sombra del cuello --}}
-            <polygon points="80,120 133,132 131,136 80,123" fill="#000"/>
-            <polygon points="58,128 75,152 72,154 56,131" fill="#000"/>
+            <polygon class="nox-faceta" points="90,140 122,184 102,172"/>
+            <polygon class="nox-faceta" points="172,141 198,141 194,176 178,170"/>
+            <polygon class="nox-faceta" points="134,168 162,168 152,173"/>
+            <polygon class="nox-faceta" points="29,136 40,124 46,142 33,170"/>
+            {{-- Huecos negros: clavícula, axila, pliegues de la cadera y sombra del cuello --}}
+            <polygon points="76,120 133,132 131,136 76,123" fill="#000"/>
+            <polygon points="48,128 70,154 67,156 46,131" fill="#000"/>
+            <polygon points="170,157 182,170 189,212 186,213 179,174 168,160" fill="#000"/>
+            <polygon points="92,214 117,240 110,240 89,218" fill="#000"/>
+            <polygon points="163,213 143,240 136,240 160,211" fill="#000"/>
             <polygon points="109,106 134,102 125,128" fill="#000"/>
         </g>
 
@@ -85,6 +89,6 @@
 
     {{-- Rayo que cruza por delante del brazo --}}
     <g class="nox-rayos nox-rayos-frente">
-        <polygon points="150,190 222,144 196,206 194,203 214,152 152,193"/>
+        <polygon points="158,190 232,142 206,206 204,203 224,150 160,193"/>
     </g>
 </svg>

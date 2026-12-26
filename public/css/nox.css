@@ -7,8 +7,8 @@
 .nox-figura { filter: drop-shadow(-2px 1.5px 0 var(--nox-azul)) drop-shadow(0 0 4px rgba(60, 140, 255, .8)); animation: nox-aura 3.4s ease-in-out infinite; }
 .nox-cuerpo { transform-box: view-box; transform-origin: 120px 240px; animation: nox-respira 4.2s ease-in-out infinite; }
 .nox-cabeza { transform-box: view-box; transform-origin: 117px 108px; transition: transform .35s cubic-bezier(.3, 1.4, .5, 1); }
-.nox-brazo-i { transform-box: view-box; transform-origin: 58px 128px; transition: transform .3s; }
-.nox-brazo-d { transform-box: view-box; transform-origin: 180px 150px; transition: transform .3s; }
+.nox-brazo-i { transform-box: view-box; transform-origin: 42px 128px; transition: transform .3s; }
+.nox-brazo-d { transform-box: view-box; transform-origin: 196px 148px; transition: transform .3s; }
 
 /* --- Expresiones: una visible, con transición (se aplasta y aparece) --- */
 .nox-cara { opacity: 0; transform-box: view-box; transform-origin: 118px 93px; transform: scaleY(.6); transition: opacity .14s, transform .22s cubic-bezier(.3, 1.6, .5, 1); }
