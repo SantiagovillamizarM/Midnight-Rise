@@ -42,12 +42,9 @@
       const giro = f * (2.4 * Math.sin(t * 4.2) + .9 * Math.sin(t * 9.1 + 1));
       const sube = f * (1.2 * Math.sin(t * 8.4 + .6) + .5 * Math.sin(t * 13 + 2));
       if (cabeza) cabeza.style.transform = `translateY(${sube.toFixed(2)}px) rotate(${giro.toFixed(2)}deg)`;
-      // Ojos: se entrecierran y abren al ritmo de las sílabas, el derecho un poco desfasado
-      ojos.forEach((o, k) => {
-        const fase = k % 2 ? 1.3 : 0;
-        const a = .5 + .5 * Math.sin(t * 17 + fase) * Math.sin(t * 5.3 + fase * .5);
-        o.style.transform = `scaleY(${(1 - f * .38 * a).toFixed(3)})`;
-      });
+      // Ojos: al hablar se abren un poco más y laten despacio (nunca se entrecierran)
+      const abre = 1 + f * (.28 + .1 * Math.sin(t * 7.5));
+      ojos.forEach((o) => { o.style.transform = `scaleY(${abre.toFixed(3)})`; });
     });
     if (fuerza.size) requestAnimationFrame(cuadro);
     else { corriendo = false; antes = 0; }
