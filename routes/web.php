@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CalendarioController;
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\LoginController;
@@ -77,6 +78,7 @@ Route::middleware('auth')->group(function () {
 
     // Módulos (la lista está en App\Support\Modulos)
     Route::get('/app/recordatorios', [AppController::class, 'recordatorios'])->name('recordatorios');
+    Route::get('/app/calendario', [CalendarioController::class, 'index'])->name('calendario');
     Route::get('/app/recordatorios/imagen/{task}/{nombre}', [TaskImagenController::class, 'show'])->where('nombre', '[A-Za-z0-9\-]+\.[a-z]+');
 
     // Gym
@@ -129,6 +131,11 @@ Route::middleware('auth')->group(function () {
 
     // API de tareas (la usa public/js/tasks.js): cada usuario ve solo las suyas
     Route::prefix('api')->group(function () {
+        Route::get('/calendario', [CalendarioController::class, 'datos']);
+        Route::get('/calendario/alarmas', [CalendarioController::class, 'alarmas']);
+        Route::post('/eventos', [CalendarioController::class, 'store'])->middleware('throttle:60,1');
+        Route::patch('/eventos/{evento}', [CalendarioController::class, 'update']);
+        Route::delete('/eventos/{evento}', [CalendarioController::class, 'destroy']);
         Route::get('/tasks', [TaskController::class, 'index']);
         Route::post('/tasks', [TaskController::class, 'store']);
         Route::patch('/tasks/{task}', [TaskController::class, 'update']);

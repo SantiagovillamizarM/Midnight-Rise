@@ -46,8 +46,8 @@ class Modulos
                 'icono' => 'calendario',
                 'grupo' => 'hoy',
                 'descripcion' => 'Tus días, eventos y hábitos.',
-                'planes' => ['Vista de semana y de mes', 'Eventos con aviso', 'Racha de hábitos día a día'],
-                'listo' => false,
+                'planes' => [],
+                'listo' => true,
                 'movil' => false,
             ],
             'gym' => [

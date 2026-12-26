@@ -224,7 +224,7 @@
     tarjeta.innerHTML = `
       <div class="alarma-caja">
         <div class="alarma-icono" aria-hidden="true"><i></i><i></i>${icono('campana')}</div>
-        <p class="alarma-eyebrow">${aviso.importante ? '★ Importante' : 'Recordatorio'}</p>
+        <p class="alarma-eyebrow">${aviso.importante ? '★ Importante' : aviso.tipo === 'evento' ? 'Evento' : 'Recordatorio'}</p>
         <strong id="alarma-titulo">${escapar(aviso.importante ? String(aviso.title).replace(/^★ /, '') : aviso.title)}</strong>
         ${aviso.body ? `<p class="alarma-cuerpo">${escapar(aviso.body)}</p>` : ''}
         ${aviso.imagenes?.length ? `<div class="alarma-imgs">${aviso.imagenes.slice(0, 2).map((im) => `<img src="${escapar(im.url)}" alt="">`).join('')}</div>` : ''}
@@ -308,7 +308,8 @@
     if (d?.tipo !== 'alarma' || !d.aviso) return;
     dispatchEvent(new CustomEvent('mr-recordatorios'));
     // Si la propia app ya sonó por este recordatorio hace poco, no se repite
-    const id = Number(String(d.aviso.tag || '').replace('rec-', ''));
+    const tag = String(d.aviso.tag || '');
+    const id = tag.startsWith('rec-') ? Number(tag.slice(4)) : tag; // eventos: "ev-ID-fecha"
     if (id && Date.now() - (ultimos()[id] || 0) < 10 * 60000) return;
     if (id) anotar(id);
     if (d.aviso.alarma) mostrar(d.aviso);
@@ -318,6 +319,7 @@
   const ULTIMOS = 'mr-alarmas';
   const abierta = Date.now();
   let pendientes = [];
+  let eventos = []; // avisos de eventos del calendario de las próximas horas
   const ultimos = () => { try { return JSON.parse(localStorage.getItem(ULTIMOS) || '{}'); } catch { return {}; } };
   function anotar(id) {
     const u = ultimos();
@@ -333,6 +335,8 @@
       const r = await fetch('/api/tasks', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
       if (!r.ok) return;
       pendientes = (await r.json()).filter((t) => !t.done && t.fecha).map((t) => ({ ...t, cuando: vence(t) }));
+      const re = await fetch('/api/calendario/alarmas', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+      if (re.ok) eventos = (await re.json()).map((e) => ({ ...e, ms: Date.parse(e.cuando) }));
       pintarFlotante();
     } catch {}
   }
@@ -358,7 +362,17 @@
         imagenes: t.imagenes || [],
       });
       if (!t.important && (document.hidden || !document.hasFocus())) notificar({ title: t.title, body: cuando, tag: `rec-${t.id}` });
-      break; // uno a la vez
+      pintarFlotante(true);
+      return; // uno a la vez
+    }
+    // Eventos del calendario con aviso
+    for (const e of eventos) {
+      if (e.ms > ahora || e.ms < desde) continue;
+      if ((ultimos()[e.clave] || 0) >= e.ms - 60000) continue;
+      anotar(e.clave);
+      mostrar({ title: (e.importante ? '★ ' : '') + e.title, body: e.body, tag: e.clave, alarma: e.alarma, importante: !!e.importante, tipo: 'evento' });
+      if (!e.importante && (document.hidden || !document.hasFocus())) notificar({ title: e.title, body: e.body, tag: e.clave });
+      break;
     }
     pintarFlotante(true);
   }
@@ -369,6 +383,7 @@
   // Cuando la lista cambia (se crea, edita o completa algo) se vuelve a leer
   addEventListener('mr-tareas-cambiaron', () => setTimeout(cargar, 300));
   addEventListener('mr-recordatorios', () => setTimeout(cargar, 300));
+  addEventListener('mr-eventos-cambiaron', () => setTimeout(cargar, 300));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { cargar().then(vigilar); } });
 
   // ---------- Ventana flotante (siempre encima de las demás ventanas) ----------
@@ -402,7 +417,7 @@
       const a = actual;
       d.body.className = `alarma${a.importante ? ' importante' : ''}`;
       d.body.innerHTML = `<div class="f">${noxFlotante}
-        <div class="f-eti">${a.importante ? '★ Importante' : 'Recordatorio'}</div>
+        <div class="f-eti">${a.importante ? '★ Importante' : a.tipo === 'evento' ? 'Evento' : 'Recordatorio'}</div>
         <div class="f-titulo">${escapar(String(a.title).replace(/^★ /, ''))}</div>
         ${a.body ? `<div class="f-sub">${escapar(a.body)}</div>` : ''}
         <div class="f-estado"></div>
