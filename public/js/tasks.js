@@ -861,7 +861,7 @@
     nuevaHora.value = nuevo.hora ?? '';
     nuevaHora.closest('label').classList.toggle('activo', !!nuevo.hora);
     nuevaRepetir.value = nuevo.repeat ?? '';
-    nuevaRepetir.classList.toggle('activo', !!nuevo.repeat);
+    nuevaRepetir.closest('label').classList.toggle('activo', !!nuevo.repeat);
     nuevaImportante.setAttribute('aria-pressed', String(nuevo.important));
     const conTono = nuevo.alarma ?? PREF.alarma;
     nuevaAlarma.setAttribute('aria-pressed', String(conTono));

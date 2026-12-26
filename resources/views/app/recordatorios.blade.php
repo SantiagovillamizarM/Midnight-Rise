@@ -43,25 +43,31 @@
         <div class="rec-opciones">
             <div class="rec-op-grupo rec-op-cuando" role="group" aria-labelledby="eti-cuando">
                 <span class="rec-op-eti" id="eti-cuando">Cuándo</span>
-                <button type="button" class="rec-chip" data-cuando="" aria-pressed="true">Sin fecha</button>
-                <button type="button" class="rec-chip" data-cuando="hoy" aria-pressed="false">Hoy</button>
-                <button type="button" class="rec-chip" data-cuando="manana" aria-pressed="false">Mañana</button>
-                <label class="rec-chip rec-fecha"><svg aria-hidden="true"><use href="#i-calendario"/></svg><span data-fecha-txt>Otro día</span><input type="date" id="nueva-fecha" aria-label="Elegir otro día"></label>
+                <div class="rec-seg">
+                    <button type="button" class="rec-seg-op" data-cuando="" aria-pressed="true">Sin fecha</button>
+                    <button type="button" class="rec-seg-op" data-cuando="hoy" aria-pressed="false">Hoy</button>
+                    <button type="button" class="rec-seg-op" data-cuando="manana" aria-pressed="false">Mañana</button>
+                    <label class="rec-seg-op rec-fecha"><svg aria-hidden="true"><use href="#i-calendario"/></svg><span data-fecha-txt>Otro día</span><input type="date" id="nueva-fecha" aria-label="Elegir otro día"></label>
+                </div>
             </div>
             <div class="rec-op-grupo" role="group" aria-labelledby="eti-hora">
                 <span class="rec-op-eti" id="eti-hora">Hora</span>
-                <label class="rec-chip rec-hora"><svg aria-hidden="true"><use href="#i-reloj"/></svg><input type="time" id="nueva-hora" aria-label="Hora"></label>
+                <label class="rec-campo rec-hora"><svg aria-hidden="true"><use href="#i-reloj"/></svg><input type="time" id="nueva-hora" aria-label="Hora"></label>
             </div>
             <div class="rec-op-grupo" role="group" aria-labelledby="eti-repetir">
                 <span class="rec-op-eti" id="eti-repetir">Repetir</span>
-                <select class="rec-chip" id="nueva-repetir" aria-labelledby="eti-repetir">
-                    <option value="">No se repite</option>
-                    @foreach (\App\Models\Task::REPETIR as $k => $nombre)
-                        <option value="{{ $k }}">{{ $nombre }}</option>
-                    @endforeach
-                </select>
+                <label class="rec-campo rec-repetir">
+                    <svg aria-hidden="true"><use href="#i-repetir"/></svg>
+                    <select id="nueva-repetir" aria-labelledby="eti-repetir">
+                        <option value="">No se repite</option>
+                        @foreach (\App\Models\Task::REPETIR as $k => $nombre)
+                            <option value="{{ $k }}">{{ $nombre }}</option>
+                        @endforeach
+                    </select>
+                    <svg class="rec-campo-flecha" aria-hidden="true"><use href="#i-abajo"/></svg>
+                </label>
             </div>
-            <div class="rec-op-grupo rec-op-extras">
+            <div class="rec-op-extras">
                 <button type="button" class="rec-chip rec-estrella" id="nueva-importante" aria-pressed="false" title="Los importantes te avisan con más insistencia"><svg aria-hidden="true"><use href="#i-estrella"/></svg><span>Importante</span></button>
                 <label class="rec-chip rec-imagen-chip" title="Adjuntar imágenes (se achican antes de subir)"><svg aria-hidden="true"><use href="#i-imagen"/></svg><span data-imagen-txt>Imagen</span><input type="file" id="nueva-imagen" accept="image/*" multiple hidden></label>
                 <button type="button" class="rec-chip rec-sonar" id="nueva-alarma" aria-pressed="true" title="Cambiar si suena con tono o solo notifica"><svg aria-hidden="true"><use href="#i-sonido"/></svg><span>Con tono</span></button>

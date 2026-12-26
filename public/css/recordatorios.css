@@ -123,28 +123,60 @@ button.rc-cifra:not(:disabled):hover { border-color: rgba(255, 255, 255, .16); t
 .rc-nuevo-boton:hover { box-shadow: 0 10px 32px rgba(160, 172, 255, .38); }
 .rc-nuevo-boton:hover svg { transform: translateX(2px); }
 .rc-nuevo-boton:active { transform: scale(.97); }
-.rec-opciones { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1.1rem; padding-left: .15rem; }
-.rec-op-grupo { display: flex; align-items: center; gap: .35rem; min-width: 0; }
-.rec-op-eti { margin-right: .15rem; font: 600 .58rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+/* Opciones del nuevo recordatorio: arriba "Cuándo / Hora / Repetir" con su título; abajo los extras */
+.rec-opciones {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem 1rem;
+  margin: .1rem -.55rem -.7rem; padding: .8rem .95rem .85rem; border-top: 1px solid rgba(255, 255, 255, .06);
+  border-radius: 0 0 20px 20px; background: linear-gradient(rgba(255, 255, 255, .018), rgba(255, 255, 255, 0));
+}
+.rec-op-grupo { display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.rec-op-eti { padding-left: .2rem; font: 600 .6rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+/* Selector segmentado de "Cuándo" */
+.rec-seg { display: flex; gap: 2px; padding: 3px; border-radius: 13px; background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .07); }
+.rec-seg-op {
+  display: inline-flex; align-items: center; justify-content: center; gap: .35rem; height: 32px; padding: 0 .8rem; border: 1px solid transparent; border-radius: 10px; cursor: pointer;
+  font: inherit; font-size: .8rem; white-space: nowrap; color: var(--muted); background: none;
+  transition: color .2s, background .25s, border-color .25s, box-shadow .25s, transform .15s;
+}
+.rec-seg-op svg { width: 14px; height: 14px; flex: none; }
+.rec-seg-op:hover { color: var(--text); background: rgba(255, 255, 255, .04); }
+.rec-seg-op:active { transform: scale(.96); }
+.rec-seg-op[aria-pressed="true"], .rec-seg-op.activo {
+  color: #fff; background: linear-gradient(rgba(154, 166, 255, .28), rgba(154, 166, 255, .16)); border-color: rgba(154, 166, 255, .45);
+  box-shadow: 0 4px 14px -4px rgba(110, 122, 255, .5), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+/* Campos con ícono (hora y repetir) */
+.rec-campo {
+  position: relative; display: inline-flex; align-items: center; gap: .45rem; height: 40px; padding: 0 .75rem; border-radius: 13px; cursor: pointer;
+  font-size: .82rem; color: var(--muted); background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .07);
+  transition: color .2s, border-color .2s, background .2s;
+}
+.rec-campo > svg { width: 15px; height: 15px; flex: none; opacity: .8; }
+.rec-campo:hover { color: var(--text); border-color: rgba(255, 255, 255, .16); }
+.rec-campo:focus-within { border-color: rgba(154, 166, 255, .5); }
+.rec-campo.activo { color: #fff; border-color: rgba(154, 166, 255, .45); background: rgba(154, 166, 255, .1); }
+.rec-campo.activo > svg { color: var(--accent); opacity: 1; }
+.rec-campo input { width: auto; min-width: 0; padding: 0; border: 0; font: inherit; color: inherit; background: none; color-scheme: dark; outline: none; }
+.rec-repetir select { appearance: none; min-width: 0; padding: 0 1.1rem 0 0; border: 0; outline: none; cursor: pointer; font: inherit; color: inherit; background: none; }
+.rec-repetir select option { color: var(--text); background: #0c0d13; }
+.rec-campo-flecha { position: absolute; right: .65rem; width: 13px !important; height: 13px !important; pointer-events: none; }
+.rec-fecha { position: relative; }
+/* El campo de fecha queda escondido detrás del texto ("Otro día" o la fecha elegida) */
+.rec-fecha input { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+/* Extras: interruptores pequeños en su propia fila */
+.rec-op-extras { display: flex; flex-wrap: wrap; gap: .45rem; flex-basis: 100%; padding-top: .7rem; border-top: 1px dashed rgba(255, 255, 255, .07); }
 .rec-chip {
-  display: inline-flex; align-items: center; gap: .35rem; height: 32px; padding: 0 .75rem; border-radius: 99px; cursor: pointer;
-  font: inherit; font-size: .78rem; color: var(--muted); background: rgba(255, 255, 255, .035); border: 1px solid rgba(255, 255, 255, .08);
+  display: inline-flex; align-items: center; gap: .4rem; height: 32px; padding: 0 .8rem; border-radius: 99px; cursor: pointer;
+  font: inherit; font-size: .78rem; color: var(--muted); background: rgba(255, 255, 255, .03); border: 1px solid rgba(255, 255, 255, .08);
   transition: color .15s, border-color .15s, background .15s, transform .15s;
 }
 .rec-chip:hover { color: var(--text); border-color: rgba(255, 255, 255, .2); }
 .rec-chip:active { transform: scale(.96); }
-.rec-chip[aria-pressed="true"], .rec-chip.activo { color: #000; background: var(--accent); border-color: var(--accent); }
+.rec-chip[aria-pressed="true"], .rec-chip.activo { color: #fff; background: rgba(154, 166, 255, .14); border-color: rgba(154, 166, 255, .45); }
 .rec-chip svg { width: 14px; height: 14px; flex: none; }
-.rec-chip input { width: auto; min-width: 0; padding: 0; border: 0; font: inherit; font-size: .78rem; color: inherit; background: none; color-scheme: dark; outline: none; }
-.rec-chip.activo input { color-scheme: light; }
-.rec-fecha { position: relative; }
-/* El campo de fecha queda escondido detrás del texto ("Otro día" o la fecha elegida) */
-.rec-fecha input { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-select.rec-chip { appearance: none; padding-right: .85rem; }
-select.rec-chip option { color: var(--text); background: #0c0d13; }
 .rec-estrella { justify-content: center; }
-.rec-estrella[aria-pressed="true"] { color: #000; background: var(--oro); border-color: var(--oro); }
-.rec-estrella[aria-pressed="true"] svg { fill: #000; }
+.rec-estrella[aria-pressed="true"] { color: var(--oro); background: rgba(245, 196, 107, .12); border-color: rgba(245, 196, 107, .5); }
+.rec-estrella[aria-pressed="true"] svg { fill: var(--oro); }
 
 /* ---------- Avisos en este dispositivo ---------- */
 .rec-avisos {
@@ -513,12 +545,13 @@ select.rec-chip option { color: var(--text); background: #0c0d13; }
 }
 @media (max-width: 620px) {
   .rc-fecha { display: none; }
-  /* En el celular cada grupo va en su fila; el de "Cuándo" se desliza de lado si no cabe */
-  .rec-opciones { gap: .6rem .9rem; }
-  .rec-op-cuando { flex-basis: 100%; overflow-x: auto; margin: 0 -.55rem; padding: 0 .7rem 2px; scrollbar-width: none; }
-  .rec-op-cuando::-webkit-scrollbar { display: none; }
-  .rec-op-grupo > * { flex: none; }
-  .rec-op-extras { flex-basis: 100%; }
+  /* En el celular: "Cuándo" ocupa todo el ancho; hora y repetir se reparten la fila */
+  .rec-opciones { gap: .7rem .6rem; }
+  .rec-op-cuando { flex-basis: 100%; }
+  .rec-seg-op { flex: 1 1 0; min-width: max-content; padding: 0 .45rem; }
+  .rec-op-grupo:not(.rec-op-cuando) { flex: 1 1 0; }
+  .rec-campo { width: 100%; }
+  .rec-repetir select { flex: 1; }
   .rc-nuevo-boton { width: 42px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
   .rc-nuevo-boton svg { width: 19px; height: 19px; }
   .rec-avisos { flex-wrap: wrap; }
