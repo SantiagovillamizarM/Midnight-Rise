@@ -359,12 +359,12 @@
     b.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); abrir(input, b); } });
     // Un clic en la etiqueta que lo contiene (o el foco en el input escondido) va al botón
     input.addEventListener('focus', () => b.focus());
-    // Si es obligatorio y está vacío: se marca en rojo y se abre el panel (no hay globo del navegador)
+    // Si es obligatorio y está vacío: se marca en rojo (el globo con el mensaje lo pone validacion.js)
     input.addEventListener('invalid', (e) => {
       e.preventDefault();
       b.classList.add('invalido');
       const primero = input.form && [...input.form.elements].find((x) => !x.validity.valid);
-      if (primero === input) { b.focus(); abrir(input, b); }
+      if (primero === input) b.focus({ preventScroll: true });
     });
     // Si el código lo deshabilita después
     new MutationObserver(() => { b.disabled = input.disabled; }).observe(input, { attributes: true, attributeFilter: ['disabled'] });

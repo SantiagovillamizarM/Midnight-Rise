@@ -1,0 +1,23 @@
+/* Globo de "falta llenar este campo" (validacion.js) */
+.aviso-campo {
+  position: fixed; inset: auto; margin: 0; max-width: min(320px, calc(100vw - 16px)); padding: .55rem .85rem .55rem .6rem; overflow: visible;
+  display: none; align-items: center; gap: .55rem;
+  font-family: inherit; font-size: .86rem; font-weight: 500; line-height: 1.35; color: #f4f5fa;
+  background: rgba(22, 16, 20, .97); border: 1px solid rgba(255, 155, 138, .45); border-radius: 13px;
+  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, .8), 0 0 24px -8px rgba(255, 130, 110, .35);
+  opacity: 0; transform: translateY(-4px) scale(.96); transform-origin: var(--flecha, 24px) top;
+  transition: opacity .16s, transform .22s cubic-bezier(.3, 1.4, .5, 1), overlay .2s allow-discrete, display .2s allow-discrete;
+}
+.aviso-campo:popover-open { display: flex; opacity: 1; transform: none; }
+@starting-style { .aviso-campo:popover-open { opacity: 0; transform: translateY(-4px) scale(.96); } }
+.aviso-campo.arriba { transform-origin: var(--flecha, 24px) bottom; }
+/* Flechita hacia el campo */
+.aviso-campo::before {
+  content: ''; position: absolute; top: -6px; left: calc(var(--flecha, 24px) - 6px); width: 10px; height: 10px; transform: rotate(45deg);
+  background: inherit; border: inherit; border-width: 1px 0 0 1px; border-radius: 2px 0 0 0;
+}
+.aviso-campo.arriba::before { top: auto; bottom: -6px; border-width: 0 1px 1px 0; border-radius: 0 0 2px 0; }
+.aviso-campo-icono {
+  display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 7px;
+  font-weight: 800; font-size: .8rem; color: #1a0d0a; background: linear-gradient(180deg, #ffc2b6, #ff9b8a);
+}

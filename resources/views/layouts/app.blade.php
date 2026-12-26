@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="@v('/css/app.css')">
     <link rel="stylesheet" href="@v('/css/nox.css')">
     <link rel="stylesheet" href="@v('/css/escritura.css')">
+    <link rel="stylesheet" href="@v('/css/validacion.css')">
     <link rel="stylesheet" href="@v('/css/despliegue.css')">
     <link rel="stylesheet" href="@v('/css/selectores.css')">
     @stack('styles')
@@ -167,6 +168,7 @@
     <script src="@v('/js/nox-vivo.js')" defer></script>
     {{-- El cursor se desliza al escribir --}}
     <script src="@v('/js/escritura.js')" defer></script>
+    <script src="@v('/js/validacion.js')" defer></script>
     {{-- Todo lo que se abre o se cierra lo hace suave --}}
     <script src="@v('/js/despliegue.js')" defer></script>
     {{-- Los campos de hora en a. m. / p. m. --}}

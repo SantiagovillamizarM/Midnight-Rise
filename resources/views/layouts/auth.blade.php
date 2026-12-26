@@ -6,6 +6,7 @@
     <title>@yield('title') — {{ \App\Support\Pwa::nombre() }}</title>
     <link rel="stylesheet" href="@v('/css/auth.css')">
     <link rel="stylesheet" href="@v('/css/escritura.css')">
+    <link rel="stylesheet" href="@v('/css/validacion.css')">
 </head>
 {{-- "entrada": animación al abrir. Si volvió con errores del formulario, no se repite. --}}
 <body class="auth {{ $errors->any() ? '' : 'entrada' }}">
@@ -102,5 +103,6 @@
 
     <script src="@v('/js/auth.js')"></script>
     <script src="@v('/js/escritura.js')" defer></script>
+    <script src="@v('/js/validacion.js')" defer></script>
 </body>
 </html>

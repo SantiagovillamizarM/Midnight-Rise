@@ -37,7 +37,7 @@
     <form id="task-form" class="rc-nuevo" autocomplete="off">
         <div class="rc-nuevo-fila">
             <span class="rc-nuevo-icono" aria-hidden="true"><svg><use href="#i-sumar"/></svg></span>
-            <input id="task-input" type="text" placeholder="¿Qué tienes que hacer?" maxlength="255" required aria-label="Nuevo recordatorio">
+            <input id="task-input" type="text" data-falta="Escribe qué tienes que hacer." placeholder="¿Qué tienes que hacer?" maxlength="255" required aria-label="Nuevo recordatorio">
             <button type="submit" class="rc-nuevo-boton" aria-label="Agregar">Agregar <svg aria-hidden="true"><use href="#i-flecha"/></svg></button>
         </div>
         <div class="rec-opciones">
