@@ -41,18 +41,44 @@
   const ENOJADO = ['¡Ey! Ya, ya.', 'Me vas a fundir un circuito.', 'Suficiente.'];
   const unaDe = (lista) => lista[Math.floor(Math.random() * lista.length)];
   let globo = null;
-  function decir(texto, ms = 3200) {
+  let tecleo = 0;
+  let salida = 0;
+  // Lo va escribiendo letra por letra (como en la presentación del gym) y habla mientras escribe.
+  // `ms` = cuánto se queda el globo después de terminar de escribir.
+  function decir(texto, ms = 2600) {
+    clearInterval(tecleo);
+    clearTimeout(salida);
     globo?.remove();
     const g = document.createElement('div');
-    g.className = 'nox-dice';
-    g.textContent = texto;
+    g.className = 'nox-dice escribiendo';
+    const t = document.createElement('span');
+    g.append(t);
+    // Se mide con el texto completo y se fija el tamaño, así el globo no crece ni se mueve mientras escribe
+    t.textContent = texto;
     document.body.append(g);
-    const ancho = g.offsetWidth;
+    const ancho = g.offsetWidth, alto = g.offsetHeight;
+    g.style.width = `${ancho}px`;
+    g.style.minHeight = `${alto}px`;
     g.style.left = `${Math.min(Math.max(8, pos.x + pos.t / 2 - ancho / 2), innerWidth - ancho - 8)}px`;
-    g.style.top = `${pos.y - g.offsetHeight - 8}px`;
+    g.style.top = `${pos.y - alto - 8}px`;
     globo = g;
-    N.hablar(svg, Math.min(texto.length * 45, ms));
-    setTimeout(() => { g.classList.add('sale'); setTimeout(() => g.remove(), 220); }, ms);
+
+    const terminar = () => {
+      clearInterval(tecleo);
+      t.textContent = texto;
+      g.classList.remove('escribiendo');
+      N.hablando(svg, false);
+      salida = setTimeout(() => { g.classList.add('sale'); setTimeout(() => g.remove(), 220); }, ms);
+    };
+    if (N.quieto) return terminar();
+    let i = 0;
+    t.textContent = '';
+    N.hablando(svg, true);
+    tecleo = setInterval(() => {
+      i += 1;
+      t.textContent = texto.slice(0, i);
+      if (i >= texto.length) terminar();
+    }, 34);
   }
 
   // ---------- De vez en cuando (peso = qué tan seguido) ----------
@@ -113,6 +139,9 @@
     b.closest('[popover]')?.hidePopover?.();
     if (oculto) {
       clearTimeout(reloj);
+      clearInterval(tecleo);
+      clearTimeout(salida);
+      N.hablando(svg, false);
       globo?.remove();
       caja.classList.add('escondido');
     } else {

@@ -38,6 +38,12 @@
   font-size: .82rem; line-height: 1.4; color: #fff; background: rgba(8, 10, 16, .94); border: 1px solid rgba(255, 255, 255, .18);
   box-shadow: 0 10px 30px rgba(0, 0, 0, .5); animation: nox-dice .2s ease-out both;
 }
+/* Cursor de bloque mientras escribe, igual que en la presentación del gym */
+.nox-dice.escribiendo span::after {
+  content: ""; display: inline-block; width: .5em; height: 1em; margin-left: .1em; vertical-align: -.14em; background: #fff;
+  animation: nox-cursor-dice 1s steps(1) infinite;
+}
+@keyframes nox-cursor-dice { 50% { opacity: 0; } }
 .nox-dice.sale { animation: nox-dice-sale .2s ease-in forwards; }
 @keyframes nox-dice { from { opacity: 0; } }
 @keyframes nox-dice-sale { to { opacity: 0; } }
