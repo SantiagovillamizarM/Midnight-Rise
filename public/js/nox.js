@@ -1,6 +1,8 @@
 // Nox, la mascota: se presenta antes del formulario del perfil del gym (escribiendo sus frases)
 // y después comenta cada paso. Si ya lo vio en este dispositivo, va directo al formulario.
-(() => {
+// Expresiones y efectos: nox-core.js (carga al final de la página, por eso se espera a DOMContentLoaded).
+addEventListener('DOMContentLoaded', () => {
+  const N = window.NoxCore;
   const intro = document.getElementById('nox-intro');
   const contenido = document.getElementById('pf-contenido');
   const form = document.getElementById('pf');
@@ -33,13 +35,11 @@
     return { listo, terminar };
   }
 
-  // Chispazo cuando dice algo nuevo
-  function chispa(nox) {
-    if (!nox || !suave) return;
-    nox.classList.remove('zap');
-    void nox.getBoundingClientRect();
-    nox.classList.add('zap');
-    setTimeout(() => nox.classList.remove('zap'), 500);
+  // Chispazo y expresión cuando dice algo nuevo
+  function chispa(nox, expresion) {
+    if (!nox || !N) return;
+    N.expresion(nox, expresion || 'normal');
+    N.zap(nox);
   }
 
   // ---------- Presentación ----------
@@ -51,11 +51,12 @@
       contenido.classList.remove('pf-esperando');
     } else {
       const nombre = intro.dataset.nombre;
+      // [frase, expresión, efecto]
       const FRASES = [
-        `Hey${nombre ? `, ${nombre}` : ''}. Soy Nox, tu compañero de entreno.`,
-        'Antes de mover un solo kilo necesito conocerte: tu edad, tu cuerpo, tu experiencia y lo que quieres lograr.',
-        'Con eso ajusto los consejos, las alertas y el peso que te sugiero. Nada de cargar 200 kilos a los 12 años.',
-        'Son 6 pasos cortos, menos de un minuto, y solo lo ves tú. ¿Listo?',
+        [`Hey${nombre ? `, ${nombre}` : ''}. Soy Nox, tu compañero de entreno.`, 'travieso', 'descarga'],
+        ['Antes de mover un solo kilo necesito conocerte: tu edad, tu cuerpo, tu experiencia y lo que quieres lograr.', 'curioso'],
+        ['Con eso ajusto los consejos, las alertas y el peso que te sugiero. Nada de cargar 200 kilos a los 12 años.', 'enfadado', 'brusco'],
+        ['Son 6 pasos cortos, menos de un minuto, y solo lo ves tú. ¿Listo?', 'energizado', 'estirar'],
       ];
       const texto = document.getElementById('nox-texto');
       const seguir = document.getElementById('nox-seguir');
@@ -73,16 +74,20 @@
         seguir.innerHTML = `${ultima ? 'Empecemos' : 'Siguiente'} <svg aria-hidden="true"><use href="#i-flecha"/></svg>`;
         seguir.classList.toggle('final', ultima);
         saltar.hidden = ultima;
-        chispa(nox);
-        actual = escribir(texto, FRASES[n], nox);
+        const [frase, cara, efecto] = FRASES[n];
+        if (efecto && N) N[efecto](nox);
+        chispa(nox, cara);
+        actual = escribir(texto, frase, nox);
         actual.listo.then(() => { actual = null; });
       };
 
       const empezar = () => {
         try { localStorage.setItem(VISTO, '1'); } catch {}
         actual?.terminar();
+        N?.expresion(nox, 'energizado');
         nox.classList.add('poder');
-        setTimeout(() => intro.classList.add('saliendo'), suave ? 250 : 0);
+        N?.onda(nox);
+        setTimeout(() => { N?.fragmentos(nox, 20); intro.classList.add('saliendo'); }, suave ? 250 : 0);
         setTimeout(() => {
           intro.remove();
           contenido.classList.remove('pf-esperando');
@@ -107,6 +112,21 @@
         if (e.key === 'Escape') empezar();
       });
 
+      // Tocarlo: reacciona
+      nox.style.cursor = 'pointer';
+      nox.addEventListener('click', () => {
+        if (!N) return;
+        const r = Math.random();
+        if (r < .33) { N.expresion(nox, 'feliz', 1400); N.descarga(nox); }
+        else if (r < .66) { N.expresion(nox, 'glitch', 800); N.interferencia(); }
+        else { N.expresion(nox, 'sorprendido', 1200); N.estirar(nox); }
+      });
+      // Mientras espera, mira para los lados
+      const mirar = setInterval(() => {
+        if (!document.body.contains(nox)) return clearInterval(mirar);
+        if (!actual && N && Math.random() < .5) N.girar(nox, Math.random() < .5 ? 'i' : 'd', 1000);
+      }, 3500);
+
       setTimeout(decir, suave ? 650 : 0);
       seguir.focus({ preventScroll: true });
     }
@@ -117,21 +137,22 @@
   const mini = document.getElementById('nox-mini');
   if (!form || !dice) return;
   const POR_PASO = [
-    'Empecemos por lo básico. Tu edad me dice qué tan fuerte te puedo exigir sin riesgo.',
-    'Altura y peso: con esto calculo cargas y te aviso si algo no cuadra.',
-    'Sé honesto con tu nivel. Aquí nadie te juzga, y yo menos.',
-    '¿Qué quieres lograr? Todo vale, pero eso cambia cómo entrenas.',
-    'Prefiero 3 días que cumplas a 6 que se quedan en el papel.',
-    'Último paso. Si algo te duele, dímelo y ajusto los consejos para cuidarte.',
+    ['Empecemos por lo básico. Tu edad me dice qué tan fuerte te puedo exigir sin riesgo.', 'curioso'],
+    ['Altura y peso: con esto calculo cargas y te aviso si algo no cuadra.', 'pensativo'],
+    ['Sé honesto con tu nivel. Aquí nadie te juzga, y yo menos.', 'travieso'],
+    ['¿Qué quieres lograr? Todo vale, pero eso cambia cómo entrenas.', 'energizado'],
+    ['Prefiero 3 días que cumplas a 6 que se quedan en el papel.', 'enfadado'],
+    ['Último paso. Si algo te duele, dímelo y ajusto los consejos para cuidarte.', 'feliz'],
   ];
   let hablando = null;
   const comentar = (i) => {
     if (!POR_PASO[i]) return;
     hablando?.terminar();
-    chispa(mini.querySelector('.nox'));
-    hablando = escribir(dice, POR_PASO[i], mini.querySelector('.nox'));
+    const chico = mini.querySelector('.nox');
+    chispa(chico, POR_PASO[i][1]);
+    hablando = escribir(dice, POR_PASO[i][0], chico);
   };
   form.addEventListener('pf-paso', (e) => comentar(e.detail));
   // El paso con el que arrancó (gym-perfil.js ya lo mostró antes de que cargara este archivo)
   comentar(+(form.querySelector('.pf-paso:not([hidden])')?.dataset.paso ?? 0));
-})();
+});

@@ -1,0 +1,142 @@
+/* ===================== Nox: el personaje (lo usan nox-core.js, nox.js y nox-vivo.js) ===================== */
+.nox { display: block; overflow: visible; --nox-azul: #4c9bff; --nox-celeste: #a9dcff; }
+.nox-blanco { fill: #f6f8ff; }
+.nox-faceta { fill: #d5dbec; }
+.nox-suave { fill: #e6eaf5; }
+
+/* Contorno eléctrico que late */
+.nox-figura { filter: drop-shadow(0 0 1.2px var(--nox-celeste)) drop-shadow(0 0 5px var(--nox-azul)); animation: nox-aura 3.4s ease-in-out infinite; }
+.nox-cuerpo { transform-box: view-box; transform-origin: 120px 240px; animation: nox-respira 4.2s ease-in-out infinite; }
+.nox-cabeza { transform-box: view-box; transform-origin: 121px 126px; transition: transform .35s cubic-bezier(.3, 1.4, .5, 1); }
+.nox-brazo-i { transform-box: view-box; transform-origin: 30px 166px; transition: transform .3s; }
+.nox-brazo-d { transform-box: view-box; transform-origin: 210px 166px; transition: transform .3s; }
+
+/* --- Expresiones: una visible, con transición (se aplasta y aparece) --- */
+.nox-cara { opacity: 0; transform-box: view-box; transform-origin: 121px 100px; transform: scaleY(.6); transition: opacity .14s, transform .22s cubic-bezier(.3, 1.6, .5, 1); }
+.nox[data-exp="normal"] [data-c="normal"], .nox[data-exp="feliz"] [data-c="feliz"], .nox[data-exp="curioso"] [data-c="curioso"],
+.nox[data-exp="pensativo"] [data-c="pensativo"], .nox[data-exp="sorprendido"] [data-c="sorprendido"], .nox[data-exp="travieso"] [data-c="travieso"],
+.nox[data-exp="enfadado"] [data-c="enfadado"], .nox[data-exp="energizado"] [data-c="energizado"], .nox[data-exp="glitch"] [data-c="glitch"] { opacity: 1; transform: none; }
+.nox-ojos { transform-box: fill-box; transform-origin: center; animation: nox-parpadeo 5.2s infinite; }
+.nox-boca { transform-box: fill-box; transform-origin: 50% 0; }
+/* La cabeza acompaña la expresión */
+.nox[data-exp="curioso"] .nox-cabeza { transform: rotate(-9deg); }
+.nox[data-exp="pensativo"] .nox-cabeza { transform: rotate(4deg) translateY(2px); }
+.nox[data-exp="sorprendido"] .nox-cabeza { transform: translateY(-5px) scale(1.04); }
+.nox[data-exp="travieso"] .nox-cabeza { transform: rotate(6deg); }
+.nox[data-exp="enfadado"] .nox-cabeza { transform: translateY(3px) scale(1.02); }
+.nox[data-exp="enfadado"] .nox-figura { animation: nox-temblor .12s steps(2) infinite; }
+.nox[data-exp="enfadado"] .nox-brazo-i { transform: rotate(8deg); }
+.nox[data-exp="enfadado"] .nox-brazo-d { transform: rotate(-8deg); }
+.nox[data-exp="feliz"] .nox-cabeza { animation: nox-rebote .5s ease-in-out 2; }
+.nox[data-exp="energizado"] .nox-figura { animation: nox-aura-fuerte .5s ease-in-out infinite; }
+.nox[data-exp="energizado"] .nox-rayos polygon { animation-duration: .9s; }
+.nox[data-exp="glitch"] .nox-cabeza { animation: nox-glitch-cara .5s steps(1) infinite; }
+.nox[data-exp="glitch"] .nox-eco { fill: var(--nox-azul); opacity: .8; }
+.nox[data-exp="glitch"] .nox-corte-a { animation: nox-corte .3s steps(1) infinite; }
+.nox[data-exp="glitch"] .nox-figura { animation: nox-rgb .4s steps(1) infinite; }
+
+/* Rayos: chispazos sueltos */
+.nox-rayos polygon { fill: var(--nox-azul); opacity: 0; filter: drop-shadow(0 0 3px var(--nox-azul)) drop-shadow(0 0 8px rgba(76, 155, 255, .6)); animation: nox-rayo 3.6s steps(1) infinite; }
+.nox-rayos polygon:nth-child(2) { animation-delay: -1.1s; animation-duration: 4.4s; }
+.nox-rayos polygon:nth-child(3) { animation-delay: -2.3s; animation-duration: 3.1s; }
+.nox-rayos polygon:nth-child(4) { animation-delay: -.6s; animation-duration: 5s; }
+
+/* Hablando */
+.nox.hablando .nox-boca { animation: nox-habla .2s ease-in-out infinite alternate; }
+.nox.hablando .nox-figura { animation: nox-aura-fuerte .9s ease-in-out infinite; }
+.nox.hablando .nox-rayos polygon { animation-duration: 1.4s; }
+
+/* --- Habilidades (clases temporales que pone nox-core.js) --- */
+.nox.zap .nox-figura { animation: nox-sacudida .45s steps(1) 1; }
+.nox.zap .nox-rayos polygon, .nox.descarga .nox-rayos polygon { animation: nox-destello .5s ease-out 1; }
+.nox.descarga { animation: nox-expande .6s cubic-bezier(.3, 1.6, .5, 1) 1; }
+.nox.estira .nox-cuerpo { animation: nox-estirar .7s cubic-bezier(.3, 1.6, .5, 1) 1; }
+.nox.estira .nox-brazo-i { transform: rotate(28deg) scaleY(1.35); transition-duration: .25s; }
+.nox.estira .nox-brazo-d { transform: rotate(-28deg) scaleY(1.35); transition-duration: .25s; }
+.nox.invertido { animation: nox-invierte 1.4s cubic-bezier(.6, 0, .3, 1) 1; }
+.nox.brusco { animation: nox-brusco .5s steps(1) 1; }
+.nox.mirar .nox-cabeza { transform: scale(1.08) translateY(-2px); }
+.nox.vuelta-i .nox-cabeza { transform: rotate(-12deg) translateX(-3px); }
+.nox.vuelta-d .nox-cabeza { transform: rotate(12deg) translateX(3px); }
+.nox.desaparece { animation: nox-desaparece .5s steps(5) forwards; }
+.nox.reaparece { animation: nox-reaparece .7s ease-out both; }
+.nox.entra { animation: nox-enciende .9s ease-out both; }
+.nox.poder .nox-figura { animation: nox-poder .5s ease-in forwards; }
+.nox.poder .nox-rayos polygon { animation: nox-destello .5s ease-out forwards; }
+
+/* Fragmentos al teletransportarse y onda de energía (se crean en el <body>, no reciben clics) */
+.nox-fragmento {
+  position: fixed; z-index: 81; width: var(--t, 10px); height: var(--t, 10px); pointer-events: none; background: #f6f8ff;
+  clip-path: polygon(50% 0, 100% 100%, 0 70%); filter: drop-shadow(0 0 4px #4c9bff);
+  animation: nox-fragmento var(--d, .6s) cubic-bezier(.2, .7, .3, 1) forwards;
+}
+@keyframes nox-fragmento { to { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.2); opacity: 0; } }
+.nox-onda { position: fixed; z-index: 80; border-radius: 50%; pointer-events: none; border: 2px solid #a9dcff; box-shadow: 0 0 18px #4c9bff, inset 0 0 18px rgba(76, 155, 255, .5); animation: nox-onda .7s ease-out forwards; }
+@keyframes nox-onda { from { transform: scale(.2); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
+/* Interferencia en toda la pantalla */
+.nox-interferencia {
+  position: fixed; inset: 0; z-index: 79; pointer-events: none; mix-blend-mode: screen;
+  background: repeating-linear-gradient(0deg, rgba(169, 220, 255, .09) 0 1px, transparent 1px 3px);
+  animation: nox-interfiere .55s steps(6) forwards;
+}
+.nox-interferencia::before, .nox-interferencia::after { content: ""; position: absolute; left: 0; right: 0; height: 14%; background: rgba(76, 155, 255, .12); border-block: 1px solid rgba(169, 220, 255, .35); animation: nox-franja .55s steps(4) forwards; }
+.nox-interferencia::after { top: 62%; height: 6%; animation-delay: .1s; }
+@keyframes nox-interfiere { 0% { opacity: 0; } 15% { opacity: 1; transform: translateX(3px); } 45% { transform: translateX(-4px); } 70% { opacity: .7; transform: none; } 100% { opacity: 0; } }
+@keyframes nox-franja { 0% { top: 10%; } 50% { top: 40%; } 100% { top: 80%; } }
+/* Rayo que cruza la pantalla */
+.nox-chispazo { position: fixed; inset: 0; z-index: 79; pointer-events: none; width: 100%; height: 100%; overflow: visible; }
+.nox-chispazo polyline { fill: none; stroke: #e6f4ff; stroke-width: 2; stroke-linejoin: bevel; filter: drop-shadow(0 0 3px #4c9bff) drop-shadow(0 0 10px #4c9bff); stroke-dasharray: var(--largo); stroke-dashoffset: var(--largo); animation: nox-traza .22s ease-out forwards, nox-apaga .35s .3s ease-in forwards; }
+@keyframes nox-traza { to { stroke-dashoffset: 0; } }
+@keyframes nox-apaga { 0%, 40% { opacity: 1; } 20%, 60% { opacity: .3; } 100% { opacity: 0; } }
+/* Lo que esté cerca reacciona a su presencia */
+.nox-tocado { animation: nox-tocado .45s steps(3) 1; }
+@keyframes nox-tocado { 0% { transform: translateX(2px); filter: drop-shadow(0 0 6px #4c9bff); } 50% { transform: translateX(-2px); } 100% { transform: none; filter: none; } }
+
+/* --- Keyframes --- */
+@keyframes nox-aura { 0%, 100% { filter: drop-shadow(0 0 1.2px var(--nox-celeste)) drop-shadow(0 0 4px var(--nox-azul)); } 50% { filter: drop-shadow(0 0 1.6px var(--nox-celeste)) drop-shadow(0 0 8px var(--nox-azul)); } }
+@keyframes nox-aura-fuerte { 0%, 100% { filter: drop-shadow(0 0 2px var(--nox-celeste)) drop-shadow(0 0 7px var(--nox-azul)); } 50% { filter: drop-shadow(0 0 2.5px #fff) drop-shadow(0 0 13px var(--nox-azul)); } }
+@keyframes nox-respira { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.012, 1.02); } }
+@keyframes nox-parpadeo { 0%, 91%, 97%, 100% { transform: scaleY(1); } 93%, 95% { transform: scaleY(.1); } }
+@keyframes nox-habla { from { transform: scaleY(.55); } to { transform: scaleY(1.35); } }
+@keyframes nox-rayo { 0%, 100% { opacity: 0; } 6% { opacity: 1; } 9% { opacity: .15; } 12% { opacity: .9; } 20% { opacity: 0; } }
+@keyframes nox-destello { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes nox-sacudida { 0% { transform: translate(3px, -1px); } 25% { transform: translate(-3px, 1px); } 50% { transform: translate(1px, 0); } 75%, 100% { transform: none; } }
+@keyframes nox-temblor { 0% { transform: translate(.8px, 0); } 100% { transform: translate(-.8px, .4px); } }
+@keyframes nox-rebote { 50% { transform: translateY(-5px); } }
+@keyframes nox-glitch-cara { 0% { transform: translate(2px, 0) skewX(-6deg); } 25% { transform: translate(-3px, 1px); } 50% { transform: none; } 75% { transform: translate(1px, -1px) skewX(4deg); } }
+@keyframes nox-corte { 0% { transform: translateX(4px); } 50% { transform: translateX(-3px); } }
+@keyframes nox-rgb { 0% { filter: drop-shadow(-2px 0 0 rgba(76, 155, 255, .9)) drop-shadow(2px 0 0 rgba(255, 255, 255, .6)); } 50% { filter: drop-shadow(3px 0 0 rgba(76, 155, 255, .9)) drop-shadow(-1px 0 0 #fff); } }
+@keyframes nox-expande { 0% { transform: scale(1); } 35% { transform: scale(1.28); filter: brightness(1.5); } 100% { transform: scale(1); } }
+@keyframes nox-estirar { 0%, 100% { transform: scale(1); } 40% { transform: scale(.9, 1.3); } 70% { transform: scale(1.05, .95); } }
+@keyframes nox-invierte { 0%, 100% { transform: none; } 20%, 75% { transform: rotate(180deg); } }
+@keyframes nox-brusco { 0% { transform: translate(-22px, 4px); } 25% { transform: translate(18px, -6px); } 50% { transform: translate(-8px, 0); } 75%, 100% { transform: none; } }
+@keyframes nox-desaparece { 0% { opacity: 1; transform: none; } 20% { transform: translateX(4px) scaleY(1.1); } 40% { opacity: .5; transform: translateX(-4px) scaleY(.5); } 60% { opacity: 1; } 80% { opacity: .3; transform: scaleX(1.4) scaleY(.05); } 100% { opacity: 0; transform: scaleX(0) scaleY(0); } }
+@keyframes nox-reaparece { 0% { opacity: 0; clip-path: inset(0 0 100% 0); filter: brightness(3); } 30% { opacity: 1; } 60% { clip-path: inset(0 0 0 0); filter: brightness(1.6); } 70% { opacity: .4; } 80%, 100% { opacity: 1; filter: none; clip-path: none; } }
+@keyframes nox-enciende { 0% { opacity: 0; filter: brightness(3) blur(2px); transform: scaleY(.02); } 18% { opacity: 1; transform: scaleY(1.04); } 24% { opacity: .3; } 30% { opacity: 1; filter: brightness(1.6) blur(0); transform: none; } 100% { filter: none; } }
+@keyframes nox-poder { to { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 22px var(--nox-azul)) brightness(1.3); transform: translateY(-6px); } }
+@keyframes nox-luz { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* ===================== Nox vivo: anda por la app ===================== */
+.nox-vivo {
+  position: fixed; z-index: 78; left: 0; top: 0; width: var(--nox-t, 92px); height: var(--nox-t, 92px);
+  pointer-events: none; transition: opacity .3s; will-change: transform;
+}
+.nox-vivo .nox { width: 100%; height: 100%; }
+/* Solo la cabeza recibe toques: el cuerpo deja pasar los clics a lo que haya debajo */
+.nox-vivo .nox-figura { pointer-events: none; }
+.nox-vivo .nox-cabeza { pointer-events: auto; cursor: pointer; }
+.nox-vivo.escondido { opacity: 0; visibility: hidden; }
+.nox-vivo.moviendo { transition: transform .9s cubic-bezier(.6, -0.1, .3, 1.2); }
+.nox-dice {
+  position: fixed; z-index: 82; max-width: min(240px, calc(100vw - 2rem)); padding: .55rem .8rem; border-radius: 12px; pointer-events: none;
+  font-size: .82rem; line-height: 1.4; color: #fff; background: rgba(8, 10, 16, .94); border: 1px solid rgba(169, 220, 255, .35);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .5), 0 0 18px rgba(76, 155, 255, .25); animation: nox-dice .25s cubic-bezier(.3, 1.5, .5, 1) both;
+}
+.nox-dice.sale { animation: nox-dice-sale .2s ease-in forwards; }
+@keyframes nox-dice { from { opacity: 0; transform: translateY(6px) scale(.92); } }
+@keyframes nox-dice-sale { to { opacity: 0; transform: translateY(-4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .nox *, .nox { animation: none !important; transition: none !important; }
+  .nox-fragmento, .nox-onda, .nox-interferencia, .nox-chispazo { display: none; }
+}
