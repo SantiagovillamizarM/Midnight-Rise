@@ -526,15 +526,3 @@ a.tarjeta:hover .t-ir { transform: translateX(3px); color: var(--text); }
   .alarma, .alarma-caja, .alarma-icono svg, .alarma-icono i { animation: none !important; }
 }
 
-/* ---------- Hora en 12 horas (lo arma hora12.js en cada campo de hora) ---------- */
-.hora12-nativo { display: none !important; }
-.hora12 { display: inline-flex; align-items: center; gap: .1rem; font: inherit; color: inherit; }
-.hora12 select {
-  appearance: none; -webkit-appearance: none; margin: 0; padding: .1rem .15rem; border: 0; border-radius: 6px; cursor: pointer;
-  font: inherit; font-variant-numeric: tabular-nums; color: inherit; background: transparent; text-align: center; color-scheme: dark;
-}
-.hora12 select:hover, .hora12 select:focus-visible { background: rgba(255, 255, 255, .08); outline: none; }
-.hora12 select option { color: #f2f3f8; background: #0c0d13; }
-.hora12-ap { margin-left: .2rem !important; padding: .1rem .35rem !important; background: rgba(255, 255, 255, .06) !important; }
-.hora12.vacia .hora12-h, .hora12.vacia .hora12-m, .hora12.vacia .hora12-dos { opacity: .55; }
-.hora12-dos { opacity: .7; }

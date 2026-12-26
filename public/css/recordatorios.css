@@ -680,7 +680,3 @@ button.rc-cifra:not(:disabled):hover { border-color: rgba(255, 255, 255, .16); t
 .rec-visor-cerrar { position: fixed; top: 1rem; right: 1rem; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; color: #fff; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .2); }
 .rec-visor-cerrar svg { width: 18px; height: 18px; }
 @media (max-width: 620px) { .rec-imgs { padding-left: 1rem; } }
-/* Hora 12 h dentro del editor: las tres casillas se reparten el ancho sin recortarse */
-.rec-editor .hora12 { display: flex; width: 100%; gap: .3rem; }
-.rec-editor .hora12 select { width: auto !important; flex: 1 1 0; min-width: 0; padding-left: .3rem !important; padding-right: .3rem !important; text-align: center; text-align-last: center; }
-.rec-editor .hora12 .hora12-ap { flex: 0 0 3.8rem; margin-left: 0 !important; }

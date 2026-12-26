@@ -47,7 +47,7 @@
                     <button type="button" class="rec-seg-op" data-cuando="" aria-pressed="true">Sin fecha</button>
                     <button type="button" class="rec-seg-op" data-cuando="hoy" aria-pressed="false">Hoy</button>
                     <button type="button" class="rec-seg-op" data-cuando="manana" aria-pressed="false">Mañana</button>
-                    <label class="rec-seg-op rec-fecha"><svg aria-hidden="true"><use href="#i-calendario"/></svg><span data-fecha-txt>Otro día</span><input type="date" id="nueva-fecha" aria-label="Elegir otro día"></label>
+                    <label class="rec-seg-op rec-fecha"><svg aria-hidden="true"><use href="#i-calendario"/></svg><span data-fecha-txt>Otro día</span><input type="date" id="nueva-fecha" data-sel-propio aria-label="Elegir otro día"></label>
                 </div>
             </div>
             <div class="rec-op-grupo" role="group" aria-labelledby="eti-hora">
