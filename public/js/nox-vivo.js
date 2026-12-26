@@ -34,17 +34,72 @@
   }
 
   // ---------- Lo que dice ----------
+  // Generales: valen en cualquier momento y en cualquier pantalla
   const FRASES = [
-    'Te estoy viendo.', '¿Ya tomaste agua hoy?', 'La constancia le gana a la motivación.', '¿Hoy toca entrenar?',
-    'Un paso a la vez. Yo cuento.', 'Tranquilo, yo vigilo tus recordatorios.', 'Si lo anotas, no se te olvida.', 'Hoy se puede un poquito más.',
+    // Él mismo
+    'Te estoy viendo.', 'Sigo aquí. Siempre sigo aquí.', 'No me toques los cables.', 'Bzzt… perdón, interferencia.',
+    'Estoy en todas partes. Bueno, en esta esquina.', 'Soy pura electricidad y mala actitud.', 'No duermo. Me recargo.',
+    'Hoy tengo el voltaje alto.', 'Un día de estos me enchufo a tu cafetera.', 'Mi pelo no es estilo, es estática.',
+    'No tengo boca, pero tengo opiniones.', 'Mis ojos lo dicen todo.', 'Silencio… estoy procesando.',
+    'Si parpadeo, no cuenta como dormir.', 'Me aburro… ¿hacemos algo?', 'Podría estar en cualquier app. Elegí esta.',
+    'No me mires así, que me sobrecaliento.', 'A veces veo chispas. Son mías.', 'Cuidado: alto voltaje de motivación.',
+    // Constancia y hábitos
+    'La constancia le gana a la motivación.', 'Un paso a la vez. Yo cuento.', 'Hoy se puede un poquito más.',
+    'No tiene que ser perfecto. Tiene que ser hoy.', 'Lo difícil es empezar. Después es inercia.', 'Pequeño pero diario le gana a grande pero nunca.',
+    'Tu yo de mañana te va a agradecer lo de hoy.', 'Nadie lo ve, pero cuenta igual.', 'Disciplina es hacerlo sin ganas.',
+    'Un mal día no borra una buena semana.', 'No compitas con nadie. Compite con el de ayer.', 'Avanzar lento sigue siendo avanzar.',
+    'La racha no se rompe sola. Se rompe cuando la sueltas.', 'Termina una cosa antes de empezar tres.', 'Hazlo feo, pero hazlo.',
+    'Descansar también es parte del plan.', 'Si fallaste ayer, hoy es el mejor día para volver.', 'Las excusas no levantan pesas.',
+    'Lo que repites, te construye.', 'Cinco minutos cuentan. Empieza por ahí.', 'Ganas no siempre hay. Hábitos sí.',
+    // Cuidarse
+    '¿Ya tomaste agua hoy?', 'Agua. Ahora. Te espero.', 'Endereza la espalda. Sí, tú.', 'Suelta los hombros, que no estás cargando el mundo.',
+    'Respira hondo. Una vez. Listo, sigue.', '¿Cuánto llevas mirando la pantalla? Parpadea.', 'Levántate y estírate un minuto.',
+    '¿Comiste algo de verdad hoy o solo café?', 'Dormir bien también es entrenar.', 'Una caminata corta arregla más de lo que crees.',
+    'Tu cuerpo es el único que tienes. Trátalo bien.', 'Si algo te duele, no es debilidad avisar.',
+    // La app
+    'Si lo anotas, no se te olvida.', 'Yo vigilo tus recordatorios. Tú descansa la cabeza.', '¿Hoy toca entrenar?',
+    'Tu cabeza es para pensar, no para acordarse de todo.', 'Anota esa idea antes de que se escape.', 'Una lista corta se termina. Una larga se abandona.',
   ];
-  const ENOJADO = ['¡Ey! Ya, ya.', 'Me vas a fundir un circuito.', 'Suficiente.'];
+  // Según la hora
+  const POR_HORA = {
+    madrugada: ['¿Qué haces con los ojos abiertos a esta hora?', 'Hasta los circuitos descansan. Ve a dormir.', 'La madrugada es para dormir, no para scrollear.', 'Mañana te vas a arrepentir de esta trasnochada.'],
+    manana: ['Buenos días. Empieza por lo más difícil.', 'Agua antes que café. Confía.', 'La mañana define el resto del día.', '¿Ya planeaste el día o vamos improvisando?', 'Arriba. El día no se va a hacer solo.'],
+    tarde: ['Mitad del día. ¿Cómo vamos?', 'Bajón de la tarde detectado. Muévete un poco.', 'Todavía queda día para cumplir lo de hoy.', 'Almuerzo hecho, ahora a terminar pendientes.'],
+    noche: ['Buen momento para revisar qué quedó pendiente.', 'Cierra el día: ¿qué hiciste bien hoy?', 'Deja lista la lista de mañana.', 'Pantalla menos brillante, sueño más profundo.', 'Ya casi. Un pendiente más y a descansar.'],
+  };
+  // Según la sección de la app
+  const POR_SECCION = {
+    recordatorios: ['¿Ese pendiente lleva días ahí? Hoy es el día.', 'Ordena por lo urgente, no por lo fácil.', 'Si toma menos de dos minutos, hazlo ya.', 'Marcar algo como hecho se siente bien, ¿no?', 'Divide lo grande en pasos pequeños.'],
+    gym: ['Calienta antes de cargar. No me hagas repetirlo.', 'La técnica primero, el peso después.', 'Una serie más. La última. Bueno, otra.', 'Anota lo que levantas, así sé cuándo subir.', 'Hoy no se negocia el entreno.', 'El músculo crece descansando. Respeta el descanso.'],
+    inicio: ['Este es tu centro de mando. Yo soy la seguridad.', '¿Por dónde empezamos hoy?', 'Un vistazo rápido y a lo importante.'],
+  };
+  const ENOJADO = [
+    '¡Ey! Ya, ya.', 'Me vas a fundir un circuito.', 'Suficiente.', 'Otro toque y me desconecto.', 'No soy un botón.',
+    '¿Te parece gracioso? A mí no.', 'Estoy a un toque de soltar una descarga.', 'Respeta el voltaje.', 'Ok, ya entendí. Te aburres.',
+  ];
   const unaDe = (lista) => lista[Math.floor(Math.random() * lista.length)];
-  // Una frase al azar que no sea la misma que acaba de decir
-  let ultima = '';
+  function momento() {
+    const h = new Date().getHours();
+    return h < 5 ? 'madrugada' : h < 12 ? 'manana' : h < 19 ? 'tarde' : 'noche';
+  }
+  function seccion() {
+    const p = location.pathname.replace(/\/+$/, '');
+    if (p.startsWith('/app/recordatorios')) return 'recordatorios';
+    if (p.startsWith('/app/gym')) return 'gym';
+    if (p === '/app' || p === '') return 'inicio';
+    return null;
+  }
+  // Una frase al azar (a veces de la hora o de la sección) que no haya dicho hace poco
+  const recientes = [];
   const otraFrase = () => {
-    const f = unaDe(FRASES.filter((x) => x !== ultima));
-    ultima = f;
+    const r = Math.random();
+    const s = seccion();
+    let lista = r < .2 ? POR_HORA[momento()] : r < .38 && s ? POR_SECCION[s] : FRASES;
+    lista = lista.filter((x) => !recientes.includes(x));
+    if (!lista.length) lista = FRASES.filter((x) => !recientes.includes(x));
+    const f = unaDe(lista);
+    recientes.push(f);
+    if (recientes.length > 12) recientes.shift();
     return f;
   };
   let globo = null;
