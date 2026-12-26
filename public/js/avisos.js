@@ -195,8 +195,9 @@
 
   const decir = (t) => { mensaje = t; const m = panel.querySelector('.rec-sonido-msj'); if (m) m.textContent = t; };
 
-  function alternar(abrir = panel.hidden) {
-    panel.hidden = !abrir;
+  function alternar(abrir = panel.hidden || panel.dataset.cerrando !== undefined) {
+    // Se abre y se cierra suave (despliegue.js); sin él, de golpe
+    if (window.MRDespliegue) window.MRDespliegue.poner(panel, abrir); else panel.hidden = !abrir;
     boton.setAttribute('aria-expanded', String(abrir));
     if (abrir) { mensaje = ''; pintar(); } else window.MRAlarma?.parar();
   }

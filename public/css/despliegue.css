@@ -1,0 +1,14 @@
+/* ===================== Despliegue suave (lo demás lo hace despliegue.js) ===================== */
+/* Los <details> se abren y se cierran creciendo, no de golpe (navegadores que lo soportan) */
+@media (prefers-reduced-motion: no-preference) {
+  :root { interpolate-size: allow-keywords; }
+  details::details-content {
+    height: 0; overflow: clip; opacity: 0;
+    transition: height .32s cubic-bezier(.22, 1, .36, 1), opacity .25s ease, content-visibility .32s allow-discrete;
+  }
+  details[open]::details-content { height: auto; opacity: 1; }
+}
+/* La copia que se encoge al cerrar un panel no recibe clics */
+.despliegue-copia { pointer-events: none; }
+/* La animación de entrada de la página no se repite cada vez que se abre un panel */
+[data-desplegable] { animation: none !important; }

@@ -72,11 +72,11 @@
         </div>
     </section>
     {{-- Grupos de avisos (recordatorios, gym) y cómo suenan (lo maneja avisos.js) --}}
-    <section class="rec-sonido" id="rec-sonido" aria-label="Ajustes de los avisos" hidden></section>
+    <section class="rec-sonido" id="rec-sonido" aria-label="Ajustes de los avisos" data-desplegable hidden></section>
 
     <nav class="rec-listas" id="rec-listas" aria-label="Grupos de recordatorios"></nav>
     {{-- El grupo que se está viendo y su racha (lo llena tasks.js) --}}
-    <div class="rec-grupo-cab" id="rec-grupo-cab" hidden></div>
+    <div class="rec-grupo-cab" id="rec-grupo-cab" data-desplegable hidden></div>
 
     <p id="status" class="aviso" role="status" hidden></p>
     <div id="hecho" class="rec-hecho" role="status" hidden></div>

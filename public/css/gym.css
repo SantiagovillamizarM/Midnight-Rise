@@ -718,7 +718,7 @@ a.e-ej-nombre:hover { color: var(--accent); }
 .e-como-boton:hover, .e-como-boton[aria-expanded="true"] { color: var(--accent); background: rgba(154, 166, 255, .1); }
 .e-como-boton svg { width: 19px; height: 19px; }
 .e-nota-boton.tiene { color: var(--accent); }
-.e-como { margin: -.2rem 0 1rem; padding: .9rem 1rem 1rem; border-radius: 12px; background: rgba(255, 255, 255, .03); border: 1px solid var(--line); animation: aparecer .4s var(--entra); }
+.e-como { margin: -.2rem 0 1rem; padding: .9rem 1rem 1rem; border-radius: 12px; background: rgba(255, 255, 255, .03); border: 1px solid var(--line); }
 .e-como-titulo { margin: 0 0 .55rem; font: 500 .62rem var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--faint); }
 
 /* Cómo se hace (selector, en vivo y página del ejercicio) */
@@ -844,7 +844,7 @@ a.e-ej-nombre:hover { color: var(--accent); }
 .e-nota-ant { background: rgba(245, 196, 107, .06); }
 .e-nota-ant svg { color: var(--oro); }
 .g-nota-fija { margin: 0 0 1rem; font-size: .92rem; }
-.e-notas { display: grid; gap: .7rem; margin: -.2rem 0 1rem; padding: .85rem; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, .02); animation: aparecer .4s var(--entra); }
+.e-notas { display: grid; gap: .7rem; margin: -.2rem 0 1rem; padding: .85rem; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, .02); }
 .e-notas label, .e-nota-entreno { display: grid; gap: .35rem; font-size: .82rem; color: var(--muted); }
 .e-notas small, .e-nota-entreno small { color: var(--faint); }
 .e-notas-listo { justify-self: end; padding: .45rem .9rem; border: 0; border-radius: 9px; cursor: pointer; font: inherit; font-size: .85rem; color: #000; background: var(--accent); }
@@ -1147,7 +1147,7 @@ a.cal-dia:hover { transform: scale(1.08); filter: brightness(1.15); }
 .sel-lista .sel-info { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; margin-right: .1rem; color: var(--faint); }
 .sel-lista .sel-info[aria-expanded="true"] { color: var(--accent); background: rgba(154, 166, 255, .1); }
 .sel-info svg { width: 20px; height: 20px; }
-.sel-como { grid-column: 1 / -1; margin: 0 .75rem .7rem; padding: .85rem 1rem 1rem; border-radius: 12px; background: rgba(255, 255, 255, .035); border: 1px solid var(--line); animation: aparecer .4s var(--entra); }
+.sel-como { grid-column: 1 / -1; margin: 0 .75rem .7rem; padding: .85rem 1rem 1rem; border-radius: 12px; background: rgba(255, 255, 255, .035); border: 1px solid var(--line); }
 .sel-lista .sel-usar { display: block; width: 100%; margin-top: .8rem; padding: .75rem; text-align: center; color: #000; background: #fff; font-weight: 600; }
 .sel-lista .sel-usar:hover, .sel-lista .sel-usar:focus-visible { background: #e6e8ff; }
 .sel-n { font-size: .95rem; }

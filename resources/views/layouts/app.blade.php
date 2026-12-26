@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="@v('/css/app.css')">
     <link rel="stylesheet" href="@v('/css/nox.css')">
     <link rel="stylesheet" href="@v('/css/escritura.css')">
+    <link rel="stylesheet" href="@v('/css/despliegue.css')">
     @stack('styles')
     {{-- Zona horaria del dispositivo, para que "hoy" sea tu hoy y no el del servidor --}}
     <script>document.cookie = 'tz=' + encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone) + ';path=/;max-age=31536000;samesite=lax';</script>
@@ -165,6 +166,8 @@
     <script src="@v('/js/nox-vivo.js')" defer></script>
     {{-- El cursor se desliza al escribir --}}
     <script src="@v('/js/escritura.js')" defer></script>
+    {{-- Todo lo que se abre o se cierra lo hace suave --}}
+    <script src="@v('/js/despliegue.js')" defer></script>
     <script>
         // Al cerrar sesión, este dispositivo deja de recibir los avisos de esta cuenta
         document.querySelectorAll('form[action="/app/salir"]').forEach((f) => f.addEventListener('submit', async (e) => {

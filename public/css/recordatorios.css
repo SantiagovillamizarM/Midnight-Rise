@@ -377,7 +377,7 @@ select.rec-chip option { color: var(--text); background: #0c0d13; }
 @keyframes rc-sale { to { opacity: 0; transform: scaleY(.6); } }
 
 /* ---------- Posponer ---------- */
-.rec-posponer { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: 0 1rem .9rem 3.25rem; animation: rc-abre .35s var(--e); }
+.rec-posponer { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: 0 1rem .9rem 3.25rem; }
 .rec-posponer > span { display: inline-flex; align-items: center; gap: .3rem; margin-right: .2rem; font-size: .76rem; color: var(--faint); }
 .rec-posponer > span svg { width: 14px; height: 14px; }
 .rec-posponer button {
@@ -389,7 +389,7 @@ select.rec-chip option { color: var(--text); background: #0c0d13; }
 @keyframes rc-abre { from { opacity: 0; transform: translateY(-4px); } }
 
 /* ---------- Editor ---------- */
-.rec-editor { display: grid; gap: .6rem; margin: 0 1rem 1rem; padding-top: .9rem; border-top: 1px solid var(--borde); animation: rc-abre .35s var(--e); }
+.rec-editor { display: grid; gap: .6rem; margin: 0 1rem 1rem; padding-top: .9rem; border-top: 1px solid var(--borde); }
 .rec-editor input, .rec-editor textarea, .rec-editor select {
   width: 100%; min-width: 0; padding: .6rem .8rem; font: inherit; font-size: .92rem; color: var(--text);
   background: rgba(255, 255, 255, .03); border: 1px solid rgba(255, 255, 255, .1); border-radius: 11px; outline: none; color-scheme: dark;
@@ -541,7 +541,7 @@ select.rec-chip option { color: var(--text); background: #0c0d13; }
 .rec-avisos-sonido[aria-expanded="true"] { color: var(--text); border-color: rgba(154, 166, 255, .4); background: rgba(154, 166, 255, .08); }
 .rec-sonido {
   margin: -.7rem 0 1.2rem; padding: 1rem; border-radius: 18px; border: 1px solid var(--borde); background: rgba(8, 9, 14, .8);
-  display: grid; gap: .75rem; animation: rc-entra .3s ease both;
+  display: grid; gap: .75rem;
 }
 .rec-sonido[hidden] { display: none; }
 .rec-sonido svg { width: 15px; height: 15px; flex: none; }
