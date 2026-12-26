@@ -13,7 +13,9 @@
   const REPETIR = DATOS.repetir;
   const COLORES = DATOS.colores;
   const barraListas = document.getElementById('rec-listas');
-  const RES = DATOS.resumen; // { semana: [{fecha, dia, n}] (hoy al final), racha (sin contar hoy) }
+  const RES = DATOS.resumen; // { semana: [{fecha, dia, n}] (hoy al final), grupos: {id: {dias (sin hoy), hoy}} }
+  RES.grupos = Array.isArray(RES.grupos) ? {} : (RES.grupos || {});
+  const cabGrupo = document.getElementById('rec-grupo-cab');
   const cifras = document.getElementById('rc-cifras');
   const anillo = document.getElementById('rc-anillo');
   let primeraVez = true;
@@ -181,7 +183,7 @@
           <label>Hora <input type="time" name="hora" value="${t.hora ?? ''}"></label>
           <label>Repetir <select name="repeat"><option value="">No</option>${opciones}</select></label>
           <label>Al llegar la hora <select name="alarma"><option value="1" ${suena(t) ? 'selected' : ''}>Tono y notificación</option><option value="0" ${suena(t) ? '' : 'selected'}>Solo notificación</option></select></label>
-          ${listas.length ? `<label>Lista <select name="lista"><option value="">Sin lista</option>${listas.map((l) => `<option value="${l.id}" ${t.lista === l.id ? 'selected' : ''}>${escapar(l.name)}</option>`).join('')}</select></label>` : ''}
+          ${listas.length ? `<label>Grupo <select name="lista"><option value="">Sin grupo</option>${listas.map((l) => `<option value="${l.id}" ${t.lista === l.id ? 'selected' : ''}>${escapar(l.name)}</option>`).join('')}</select></label>` : ''}
         </div>
         <div class="rec-pasos" data-pasos>${pasosHtml(t)}</div>
         <div class="rec-editor-pie">
@@ -231,18 +233,53 @@
       </li>`;
   }
 
-  // Pestañas: Todos, cada lista y "Nueva lista"
+  // Racha de un grupo: días seguidos completando algo de ese grupo (hoy suma si ya completó algo)
+  const rachaDe = (id) => { const g = RES.grupos[id] || { dias: 0, hoy: 0 }; return { n: g.dias + (g.hoy > 0 ? 1 : 0), hoy: g.hoy > 0 }; };
+
+  // Pestañas: Todos, cada grupo y "Crear grupo de recordatorios"
   function renderListas() {
     const cuenta = (id) => tasks.filter((t) => !t.done && (id === 'todos' || t.lista === id)).length;
     const pestana = (id, nombre, color) => `
       <button type="button" class="rec-lista ${activa === id ? 'activa' : ''}" data-lista="${id}" ${color ? `style="--c:${COLORES[color]}"` : ''} aria-pressed="${activa === id}">
         ${color ? '<i></i>' : ''}<span>${escapar(nombre)}</span><small>${cuenta(id) || ''}</small>
-        ${activa === id && id !== 'todos' ? `<span class="rec-lista-editar" data-editar-lista aria-label="Editar lista" title="Editar lista">${icono('lapiz')}</span>` : ''}
+        ${listaDe(id)?.racha ? `<b class="rec-lista-racha ${rachaDe(id).hoy ? 'hoy' : ''}" title="Racha del grupo">${icono('llama')}${rachaDe(id).n}</b>` : ''}
+        ${activa === id && id !== 'todos' ? `<span class="rec-lista-editar" data-editar-lista aria-label="Editar grupo" title="Editar grupo">${icono('lapiz')}</span>` : ''}
       </button>`;
     barraListas.innerHTML = pestana('todos', 'Todos')
       + listas.map((l) => pestana(l.id, l.name, l.color)).join('')
-      + `<button type="button" class="rec-lista rec-lista-nueva" data-nueva-lista>${icono('sumar')}<span>${listas.length ? 'Lista' : 'Nueva lista'}</span></button>`;
+      + `<button type="button" class="rec-lista rec-lista-nueva" data-nueva-lista>${icono('sumar')}<span>Crear grupo de recordatorios</span></button>`;
+    renderCabGrupo();
   }
+
+  // Cabecera del grupo que se está viendo, con su botón de racha
+  function renderCabGrupo() {
+    const l = activa === 'todos' ? null : listaDe(activa);
+    cabGrupo.hidden = !l;
+    if (!l) { cabGrupo.innerHTML = ''; return; }
+    const r = rachaDe(l.id);
+    const texto = !l.racha ? 'Activar racha'
+      : `${r.n} día${r.n === 1 ? '' : 's'}`;
+    const nota = !l.racha ? 'Cuenta los días seguidos que completas algo de este grupo.'
+      : r.hoy ? 'Hoy ya sumaste. Sigue así.' : r.n ? 'Completa uno hoy para no perderla.' : 'Completa uno hoy para empezarla.';
+    cabGrupo.style.setProperty('--c', COLORES[l.color]);
+    cabGrupo.innerHTML = `
+      <div class="rec-grupo-cab-txt"><i></i><strong>${escapar(l.name)}</strong><small>${nota}</small></div>
+      <button type="button" class="rec-racha ${l.racha ? 'activa' : ''} ${l.racha && r.hoy ? 'hoy' : ''}" data-racha aria-pressed="${l.racha}"
+        title="${l.racha ? 'Desactivar la racha de este grupo' : 'Activar la racha de este grupo'}">${icono('llama')}<span>${texto}</span></button>`;
+  }
+  cabGrupo.addEventListener('click', async (e) => {
+    if (!e.target.closest('[data-racha]')) return;
+    const l = listaDe(activa);
+    if (!l) return;
+    if (l.racha && !confirm(`¿Desactivar la racha de «${l.name}»? Lo que ya completaste no se pierde: si la vuelves a activar, sigue contando.`)) return;
+    try {
+      const r = await api('PATCH', `/api/listas/${l.id}`, { racha: !l.racha });
+      Object.assign(l, r);
+      renderListas();
+    } catch {
+      showStatus('No se pudo cambiar la racha.');
+    }
+  });
 
   // ---------- Resumen: anillo del día y cifras ----------
   function falta(t) {
@@ -274,7 +311,6 @@
     const proximo = pendientes.filter((t) => t.fecha && t.hora && t.fecha + t.hora >= ahora).sort(ordenar)[0];
     const semanaTotal = RES.semana.reduce((a, d) => a + d.n, 0);
     const max = Math.max(1, ...RES.semana.map((d) => d.n));
-    const racha = RES.racha + (hoyN > 0 ? 1 : 0);
 
     cifras.innerHTML = `
       <button type="button" class="rc-cifra rc-c-vencidos ${vencidos.length ? 'alerta' : ''}" data-ir="vencidos" ${vencidos.length ? '' : 'disabled'}>
@@ -290,11 +326,6 @@
         <span class="rc-cifra-eti">${icono('grafica')}Semana</span>
         <div class="rc-barras">${RES.semana.map((d, i) => `<span class="${i === 6 ? 'hoy' : ''}" style="--h:${(d.n / max) * 100}%;--i:${i}" title="${d.n}"><i></i><b>${d.dia}</b></span>`).join('')}</div>
         <small><b>${semanaTotal}</b> completado${semanaTotal === 1 ? '' : 's'}</small>
-      </div>
-      <div class="rc-cifra rc-c-racha ${racha ? 'encendida' : ''}">
-        <span class="rc-cifra-eti">${icono('llama')}Racha</span>
-        <strong>${racha}<small> día${racha === 1 ? '' : 's'}</small></strong>
-        <small>${racha ? (hoyN ? 'Sigue así' : 'Completa uno hoy') : 'Completa uno hoy'}</small>
       </div>`;
   }
   cifras.addEventListener('click', (e) => {
@@ -322,15 +353,15 @@
     const pendientes = visibles.filter((t) => !t.done);
     const vencidos = pendientes.filter(vencido).length;
     const paraHoy = pendientes.filter((t) => t.fecha === hoy()).length;
-    counter.textContent = !visibles.length ? (activa === 'todos' ? 'Aún no tienes recordatorios.' : 'Esta lista está vacía.')
+    counter.textContent = !visibles.length ? (activa === 'todos' ? 'Aún no tienes recordatorios.' : 'Este grupo está vacío.')
       : !pendientes.length ? 'Todo al día. Buen trabajo.'
       : [`${pendientes.length} pendiente${pendientes.length === 1 ? '' : 's'}`,
          vencidos && `${vencidos} vencido${vencidos === 1 ? '' : 's'}`,
          paraHoy && `${paraHoy} para hoy`].filter(Boolean).join(' · ');
     empty.hidden = visibles.length > 0;
     if (!visibles.length) {
-      document.getElementById('empty-titulo').textContent = activa === 'todos' ? 'Nada pendiente' : 'Esta lista está vacía';
-      document.getElementById('empty-texto').textContent = activa === 'todos' ? 'Escribe arriba lo próximo que tengas que hacer.' : 'Escribe arriba: lo nuevo se guarda en esta lista.';
+      document.getElementById('empty-titulo').textContent = activa === 'todos' ? 'Nada pendiente' : 'Este grupo está vacío';
+      document.getElementById('empty-texto').textContent = activa === 'todos' ? 'Escribe arriba lo próximo que tengas que hacer.' : 'Escribe arriba: lo nuevo se guarda en este grupo.';
     }
     recienCreado = null;
     // La entrada escalonada solo la primera vez (no en cada cambio)
@@ -390,11 +421,16 @@
       return;
     }
     reemplazar(r);
-    if (marcando) RES.semana[6].n++;
+    const grupoDe = t.lista ? (RES.grupos[t.lista] ??= { dias: 0, hoy: 0 }) : null;
+    if (marcando) { RES.semana[6].n++; if (grupoDe) grupoDe.hoy++; }
     render();
     if (!marcando) return;
     const deshacerlo = async (datos) => {
-      if (await cambiar(r, { ...datos, deshacer: true }, 'No se pudo deshacer.')) { RES.semana[6].n = Math.max(0, RES.semana[6].n - 1); render(); }
+      if (await cambiar(r, { ...datos, deshacer: true }, 'No se pudo deshacer.')) {
+        RES.semana[6].n = Math.max(0, RES.semana[6].n - 1);
+        if (grupoDe) grupoDe.hoy = Math.max(0, grupoDe.hoy - 1);
+        render();
+      }
     };
     if (r.repetido) avisarHecho(`Listo. Se repite: ${cuandoTexto(r)}`, () => deshacerlo(antes));
     else avisarHecho('Hecho.', () => deshacerlo({ done: false }));
@@ -522,7 +558,7 @@
     agregarPaso(tasks.find((x) => x.id === +caja.closest('li[data-id]').dataset.id), caja);
   });
 
-  // ---------- Listas ----------
+  // ---------- Grupos (en la API se llaman listas) ----------
   function elegirLista(id, pintar = true) {
     activa = id;
     localStorage.setItem('mr-rec-lista', String(id));
@@ -538,8 +574,9 @@
     const f = dlgLista.querySelector('form');
     f.reset();
     f.dataset.id = l?.id ?? '';
-    dlgLista.querySelector('[data-titulo-lista]').textContent = l ? 'Editar lista' : 'Nueva lista';
+    dlgLista.querySelector('[data-titulo-lista]').textContent = l ? 'Editar grupo' : 'Crear grupo de recordatorios';
     f.elements.name.value = l?.name ?? '';
+    f.elements.racha.checked = !!l?.racha;
     (f.querySelector(`[name=color][value="${l?.color ?? Object.keys(COLORES)[listas.length % Object.keys(COLORES).length]}"]`) || f.color[0]).checked = true;
     dlgLista.querySelector('[data-borrar-lista]').hidden = !l;
     dlgLista.querySelector('[data-error-lista]').hidden = true;
@@ -562,7 +599,7 @@
     const f = dlgLista.querySelector('form');
     const l = listaDe(+f.dataset.id);
     const cuantos = tasks.filter((t) => t.lista === l.id && !t.done).length;
-    if (!confirm(`¿Eliminar la lista «${l.name}»?${cuantos ? ` Sus ${cuantos} recordatorio${cuantos === 1 ? '' : 's'} no se borra${cuantos === 1 ? '' : 'n'}: queda${cuantos === 1 ? '' : 'n'} sin lista.` : ''}`)) return;
+    if (!confirm(`¿Eliminar el grupo «${l.name}»?${cuantos ? ` Sus ${cuantos} recordatorio${cuantos === 1 ? '' : 's'} no se borra${cuantos === 1 ? '' : 'n'}: queda${cuantos === 1 ? '' : 'n'} sin grupo.` : ''}`)) return;
     try {
       await api('DELETE', `/api/listas/${l.id}`);
       listas = listas.filter((x) => x.id !== l.id);
@@ -570,23 +607,24 @@
       dlgLista.close();
       elegirLista('todos');
     } catch {
-      showStatus('No se pudo eliminar la lista.');
+      showStatus('No se pudo eliminar el grupo.');
     }
   });
 
   dlgLista.querySelector('form').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const f = ev.target;
-    const datos = { name: f.elements.name.value.trim(), color: f.color.value };
+    const datos = { name: f.elements.name.value.trim(), color: f.color.value, racha: f.elements.racha.checked };
     const error = dlgLista.querySelector('[data-error-lista]');
     try {
       const l = f.dataset.id ? await api('PATCH', `/api/listas/${f.dataset.id}`, datos) : await api('POST', '/api/listas', datos);
       const i = listas.findIndex((x) => x.id === l.id);
       if (i >= 0) listas[i] = l; else listas.push(l);
+      RES.grupos[l.id] ??= { dias: 0, hoy: 0 };
       dlgLista.close();
       elegirLista(l.id);
     } catch (e) {
-      error.textContent = e.mensaje || 'No se pudo guardar la lista.';
+      error.textContent = e.mensaje || 'No se pudo guardar el grupo.';
       error.hidden = false;
     }
   });

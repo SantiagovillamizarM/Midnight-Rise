@@ -70,7 +70,7 @@
 .rc-anillo.completo::after, .rc-anillo.libre::after { background: radial-gradient(circle, rgba(127, 224, 168, .2), transparent 70%); }
 
 /* ---------- Cifras ---------- */
-.rc-cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; margin-bottom: 1.2rem; }
+.rc-cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; margin-bottom: 1.2rem; }
 .rc-cifra {
   position: relative; display: grid; align-content: start; gap: .35rem; min-width: 0; min-height: 118px; padding: 1rem; border-radius: 20px;
   font: inherit; text-align: left; color: var(--text); background: var(--vidrio); border: 1px solid var(--borde);
@@ -88,9 +88,6 @@ button.rc-cifra:not(:disabled):hover { border-color: rgba(255, 255, 255, .16); t
 .rc-c-vencidos.alerta { border-color: rgba(255, 155, 138, .28); background: radial-gradient(120% 100% at 0% 0%, rgba(255, 155, 138, .12), transparent 60%), rgba(8, 9, 14, .86); }
 .rc-c-vencidos.alerta strong, .rc-c-vencidos.alerta .rc-cifra-eti { color: var(--error); }
 .rc-proximo-cuando { font-size: 1.25rem !important; letter-spacing: -.02em !important; padding: .3rem 0 .15rem; }
-.rc-c-racha.encendida .rc-cifra-eti { color: #ff9f5a; }
-.rc-c-racha.encendida .rc-cifra-eti svg { filter: drop-shadow(0 0 6px #ff9f5a); }
-.rc-c-racha.encendida { background: radial-gradient(120% 100% at 100% 0%, rgba(255, 159, 90, .1), transparent 60%), rgba(8, 9, 14, .86); }
 /* Barritas de la semana */
 .rc-barras { display: grid; grid-template-columns: repeat(7, 1fr); align-items: end; gap: 4px; height: 44px; margin-top: .15rem; }
 .rc-barras span { display: grid; grid-template-rows: 1fr auto; justify-items: center; gap: 3px; height: 100%; }
@@ -195,6 +192,52 @@ select.rec-chip option { color: var(--text); background: #0c0d13; }
 .rec-lista-editar:hover { color: var(--text); background: rgba(255, 255, 255, .08); }
 .rec-lista-nueva { color: var(--faint); border-style: dashed; }
 .rec-lista-nueva svg { width: 15px; height: 15px; }
+/* Racha en la pestaña del grupo */
+.rec-lista-racha { display: inline-flex; align-items: center; gap: .15rem; font: 600 .72rem/1 var(--mono); color: var(--faint); font-variant-numeric: tabular-nums; }
+.rec-lista-racha svg { width: 13px; height: 13px; }
+.rec-lista-racha.hoy { color: #ff9f5a; }
+.rec-lista-racha.hoy svg { filter: drop-shadow(0 0 5px #ff9f5a); }
+
+/* Cabecera del grupo que se está viendo, con su botón de racha */
+.rec-grupo-cab {
+  display: flex; align-items: center; gap: 1rem; margin: -.2rem 0 1rem; padding: .85rem 1rem; border-radius: 18px;
+  background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--c) 10%, transparent), transparent 60%), var(--vidrio); border: 1px solid var(--borde);
+}
+.rec-grupo-cab[hidden] { display: none; }
+.rec-grupo-cab-txt { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: .55rem; row-gap: .15rem; flex: 1; min-width: 0; }
+.rec-grupo-cab-txt i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
+.rec-grupo-cab-txt strong { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rec-grupo-cab-txt small { grid-column: 2; font-size: .78rem; color: var(--muted); }
+.rec-racha {
+  display: inline-flex; align-items: center; gap: .45rem; flex: none; height: 40px; padding: 0 1rem; border-radius: 12px; cursor: pointer;
+  font: inherit; font-size: .86rem; font-weight: 600; color: var(--muted); background: rgba(255, 255, 255, .04); border: 1px dashed rgba(255, 255, 255, .22);
+  transition: color .2s, background .2s, border-color .2s, transform .15s;
+}
+.rec-racha svg { width: 17px; height: 17px; }
+.rec-racha:hover { color: var(--text); border-color: rgba(255, 255, 255, .4); }
+.rec-racha:active { transform: scale(.97); }
+.rec-racha.activa { color: #ffd2ad; border-style: solid; border-color: rgba(255, 159, 90, .35); background: rgba(255, 159, 90, .08); font-variant-numeric: tabular-nums; }
+.rec-racha.activa.hoy { color: #fff; border-color: rgba(255, 159, 90, .6); background: radial-gradient(120% 120% at 30% 0%, rgba(255, 159, 90, .3), rgba(255, 120, 60, .1)); box-shadow: 0 0 22px rgba(255, 140, 70, .22); }
+.rec-racha.activa svg { color: #ff9f5a; }
+.rec-racha.activa.hoy svg { filter: drop-shadow(0 0 6px #ff9f5a); animation: rec-llama 1.8s ease-in-out infinite; }
+@keyframes rec-llama { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.12) rotate(-4deg); } }
+
+/* Interruptor de racha en el diálogo del grupo */
+.rec-dlg-racha { display: flex; align-items: center; gap: .9rem; margin: 0 0 1.2rem; padding: .8rem .9rem; border-radius: 14px; cursor: pointer; background: rgba(255, 255, 255, .03); border: 1px solid var(--borde); }
+.rec-dlg-racha input { position: absolute; opacity: 0; pointer-events: none; }
+.rec-dlg-racha-txt { display: grid; gap: .2rem; flex: 1; }
+.rec-dlg-racha-txt strong { display: inline-flex; align-items: center; gap: .35rem; font-size: .9rem; }
+.rec-dlg-racha-txt strong svg { width: 15px; height: 15px; color: #ff9f5a; }
+.rec-dlg-racha-txt small { font-size: .76rem; color: var(--muted); }
+.rec-dlg-racha > i { position: relative; flex: none; width: 44px; height: 26px; border-radius: 999px; background: rgba(255, 255, 255, .12); transition: background .25s; }
+.rec-dlg-racha > i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .4); transition: transform .25s cubic-bezier(.3, 1.4, .5, 1); }
+.rec-dlg-racha input:checked ~ i { background: #ff9f5a; }
+.rec-dlg-racha input:checked ~ i::after { transform: translateX(18px); }
+.rec-dlg-racha input:focus-visible ~ i { outline: 2px solid rgba(255, 255, 255, .6); outline-offset: 2px; }
+@media (max-width: 620px) {
+  .rec-grupo-cab { flex-wrap: wrap; gap: .7rem; }
+  .rec-racha { width: 100%; justify-content: center; }
+}
 
 /* ---------- Grupos (Vencidos, Hoy, Mañana…) ---------- */
 .rec-grupos { display: grid; gap: 1.6rem; }
@@ -461,6 +504,7 @@ select.rec-chip option { color: var(--text); background: #0c0d13; }
   .rc-anillo-centro strong { font-size: 1.7rem; }
   .rc-anillo-centro span { font-size: .5rem; }
   .rc-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+  .rc-c-semana { grid-column: 1 / -1; }
   .rc-cifra { min-height: 104px; padding: .85rem; border-radius: 18px; }
   .rc-cifra strong { font-size: 1.6rem; }
 }

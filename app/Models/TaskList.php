@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** Una lista de recordatorios (Personal, Trabajo, Compras…). */
+/** Un grupo de recordatorios (Personal, Trabajo, Compras…), que puede llevar su propia racha. */
 class TaskList extends Model
 {
     /** Colores que se pueden elegir: clave => color. */
@@ -22,7 +22,9 @@ class TaskList extends Model
 
     public const MAXIMO = 20;
 
-    protected $fillable = ['name', 'color', 'position'];
+    protected $fillable = ['name', 'color', 'position', 'streak'];
+
+    protected $casts = ['streak' => 'boolean'];
 
     public function user(): BelongsTo
     {
@@ -36,6 +38,6 @@ class TaskList extends Model
 
     public function json(): array
     {
-        return ['id' => $this->id, 'name' => $this->name, 'color' => $this->color];
+        return ['id' => $this->id, 'name' => $this->name, 'color' => $this->color, 'racha' => (bool) $this->streak];
     }
 }

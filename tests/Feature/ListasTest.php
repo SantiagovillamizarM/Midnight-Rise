@@ -45,7 +45,7 @@ class ListasTest extends TestCase
         for ($i = 0; $i < TaskList::MAXIMO; $i++) {
             $u->taskLists()->create(['name' => "L{$i}"]);
         }
-        $this->actingAs($u)->postJson('/api/listas', ['name' => 'Una más'])->assertUnprocessable()->assertJsonFragment(['message' => 'Llegaste al máximo de 20 listas.']);
+        $this->actingAs($u)->postJson('/api/listas', ['name' => 'Una más'])->assertUnprocessable()->assertJsonFragment(['message' => 'Llegaste al máximo de 20 grupos.']);
     }
 
     public function test_recordatorio_en_una_lista_y_al_borrarla_queda_sin_lista(): void
@@ -92,5 +92,48 @@ class ListasTest extends TestCase
         $this->actingAs($u)->get('/app/recordatorios')->assertOk()
             ->assertSee('id="rec-listas"', false)
             ->assertSee('Gimnasio');
+    }
+
+    public function test_activar_la_racha_de_un_grupo(): void
+    {
+        $u = User::factory()->create();
+        $l = $u->taskLists()->create(['name' => 'Gym']);
+        $this->actingAs($u);
+
+        $this->assertFalse($l->json()['racha'], 'Empieza sin racha');
+        $this->patchJson("/api/listas/{$l->id}", ['racha' => true])->assertOk()->assertJson(['racha' => true]);
+        $this->assertTrue($l->fresh()->streak);
+        $this->patchJson("/api/listas/{$l->id}", ['racha' => false])->assertOk()->assertJson(['racha' => false]);
+        $this->patchJson("/api/listas/{$l->id}", ['racha' => 'quizas'])->assertUnprocessable();
+        $this->postJson('/api/listas', ['name' => 'Lectura', 'racha' => true])->assertCreated()->assertJson(['racha' => true]);
+    }
+
+    public function test_la_racha_de_un_grupo_cuenta_solo_lo_de_ese_grupo(): void
+    {
+        $u = User::factory()->create();
+        \Illuminate\Support\Carbon::setTestNow('2026-12-22 17:00:00'); // 12:00 en Bogotá
+        $gym = $u->taskLists()->create(['name' => 'Gym', 'streak' => true]);
+        $casa = $u->taskLists()->create(['name' => 'Casa']);
+        $fila = fn ($lista, $cuando) => \DB::table('task_completions')->insert(['user_id' => $u->id, 'task_list_id' => $lista->id, 'completed_at' => $cuando]);
+
+        // Gym: anteayer y ayer (racha 2). Casa: solo ayer. Hace 4 días también gym, pero con un hueco.
+        $fila($gym, '2026-12-18 15:00:00');
+        $fila($gym, '2026-12-20 15:00:00');
+        $fila($gym, '2026-12-21 15:00:00');
+        $fila($casa, '2026-12-21 15:00:00');
+
+        $g = \App\Support\Recordatorios::resumen($u)['grupos'];
+        $this->assertSame(['dias' => 2, 'hoy' => 0], $g[$gym->id]);
+        $this->assertSame(['dias' => 1, 'hoy' => 0], $g[$casa->id]);
+
+        // Completar hoy un recordatorio del grupo lo anota en ese grupo
+        $t = $u->tasks()->create(['title' => 'Pierna', 'task_list_id' => $gym->id]);
+        $this->actingAs($u)->patchJson("/api/tasks/{$t->id}", ['done' => true])->assertOk();
+        $this->assertSame(1, \App\Support\Recordatorios::resumen($u)['grupos'][$gym->id]['hoy']);
+
+        // Si después se mueve a otro grupo, lo ya hecho sigue contando donde estaba
+        $this->actingAs($u)->patchJson("/api/tasks/{$t->id}", ['lista' => $casa->id])->assertOk();
+        $this->assertSame(1, \App\Support\Recordatorios::resumen($u)['grupos'][$gym->id]['hoy']);
+        \Illuminate\Support\Carbon::setTestNow();
     }
 }

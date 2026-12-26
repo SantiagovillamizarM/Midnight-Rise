@@ -30,7 +30,7 @@
         </div>
     </section>
 
-    {{-- Cifras: vencidos, próximo, semana y racha (las llena tasks.js) --}}
+    {{-- Cifras: vencidos, próximo y semana (las llena tasks.js) --}}
     <div class="rc-cifras" id="rc-cifras"></div>
 
     {{-- ================= Nuevo recordatorio ================= --}}
@@ -74,7 +74,9 @@
     {{-- Grupos de avisos (recordatorios, gym) y cómo suenan (lo maneja avisos.js) --}}
     <section class="rec-sonido" id="rec-sonido" aria-label="Ajustes de los avisos" hidden></section>
 
-    <nav class="rec-listas" id="rec-listas" aria-label="Listas"></nav>
+    <nav class="rec-listas" id="rec-listas" aria-label="Grupos de recordatorios"></nav>
+    {{-- El grupo que se está viendo y su racha (lo llena tasks.js) --}}
+    <div class="rec-grupo-cab" id="rec-grupo-cab" hidden></div>
 
     <p id="status" class="aviso" role="status" hidden></p>
     <div id="hecho" class="rec-hecho" role="status" hidden></div>
@@ -89,10 +91,10 @@
 </div>
 
     <script type="application/json" id="datos-avisos">@json(['clave' => \App\Support\Push::clavePublica(), 'rutinas' => $rutinasConHora])</script>
-    {{-- Crear / editar una lista --}}
+    {{-- Crear / editar un grupo de recordatorios --}}
     <dialog id="dlg-lista" class="rec-dialogo" aria-labelledby="dlg-lista-titulo">
         <form method="dialog" autocomplete="off">
-            <h2 id="dlg-lista-titulo" data-titulo-lista>Nueva lista</h2>
+            <h2 id="dlg-lista-titulo" data-titulo-lista>Crear grupo de recordatorios</h2>
             <label class="rec-dlg-campo">
                 <span>Nombre</span>
                 <input type="text" name="name" maxlength="40" required placeholder="Ej: Trabajo, Compras, Casa">
@@ -103,6 +105,11 @@
                     <label style="--c: {{ $color }}"><input type="radio" name="color" value="{{ $clave }}" aria-label="{{ ucfirst($clave) }}"><i></i></label>
                 @endforeach
             </fieldset>
+            <label class="rec-dlg-racha">
+                <input type="checkbox" name="racha">
+                <span class="rec-dlg-racha-txt"><strong><svg aria-hidden="true"><use href="#i-llama"/></svg> Racha</strong><small>Cuenta los días seguidos que completas algo de este grupo.</small></span>
+                <i aria-hidden="true"></i>
+            </label>
             <p class="aviso" data-error-lista hidden></p>
             <div class="rec-dlg-pie">
                 <button type="button" class="rec-borrar" data-borrar-lista hidden><svg aria-hidden="true"><use href="#i-basura"/></svg> Eliminar</button>

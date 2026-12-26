@@ -7,13 +7,13 @@ use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
-/** Resumen de los recordatorios: completados por día (esta semana) y racha de días. */
+/** Resumen de los recordatorios: completados por día (esta semana), racha de días y racha de cada grupo. */
 class Recordatorios
 {
     /** Anota que se completó (lo llama Task::completar). */
     public static function anotar(Task $t): void
     {
-        DB::table('task_completions')->insert(['user_id' => $t->user_id, 'task_id' => $t->id, 'completed_at' => now()]);
+        DB::table('task_completions')->insert(['user_id' => $t->user_id, 'task_id' => $t->id, 'task_list_id' => $t->task_list_id, 'completed_at' => now()]);
     }
 
     /** "Deshacer" justo después de completar: borra la última anotación de ese recordatorio. */
@@ -54,6 +54,34 @@ class Recordatorios
             $racha++;
         }
 
-        return ['semana' => $semana, 'racha' => $racha];
+        return ['semana' => $semana, 'racha' => $racha, 'grupos' => self::rachasDeGrupos($user, $hoy)];
+    }
+
+    /**
+     * Racha de cada grupo: días seguidos completando algo de ese grupo, SIN contar hoy
+     * (la pantalla suma hoy si ya completó algo del grupo), y cuántos lleva hoy.
+     *
+     * @return array<int, array{dias: int, hoy: int}> por id de grupo
+     */
+    public static function rachasDeGrupos(User $user, Carbon $hoy): array
+    {
+        $zona = $hoy->getTimezone();
+        $porGrupo = DB::table('task_completions')->where('user_id', $user->id)->whereNotNull('task_list_id')
+            ->where('completed_at', '>=', $hoy->copy()->subDays(370)->utc())
+            ->get(['task_list_id', 'completed_at'])
+            ->groupBy('task_list_id')
+            ->map(fn ($filas) => $filas->map(fn ($f) => Carbon::parse($f->completed_at, 'UTC')->setTimezone($zona)->toDateString())->countBy());
+
+        $out = [];
+        foreach ($user->taskLists()->pluck('id') as $id) {
+            $dias = $porGrupo[$id] ?? collect();
+            $n = 0;
+            for ($d = $hoy->copy()->subDay(); isset($dias[$d->toDateString()]); $d->subDay()) {
+                $n++;
+            }
+            $out[$id] = ['dias' => $n, 'hoy' => (int) ($dias[$hoy->toDateString()] ?? 0)];
+        }
+
+        return $out;
     }
 }
