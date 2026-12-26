@@ -53,7 +53,7 @@ addEventListener('DOMContentLoaded', () => {
       const FRASES = [
         [`Hey${nombre ? `, ${nombre}` : ''}. Soy Nox, tu compañero de entreno.`, 'travieso'],
         ['Antes de mover un solo kilo necesito conocerte: tu edad, tu cuerpo, tu experiencia y lo que quieres lograr.', 'pensativo'],
-        ['Con eso ajusto los consejos, las alertas y el peso que te sugiero. Nada de cargar 200 kilos a los 12 años.', 'enfadado'],
+        ['Con eso ajusto los consejos, las alertas y el peso que te sugiero.', 'normal'],
         ['Son 6 pasos cortos, menos de un minuto, y solo lo ves tú. ¿Listo?', 'energizado'],
       ];
       const texto = document.getElementById('nox-texto');
