@@ -16,7 +16,6 @@
 .nox[data-exp="pensativo"] [data-c="pensativo"], .nox[data-exp="sorprendido"] [data-c="sorprendido"], .nox[data-exp="travieso"] [data-c="travieso"],
 .nox[data-exp="enfadado"] [data-c="enfadado"], .nox[data-exp="energizado"] [data-c="energizado"], .nox[data-exp="glitch"] [data-c="glitch"] { opacity: 1; transform: none; }
 .nox-ojos { transform-box: fill-box; transform-origin: center; animation: nox-parpadeo 5.2s infinite; }
-.nox-boca { transform-box: fill-box; transform-origin: 50% 0; }
 /* La cabeza acompaña la expresión */
 .nox[data-exp="curioso"] .nox-cabeza { transform: rotate(-9deg); }
 .nox[data-exp="pensativo"] .nox-cabeza { transform: rotate(4deg) translateY(2px); }
@@ -31,7 +30,7 @@
 .nox[data-exp="energizado"] .nox-rayos polygon { animation-duration: .9s; }
 .nox[data-exp="glitch"] .nox-cabeza { animation: nox-glitch-cara .5s steps(1) infinite; }
 .nox[data-exp="glitch"] .nox-eco { fill: var(--nox-azul); opacity: .8; }
-.nox[data-exp="glitch"] .nox-corte-a { animation: nox-corte .3s steps(1) infinite; }
+.nox[data-exp="glitch"] .nox-eco { animation: nox-corte .3s steps(1) infinite; }
 .nox[data-exp="glitch"] .nox-figura { animation: nox-rgb .4s steps(1) infinite; }
 
 /* Rayos: chispazos sueltos */
@@ -41,8 +40,8 @@
 .nox-rayos polygon:nth-child(4) { animation-delay: -.6s; animation-duration: 5s; }
 .nox-rayos-frente polygon { animation-delay: -1.8s !important; animation-duration: 4s; }
 
-/* Hablando */
-.nox.hablando .nox-boca { animation: nox-habla .2s ease-in-out infinite alternate; }
+/* Hablando (no tiene boca): los ojos laten y el contorno brilla */
+.nox.hablando .nox-ojos { animation: nox-habla .32s ease-in-out infinite alternate; }
 .nox.hablando .nox-figura { animation: nox-aura-fuerte .9s ease-in-out infinite; }
 .nox.hablando .nox-rayos polygon { animation-duration: 1.4s; }
 
@@ -97,7 +96,7 @@
 @keyframes nox-aura-fuerte { 0%, 100% { filter: drop-shadow(-2.5px 2px 0 var(--nox-azul)) drop-shadow(0 0 7px var(--nox-celeste)); } 50% { filter: drop-shadow(-3px 2px 0 var(--nox-celeste)) drop-shadow(0 0 14px var(--nox-azul)); } }
 @keyframes nox-respira { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.012, 1.02); } }
 @keyframes nox-parpadeo { 0%, 91%, 97%, 100% { transform: scaleY(1); } 93%, 95% { transform: scaleY(.1); } }
-@keyframes nox-habla { from { transform: scaleY(.55); } to { transform: scaleY(1.35); } }
+@keyframes nox-habla { from { transform: scaleY(.8); } to { transform: scaleY(1.12); } }
 @keyframes nox-rayo { 0%, 100% { opacity: 0; } 6% { opacity: 1; } 9% { opacity: .15; } 12% { opacity: .9; } 20% { opacity: 0; } }
 @keyframes nox-destello { 0% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes nox-sacudida { 0% { transform: translate(3px, -1px); } 25% { transform: translate(-3px, 1px); } 50% { transform: translate(1px, 0); } 75%, 100% { transform: none; } }

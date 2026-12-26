@@ -38,53 +38,46 @@
             <polygon class="nox-faceta" points="90,63 104,40 96,78"/>
             <polygon class="nox-faceta" points="113,70 124,88 118,89"/>
 
-            {{-- Expresiones (solo una visible a la vez) --}}
+            {{-- Expresiones: sin boca, todo con los ojos (siempre serios y afilados). Solo una visible a la vez. --}}
             <g fill="#000">
                 <g class="nox-cara" data-c="normal">
                     <g class="nox-ojos"><polygon points="95,83 116,92 113,96 103,92"/><polygon points="142,79 121,87 123,91 134,86"/></g>
-                    <path class="nox-boca" d="M96 94 Q117 102 142 89 L133 100 Q117 109 104 101 Z"/>
                 </g>
-                {{-- Las demás se dibujaron en otra escala: se ajustan a la cara --}}
-                <g transform="translate(118 93) scale(.82) translate(-121 -100)">
-                    <g class="nox-cara" data-c="feliz">
-                        <g class="nox-ojos"><polygon points="96,97 106,87 117,97 113,99 106,93 100,99"/><polygon points="125,97 136,87 146,97 142,99 136,93 129,99"/></g>
-                        <path class="nox-boca" d="M95 101 L147 101 L138 117 L121 125 L104 117 Z"/>
-                    </g>
-                    <g class="nox-cara" data-c="curioso">
-                        <g class="nox-ojos"><polygon points="97,85 115,92 111,102 99,96"/><polygon points="127,96 145,91 143,95 128,99"/></g>
-                        <path class="nox-boca" d="M110 111 L131 105 L129 110 L112 115 Z"/>
-                    </g>
-                    <g class="nox-cara" data-c="pensativo">
-                        <g class="nox-ojos"><polygon points="97,93 116,95 115,98 98,96"/><polygon points="145,93 126,95 127,98 144,96"/></g>
-                        <path class="nox-boca" d="M106 111 L136 109 L136 113 L106 115 Z"/>
-                    </g>
-                    <g class="nox-cara" data-c="sorprendido">
-                        <g class="nox-ojos"><polygon points="106,84 117,93 106,103 96,93"/><polygon points="136,84 146,93 136,103 126,93"/></g>
-                        <path class="nox-boca" d="M114 107 L128 107 L131 118 L121 124 L111 118 Z"/>
-                    </g>
-                    <g class="nox-cara" data-c="travieso">
-                        <g class="nox-ojos"><polygon points="96,92 117,94 114,98 99,97"/><polygon points="147,86 126,95 129,99 143,93"/></g>
-                        <path class="nox-boca" d="M88 97 Q121 122 155 94 L142 113 Q121 128 101 113 Z"/>
-                    </g>
-                    <g class="nox-cara" data-c="enfadado">
-                        <g class="nox-ojos"><polygon points="92,82 118,96 112,101 97,92"/><polygon points="150,82 124,96 130,101 145,92"/></g>
-                        <polygon class="nox-boca" points="98,106 105,101 112,108 118,101 124,108 130,101 137,108 144,103 139,118 103,118"/>
-                    </g>
-                    <g class="nox-cara" data-c="energizado">
-                        <g class="nox-ojos"><polygon points="93,85 118,95 113,101 98,94"/><polygon points="149,85 124,95 129,101 144,94"/></g>
-                        <g class="nox-boca">
-                            <path d="M95 101 L147 100 L140 116 L121 124 L102 116 Z"/>
-                            <polyline points="100,104 107,111 114,104 121,111 128,104 135,111 142,104" fill="none" stroke="#fff" stroke-width="1.8"/>
-                        </g>
-                    </g>
+                {{-- Feliz: ojos que "sonríen" desde abajo, sin dejar de ser afilados --}}
+                <g class="nox-cara" data-c="feliz">
+                    <g class="nox-ojos"><polygon points="95,90 106,85 116,90 113,93 106,89 98,93"/><polygon points="120,86 131,81 141,86 138,89 131,85 123,89"/></g>
                 </g>
+                {{-- Curioso: un ojo grande y el otro entrecerrado y alzado --}}
+                <g class="nox-cara" data-c="curioso">
+                    <g class="nox-ojos"><polygon points="96,81 116,88 112,97 99,93"/><polygon points="122,82 142,76 141,79 123,85"/></g>
+                </g>
+                {{-- Pensativo: párpados a media altura, quietos --}}
+                <g class="nox-cara" data-c="pensativo">
+                    <g class="nox-ojos"><polygon points="96,89 116,92 115,95 97,93"/><polygon points="141,85 121,88 122,91 140,89"/></g>
+                </g>
+                {{-- Sorprendido: se abren, casi sin inclinación --}}
+                <g class="nox-cara" data-c="sorprendido">
+                    <g class="nox-ojos"><polygon points="97,83 115,86 113,97 99,95"/><polygon points="140,79 122,82 123,93 138,91"/></g>
+                </g>
+                {{-- Travieso: uno afilado y el otro tranquilo, mirada de "algo voy a hacer" --}}
+                <g class="nox-cara" data-c="travieso">
+                    <g class="nox-ojos"><polygon points="96,88 116,91 114,94 99,92"/><polygon points="143,76 121,87 124,90 137,84"/></g>
+                </g>
+                {{-- Enfadado: V más cerrada y gruesa --}}
+                <g class="nox-cara" data-c="enfadado">
+                    <g class="nox-ojos"><polygon points="92,77 118,92 112,98 99,90"/><polygon points="146,73 120,88 126,94 138,85"/></g>
+                </g>
+                {{-- Energizado: ojos en > < apretados --}}
+                <g class="nox-cara" data-c="energizado">
+                    <g class="nox-ojos"><polygon points="96,81 116,88 97,95 99,91 109,88 98,85"/><polygon points="141,77 122,85 140,91 138,87 129,85 139,81"/></g>
+                </g>
+                {{-- Glitch: ojos con ecos y una franja que los corta --}}
                 <g class="nox-cara nox-cara-glitch" data-c="glitch">
                     <g class="nox-ojos">
                         <polygon points="95,83 116,92 113,96 103,92"/><polygon points="142,79 121,87 123,91 134,86"/>
                         <polygon class="nox-eco" points="99,82 120,91 117,95 107,91"/><polygon class="nox-eco" points="138,81 117,89 119,93 130,88"/>
                     </g>
-                    <path class="nox-boca nox-corte-a" d="M96 94 Q117 102 142 89 L133 100 Q117 109 104 101 Z"/>
-                    <rect class="nox-corte-b" x="94" y="96" width="50" height="2.5" fill="#fff"/>
+                    <rect class="nox-corte-b" x="93" y="88" width="52" height="2" fill="#fff"/>
                 </g>
             </g>
         </g>
