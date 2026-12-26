@@ -4,38 +4,30 @@
 .nox-blanco { fill: #f7f7fb; }
 .nox-cabeza { filter: drop-shadow(0 0 6px rgba(255, 255, 255, .22)); }
 
-/* --- Expresiones: una visible a la vez (los ojos se cierran un poco y abren con la nueva) --- */
-.nox-cara { opacity: 0; transform-box: view-box; transform-origin: 118px 90px; transform: scaleY(.5); transition: opacity .12s, transform .2s ease-out; }
+/* --- Expresiones: una visible a la vez. Al cambiar, los ojos se cierran y se abren con la nueva (como un parpadeo suave) --- */
+.nox-cara {
+  opacity: 0; transform-box: view-box; transform-origin: 118px 90px; transform: scaleY(.15);
+  transition: opacity .22s ease, transform .38s cubic-bezier(.22, 1, .36, 1);
+}
 .nox[data-exp="normal"] [data-c="normal"], .nox[data-exp="feliz"] [data-c="feliz"],
 .nox[data-exp="pensativo"] [data-c="pensativo"], .nox[data-exp="sorprendido"] [data-c="sorprendido"], .nox[data-exp="travieso"] [data-c="travieso"],
-.nox[data-exp="enfadado"] [data-c="enfadado"], .nox[data-exp="energizado"] [data-c="energizado"] { opacity: 1; transform: none; }
+.nox[data-exp="enfadado"] [data-c="enfadado"], .nox[data-exp="energizado"] [data-c="energizado"] { opacity: 1; transform: none; transition-delay: .06s; }
 
-/* Parpadeo de vez en cuando */
-.nox-ojos { transform-box: fill-box; transform-origin: center; animation: nox-parpadeo 5.2s infinite; }
-@keyframes nox-parpadeo { 0%, 91%, 97%, 100% { transform: scaleY(1); } 93%, 95% { transform: scaleY(.1); } }
+/* Parpadeo de vez en cuando (cierra y abre con curva, no de golpe) */
+.nox-ojos { transform-box: fill-box; transform-origin: center; animation: nox-parpadeo 5.2s cubic-bezier(.45, 0, .55, 1) infinite; }
+@keyframes nox-parpadeo { 0%, 90%, 98%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.08); } }
 
-/* Hablando (no tiene boca): los ojos se abren y se entrecierran al ritmo de las palabras */
-.nox.hablando .nox-ojos { animation: nox-habla .3s ease-in-out infinite alternate; }
-.nox.hablando .nox-ojos polygon:last-child { animation: nox-habla-d .3s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
-/* …y la cabeza acompaña: asiente un poco y se ladea, pivotando desde la barbilla */
-.nox-cabeza { transform-box: view-box; transform-origin: 118px 106px; }
-.nox.hablando .nox-cabeza { animation: nox-cabeceo 1.3s ease-in-out infinite; }
-@keyframes nox-cabeceo {
-  0%, 100% { transform: rotate(0) translateY(0); }
-  20% { transform: rotate(-3deg) translateY(1.5px); }
-  45% { transform: rotate(1deg) translateY(-1px); }
-  70% { transform: rotate(3deg) translateY(1.5px); }
-  85% { transform: rotate(-.5deg) translateY(0); }
-}
-@keyframes nox-habla { from { transform: scaleY(.55); } to { transform: scaleY(1.1); } }
-@keyframes nox-habla-d { from { transform: scaleY(1.08); } to { transform: scaleY(.85); } }
+/* Hablando: la cabeza (asiente y se ladea desde la barbilla) y cada ojo los mueve nox-core.js
+   con requestAnimationFrame, para que el movimiento entre y salga suave en lugar de saltar. */
+.nox-cabeza { transform-box: view-box; transform-origin: 118px 106px; will-change: transform; }
+.nox-ojos polygon { transform-box: fill-box; transform-origin: center; }
 
 @keyframes nox-luz { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 
 /* ===================== Nox en la app: quieto en una esquina ===================== */
 .nox-vivo {
   position: fixed; z-index: 78; left: 0; top: 0; width: var(--nox-t, 72px); height: var(--nox-t, 72px);
-  pointer-events: none; transition: opacity .3s;
+  pointer-events: none; transition: opacity .45s ease;
 }
 .nox-vivo .nox { width: 100%; height: 100%; }
 /* Solo la cabeza recibe toques; lo de alrededor deja pasar los clics */

@@ -18,13 +18,13 @@ addEventListener('DOMContentLoaded', () => {
     const terminar = () => {
       clearInterval(reloj);
       caja.textContent = texto;
-      nox?.classList.remove('hablando');
+      if (nox) N?.hablando(nox, false);
       avisar();
     };
     if (!suave) {
       terminar();
     } else {
-      nox?.classList.add('hablando');
+      if (nox) N?.hablando(nox, true);
       caja.textContent = '';
       reloj = setInterval(() => {
         i += 1;
