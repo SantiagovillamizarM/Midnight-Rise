@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CalendarioController;
+use App\Http\Controllers\DeporteController;
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\LoginController;
@@ -79,6 +80,7 @@ Route::middleware('auth')->group(function () {
     // Módulos (la lista está en App\Support\Modulos)
     Route::get('/app/recordatorios', [AppController::class, 'recordatorios'])->name('recordatorios');
     Route::get('/app/calendario', [CalendarioController::class, 'index'])->name('calendario');
+    Route::get('/app/deporte', [DeporteController::class, 'index'])->name('deporte');
     Route::get('/app/recordatorios/imagen/{task}/{nombre}', [TaskImagenController::class, 'show'])->where('nombre', '[A-Za-z0-9\-]+\.[a-z]+');
 
     // Gym
@@ -131,6 +133,14 @@ Route::middleware('auth')->group(function () {
 
     // API de tareas (la usa public/js/tasks.js): cada usuario ve solo las suyas
     Route::prefix('api')->group(function () {
+        Route::get('/deporte', [DeporteController::class, 'datos']);
+        Route::post('/deporte/sesiones', [DeporteController::class, 'store'])->middleware('throttle:60,1');
+        Route::patch('/deporte/sesiones/{sesion}', [DeporteController::class, 'update']);
+        Route::delete('/deporte/sesiones/{sesion}', [DeporteController::class, 'destroy']);
+        Route::post('/deporte/deportes', [DeporteController::class, 'crearDeporte']);
+        Route::delete('/deporte/deportes/{deporte}', [DeporteController::class, 'borrarDeporte']);
+        Route::post('/deporte/metas', [DeporteController::class, 'crearMeta']);
+        Route::delete('/deporte/metas/{meta}', [DeporteController::class, 'borrarMeta']);
         Route::get('/calendario', [CalendarioController::class, 'datos']);
         Route::get('/calendario/alarmas', [CalendarioController::class, 'alarmas']);
         Route::post('/eventos', [CalendarioController::class, 'store'])->middleware('throttle:60,1');

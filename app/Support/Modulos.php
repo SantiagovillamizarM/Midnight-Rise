@@ -64,8 +64,8 @@ class Modulos
                 'icono' => 'rayo',
                 'grupo' => 'cuerpo',
                 'descripcion' => 'Entrenos, partidos y marcas.',
-                'planes' => ['Registro de entrenos y partidos', 'Tus mejores marcas', 'Tiempo, distancia y sensaciones'],
-                'listo' => false,
+                'planes' => [],
+                'listo' => true,
                 'movil' => false,
             ],
             'alimentacion' => [

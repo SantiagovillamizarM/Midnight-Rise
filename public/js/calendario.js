@@ -21,6 +21,7 @@
   const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   const COLOR_REC = '#9aa6ff';
   const COLOR_GYM = '#7fe0a8';
+  const COLOR_DEP = '#ffa26b';
 
   let hoy = DATOS.hoy;
   let mes = deTexto(hoy.slice(0, 8) + '01');
@@ -90,6 +91,7 @@
     }
     for (const r of d.recordatorios) poner(r.fecha, { tipo: 'rec', color: COLOR_REC, title: r.title, hora: r.hora, todoDia: !r.hora, rec: r, hecho: r.done });
     for (const g of d.gym) poner(g.fecha, { tipo: 'gym', color: COLOR_GYM, title: g.title, hora: g.hora, todoDia: !g.hora, gym: g, hecho: g.tipo === 'hecho' });
+    for (const s of d.deporte || []) poner(s.fecha, { tipo: 'dep', color: COLOR_DEP, title: s.title, hora: s.hora, todoDia: !s.hora, dep: s });
     // Primero los de todo el día, luego por hora
     Object.values(porDia).forEach((l) => l.sort((a, b) => (a.todoDia === b.todoDia ? (a.hora || '').localeCompare(b.hora || '') : a.todoDia ? -1 : 1)));
   }
@@ -188,6 +190,13 @@
         tipo = `<span class="cal-item-tipo">${icono('check')}Recordatorio</span>`;
         if (it.rec.repeat) meta.push(`${icono('repetir')}${escapar(DATOS.repetir[it.rec.repeat] || '')}`);
         if (it.hecho) meta.push(`${icono('chulo')}Hecho`);
+      } else if (it.tipo === 'dep') {
+        const s = it.dep;
+        tipo = `<span class="cal-item-tipo dep">${icono('rayo')}${escapar(s.deporte)}</span>`;
+        if (s.plan) meta.push(`${icono('calendario')}${s.partido ? 'Partido agendado' : 'Agendado'}`);
+        if (s.marcador) meta.push(`${icono('trofeo')}${s.resultado === 'ganado' ? 'Ganado' : s.resultado === 'perdido' ? 'Perdido' : 'Empate'} ${escapar(s.marcador)}`);
+        if (s.duracion) meta.push(`${icono('reloj')}${escapar(s.duracion)}`);
+        if (s.distancia) meta.push(`${icono('rayo')}${escapar(s.distancia)}`);
       } else {
         tipo = `<span class="cal-item-tipo gym">${icono('pesa')}Gym</span>`;
         meta.push(it.hecho ? `${icono('chulo')}Entrenaste${it.gym.minutos ? ` · ${it.gym.minutos} min` : ''}` : `${icono('rayo')}Toca entrenar`);
@@ -286,6 +295,7 @@
     if (!it) return;
     if (it.tipo === 'ev') abrir(it.ev);
     else if (it.tipo === 'rec') location.href = '/app/recordatorios';
+    else if (it.tipo === 'dep') location.href = `/app/deporte?sesion=${it.dep.id}`;
     else location.href = it.gym.url;
   });
 

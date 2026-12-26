@@ -5,6 +5,15 @@
     <symbol id="i-chulo" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
     <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
     <symbol id="i-pesa" viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></symbol>
+    <symbol id="i-correr" viewBox="0 0 24 24"><circle cx="14.5" cy="4.5" r="1.8"/><path d="M8 21l3-5.5 3 2.5v3.5M6.5 11.5 9 8.5l4-1 3 3.5 3 1M11 15.5l1.5-6"/></symbol>
+    <symbol id="i-caminar" viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="1.8"/><path d="M9.5 21l2-6 2.5 2.5V21M8 13l1.5-4.5 3-1.5 2 4 2.5 1.5M11.5 15l1-6"/></symbol>
+    <symbol id="i-bici" viewBox="0 0 24 24"><circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16 9 9h6l3.5 7M9 9 12 16h3l-3-7M14 6h2.5"/></symbol>
+    <symbol id="i-nadar" viewBox="0 0 24 24"><circle cx="17" cy="7" r="1.8"/><path d="M3 18c1.5 1.2 3 1.2 4.5 0s3-1.2 4.5 0 3 1.2 4.5 0 3-1.2 4.5 0M5 13.5l4.5-4 3 2.5 3-1.5"/></symbol>
+    <symbol id="i-balon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m12 8 3.3 2.4-1.3 3.9h-4l-1.3-3.9Z"/><path d="M12 8V3.5M15.3 10.4l4.2-1.4M14 14.3l2.6 3.6M10 14.3l-2.6 3.6M8.7 10.4 4.5 9"/></symbol>
+    <symbol id="i-raqueta" viewBox="0 0 24 24"><ellipse cx="14" cy="9" rx="5.5" ry="6" transform="rotate(35 14 9)"/><path d="M10.5 13.5 4 20M9 16l-1.5-1.5"/><circle cx="18.5" cy="18.5" r="1.5"/></symbol>
+    <symbol id="i-guante" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v4a5 5 0 0 1-5 5H9.5A2.5 2.5 0 0 1 7 14.5Z"/><path d="M7 12.5a2.5 2.5 0 0 1 0-5M7.5 17v3.5h8V16"/></symbol>
+    <symbol id="i-pausa" viewBox="0 0 24 24"><rect x="6.5" y="5" width="3.5" height="14" rx="1"/><rect x="14" y="5" width="3.5" height="14" rx="1"/></symbol>
+    <symbol id="i-crono" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5M12 3v3M18.5 6.5l1.5-1.5"/></symbol>
     <symbol id="i-rayo" viewBox="0 0 24 24"><path d="M13 3 5.5 13.5h5.5L10 21l8.5-11H13Z"/></symbol>
     <symbol id="i-hoja" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13.5 14.5-14 .3 9.5-5.5 14.5-13 14Z"/><path d="M5 19c3-4 6-6.5 9.5-8.5"/></symbol>
     <symbol id="i-moneda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-1-1.6-1.6-2.8-1.6-1.6 0-2.8.9-2.8 2.1 0 2.8 5.8 1.5 5.8 4.4 0 1.2-1.3 2.2-3 2.2-1.3 0-2.5-.6-3-1.6M12 6v1.6M12 16.3V18"/></symbol>

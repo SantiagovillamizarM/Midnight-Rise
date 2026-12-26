@@ -86,6 +86,21 @@ class User extends Authenticatable
         return $this->hasMany(TaskList::class);
     }
 
+    public function sportSessions(): HasMany
+    {
+        return $this->hasMany(SportSession::class);
+    }
+
+    public function userSports(): HasMany
+    {
+        return $this->hasMany(UserSport::class);
+    }
+
+    public function sportGoals(): HasMany
+    {
+        return $this->hasMany(SportGoal::class);
+    }
+
     public function events(): HasMany
     {
         return $this->hasMany(Event::class);

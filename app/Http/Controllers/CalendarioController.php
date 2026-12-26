@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Event;
 use App\Models\Task;
 use App\Models\TaskList;
+use App\Support\Deportes;
 use App\Support\Zona;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -91,7 +92,18 @@ class CalendarioController extends Controller
             }
         }
 
-        return response()->json(['eventos' => $eventos, 'recordatorios' => $recordatorios, 'gym' => $gym]);
+        // Deporte: sesiones hechas y agendadas
+        $catalogo = Deportes::deportes($user);
+        $deporte = $user->sportSessions()->whereBetween('date', [$desde, $hasta])->orderBy('time')->get()->map(fn ($s) => [
+            'id' => $s->id, 'title' => $s->title ?: (($catalogo[$s->sport]['nombre'] ?? 'Deporte').($s->is_match && $s->opponent ? ' vs '.$s->opponent : '')),
+            'deporte' => $catalogo[$s->sport]['nombre'] ?? 'Deporte', 'fecha' => $s->date->toDateString(), 'hora' => $s->time,
+            'plan' => $s->planned, 'partido' => $s->is_match, 'resultado' => $s->resultado(),
+            'marcador' => $s->score_for !== null && $s->score_against !== null ? "{$s->score_for} – {$s->score_against}" : null,
+            'duracion' => $s->duration_seconds ? Deportes::duracion($s->duration_seconds) : null,
+            'distancia' => $s->distance_m ? Deportes::distancia($s->distance_m, $catalogo[$s->sport]['medida'] ?? null) : null,
+        ])->values();
+
+        return response()->json(['eventos' => $eventos, 'recordatorios' => $recordatorios, 'gym' => $gym, 'deporte' => $deporte]);
     }
 
     public function store(Request $request): JsonResponse
@@ -147,6 +159,18 @@ class CalendarioController extends Controller
                         'cuando' => $m->toIso8601String(), 'alarma' => $e->alarm, 'importante' => $e->important,
                     ];
                 }
+            });
+
+        // Partidos y sesiones de deporte agendados con aviso
+        $request->user()->sportSessions()->where('planned', true)->whereNotNull('remind_minutes')
+            ->whereBetween('date', [$desde, $hasta])->get()
+            ->each(function ($s) use ($ahora, &$lista) {
+                $m = $s->momentoAviso();
+                if (! $m || $m->lt($ahora->copy()->subHours(2)) || $m->gt($ahora->copy()->addHours(30))) {
+                    return;
+                }
+                $a = \App\Console\Commands\AvisarDeporte::aviso($s);
+                $lista[] = ['clave' => $a['tag'], 'title' => $a['title'], 'body' => $a['body'], 'cuando' => $m->toIso8601String(), 'alarma' => true, 'importante' => false];
             });
 
         return response()->json($lista);
