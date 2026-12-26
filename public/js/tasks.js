@@ -30,7 +30,8 @@
   if (activa !== 'todos' && !listas.some((l) => l.id === activa)) activa = 'todos';
   let editando = null; // id del que está abierto para editar
   let posponiendo = null; // id con el menú de posponer abierto
-  let verHechos = false;
+  // "Hechos" se ve desplegado; si la persona lo cierra, se recuerda en este dispositivo
+  let verHechos = localStorage.getItem('mr-rec-hechos') !== '0';
   const nuevo = { fecha: null, hora: null, repeat: null, important: false, alarma: null };
   // Preferencia de sonido (la cambia el panel "Sonido"): null en un recordatorio = usar esta
   let PREF = JSON.parse(document.getElementById('datos-tono')?.textContent || '{"alarma":true}');
@@ -717,7 +718,7 @@
   });
 
   list.addEventListener('toggle', (ev) => {
-    if (ev.target.matches('.rec-hechos')) verHechos = ev.target.open;
+    if (ev.target.matches('.rec-hechos')) { verHechos = ev.target.open; localStorage.setItem('mr-rec-hechos', verHechos ? '1' : '0'); }
   }, true);
 
   list.addEventListener('submit', async (ev) => {

@@ -12,3 +12,5 @@ Artisan::command('inspire', function () {
 Schedule::command('recordatorios:avisar')->everyMinute()->withoutOverlapping(5);
 // Grupo "Gym": "prepárate para entrenar" antes de la hora de cada rutina
 Schedule::command('gym:avisar')->everyMinute()->withoutOverlapping(5);
+// Los recordatorios de una sola vez, ya hechos, se borran a los 30 días
+Schedule::command('recordatorios:limpiar')->dailyAt('03:30');
