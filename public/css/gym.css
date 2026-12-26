@@ -1514,6 +1514,12 @@ html:not(.js) .nox-intro { display: none; }
 /* --- Comentario de Nox en cada paso --- */
 .nox-mini { display: flex; align-items: center; gap: .75rem; margin: 0 0 .9rem; }
 .nox-chico { width: 46px; height: 46px; flex: none; padding: 5px; border-radius: 14px; background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, .12), rgba(255, 255, 255, .02)); border: 1px solid var(--borde); }
+.nox-repetir {
+  flex: none; align-self: center; padding: .45rem .7rem; border-radius: 10px; font: inherit; font-size: .76rem; font-weight: 600; cursor: pointer;
+  color: var(--muted); background: transparent; border: 1px solid var(--borde); transition: color .2s, border-color .2s;
+}
+.nox-repetir:hover { color: var(--text); border-color: rgba(255, 255, 255, .3); }
+.nox-mini { flex-wrap: wrap; }
 .nox-mini p {
   position: relative; flex: 1; margin: 0; padding: .6rem .85rem; min-height: 2.6em; border-radius: 12px; font-size: .84rem; line-height: 1.45; color: var(--muted);
   background: rgba(255, 255, 255, .035); border: 1px solid var(--borde);
