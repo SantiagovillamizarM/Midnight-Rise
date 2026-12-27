@@ -75,6 +75,16 @@
     <symbol id="i-estrella" viewBox="0 0 24 24"><path d="m12 3.8 2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7 1-5.6-4.1-3.9 5.6-.8Z"/></symbol>
     <symbol id="i-repetir" viewBox="0 0 24 24"><path d="M4.5 11a7.5 7.5 0 0 1 13-4.5L19.5 9M19.5 4.5V9H15M19.5 13a7.5 7.5 0 0 1-13 4.5L4.5 15M4.5 19.5V15H9"/></symbol>
     <symbol id="i-basura" viewBox="0 0 24 24"><path d="M4.5 7h15M10 4h4M6.5 7l.8 11.5A2 2 0 0 0 9.3 20.5h5.4a2 2 0 0 0 2-1.9L17.5 7"/></symbol>
+    <symbol id="i-persona" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.6 4.1-5.4 7.5-5.4s6.2 1.8 7.5 5.4"/></symbol>
+    <symbol id="i-candado" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></symbol>
+    <symbol id="i-correo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></symbol>
+    <symbol id="i-ojo" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-ojo-no" viewBox="0 0 24 24"><path d="M10.6 5.6A9.8 9.8 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-2.6 3.4M6.4 6.9C3.9 8.6 2.5 12 2.5 12S6 18.5 12 18.5c1.7 0 3.2-.5 4.5-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3.5 3.5l17 17"/></symbol>
+    <symbol id="i-camara" viewBox="0 0 24 24"><path d="M3.5 8.5a2 2 0 0 1 2-2h2.2l1.5-2h5.6l1.5 2h2.2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.4 3 7.9 7 9 4-1.1 7-4.6 7-9V6Z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+    <symbol id="i-pc" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M9 20.5h6M12 16.5v4"/></symbol>
+    <symbol id="i-arroba" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M15.8 12v1.6a2.6 2.6 0 0 0 5.2 0V12a9 9 0 1 0-3.6 7.2"/></symbol>
+    <symbol id="i-pincel" viewBox="0 0 24 24"><path d="M19.5 4.5 11 13l-1.5-1.5L18 3a1.06 1.06 0 0 1 1.5 1.5Z"/><path d="M9.5 13.5c-2.5 0-4 1.6-4 3.8 0 1.3-.7 2.2-2 2.7 1.3.5 2.7.5 4 .5 2.8 0 4.5-1.8 4.5-4.2Z"/></symbol>
     <symbol id="i-foco" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9"/></symbol>
     <symbol id="i-siguiente" viewBox="0 0 24 24"><path d="M5.5 5.5v13l9.5-6.5Z"/><path d="M18.5 5.5v13"/></symbol>
     <symbol id="i-anterior" viewBox="0 0 24 24"><path d="M18.5 5.5v13L9 12Z"/><path d="M5.5 5.5v13"/></symbol>

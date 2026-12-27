@@ -205,6 +205,25 @@ class User extends Authenticatable
     public const TONOS = ['campana' => 'Campana', 'digital' => 'Digital', 'suave' => 'Suave', 'pulso' => 'Pulso'];
 
     /** Lo que necesita el navegador para sonar los recordatorios. */
+    /** La foto que se muestra: la que subió, si no la de Google; null = la inicial del nombre. */
+    public function fotoUrl(): ?string
+    {
+        if ($this->photo === 'ninguna') {
+            return null;
+        }
+        if ($this->photo) {
+            return '/app/perfil/foto?v='.substr(md5($this->photo), 0, 8);
+        }
+
+        return $this->avatar;
+    }
+
+    /** Degradado de la portada del perfil. */
+    public function portadaCss(): string
+    {
+        return (\App\Support\Perfil::PORTADAS[$this->cover] ?? \App\Support\Perfil::PORTADAS['noche'])[1];
+    }
+
     public function tonoJson(): array
     {
         $propio = $this->rec_tono_archivo !== null;

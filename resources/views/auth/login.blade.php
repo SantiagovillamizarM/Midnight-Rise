@@ -12,11 +12,11 @@
         @csrf
 
         <label class="field">
-            <span class="field-label">Correo</span>
+            <span class="field-label">Correo o usuario</span>
             <span class="control">
                 <svg class="control-icon" aria-hidden="true"><use href="#i-mail"/></svg>
-                <input type="email" name="email" value="{{ old('email') }}" autocomplete="email" inputmode="email"
-                       placeholder="tu@correo.com" autofocus required @error('email') aria-invalid="true" @enderror>
+                <input type="text" name="email" value="{{ old('email') }}" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"
+                       placeholder="tu@correo.com o @usuario" autofocus required @error('email') aria-invalid="true" @enderror>
             </span>
             @error('email') <small class="field-error">{{ $message }}</small> @enderror
         </label>

@@ -385,6 +385,8 @@ a.tarjeta:hover .t-ir { transform: translateX(3px); color: var(--text); }
 }
 .menu-item svg { width: 18px; height: 18px; }
 .menu-item:hover { color: var(--text); background: rgba(255, 255, 255, .05); }
+a.menu-item { text-decoration: none; }
+.menu-item[aria-current="page"] { color: var(--text); background: rgba(154, 166, 255, .1); }
 @keyframes aparecer { from { opacity: 0; transform: translate3d(0, 6px, 0) scale(.98); } }
 
 .hoja {

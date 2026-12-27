@@ -5,6 +5,7 @@ use App\Http\Controllers\AlimentacionController;
 use App\Http\Controllers\DeporteController;
 use App\Http\Controllers\DineroController;
 use App\Http\Controllers\MusicaController;
+use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\LoginController;
@@ -87,6 +88,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/app/alimentacion', [AlimentacionController::class, 'index'])->name('alimentacion');
     Route::get('/app/dinero', [DineroController::class, 'index'])->name('dinero');
     Route::get('/app/musica', [MusicaController::class, 'index'])->name('musica');
+    Route::get('/app/perfil', [PerfilController::class, 'index'])->name('perfil');
+    Route::get('/app/perfil/foto', [PerfilController::class, 'foto']);
+    Route::get('/app/perfil/exportar', [PerfilController::class, 'exportar'])->middleware('throttle:6,1');
     Route::get('/app/recordatorios/imagen/{task}/{nombre}', [TaskImagenController::class, 'show'])->where('nombre', '[A-Za-z0-9\-]+\.[a-z]+');
 
     // Gym
@@ -189,6 +193,15 @@ Route::middleware('auth')->group(function () {
         Route::patch('/dinero/ajustes', [DineroController::class, 'ajustes']);
 
         // Música
+        Route::patch('/perfil', [PerfilController::class, 'update'])->middleware('throttle:60,1');
+        Route::get('/perfil/usuario-libre', [PerfilController::class, 'usuarioLibre'])->middleware('throttle:90,1');
+        Route::post('/perfil/foto', [PerfilController::class, 'subirFoto'])->middleware('throttle:20,1');
+        Route::delete('/perfil/foto', [PerfilController::class, 'quitarFoto']);
+        Route::put('/perfil/correo', [PerfilController::class, 'correo'])->middleware('throttle:6,1');
+        Route::put('/perfil/contrasena', [PerfilController::class, 'contrasena'])->middleware('throttle:6,1');
+        Route::delete('/perfil/sesiones/{llave}', [PerfilController::class, 'cerrarSesion']);
+        Route::delete('/perfil/sesiones', [PerfilController::class, 'cerrarOtras']);
+        Route::delete('/perfil', [PerfilController::class, 'borrar'])->middleware('throttle:5,1');
         Route::get('/musica', [MusicaController::class, 'datos']);
         Route::post('/musica/subir', [MusicaController::class, 'iniciar'])->middleware('throttle:60,1');
         Route::post('/musica/subir/{subida}/parte', [MusicaController::class, 'parte'])->middleware('throttle:900,1');

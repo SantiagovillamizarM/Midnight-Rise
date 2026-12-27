@@ -25,15 +25,25 @@ class LoginController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
+        // También se puede entrar con el @usuario (sin arroba en medio = no es un correo)
+        $entrada = (string) $request->input('email');
+        $esUsuario = $entrada !== '' && (str_starts_with($entrada, '@') || ! str_contains($entrada, '@'));
 
         $credentials = $request->validate([
-            'email' => ['required', 'string', 'email'],
+            'email' => ['required', 'string', $esUsuario ? 'max:21' : 'email'],
             'password' => ['required', 'string'],
         ], [
-            'email.required' => 'Escribe tu correo.',
+            'email.required' => 'Escribe tu correo o tu usuario.',
             'email.email' => 'Ese correo no parece válido.',
+            'email.max' => 'Ese usuario no parece válido.',
             'password.required' => 'Escribe tu contraseña.',
         ]);
+
+        if ($esUsuario) {
+            $usuario = \App\Support\Perfil::limpiarUsuario($credentials['email']);
+            $credentials = ['username' => $usuario, 'password' => $credentials['password']];
+            $credentials['email'] = '@'.$usuario; // solo para la llave de intentos
+        }
 
         $llave = 'login:'.$credentials['email'].'|'.$request->ip();
 
@@ -45,12 +55,14 @@ class LoginController extends Controller
             ]);
         }
 
-        if (! Auth::attempt($credentials, remember: $request->boolean('remember'))) {
+        $intento = $esUsuario ? ['username' => $credentials['username'], 'password' => $credentials['password']] : $credentials;
+
+        if (! Auth::attempt($intento, remember: $request->boolean('remember'))) {
             RateLimiter::hit($llave, 60);
 
             // Mismo mensaje si el correo no existe o la contraseña está mal (no revela qué cuentas existen)
             throw ValidationException::withMessages([
-                'email' => 'El correo o la contraseña no son correctos.',
+                'email' => $esUsuario ? 'El usuario o la contraseña no son correctos.' : 'El correo o la contraseña no son correctos.',
             ]);
         }
 

@@ -63,8 +63,8 @@
         <button type="button" class="cuenta" popovertarget="menu-cuenta" title="Tu cuenta">
             @include('partials.app-avatar')
             <span class="cuenta-txt">
-                <strong>{{ $usuario->name }}</strong>
-                <small>{{ $usuario->email }}</small>
+                <strong data-yo-nombre>{{ $usuario->name }}</strong>
+                <small data-yo-sub>{{ $usuario->username ? '@'.$usuario->username : $usuario->email }}</small>
             </span>
             <svg class="cuenta-mas" aria-hidden="true"><use href="#i-mas"/></svg>
         </button>
@@ -142,10 +142,14 @@
         <div class="menu-yo">
             @include('partials.app-avatar')
             <span>
-                <strong>{{ $usuario->name }}</strong>
-                <small>{{ $usuario->email }}</small>
+                <strong data-yo-nombre>{{ $usuario->name }}</strong>
+                <small data-yo-sub>{{ $usuario->username ? '@'.$usuario->username : $usuario->email }}</small>
             </span>
         </div>
+        <a href="/app/perfil" class="menu-item" @if (($actual ?? '') === 'perfil') aria-current="page" @endif>
+            <svg aria-hidden="true"><use href="#i-persona"/></svg>
+            <span>Mi perfil</span>
+        </a>
         <button type="button" class="menu-item" data-nox-alternar>
             <svg aria-hidden="true"><use href="#i-rayo"/></svg>
             <span>Esconder a Nox</span>
