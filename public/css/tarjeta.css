@@ -126,6 +126,10 @@ svg.escena.escena, svg.deco.deco { fill: #000; stroke: none; stroke-width: 1; }
 @keyframes es-deriva { to { transform: translateX(60px); } }
 .es-gira { transform-origin: 0 0; animation: es-rota 90s linear infinite; }
 .es-gira.lento { animation-duration: 240s; }
+.es-galaxia .es-gira { animation-duration: 70s; }
+.es-galaxia .es-gira.medio { animation-duration: 160s; }
+.es-columna { transform-box: fill-box; transform-origin: 50% 0; animation: es-columna 3.5s ease-in-out infinite alternate; }
+@keyframes es-columna { from { opacity: .9; transform: scaleX(1); } to { opacity: .45; transform: scaleX(.6); } }
 @keyframes es-rota { to { transform: rotate(360deg); } }
 .es-nebulosa, .es-halo, .es-calor { animation: es-respira 9s ease-in-out infinite alternate; }
 .es-calor { animation-duration: 2.6s; }
