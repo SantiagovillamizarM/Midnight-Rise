@@ -53,6 +53,7 @@
         })();
     </script>
     <link rel="stylesheet" href="@v('/css/landing.css')">
+    <link rel="stylesheet" href="@v('/css/scroll.css')">
 </head>
 <body class="landing">
 

@@ -93,7 +93,7 @@
 /* ---------- Cuentas ---------- */
 .dn-cuentas-caja { margin-bottom: 1rem; }
 .dn-cuentas-caja .dn-bloque-cab { padding: 0 .2rem; }
-.dn-cuentas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(170px, 1fr); gap: .7rem; overflow-x: auto; padding: 2px 2px 6px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.dn-cuentas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(170px, 1fr); gap: .7rem; overflow-x: auto; padding: 2px 2px 6px; scroll-snap-type: x proximity; }
 .dn-cuenta {
   position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .2rem .6rem; min-width: 0; padding: .9rem 1rem; text-align: left;
   border-radius: 18px; cursor: pointer; font: inherit; color: var(--text); scroll-snap-align: start; overflow: hidden;
@@ -126,7 +126,7 @@
 .dn-dona-txt { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: .15rem; pointer-events: none; }
 .dn-dona-txt small { font: 600 .58rem/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--faint); }
 .dn-dona-txt strong { font-size: 1.02rem; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.dn-leyenda { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; max-height: 300px; overflow-y: auto; scrollbar-width: thin; }
+.dn-leyenda { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; max-height: 300px; overflow-y: auto; }
 .dn-leyenda li { animation: dn-sube .4s var(--e) backwards; animation-delay: calc(var(--n) * 35ms); }
 .dn-ley {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem; width: 100%; padding: .45rem .5rem; text-align: left;
@@ -454,4 +454,11 @@
 @keyframes dn-hoja-sale { to { transform: translateY(100%); } }
 @media (prefers-reduced-motion: reduce) {
   .dn *, .dn-toast { animation: none !important; transition: none !important; }
+}
+
+/* La dona pasa arriba de la leyenda cuando su bloque es angosto */
+.dn-dona-caja { container-type: inline-size; }
+@container (max-width: 480px) {
+  .dn-dona-fila { grid-template-columns: 1fr; justify-items: center; }
+  .dn-leyenda { width: 100%; max-height: none; }
 }

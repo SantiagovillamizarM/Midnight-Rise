@@ -17,6 +17,7 @@
     {{-- Antes de pintar: marca que hay JS (animaciones de entrada sin saltos) y si la barra lateral quedó contraída --}}
     <script>document.documentElement.classList.add('js'); try { if (localStorage.getItem('mr-lado') === 'cerrado') document.documentElement.classList.add('lado-cerrado'); } catch (e) {}</script>
     <link rel="stylesheet" href="@v('/css/app.css')">
+    <link rel="stylesheet" href="@v('/css/scroll.css')">
     <link rel="stylesheet" href="@v('/css/nox.css')">
     <link rel="stylesheet" href="@v('/css/escritura.css')">
     <link rel="stylesheet" href="@v('/css/validacion.css')">

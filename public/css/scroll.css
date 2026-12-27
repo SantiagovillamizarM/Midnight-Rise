@@ -1,0 +1,22 @@
+/* ---------- Barra de scroll con el estilo de Midnight Rise ----------
+   Fina, riel invisible y un "pulgar" de luz lavanda que brilla al pasar el mouse. */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent; border-radius: 99px; background-clip: padding-box;
+  background-color: rgba(154, 166, 255, .22);
+  background-image: linear-gradient(180deg, rgba(190, 198, 255, .35), rgba(122, 108, 255, .18));
+}
+::-webkit-scrollbar-thumb:hover {
+  border-width: 2px;
+  background-color: rgba(154, 166, 255, .45);
+  background-image: linear-gradient(180deg, rgba(214, 220, 255, .6), rgba(140, 126, 255, .4));
+}
+::-webkit-scrollbar-thumb:active { background-color: rgba(154, 166, 255, .65); }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+
+/* Firefox (no entiende lo de arriba) */
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: rgba(154, 166, 255, .35) transparent; }
+}
