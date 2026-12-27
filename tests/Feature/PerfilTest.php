@@ -157,4 +157,63 @@ class PerfilTest extends TestCase
         Storage::disk('local')->assertMissing("musica/{$u->id}/c.mp3");
         $this->assertGuest();
     }
+
+    public function test_personaliza_como_en_discord(): void
+    {
+        $u = User::factory()->create();
+        $this->actingAs($u)->patchJson('/api/perfil', [
+            'pronombres' => ' él ', 'estado_emoji' => '💪', 'estado_texto' => 'Entrenando', 'bio' => str_repeat('a', 190),
+            'portada' => 'aurora', 'tema' => [275, 255, 70], 'deco' => 'orbita', 'efecto' => 'nieve', 'fuente' => 'redonda', 'estilo_nombre' => 'degradado',
+        ])->assertOk()
+            ->assertJsonPath('pronombres', 'él')->assertJsonPath('estado.emoji', '💪')->assertJsonPath('portada', 'aurora')
+            ->assertJsonPath('estilo.tema', [275, 255, 70])->assertJsonPath('estilo.deco', 'orbita')->assertJsonPath('estilo.efecto', 'nieve')
+            ->assertJsonPath('estilo.fuente', 'redonda')->assertJsonPath('estilo.nombre', 'degradado');
+        // Se ve en toda la app: barra con el estado, tarjeta en el menú con la escena y la decoración
+        $this->get('/app')->assertOk()->assertSee('💪 Entrenando')->assertSee('es-aurora', false)->assertSee('dc-orbita', false)->assertSee('ne-degradado', false);
+        // Cambiar una cosa no borra las demás
+        $this->patchJson('/api/perfil', ['deco' => 'neon'])->assertJsonPath('estilo.efecto', 'nieve')->assertJsonPath('estilo.deco', 'neon');
+        $this->patchJson('/api/perfil', ['tema' => null])->assertJsonPath('estilo.tema', null);
+        // Lo que no existe no pasa
+        foreach ([['deco' => 'dragon'], ['efecto' => 'lava'], ['fuente' => 'comic'], ['tema' => [1, 2]], ['portada' => 'propia'], ['bio' => str_repeat('a', 191)]] as $malo) {
+            $this->patchJson('/api/perfil', $malo)->assertUnprocessable();
+        }
+    }
+
+    public function test_cada_portada_decoracion_y_efecto_se_dibuja(): void
+    {
+        foreach (array_keys(Perfil::PORTADAS) as $k) {
+            $svg = view('partials.perfil.escena', ['clave' => $k, 'uid' => 'x'])->render();
+            $this->assertNotFalse(simplexml_load_string($svg), "Portada {$k}");
+            $this->assertStringContainsString("es-{$k}", $svg);
+        }
+        foreach (array_keys(Perfil::DECORACIONES) as $k) {
+            $h = trim(view('partials.perfil.deco', ['clave' => $k, 'uid' => 'x'])->render());
+            $k === 'ninguna' ? $this->assertSame('', $h) : $this->assertNotFalse(simplexml_load_string($h), "Decoración {$k}");
+        }
+        foreach (array_keys(Perfil::EFECTOS) as $k) {
+            $h = view('partials.perfil.efecto', ['clave' => $k])->render();
+            $k === 'ninguno' ? $this->assertSame('', trim($h)) : $this->assertStringContainsString("ef-{$k}", $h);
+        }
+    }
+
+    public function test_portada_propia_y_foto_gif(): void
+    {
+        Storage::fake('local');
+        $u = User::factory()->create();
+        $this->actingAs($u)->postJson('/api/perfil/portada', ['portada' => UploadedFile::fake()->image('p.jpg', 1200, 400)])
+            ->assertOk()->assertJsonPath('portada', 'propia');
+        $u->refresh();
+        Storage::disk('local')->assertExists("perfil/{$u->id}/{$u->banner}");
+        $this->get('/app/perfil/portada')->assertOk();
+        $this->postJson('/api/perfil/portada', ['portada' => UploadedFile::fake()->image('chica.jpg', 200, 60)])->assertUnprocessable();
+        // Elegir una escena y volver a la propia
+        $this->patchJson('/api/perfil', ['portada' => 'fuego'])->assertJsonPath('portada', 'fuego');
+        $this->patchJson('/api/perfil', ['portada' => 'propia'])->assertJsonPath('portada', 'propia');
+        $viejo = $u->banner;
+        $this->deleteJson('/api/perfil/portada')->assertOk()->assertJsonPath('portada', 'noche')->assertJsonPath('banner', null);
+        Storage::disk('local')->assertMissing("perfil/{$u->id}/{$viejo}");
+        // Foto animada
+        $this->postJson('/api/perfil/foto', ['foto' => UploadedFile::fake()->image('yo.gif', 200, 200)])->assertOk()->assertJsonPath('fotoPropia', true);
+        $this->assertStringEndsWith('.gif', $u->fresh()->photo);
+    }
 }

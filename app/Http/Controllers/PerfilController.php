@@ -39,19 +39,12 @@ class PerfilController extends Controller
         $user = $request->user();
         $edad = GymPerfil::edad($user);
 
-        return [
-            'nombre' => $user->name,
-            'usuario' => $user->username,
+        return Perfil::tarjeta($user) + [
             'correo' => $user->email,
-            'bio' => $user->bio,
-            'portada' => $user->cover ?: 'noche',
-            'foto' => $user->fotoUrl(),
             'fotoPropia' => (bool) $user->photo && $user->photo !== 'ninguna',
             'fotoGoogle' => $user->avatar,
-            'inicial' => mb_strtoupper(mb_substr($user->name, 0, 1)),
             'tieneContrasena' => $user->password !== null,
             'google' => $user->google_id !== null,
-            'desde' => $user->created_at?->toIso8601String(),
             'sesiones' => Perfil::sesiones($user, $request->session()->getId(), $request),
             'sugerencias' => $user->username ? [] : Perfil::sugerencias($user),
             'cuerpo' => GymPerfil::completo($user) ? [
@@ -72,30 +65,49 @@ class PerfilController extends Controller
         if ($request->has('usuario')) {
             $request->merge(['usuario' => Perfil::limpiarUsuario($request->input('usuario')) ?: null]);
         }
+        $portadas = array_keys(Perfil::PORTADAS);
+        if ($user->banner) {
+            $portadas[] = 'propia';
+        }
         $v = $request->validate([
             'nombre' => ['sometimes', 'required', 'string', 'max:60'],
             'usuario' => ['sometimes', 'nullable', 'string', 'max:20'],
-            'bio' => ['sometimes', 'nullable', 'string', 'max:160'],
-            'portada' => ['sometimes', Rule::in(array_keys(Perfil::PORTADAS))],
-        ], ['nombre.required' => 'Escribe tu nombre.', 'nombre.max' => 'Máximo 60 caracteres.', 'bio.max' => 'La frase puede tener máximo 160 caracteres.']);
+            'pronombres' => ['sometimes', 'nullable', 'string', 'max:30'],
+            'bio' => ['sometimes', 'nullable', 'string', 'max:190'],
+            'estado_emoji' => ['sometimes', 'nullable', 'string', 'max:16'],
+            'estado_texto' => ['sometimes', 'nullable', 'string', 'max:80'],
+            'portada' => ['sometimes', Rule::in($portadas)],
+            'tema' => ['sometimes', 'nullable', 'array', 'size:3'],
+            'tema.*' => ['integer', 'min:0', 'max:360'],
+            'deco' => ['sometimes', Rule::in(array_keys(Perfil::DECORACIONES))],
+            'efecto' => ['sometimes', Rule::in(array_keys(Perfil::EFECTOS))],
+            'fuente' => ['sometimes', Rule::in(array_keys(Perfil::FUENTES))],
+            'estilo_nombre' => ['sometimes', Rule::in(array_keys(Perfil::NOMBRES))],
+        ], [
+            'nombre.required' => 'Escribe tu nombre.', 'nombre.max' => 'Máximo 60 caracteres.', 'bio.max' => '"Sobre mí" puede tener máximo 190 caracteres.',
+            'pronombres.max' => 'Los pronombres pueden tener máximo 30 caracteres.', 'estado_texto.max' => 'El estado puede tener máximo 80 caracteres.',
+            'estado_emoji.max' => 'Elige un solo emoji.', 'portada.in' => 'Esa portada no existe.',
+        ]);
 
         if (array_key_exists('usuario', $v) && $v['usuario'] !== null && ($p = Perfil::problemaUsuario($v['usuario'], $user))) {
             return response()->json(['message' => $p, 'errors' => ['usuario' => [$p]]], 422);
         }
+        $texto = fn ($x) => ($x = trim(preg_replace('/\s+/u', ' ', (string) $x))) === '' ? null : $x;
+        $mapa = ['nombre' => 'name', 'usuario' => 'username', 'pronombres' => 'pronouns', 'bio' => 'bio', 'estado_emoji' => 'status_emoji', 'estado_texto' => 'status_text', 'portada' => 'cover'];
         $cambios = [];
-        if (array_key_exists('nombre', $v)) {
-            $cambios['name'] = trim(preg_replace('/\s+/u', ' ', $v['nombre']));
+        foreach ($mapa as $campo => $columna) {
+            if (array_key_exists($campo, $v)) {
+                $cambios[$columna] = $campo === 'bio' ? (trim((string) $v['bio']) ?: null) : $texto($v[$campo]);
+            }
         }
-        if (array_key_exists('usuario', $v)) {
-            $cambios['username'] = $v['usuario'];
+        $estilo = Perfil::estilo($user);
+        foreach (['tema' => 'tema', 'deco' => 'deco', 'efecto' => 'efecto', 'fuente' => 'fuente', 'estilo_nombre' => 'nombre'] as $campo => $llave) {
+            if (array_key_exists($campo, $v)) {
+                $estilo[$llave] = $v[$campo];
+            }
         }
-        if (array_key_exists('bio', $v)) {
-            $cambios['bio'] = trim((string) $v['bio']) ?: null;
-        }
-        if (array_key_exists('portada', $v)) {
-            $cambios['cover'] = $v['portada'];
-        }
-        $user->forceFill($cambios)->save();
+        $user->profile_style = $estilo;
+        $user->forceFill($cambios + ['profile_style' => Perfil::estilo($user)])->save(); // normalizado
 
         return response()->json($this->datos($request));
     }
@@ -114,10 +126,10 @@ class PerfilController extends Controller
     {
         $user = $request->user();
         $request->validate([
-            'foto' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072', 'dimensions:min_width=64,min_height=64,max_width=4096,max_height=4096'],
+            'foto' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096', 'dimensions:min_width=64,min_height=64,max_width=4096,max_height=4096'],
         ], [
-            'foto.required' => 'Elige una foto.', 'foto.image' => 'El archivo no es una imagen.', 'foto.mimes' => 'La foto debe ser JPG, PNG o WEBP.',
-            'foto.max' => 'La foto pesa mucho (máximo 3 MB).', 'foto.dimensions' => 'La foto es muy pequeña o muy grande.',
+            'foto.required' => 'Elige una foto.', 'foto.image' => 'El archivo no es una imagen.', 'foto.mimes' => 'La foto debe ser JPG, PNG, WEBP o GIF.',
+            'foto.max' => 'La foto pesa mucho (máximo 4 MB).', 'foto.dimensions' => 'La foto es muy pequeña o muy grande.',
         ]);
         $this->borrarFoto($user);
         $nombre = Str::uuid()->toString().'.'.strtolower($request->file('foto')->extension() ?: 'jpg');
@@ -146,6 +158,49 @@ class PerfilController extends Controller
         abort_unless(Storage::exists($ruta), 404);
 
         return response()->file(Storage::path($ruta), ['Cache-Control' => 'private, max-age=604800, immutable']);
+    }
+
+    public function subirPortada(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $request->validate([
+            'portada' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:6144', 'dimensions:min_width=300,min_height=100,max_width=6000,max_height=6000'],
+        ], [
+            'portada.required' => 'Elige una imagen.', 'portada.image' => 'El archivo no es una imagen.', 'portada.mimes' => 'La portada debe ser JPG, PNG, WEBP o GIF.',
+            'portada.max' => 'La imagen pesa mucho (máximo 6 MB).', 'portada.dimensions' => 'La imagen es muy pequeña (mínimo 300 × 100).',
+        ]);
+        $this->borrarBanner($user);
+        $nombre = 'portada-'.Str::uuid()->toString().'.'.strtolower($request->file('portada')->extension() ?: 'jpg');
+        $request->file('portada')->storeAs(Perfil::carpeta($user->id), $nombre);
+        $user->forceFill(['banner' => $nombre, 'cover' => 'propia'])->save();
+
+        return response()->json($this->datos($request));
+    }
+
+    public function quitarPortada(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $this->borrarBanner($user);
+        $user->forceFill(['banner' => null, 'cover' => $user->cover === 'propia' ? 'noche' : $user->cover])->save();
+
+        return response()->json($this->datos($request));
+    }
+
+    public function portada(Request $request): BinaryFileResponse
+    {
+        $user = $request->user();
+        abort_unless($user->banner, 404);
+        $ruta = Perfil::carpeta($user->id).'/'.$user->banner;
+        abort_unless(Storage::exists($ruta), 404);
+
+        return response()->file(Storage::path($ruta), ['Cache-Control' => 'private, max-age=604800, immutable']);
+    }
+
+    private function borrarBanner(User $user): void
+    {
+        if ($user->banner) {
+            Storage::delete(Perfil::carpeta($user->id).'/'.$user->banner);
+        }
     }
 
     private function borrarFoto(User $user): void

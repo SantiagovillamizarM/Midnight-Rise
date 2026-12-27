@@ -49,6 +49,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'music_focus' => 'array',
+            'profile_style' => 'array',
             'password' => 'hashed',
             'muted_alerts' => 'array',
             'gym_birthdate' => 'date',
@@ -218,10 +219,10 @@ class User extends Authenticatable
         return $this->avatar;
     }
 
-    /** Degradado de la portada del perfil. */
-    public function portadaCss(): string
+    /** La portada que subió (imagen o GIF). */
+    public function bannerUrl(): ?string
     {
-        return (\App\Support\Perfil::PORTADAS[$this->cover] ?? \App\Support\Perfil::PORTADAS['noche'])[1];
+        return $this->banner ? '/app/perfil/portada?v='.substr(md5($this->banner), 0, 8) : null;
     }
 
     public function tonoJson(): array

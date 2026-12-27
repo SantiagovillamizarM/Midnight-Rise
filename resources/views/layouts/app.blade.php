@@ -2,6 +2,7 @@
     use App\Support\Modulos;
 
     $usuario = auth()->user();
+    $estiloYo = \App\Support\Perfil::estilo($usuario);
     $modulos = Modulos::todos();
     $actual = $actual ?? 'inicio';
     $abajo = array_filter($modulos, fn ($m) => $m['movil']);
@@ -24,6 +25,7 @@
     <link rel="stylesheet" href="@v('/css/despliegue.css')">
     <link rel="stylesheet" href="@v('/css/selectores.css')">
     <link rel="stylesheet" href="@v('/css/musica-mini.css')">
+    <link rel="stylesheet" href="@v('/css/tarjeta.css')">
     @stack('styles')
     {{-- Zona horaria del dispositivo, para que "hoy" sea tu hoy y no el del servidor --}}
     <script>document.cookie = 'tz=' + encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone) + ';path=/;max-age=31536000;samesite=lax';</script>
@@ -61,10 +63,10 @@
         @endforeach
 
         <button type="button" class="cuenta" popovertarget="menu-cuenta" title="Tu cuenta">
-            @include('partials.app-avatar')
+            <span class="avatar-caja">@include('partials.app-avatar')<span class="avatar-deco" data-deco-mini="{{ $estiloYo['deco'] }}">@include('partials.perfil.deco', ['clave' => $estiloYo['deco']])</span></span>
             <span class="cuenta-txt">
                 <strong data-yo-nombre>{{ $usuario->name }}</strong>
-                <small data-yo-sub>{{ $usuario->username ? '@'.$usuario->username : $usuario->email }}</small>
+                <small data-yo-sub>{{ \App\Support\Perfil::subtitulo($usuario) }}</small>
             </span>
             <svg class="cuenta-mas" aria-hidden="true"><use href="#i-mas"/></svg>
         </button>
@@ -96,7 +98,7 @@
             <span>{{ config('app.name') }}</span>
         </a>
         <button type="button" class="arriba-avatar" popovertarget="menu-cuenta" aria-label="Tu cuenta">
-            @include('partials.app-avatar')
+            <span class="avatar-caja">@include('partials.app-avatar')<span class="avatar-deco" data-deco-mini="{{ $estiloYo['deco'] }}">@include('partials.perfil.deco', ['clave' => $estiloYo['deco']])</span></span>
         </button>
     </header>
 
@@ -139,13 +141,7 @@
 
     {{-- Menú de la cuenta --}}
     <div id="menu-cuenta" class="menu" popover>
-        <div class="menu-yo">
-            @include('partials.app-avatar')
-            <span>
-                <strong data-yo-nombre>{{ $usuario->name }}</strong>
-                <small data-yo-sub>{{ $usuario->username ? '@'.$usuario->username : $usuario->email }}</small>
-            </span>
-        </div>
+        <a href="/app/perfil" class="menu-tarjeta" aria-label="Ver tu perfil">@include('partials.perfil.tarjeta', ['t' => \App\Support\Perfil::tarjeta($usuario), 'tam' => 'mini'])</a>
         <a href="/app/perfil" class="menu-item" @if (($actual ?? '') === 'perfil') aria-current="page" @endif>
             <svg aria-hidden="true"><use href="#i-persona"/></svg>
             <span>Mi perfil</span>

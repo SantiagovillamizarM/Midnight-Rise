@@ -10,17 +10,118 @@ use Illuminate\Support\Facades\Storage;
 /** Perfil de la cuenta: @usuario, portada, foto, sesiones abiertas, exportar y borrar. */
 class Perfil
 {
-    /** Portadas: clave => [nombre, degradado CSS]. */
+    /** Portadas: escenas animadas (resources/views/partials/perfil/escena.blade.php). "propia" = la que subió. */
     public const PORTADAS = [
-        'noche' => ['Medianoche', 'linear-gradient(135deg, #1b1f4b 0%, #3b3f9e 55%, #9aa6ff 100%)'],
-        'galaxia' => ['Galaxia', 'linear-gradient(135deg, #1a0f33 0%, #5b2a86 50%, #c79bff 100%)'],
-        'aurora' => ['Aurora', 'linear-gradient(135deg, #062a2a 0%, #127a6a 50%, #7fe0a8 100%)'],
-        'oceano' => ['Océano', 'linear-gradient(135deg, #04182e 0%, #0d5a8c 55%, #7cc8ff 100%)'],
-        'atardecer' => ['Atardecer', 'linear-gradient(135deg, #2b0f24 0%, #a3365a 50%, #ffb38a 100%)'],
-        'fuego' => ['Fuego', 'linear-gradient(135deg, #2a0a05 0%, #a8321a 50%, #ffc86b 100%)'],
-        'bosque' => ['Bosque', 'linear-gradient(135deg, #0a1a0d 0%, #2f6b3a 55%, #c8e6a0 100%)'],
-        'eclipse' => ['Eclipse', 'radial-gradient(120% 140% at 80% 0%, #3a3d52 0%, #0d0e15 55%, #000 100%)'],
+        'noche' => 'Medianoche',
+        'galaxia' => 'Galaxia',
+        'aurora' => 'Aurora boreal',
+        'oceano' => 'Océano',
+        'atardecer' => 'Atardecer',
+        'fuego' => 'Fuego',
+        'bosque' => 'Bosque',
+        'eclipse' => 'Eclipse',
     ];
+
+    /** Decoraciones alrededor de la foto (partials/perfil/deco.blade.php). */
+    public const DECORACIONES = [
+        'ninguna' => 'Ninguna',
+        'orbita' => 'Órbita lunar',
+        'destellos' => 'Destellos',
+        'llamas' => 'Llamas',
+        'aurora' => 'Aurora',
+        'laurel' => 'Laurel',
+        'neon' => 'Neón',
+        'cometa' => 'Cometa',
+        'orejas' => 'Orejas de gato',
+    ];
+
+    /** Efectos que se mueven sobre toda la tarjeta (partials/perfil/efecto.blade.php). */
+    public const EFECTOS = [
+        'ninguno' => 'Ninguno',
+        'fugaces' => 'Estrellas fugaces',
+        'nieve' => 'Nieve',
+        'luciernagas' => 'Luciérnagas',
+        'petalos' => 'Pétalos',
+        'burbujas' => 'Burbujas',
+        'chispas' => 'Chispas',
+        'corazones' => 'Corazones',
+    ];
+
+    public const FUENTES = ['normal' => 'Normal', 'elegante' => 'Elegante', 'redonda' => 'Redonda', 'codigo' => 'Código', 'ancha' => 'Ancha', 'manuscrita' => 'Manuscrita'];
+
+    public const NOMBRES = ['solido' => 'Sólido', 'color' => 'Color', 'degradado' => 'Degradado', 'neon' => 'Neón', 'brillo' => 'Brillo'];
+
+    /** Temas de la tarjeta: [nombre, tono principal, tono de fondo, intensidad 0-100]. */
+    public const TEMAS = [
+        'medianoche' => ['Medianoche', 232, 240, 70],
+        'galaxia' => ['Galaxia', 275, 255, 70],
+        'aurora' => ['Aurora', 160, 200, 65],
+        'atardecer' => ['Atardecer', 18, 320, 80],
+        'sakura' => ['Sakura', 335, 300, 62],
+        'oceano' => ['Océano', 205, 222, 75],
+        'fuego' => ['Fuego', 12, 0, 85],
+        'oro' => ['Oro', 42, 28, 72],
+        'menta' => ['Menta', 150, 172, 55],
+        'grafito' => ['Grafito', 230, 230, 8],
+    ];
+
+    public const ESTILO = ['tema' => null, 'deco' => 'ninguna', 'efecto' => 'ninguno', 'fuente' => 'normal', 'nombre' => 'solido'];
+
+    /** El estilo guardado, siempre completo y válido. */
+    public static function estilo(User $user): array
+    {
+        $e = array_merge(self::ESTILO, array_intersect_key((array) $user->profile_style, self::ESTILO));
+        $e['deco'] = isset(self::DECORACIONES[$e['deco']]) ? $e['deco'] : 'ninguna';
+        $e['efecto'] = isset(self::EFECTOS[$e['efecto']]) ? $e['efecto'] : 'ninguno';
+        $e['fuente'] = isset(self::FUENTES[$e['fuente']]) ? $e['fuente'] : 'normal';
+        $e['nombre'] = isset(self::NOMBRES[$e['nombre']]) ? $e['nombre'] : 'solido';
+        $t = $e['tema'];
+        $e['tema'] = is_array($t) && count($t) === 3 ? [(int) $t[0] % 360, (int) $t[1] % 360, max(0, min(100, (int) $t[2]))] : null;
+
+        return $e;
+    }
+
+    /** Lo que muestra la tarjeta de perfil (la misma forma la usa perfil.js). */
+    public static function tarjeta(User $user): array
+    {
+        $portada = $user->cover === 'propia' && $user->banner ? 'propia' : (isset(self::PORTADAS[$user->cover]) ? $user->cover : 'noche');
+
+        return [
+            'nombre' => $user->name,
+            'usuario' => $user->username,
+            'pronombres' => $user->pronouns,
+            'bio' => $user->bio,
+            'estado' => ['emoji' => $user->status_emoji, 'texto' => $user->status_text],
+            'portada' => $portada,
+            'banner' => $user->bannerUrl(),
+            'foto' => $user->fotoUrl(),
+            'inicial' => mb_strtoupper(mb_substr($user->name, 0, 1)),
+            'desde' => $user->created_at?->toIso8601String(),
+            'estilo' => self::estilo($user),
+        ];
+    }
+
+    /** Lo que se ve debajo del nombre en la barra: el estado, si no el @usuario, si no el correo. */
+    public static function subtitulo(User $user): string
+    {
+        if ($user->status_text || $user->status_emoji) {
+            return trim($user->status_emoji.' '.$user->status_text);
+        }
+
+        return $user->username ? '@'.$user->username : $user->email;
+    }
+
+    /** Números al azar que siempre salen iguales para la misma semilla (estrellas, árboles, partículas). */
+    public static function azar(int $semilla): \Closure
+    {
+        $s = $semilla * 7919 + 13;
+
+        return function (float $min = 0, float $max = 1) use (&$s): float {
+            $s = ($s * 1103515245 + 12345) & 0x7FFFFFFF;
+
+            return round($min + ($s / 0x7FFFFFFF) * ($max - $min), 2);
+        };
+    }
 
     /** Nombres de usuario que no se pueden tomar. */
     public const RESERVADOS = ['admin', 'administrador', 'root', 'soporte', 'support', 'api', 'app', 'ayuda', 'help', 'nox', 'midnight', 'midnightrise', 'sistema', 'system', 'perfil', 'usuario', 'null', 'undefined', 'moderador', 'staff'];
@@ -152,7 +253,7 @@ class Perfil
         return [
             'exportado' => now()->toIso8601String(),
             'app' => config('app.name'),
-            'cuenta' => collect($user->toArray())->only(['name', 'username', 'email', 'bio', 'cover', 'created_at', 'money_currency'])->all(),
+            'cuenta' => collect($user->toArray())->only(['name', 'username', 'email', 'bio', 'pronouns', 'status_emoji', 'status_text', 'cover', 'profile_style', 'created_at', 'money_currency'])->all(),
             'cuerpo' => collect($user->toArray())->filter(fn ($v, $k) => str_starts_with($k, 'gym_') || str_starts_with($k, 'nut_'))->all(),
             'recordatorios' => ['grupos' => $lista('taskLists'), 'tareas' => $lista('tasks')],
             'calendario' => $lista('events'),

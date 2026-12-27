@@ -7,29 +7,18 @@
     <link rel="stylesheet" href="@v('/css/perfil.css')">
 @endpush
 
-@php($p = $datosPerfil)
-
 @section('content')
-<div class="pf rc" style="--portada: {{ \App\Support\Perfil::PORTADAS[$p['portada']][1] }}">
-    {{-- ================= Portada, foto y nombre ================= --}}
+@php
+    $p = $datosPerfil;
+    $est = $p['estilo'];
+    $tema = $est['tema'] ?? [232, 240, 70];
+    $temaClave = $est['tema'] ? (collect(\App\Support\Perfil::TEMAS)->search(fn ($x) => [$x[1], $x[2], $x[3]] === $est['tema']) ?: 'propio') : 'ninguno';
+    $emojis = ['😀', '😎', '🥳', '😌', '😴', '🤒', '🤓', '🧠', '🔥', '💪', '🏋️', '🏃', '⚽', '🚴', '🧘', '🎮', '🎧', '🎵', '📚', '💻', '☕', '🍕', '🥗', '💧', '🌙', '⭐', '✨', '🌈', '❤️', '💜', '💙', '💚', '🎯', '✅', '⏳', '🚀', '🌊', '🌲', '🐱', '🐶', '🦊', '🎉', '🙏', '📈', '💸', '✈️', '🏖️', '🎬'];
+@endphp
+<div class="pf rc" style="--h1:{{ $tema[0] }};--h2:{{ $tema[1] }};--s:{{ $tema[2] }}">
+    {{-- ================= Tu tarjeta de perfil ================= --}}
     <section class="pf-cabeza">
-        <div class="pf-portada" id="pf-portada" aria-hidden="true">
-            <i class="pf-estrellas"></i>
-            <button type="button" class="pf-portada-btn" data-ir="perfil" data-enfocar="portada"><svg aria-hidden="true"><use href="#i-pincel"/></svg><span>Portada</span></button>
-        </div>
-        <div class="pf-yo">
-            <button type="button" class="pf-foto" id="pf-foto" data-abrir-foto aria-label="Cambiar la foto de perfil">
-                <b>{{ $p['inicial'] }}</b>
-                @if ($p['foto']) <img src="{{ $p['foto'] }}" alt="" referrerpolicy="no-referrer" onerror="this.remove()"> @endif
-                <span class="pf-foto-cam"><svg aria-hidden="true"><use href="#i-camara"/></svg></span>
-            </button>
-            <div class="pf-yo-txt">
-                <h1 id="pf-nombre">{{ $p['nombre'] }}</h1>
-                <p class="pf-arroba" id="pf-arroba">{{ $p['usuario'] ? '@'.$p['usuario'] : 'Sin nombre de usuario' }}</p>
-                <p class="pf-bio" id="pf-bio" @unless ($p['bio']) hidden @endunless>{{ $p['bio'] }}</p>
-                <p class="pf-desde" id="pf-desde"></p>
-            </div>
-        </div>
+        @include('partials.perfil.tarjeta', ['t' => $p, 'tam' => 'grande', 'editable' => true])
     </section>
 
     {{-- ================= Pestañas ================= --}}
@@ -42,45 +31,142 @@
     </nav>
 
     <div class="pf-paneles" id="pf-paneles">
-        {{-- ---------- Perfil ---------- --}}
+        {{-- ---------- Perfil (estilo Discord, gratis) ---------- --}}
         <section class="pf-panel" data-panel="perfil" role="tabpanel">
-            <form class="pf-bloque" id="pf-form" autocomplete="off" novalidate>
-                <h2 class="pf-titulo"><svg aria-hidden="true"><use href="#i-persona"/></svg>Cómo te ven</h2>
-                <label class="pf-campo">
-                    <span class="pf-eti">Nombre</span>
-                    <input type="text" name="nombre" maxlength="60" required value="{{ $p['nombre'] }}" autocomplete="name">
-                </label>
-                <label class="pf-campo">
-                    <span class="pf-eti">Nombre de usuario</span>
-                    <span class="pf-usuario">
-                        <i aria-hidden="true">@</i>
-                        <input type="text" name="usuario" maxlength="21" value="{{ $p['usuario'] }}" placeholder="tu.usuario" autocapitalize="none" spellcheck="false" inputmode="text">
-                        <em class="pf-estado" id="pf-u-estado" aria-hidden="true"></em>
-                    </span>
-                    <small class="pf-ayuda" id="pf-u-ayuda" aria-live="polite">Con él también puedes entrar a la app. Letras, números, punto y guion bajo.</small>
-                </label>
-                <div class="pf-sugerencias" id="pf-sugerencias" data-desplegable hidden></div>
-                <label class="pf-campo">
-                    <span class="pf-eti">Frase <small class="pf-contador" id="pf-bio-n">0/160</small></span>
-                    <textarea name="bio" maxlength="160" rows="2" placeholder="Algo corto sobre ti o lo que estás logrando">{{ $p['bio'] }}</textarea>
-                </label>
-                <fieldset class="pf-campo pf-portadas" id="pf-portadas">
-                    <legend class="pf-eti">Portada</legend>
-                    <div>
-                        @foreach (\App\Support\Perfil::PORTADAS as $clave => [$nombre, $css])
-                            <label style="--c: {{ $css }}" title="{{ $nombre }}">
-                                <input type="radio" name="portada" value="{{ $clave }}" @checked($p['portada'] === $clave)>
-                                <span><svg aria-hidden="true"><use href="#i-chulo"/></svg></span>
-                                <small>{{ $nombre }}</small>
+            <form class="pf-editor" id="pf-form" autocomplete="off" novalidate>
+                <div class="pf-editor-col">
+                    <div class="pf-bloque">
+                        <h2 class="pf-titulo"><svg aria-hidden="true"><use href="#i-persona"/></svg>Cómo te ven</h2>
+                        <div class="pf-dos">
+                            <label class="pf-campo">
+                                <span class="pf-eti">Nombre</span>
+                                <input type="text" name="nombre" maxlength="60" required value="{{ $p['nombre'] }}" autocomplete="name">
                             </label>
-                        @endforeach
+                            <label class="pf-campo">
+                                <span class="pf-eti">Pronombres</span>
+                                <input type="text" name="pronombres" maxlength="30" value="{{ $p['pronombres'] }}" placeholder="él/ella/elle…" list="pf-pron-ideas">
+                                <datalist id="pf-pron-ideas"><option value="él"><option value="ella"><option value="elle"><option value="él/ella"><option value="cualquiera"></datalist>
+                            </label>
+                        </div>
+                        <label class="pf-campo">
+                            <span class="pf-eti">Nombre de usuario</span>
+                            <span class="pf-usuario">
+                                <i aria-hidden="true">@</i>
+                                <input type="text" name="usuario" maxlength="21" value="{{ $p['usuario'] }}" placeholder="tu.usuario" autocapitalize="none" spellcheck="false" inputmode="text">
+                                <em class="pf-estado" id="pf-u-estado" aria-hidden="true"></em>
+                            </span>
+                            <small class="pf-ayuda" id="pf-u-ayuda" aria-live="polite">Con él también puedes entrar a la app. Letras, números, punto y guion bajo.</small>
+                        </label>
+                        <div class="pf-sugerencias" id="pf-sugerencias" data-desplegable hidden></div>
+                        <div class="pf-campo">
+                            <span class="pf-eti">Estado</span>
+                            <div class="pf-estado-caja">
+                                <button type="button" class="pf-emoji-btn" id="pf-emoji-btn" aria-haspopup="true" aria-expanded="false" aria-label="Elegir emoji"></button>
+                                <input type="hidden" name="estado_emoji" value="{{ $p['estado']['emoji'] }}">
+                                <input type="text" name="estado_texto" maxlength="80" value="{{ $p['estado']['texto'] }}" placeholder="¿En qué andas? Ej: Entrenando para mi primera carrera">
+                                <button type="button" class="pf-limpiar" data-limpiar-estado aria-label="Quitar estado"><svg aria-hidden="true"><use href="#i-cerrar"/></svg></button>
+                                <div class="pf-emojis" id="pf-emojis" hidden>
+                                    @foreach ($emojis as $em)<button type="button" data-emoji="{{ $em }}">{{ $em }}</button>@endforeach
+                                </div>
+                            </div>
+                        </div>
+                        <label class="pf-campo">
+                            <span class="pf-eti">Sobre mí <small class="pf-contador" id="pf-bio-n">0/190</small></span>
+                            <textarea name="bio" maxlength="190" rows="3" placeholder="Cuenta algo de ti, lo que estás logrando o lo que te motiva">{{ $p['bio'] }}</textarea>
+                        </label>
                     </div>
-                </fieldset>
-                <p class="pf-error" data-error hidden></p>
-                <div class="pf-pie">
-                    <button type="button" class="pf-btn" data-deshacer hidden>Deshacer</button>
-                    <button type="submit" class="pf-btn principal" data-guardar disabled><svg aria-hidden="true"><use href="#i-chulo"/></svg><span>Guardar cambios</span></button>
+
+                    <div class="pf-bloque" id="pf-portadas">
+                        <h2 class="pf-titulo"><svg aria-hidden="true"><use href="#i-imagen"/></svg>Portada</h2>
+                        <div class="pf-ops pf-ops-escenas">
+                            @foreach (\App\Support\Perfil::PORTADAS as $clave => $nombre)
+                                <label class="pf-op" title="{{ $nombre }}">
+                                    <input type="radio" name="portada" value="{{ $clave }}" @checked($p['portada'] === $clave)>
+                                    <span class="pf-op-escena" data-escena="{{ $clave }}">@include('partials.perfil.escena', ['clave' => $clave, 'uid' => 'tpl'.$clave])</span>
+                                    <small>{{ $nombre }}</small>
+                                </label>
+                            @endforeach
+                            <label class="pf-op pf-op-propia" id="pf-op-propia" title="Tu imagen" @unless ($p['banner']) hidden @endunless>
+                                <input type="radio" name="portada" value="propia" @checked($p['portada'] === 'propia')>
+                                <span class="pf-op-escena"><img src="{{ $p['banner'] }}" alt=""></span>
+                                <small>Tu imagen</small>
+                                <button type="button" class="pf-op-x" data-quitar-portada aria-label="Quitar tu imagen"><svg aria-hidden="true"><use href="#i-cerrar"/></svg></button>
+                            </label>
+                            <label class="pf-op pf-op-subir" title="Subir una imagen o GIF">
+                                <span class="pf-op-escena"><svg aria-hidden="true"><use href="#i-subir"/></svg><b>Subir</b></span>
+                                <small>Imagen o GIF</small>
+                                <input type="file" id="pf-portada-archivo" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="pf-bloque">
+                        <h2 class="pf-titulo"><svg aria-hidden="true"><use href="#i-pincel"/></svg>Tema del perfil</h2>
+                        <div class="pf-temas">
+                            <label class="pf-tema" title="Sin tema"><input type="radio" name="tema_clave" value="ninguno" @checked($temaClave === 'ninguno')><span class="nada"></span><small>Ninguno</small></label>
+                            @foreach (\App\Support\Perfil::TEMAS as $clave => [$nombre, $h1, $h2, $sat])
+                                <label class="pf-tema" title="{{ $nombre }}" style="--h1:{{ $h1 }};--h2:{{ $h2 }};--s:{{ $sat }}"><input type="radio" name="tema_clave" value="{{ $clave }}" data-tema="{{ $h1 }},{{ $h2 }},{{ $sat }}" @checked($temaClave === $clave)><span></span><small>{{ $nombre }}</small></label>
+                            @endforeach
+                            <label class="pf-tema" title="A tu gusto"><input type="radio" name="tema_clave" value="propio" @checked($temaClave === 'propio')><span class="propio"><svg aria-hidden="true"><use href="#i-ajustes"/></svg></span><small>A tu gusto</small></label>
+                        </div>
+                        <div class="pf-tonos" id="pf-tonos" data-desplegable @if ($temaClave === 'ninguno') hidden @endif>
+                            <label class="pf-tono"><span>Color principal</span><input type="range" name="h1" min="0" max="359" value="{{ $tema[0] }}" class="hue"></label>
+                            <label class="pf-tono"><span>Color de fondo</span><input type="range" name="h2" min="0" max="359" value="{{ $tema[1] }}" class="hue"></label>
+                            <label class="pf-tono"><span>Intensidad</span><input type="range" name="s" min="0" max="100" value="{{ $tema[2] }}" class="sat"></label>
+                        </div>
+                    </div>
+
+                    <div class="pf-bloque">
+                        <h2 class="pf-titulo"><svg aria-hidden="true"><use href="#i-estrella"/></svg>Decoración de la foto</h2>
+                        <div class="pf-ops pf-ops-decos">
+                            @foreach (\App\Support\Perfil::DECORACIONES as $clave => $nombre)
+                                <label class="pf-op pf-op-deco" title="{{ $nombre }}">
+                                    <input type="radio" name="deco" value="{{ $clave }}" @checked($est['deco'] === $clave)>
+                                    <span class="pf-op-av" data-deco="{{ $clave }}">
+                                        <span class="tj-avatar pf-mini-av"><b>{{ $p['inicial'] }}</b>@if ($p['foto'])<img src="{{ $p['foto'] }}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">@endif</span>
+                                        <span class="tj-deco">@include('partials.perfil.deco', ['clave' => $clave, 'uid' => 'tpd'.$clave])</span>
+                                    </span>
+                                    <small>{{ $nombre }}</small>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div class="pf-bloque">
+                        <h2 class="pf-titulo"><svg aria-hidden="true"><use href="#i-rayo"/></svg>Efecto del perfil</h2>
+                        <div class="pf-ops pf-ops-efectos">
+                            @foreach (\App\Support\Perfil::EFECTOS as $clave => $nombre)
+                                <label class="pf-op" title="{{ $nombre }}">
+                                    <input type="radio" name="efecto" value="{{ $clave }}" @checked($est['efecto'] === $clave)>
+                                    <span class="pf-op-efecto"><span class="tj-efecto" data-efecto="{{ $clave }}">@include('partials.perfil.efecto', ['clave' => $clave])</span>@if ($clave === 'ninguno')<svg aria-hidden="true"><use href="#i-cerrar"/></svg>@endif</span>
+                                    <small>{{ $nombre }}</small>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div class="pf-bloque">
+                        <h2 class="pf-titulo"><svg aria-hidden="true"><use href="#i-lapiz"/></svg>Estilo del nombre</h2>
+                        <span class="pf-eti">Letra</span>
+                        <div class="pf-chips">
+                            @foreach (\App\Support\Perfil::FUENTES as $clave => $nombre)
+                                <label class="pf-chip"><input type="radio" name="fuente" value="{{ $clave }}" @checked($est['fuente'] === $clave)><span class="nf-{{ $clave }}">{{ $nombre }}</span></label>
+                            @endforeach
+                        </div>
+                        <span class="pf-eti">Efecto</span>
+                        <div class="pf-chips">
+                            @foreach (\App\Support\Perfil::NOMBRES as $clave => $nombre)
+                                <label class="pf-chip"><input type="radio" name="estilo_nombre" value="{{ $clave }}" @checked($est['nombre'] === $clave)><span><b class="ne-{{ $clave }}">{{ $nombre }}</b></span></label>
+                            @endforeach
+                        </div>
+                    </div>
+                    <p class="pf-error" data-error hidden></p>
                 </div>
+
+                <aside class="pf-vista" aria-label="Vista previa">
+                    <span class="pf-eti">Vista previa</span>
+                    @include('partials.perfil.tarjeta', ['t' => $p, 'tam' => 'mini'])
+                </aside>
             </form>
         </section>
 
@@ -182,6 +268,13 @@
         </section>
     </div>
 
+    {{-- Cambios sin guardar (como en Discord) --}}
+    <div class="pf-barra" id="pf-barra" role="region" aria-label="Cambios sin guardar" hidden>
+        <span><b class="largo">¡Cuidado! Tienes cambios sin guardar.</b><b class="corto">Sin guardar</b></span>
+        <button type="button" class="pf-btn chico fantasma" data-deshacer>Deshacer</button>
+        <button type="submit" form="pf-form" class="pf-btn chico principal" data-guardar>Guardar<span class="largo">&nbsp;cambios</span></button>
+    </div>
+
     {{-- ================= Diálogos ================= --}}
     <dialog class="pf-dlg" id="dlg-foto" aria-labelledby="dlg-foto-t">
         <div class="pf-dlg-cuerpo">
@@ -256,7 +349,7 @@
     </dialog>
 </div>
 
-<script type="application/json" id="datos-pf">@json(['perfil' => $p, 'portadas' => collect(\App\Support\Perfil::PORTADAS)->map(fn ($x) => $x[1])])</script>
+<script type="application/json" id="datos-pf">@json(['perfil' => $p])</script>
 <script type="application/json" id="datos-avisos">@json(['clave' => \App\Support\Push::clavePublica(), 'rutinas' => $rutinasConHora])</script>
 @endsection
 

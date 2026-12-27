@@ -54,13 +54,20 @@
     btn.classList.toggle('esperando', si);
   }
 
-  // ---------- Cabecera ----------
+  // ---------- Tarjeta de perfil (cabecera, vista previa y menú de la cuenta) ----------
   const fechaLarga = (iso) => new Date(iso).toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
-  function pintarFoto(el, url) {
+  const nuevoUid = () => `u${Math.random().toString(36).slice(2, 8)}`;
+  // Las miniaturas del editor traen el dibujo de cada portada / decoración / efecto: se copian con id nuevos
+  const clonarEscena = (k) => $(`.pf-op-escena[data-escena="${k}"] svg`)?.outerHTML.replaceAll(`tpl${k}`, nuevoUid()) ?? '';
+  const clonarDeco = (k) => $(`.pf-op-av[data-deco="${k}"] .tj-deco`)?.innerHTML.replaceAll(`tpd${k}`, nuevoUid()) ?? '';
+  const clonarEfecto = (k) => $(`[data-efecto="${k}"]`)?.innerHTML ?? '';
+
+  function pintarFoto(el, url, inicial = P.inicial) {
+    if (!el) return;
     const img = el.querySelector('img');
+    el.querySelector('b').textContent = inicial;
     if ((img?.getAttribute('src') ?? null) === (url ?? null)) return;
     img?.remove();
-    el.querySelector('b').textContent = P.inicial;
     if (url) {
       const n = new Image();
       n.alt = '';
@@ -71,35 +78,71 @@
     }
     reanimar(el, 'cambia');
   }
-  function pintarCabeza() {
-    const n = $('#pf-nombre');
-    if (n.textContent !== P.nombre) { n.textContent = P.nombre; reanimar(n, 'cambia'); }
-    const a = $('#pf-arroba');
-    const at = P.usuario ? `@${P.usuario}` : 'Sin nombre de usuario';
-    if (a.textContent !== at) { a.textContent = at; reanimar(a, 'cambia'); }
-    a.classList.toggle('sin-usuario', !P.usuario);
-    const b = $('#pf-bio');
-    if (b.textContent !== (P.bio ?? '')) b.textContent = P.bio ?? '';
-    if (!!P.bio === b.hidden) suave($('.pf-yo-txt'), () => { b.hidden = !P.bio; });
-    $('#pf-desde').textContent = P.desde ? `En Midnight Rise desde ${fechaLarga(P.desde)}` : '';
-    pintarFoto($('#pf-foto'), P.foto);
-    // El resto de la app (barra lateral, menú, avatar del celular)
-    $$('[data-yo-nombre]').forEach((x) => { x.textContent = P.nombre; });
-    $$('[data-yo-sub]').forEach((x) => { x.textContent = P.usuario ? `@${P.usuario}` : P.correo; });
-    $$('[data-avatar]').forEach((x) => pintarFoto(x, P.foto));
+  function fundir(caja, html) {
+    if (quieto.matches) { caja.innerHTML = html; return; }
+    const vieja = document.createElement('div');
+    vieja.className = 'tj-portada-vieja';
+    vieja.append(...caja.childNodes);
+    caja.innerHTML = html;
+    caja.append(vieja);
+    vieja.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: 'ease-out' }).onfinish = () => vieja.remove();
   }
-  function ponerPortada(clave) {
-    const css = DATOS.portadas[clave] ?? DATOS.portadas.noche;
-    const caja = $('#pf-portada');
-    if (raiz.style.getPropertyValue('--portada') === css) return;
-    if (quieto.matches) return raiz.style.setProperty('--portada', css);
-    // Fundido entre la portada vieja y la nueva
-    const vieja = document.createElement('i');
-    vieja.className = 'pf-portada-vieja';
-    vieja.style.background = getComputedStyle(raiz).getPropertyValue('--portada');
-    caja.prepend(vieja);
-    raiz.style.setProperty('--portada', css);
-    vieja.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, easing: 'ease-out' }).onfinish = () => vieja.remove();
+  function pintarTarjeta(tj, v) {
+    const e = v.estilo;
+    tj.classList.toggle('con-tema', !!e.tema);
+    if (e.tema) ['--h1', '--h2', '--s'].forEach((p, i) => tj.style.setProperty(p, e.tema[i]));
+    else ['--h1', '--h2', '--s'].forEach((p) => tj.style.removeProperty(p));
+    const port = $('[data-t-portada]', tj);
+    const llave = v.portada === 'propia' ? `propia:${v.banner}` : v.portada;
+    if (port.dataset.tPortada !== llave) {
+      const html = v.portada === 'propia' ? (v.banner ? `<img class="tj-banner" src="${escapar(v.banner)}" alt="">` : '') : clonarEscena(v.portada);
+      if (html) { port.dataset.tPortada = llave; fundir(port, html); }
+    }
+    pintarFoto($('[data-t-avatar]', tj), v.foto, v.inicial);
+    const deco = $('[data-t-deco]', tj);
+    if (deco.dataset.tDeco !== e.deco) { deco.dataset.tDeco = e.deco; deco.innerHTML = clonarDeco(e.deco); }
+    const n = $('[data-t-nombre]', tj);
+    const clase = `tj-nombre nf-${e.fuente} ne-${e.nombre}`;
+    if (n.textContent !== v.nombre) n.textContent = v.nombre;
+    if (n.className.replace(/ ?cambia/, '') !== clase) { n.className = clase; reanimar(n, 'cambia'); }
+    const u = $('[data-t-usuario]', tj);
+    u.textContent = v.usuario ? `@${v.usuario}` : 'Sin nombre de usuario';
+    u.classList.toggle('sin', !v.usuario);
+    const pr = $('[data-t-pron]', tj);
+    pr.textContent = v.pronombres ?? '';
+    pr.hidden = !v.pronombres;
+    const est = $('[data-t-estado]', tj);
+    $('[data-t-emoji]', est).textContent = v.estado.emoji ?? '';
+    $('[data-t-texto]', est).textContent = v.estado.texto ?? '';
+    const sob = $('[data-t-sobre]', tj);
+    $('[data-t-bio]', sob).textContent = v.bio ?? '';
+    const hayE = !!(v.estado.emoji || v.estado.texto);
+    if (hayE === est.hidden || !!v.bio === sob.hidden) suave(tj, () => { est.hidden = !hayE; sob.hidden = !v.bio; });
+    const ef = $('[data-t-efecto]', tj);
+    if (ef.dataset.tEfecto !== e.efecto) { ef.dataset.tEfecto = e.efecto; ef.innerHTML = clonarEfecto(e.efecto); }
+    const d = $('[data-t-desde]', tj);
+    if (v.desde) d.textContent = `En Midnight Rise desde ${fechaLarga(v.desde)}`;
+  }
+  // Lo guardado: menú de la cuenta, barra lateral y avatar del celular
+  const subtitulo = (v) => (v.estado.emoji || v.estado.texto ? `${v.estado.emoji ?? ''} ${v.estado.texto ?? ''}`.trim() : v.usuario ? `@${v.usuario}` : v.correo);
+  function pintarGuardado() {
+    $$('#menu-cuenta [data-tarjeta]').forEach((tj) => pintarTarjeta(tj, P));
+    $$('[data-yo-nombre]').forEach((x) => { x.textContent = P.nombre; });
+    $$('[data-yo-sub]').forEach((x) => { x.textContent = subtitulo(P); });
+    $$('[data-avatar]').forEach((x) => pintarFoto(x, P.foto));
+    $$('[data-deco-mini]').forEach((x) => { if (x.dataset.decoMini !== P.estilo.deco) { x.dataset.decoMini = P.estilo.deco; x.innerHTML = clonarDeco(P.estilo.deco); } });
+    $$('.pf-mini-av').forEach((x) => pintarFoto(x, P.foto));
+  }
+  // Lo que estás editando: cabecera y vista previa, en vivo
+  let pintando = 0;
+  function pintarVista() {
+    cancelAnimationFrame(pintando);
+    pintando = requestAnimationFrame(() => {
+      const v = vista();
+      $$('.pf [data-tarjeta]').forEach((tj) => pintarTarjeta(tj, v));
+      const t = v.estilo.tema ?? [232, 240, 70];
+      ['--h1', '--h2', '--s'].forEach((p, i) => raiz.style.setProperty(p, t[i]));
+    });
   }
 
   // ---------- Pestañas ----------
@@ -118,6 +161,7 @@
     tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
     moverMarca();
     if (actual === nuevo) return;
+    if (actual?.dataset.panel === 'perfil' && hayCambios()) reanimar(barra, 'tiembla');
     const izq = tabs.indexOf(tab) < tabs.findIndex((t) => t.dataset.tab === actual?.dataset.panel);
     suave(paneles, () => {
       if (actual) actual.hidden = true;
@@ -136,55 +180,133 @@
     irA(s.dataset.tab);
   });
   addEventListener('resize', moverMarca, { passive: true });
-  $$('[data-ir]').forEach((b) => b.addEventListener('click', () => {
+  raiz.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ir]');
+    if (!b) return;
     irA(b.dataset.ir);
     if (b.dataset.enfocar === 'portada') {
       const f = $('#pf-portadas');
-      f.scrollIntoView({ behavior: quieto.matches ? 'auto' : 'smooth', block: 'center' });
+      setTimeout(() => f.scrollIntoView({ behavior: quieto.matches ? 'auto' : 'smooth', block: 'center' }), 50);
       reanimar(f, 'resalta');
     }
-  }));
+  });
 
-  // ---------- Perfil: nombre, @usuario, frase, portada ----------
+  // ---------- Editor del perfil ----------
   const form = $('#pf-form');
   const campo = (n) => form.elements[n];
-  const guardar = $('[data-guardar]', form);
-  const deshacer = $('[data-deshacer]', form);
+  const radio = (n) => form.querySelector(`[name="${n}"]:checked`)?.value ?? null;
+  const barra = $('#pf-barra');
+  const guardar = $('[data-guardar]', barra);
   let usuarioOk = true;
   const limpiarU = (u) => String(u ?? '').trim().replace(/^@+/, '').toLowerCase();
+  const limpiarT = (t) => String(t ?? '').replace(/\s+/g, ' ').trim() || null;
 
-  function valores() {
-    return { nombre: campo('nombre').value.trim(), usuario: limpiarU(campo('usuario').value) || null, bio: campo('bio').value.trim() || null, portada: form.querySelector('[name=portada]:checked')?.value ?? 'noche' };
+  function temaForm() {
+    if ((radio('tema_clave') ?? 'ninguno') === 'ninguno') return null;
+    return [+campo('h1').value, +campo('h2').value, +campo('s').value];
   }
+  function valores() {
+    return {
+      nombre: limpiarT(campo('nombre').value) ?? '', usuario: limpiarU(campo('usuario').value) || null, pronombres: limpiarT(campo('pronombres').value),
+      bio: campo('bio').value.trim() || null, estado_emoji: campo('estado_emoji').value || null, estado_texto: limpiarT(campo('estado_texto').value),
+      portada: radio('portada') ?? 'noche', tema: temaForm(), deco: radio('deco'), efecto: radio('efecto'), fuente: radio('fuente'), estilo_nombre: radio('estilo_nombre'),
+    };
+  }
+  const guardados = () => ({
+    nombre: P.nombre, usuario: P.usuario ?? null, pronombres: P.pronombres ?? null, bio: P.bio ?? null, estado_emoji: P.estado.emoji ?? null, estado_texto: P.estado.texto ?? null,
+    portada: P.portada, tema: P.estilo.tema, deco: P.estilo.deco, efecto: P.estilo.efecto, fuente: P.estilo.fuente, estilo_nombre: P.estilo.nombre,
+  });
   function cambios() {
     const v = valores();
-    const c = {};
-    if (v.nombre !== P.nombre) c.nombre = v.nombre;
-    if (v.usuario !== (P.usuario ?? null)) c.usuario = v.usuario;
-    if (v.bio !== (P.bio ?? null)) c.bio = v.bio;
-    if (v.portada !== P.portada) c.portada = v.portada;
-    return c;
+    const g = guardados();
+    return Object.fromEntries(Object.keys(v).filter((k) => JSON.stringify(v[k]) !== JSON.stringify(g[k])).map((k) => [k, v[k]]));
+  }
+  const hayCambios = () => Object.keys(cambios()).length > 0;
+  function vista() {
+    const v = valores();
+    return {
+      ...P, nombre: v.nombre || P.nombre, usuario: v.usuario, pronombres: v.pronombres, bio: v.bio, estado: { emoji: v.estado_emoji, texto: v.estado_texto },
+      portada: v.portada, estilo: { tema: v.tema, deco: v.deco, efecto: v.efecto, fuente: v.fuente, nombre: v.estilo_nombre },
+    };
+  }
+  function ponerBarra(si) {
+    if (si === !barra.hidden && !barra.classList.contains('sale')) return;
+    if (si) { barra.classList.remove('sale'); barra.hidden = false; return; }
+    if (quieto.matches) { barra.hidden = true; return; }
+    barra.classList.add('sale');
+    setTimeout(() => { if (barra.classList.contains('sale')) { barra.hidden = true; barra.classList.remove('sale'); } }, 260);
   }
   function revisarForm() {
-    const hay = Object.keys(cambios()).length > 0;
-    guardar.disabled = !hay || !usuarioOk || !campo('nombre').value.trim();
-    if (hay === deshacer.hidden) { deshacer.hidden = !hay; if (hay) reanimar(deshacer, 'entra'); }
-    $('#pf-bio-n').textContent = `${campo('bio').value.length}/160`;
+    ponerBarra(hayCambios());
+    guardar.disabled = !usuarioOk || !campo('nombre').value.trim();
+    $('#pf-bio-n').textContent = `${campo('bio').value.length}/190`;
+    $('#pf-emoji-btn').innerHTML = campo('estado_emoji').value ? `<span>${escapar(campo('estado_emoji').value)}</span>` : '<span class="nada">🙂</span>';
+    $('[data-limpiar-estado]').hidden = !campo('estado_emoji').value && !campo('estado_texto').value;
+    pintarVista();
   }
+  function marcar(n, valor) { const r = form.querySelector(`[name="${n}"][value="${valor}"]`); if (r) r.checked = true; }
   function llenarForm() {
     campo('nombre').value = P.nombre;
     campo('usuario').value = P.usuario ?? '';
+    campo('pronombres').value = P.pronombres ?? '';
     campo('bio').value = P.bio ?? '';
-    const r = form.querySelector(`[name=portada][value="${P.portada}"]`);
-    if (r) r.checked = true;
-    ponerPortada(P.portada);
+    campo('estado_emoji').value = P.estado.emoji ?? '';
+    campo('estado_texto').value = P.estado.texto ?? '';
+    marcar('portada', P.portada);
+    const e = P.estilo;
+    marcar('deco', e.deco);
+    marcar('efecto', e.efecto);
+    marcar('fuente', e.fuente);
+    marcar('estilo_nombre', e.nombre);
+    if (e.tema) { [campo('h1').value, campo('h2').value, campo('s').value] = e.tema; }
+    marcar('tema_clave', e.tema ? temaDe(e.tema) : 'ninguno');
+    ponerTonos();
     usuarioOk = true;
     estadoUsuario('', P.usuario ? '' : null);
     revisarForm();
   }
   form.addEventListener('input', revisarForm);
-  form.addEventListener('change', (e) => { if (e.target.name === 'portada') ponerPortada(e.target.value); });
-  deshacer.addEventListener('click', () => { llenarForm(); $('[data-error]', form).hidden = true; });
+  form.addEventListener('change', revisarForm);
+  barra.querySelector('[data-deshacer]').addEventListener('click', () => { llenarForm(); $('[data-error]', form).hidden = true; });
+  addEventListener('beforeunload', (e) => { if (hayCambios()) { e.preventDefault(); e.returnValue = ''; } });
+
+  // Tema: un color de la lista o a tu gusto (tono principal, tono de fondo, intensidad)
+  const temas = $$('[name=tema_clave][data-tema]').map((r) => [r.value, r.dataset.tema]);
+  const temaDe = (t) => temas.find(([, v]) => v === t.join(','))?.[0] ?? 'propio';
+  function ponerTonos() {
+    const caja = $('#pf-tonos');
+    const si = radio('tema_clave') !== 'ninguno';
+    if (si === caja.hidden) poner(caja, si);
+  }
+  form.addEventListener('change', (e) => {
+    if (e.target.name !== 'tema_clave') return;
+    if (e.target.dataset.tema) { [campo('h1').value, campo('h2').value, campo('s').value] = e.target.dataset.tema.split(','); }
+    ponerTonos();
+    revisarForm();
+  });
+  ['h1', 'h2', 's'].forEach((n) => campo(n).addEventListener('input', () => { marcar('tema_clave', temaDe(temaForm() ?? [campo('h1').value, campo('h2').value, campo('s').value].map(Number))); }));
+
+  // Estado: emoji + texto
+  const emojiBtn = $('#pf-emoji-btn');
+  const emojis = $('#pf-emojis');
+  function ponerEmojis(si) {
+    emojiBtn.setAttribute('aria-expanded', String(si));
+    if (si === !emojis.hidden) return;
+    if (si) { emojis.hidden = false; if (!quieto.matches) emojis.animate([{ opacity: 0, transform: 'translateY(-6px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' }); return; }
+    if (quieto.matches) { emojis.hidden = true; return; }
+    emojis.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-4px)' }], { duration: 150 }).onfinish = () => { emojis.hidden = true; };
+  }
+  emojiBtn.addEventListener('click', () => ponerEmojis(emojis.hidden));
+  emojis.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-emoji]');
+    if (!b) return;
+    campo('estado_emoji').value = b.dataset.emoji;
+    ponerEmojis(false);
+    revisarForm();
+    campo('estado_texto').focus();
+  });
+  document.addEventListener('click', (e) => { if (!emojis.hidden && !e.target.closest('.pf-estado-caja')) ponerEmojis(false); });
+  $('[data-limpiar-estado]').addEventListener('click', () => { campo('estado_emoji').value = ''; campo('estado_texto').value = ''; revisarForm(); });
 
   // @usuario: revisa en vivo si está libre
   const uEstado = $('#pf-u-estado');
@@ -240,22 +362,69 @@
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const c = cambios();
-    if (!Object.keys(c).length) return;
+    if (!Object.keys(c).length || guardar.disabled) return;
     const err = $('[data-error]', form);
     cargando(guardar, true);
     try {
       P = await api('PATCH', '/api/perfil', c);
       if (!err.hidden) suave(form, () => { err.hidden = true; });
       llenarForm();
-      pintarCabeza();
+      pintarGuardado();
       pintarSugerencias();
       avisar(c.usuario ? `Listo, ahora eres @${P.usuario}` : 'Perfil guardado');
     } catch (er) {
       suave(form, () => { err.textContent = er.mensaje; err.hidden = false; });
       reanimar(err, 'tiembla');
+      reanimar(barra, 'tiembla');
     }
     cargando(guardar, false);
     revisarForm();
+  });
+
+  // Portada propia: imagen (se recorta a 1200 × 400) o GIF (se sube tal cual para que se mueva)
+  $('#pf-portada-archivo').addEventListener('change', async (e) => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(f.type)) return avisar('La portada debe ser JPG, PNG, WEBP o GIF.', 'alerta');
+    if (f.type === 'image/gif') {
+      if (f.size > 6 * 1024 * 1024) return avisar('El GIF pesa mucho (máximo 6 MB).', 'alerta');
+      return subirPortada(f);
+    }
+    abrirRecorte(f, 'portada');
+  });
+  async function subirPortada(archivo, btn) {
+    const fd = new FormData();
+    fd.append('portada', archivo, archivo.name || 'portada.jpg');
+    cargando(btn, true);
+    if (!btn) avisar('Subiendo tu portada…');
+    try {
+      P = await api('POST', '/api/perfil/portada', fd);
+      const op = $('#pf-op-propia');
+      op.querySelector('img').src = P.banner;
+      if (op.hidden) poner(op, true);
+      marcar('portada', 'propia');
+      pintarGuardado();
+      revisarForm();
+      cerrarDlg(dlgFoto);
+      avisar('Portada lista');
+    } catch (er) {
+      if (btn) errorDlg($('[data-paso="recorte"]', dlgFoto), er); else avisar(er.mensaje, 'alerta');
+    }
+    cargando(btn, false);
+  }
+  $('[data-quitar-portada]').addEventListener('click', async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      const estaba = radio('portada') === 'propia';
+      P = await api('DELETE', '/api/perfil/portada');
+      poner($('#pf-op-propia'), false);
+      if (estaba) marcar('portada', P.portada);
+      pintarGuardado();
+      revisarForm();
+      avisar('Quitamos tu imagen de portada');
+    } catch (er) { avisar(er.mensaje, 'alerta'); }
   });
 
   // ---------- Diálogos ----------
@@ -332,7 +501,7 @@
     try {
       P = await api('PUT', '/api/perfil/correo', { correo: f.elements.correo.value, contrasena: f.elements.contrasena.value });
       pintarSeguridad();
-      pintarCabeza();
+      pintarGuardado();
       reanimar($('#pf-correo'), 'cambia');
       cerrarDlg(f.closest('dialog'));
       avisar('Correo actualizado');
@@ -442,7 +611,10 @@
     $('[data-foto-google]', dlgFoto).hidden = !(P.fotoGoogle && (P.fotoPropia || !P.foto));
     $('[data-foto-quitar]', dlgFoto).hidden = !P.foto;
   }
-  $('[data-abrir-foto]').addEventListener('click', () => {
+  raiz.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-abrir-foto]')) return;
+    $('#dlg-foto-t').textContent = 'Foto de perfil';
+    $('[data-foto-volver]', dlgFoto).hidden = false;
     pintarMenuFoto();
     $$('[data-paso]', dlgFoto).forEach((x) => { x.hidden = x.dataset.paso !== 'menu'; });
     abrirDlg(dlgFoto);
@@ -451,7 +623,8 @@
     cargando(btn, true);
     try {
       P = await api('DELETE', '/api/perfil/foto', { modo });
-      pintarCabeza();
+      pintarGuardado();
+      pintarVista();
       pintarMenuFoto();
       cerrarDlg(dlgFoto);
       avisar(modo === 'ninguna' ? 'Foto quitada' : 'Usando tu foto de Google');
@@ -491,15 +664,18 @@
     zoom.value = String(R.z);
     dibujar();
   }
-  $('#pf-foto-archivo').addEventListener('change', async (e) => {
-    const f = e.target.files[0];
-    e.target.value = '';
-    if (!f) return;
-    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return avisar('La foto debe ser JPG, PNG o WEBP.', 'alerta');
+  let modoRecorte = 'foto';
+  async function abrirRecorte(f, modo) {
     if (f.size > 25 * 1024 * 1024) return avisar('Esa imagen es demasiado grande.', 'alerta');
     try {
       const img = await createImageBitmap(f, { imageOrientation: 'from-image' }).catch(() => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = URL.createObjectURL(f); }));
-      if (img.width < 64 || img.height < 64) return avisar('La foto es muy pequeña.', 'alerta');
+      const min = modo === 'foto' ? [64, 64] : [300, 100];
+      if (img.width < min[0] || img.height < min[1]) return avisar(modo === 'foto' ? 'La foto es muy pequeña.' : 'La imagen es muy pequeña (mínimo 300 × 100).', 'alerta');
+      modoRecorte = modo;
+      [lienzo.width, lienzo.height] = modo === 'foto' ? [640, 640] : [1200, 400];
+      caja.classList.toggle('ancha', modo !== 'foto');
+      $('#dlg-foto-t').textContent = modo === 'foto' ? 'Foto de perfil' : 'Tu portada';
+      $('[data-foto-volver]', dlgFoto).hidden = modo !== 'foto';
       R.img = img;
       R.z = 1;
       const e0 = base();
@@ -507,8 +683,23 @@
       R.y = (lienzo.height - img.height * e0) / 2;
       zoom.value = '1';
       dibujar();
-      paso('recorte');
+      if (!dlgFoto.open) {
+        $$('[data-paso]', dlgFoto).forEach((x) => { x.hidden = x.dataset.paso !== 'recorte'; });
+        abrirDlg(dlgFoto);
+      } else paso('recorte');
     } catch { avisar('No se pudo abrir esa imagen.', 'alerta'); }
+  }
+  $('#pf-foto-archivo').addEventListener('change', async (e) => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(f.type)) return avisar('La foto debe ser JPG, PNG, WEBP o GIF.', 'alerta');
+    // GIF: se sube tal cual para que se siga moviendo
+    if (f.type === 'image/gif') {
+      if (f.size > 4 * 1024 * 1024) return avisar('El GIF pesa mucho (máximo 4 MB).', 'alerta');
+      return subirFoto(f, f.name, $('#pf-foto-archivo').closest('label'));
+    }
+    abrirRecorte(f, 'foto');
   });
   zoom.addEventListener('input', () => acercar(+zoom.value));
   const caja = $('#pf-recorte');
@@ -542,21 +733,28 @@
   $('[data-foto-volver]', dlgFoto).addEventListener('click', () => paso('menu'));
   $('[data-foto-guardar]', dlgFoto).addEventListener('click', async (e) => {
     const b = e.currentTarget;
+    const [w, h] = modoRecorte === 'foto' ? [512, 512] : [1200, 400];
     const sal = document.createElement('canvas');
-    sal.width = sal.height = 512;
-    sal.getContext('2d').drawImage(lienzo, 0, 0, 512, 512);
+    sal.width = w;
+    sal.height = h;
+    sal.getContext('2d').drawImage(lienzo, 0, 0, w, h);
     const blob = await new Promise((ok) => sal.toBlob(ok, 'image/jpeg', 0.88));
+    if (modoRecorte === 'foto') subirFoto(blob, 'foto.jpg', b);
+    else subirPortada(new File([blob], 'portada.jpg', { type: 'image/jpeg' }), b);
+  });
+  async function subirFoto(archivo, nombre, btn) {
     const fd = new FormData();
-    fd.append('foto', blob, 'foto.jpg');
-    cargando(b, true);
+    fd.append('foto', archivo, nombre);
+    cargando(btn, true);
     try {
       P = await api('POST', '/api/perfil/foto', fd);
-      pintarCabeza();
+      pintarGuardado();
+      pintarVista();
       cerrarDlg(dlgFoto);
       avisar('Foto actualizada');
-    } catch (er) { errorDlg($('[data-paso="recorte"]', dlgFoto), er); }
-    cargando(b, false);
-  });
+    } catch (er) { if (dlgFoto.open && !$('[data-paso="recorte"]', dlgFoto).hidden) errorDlg($('[data-paso="recorte"]', dlgFoto), er); else avisar(er.mensaje, 'alerta'); }
+    cargando(btn, false);
+  }
 
   // ---------- Ajustes de la app ----------
   $('#pf-agua').addEventListener('change', async (e) => {
@@ -606,11 +804,11 @@
   });
 
   // ---------- Empezar ----------
-  pintarCabeza();
   pintarSeguridad();
   pintarSugerencias();
   llenarForm();
   pintarSesiones(false);
+  ponerBarra(false);
   irA((location.hash || '#perfil').slice(1), false);
   requestAnimationFrame(() => { moverMarca(); $('.pf-tabs').classList.add('lista'); });
 })();

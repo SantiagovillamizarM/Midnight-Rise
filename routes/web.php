@@ -90,6 +90,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/app/musica', [MusicaController::class, 'index'])->name('musica');
     Route::get('/app/perfil', [PerfilController::class, 'index'])->name('perfil');
     Route::get('/app/perfil/foto', [PerfilController::class, 'foto']);
+    Route::get('/app/perfil/portada', [PerfilController::class, 'portada']);
     Route::get('/app/perfil/exportar', [PerfilController::class, 'exportar'])->middleware('throttle:6,1');
     Route::get('/app/recordatorios/imagen/{task}/{nombre}', [TaskImagenController::class, 'show'])->where('nombre', '[A-Za-z0-9\-]+\.[a-z]+');
 
@@ -197,6 +198,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/perfil/usuario-libre', [PerfilController::class, 'usuarioLibre'])->middleware('throttle:90,1');
         Route::post('/perfil/foto', [PerfilController::class, 'subirFoto'])->middleware('throttle:20,1');
         Route::delete('/perfil/foto', [PerfilController::class, 'quitarFoto']);
+        Route::post('/perfil/portada', [PerfilController::class, 'subirPortada'])->middleware('throttle:20,1');
+        Route::delete('/perfil/portada', [PerfilController::class, 'quitarPortada']);
         Route::put('/perfil/correo', [PerfilController::class, 'correo'])->middleware('throttle:6,1');
         Route::put('/perfil/contrasena', [PerfilController::class, 'contrasena'])->middleware('throttle:6,1');
         Route::delete('/perfil/sesiones/{llave}', [PerfilController::class, 'cerrarSesion']);
