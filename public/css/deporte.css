@@ -35,7 +35,7 @@
 .dp-empezar:active, .dp-registrar:active { transform: scale(.97); }
 
 /* Cifras de la semana */
-.dp-cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-bottom: 1rem; }
+.dp-cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin-bottom: 1rem; }
 .dp-cifra {
   display: grid; gap: .35rem; min-height: 112px; padding: 1rem 1.1rem; border-radius: 20px; background: var(--vidrio); border: 1px solid var(--borde);
   animation: dp-sube .45s var(--e) backwards; animation-delay: calc(var(--n, 0) * 60ms);
@@ -48,6 +48,7 @@
 .dp-cifra small { font-size: .74rem; color: var(--faint); }
 .dp-cifra small.sube { color: var(--verde); }
 .dp-cifra small.baja { color: #ffb4a6; }
+.dp-cifra.kcal .dp-cifra-eti svg { color: #ffa26b; }
 
 /* Bloques */
 .dp-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1rem; margin-bottom: 1rem; }
@@ -264,6 +265,17 @@
 .dp-ritmo { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: .35rem; margin: 0; font-size: .82rem; color: var(--muted); }
 .dp-ritmo svg { width: 14px; height: 14px; color: var(--verde); }
 .dp-ritmo b { color: var(--text); font-variant-numeric: tabular-nums; }
+/* Calorías */
+.dp-kcal { grid-column: 1 / -1; display: grid; gap: .35rem; padding: .7rem .8rem; border-radius: 14px; background: rgba(255, 162, 107, .05); border: 1px solid rgba(255, 162, 107, .16); }
+.dp-kcal-fila { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+.dp-kcal-eti { display: inline-flex; align-items: center; gap: .4rem; font-size: .86rem; font-weight: 600; }
+.dp-kcal-eti svg { width: 18px; height: 18px; color: #ffa26b; }
+.dp-kcal .dp-con-unidad { width: 140px; }
+.dp-kcal input { text-align: right; }
+.dp-kcal input::placeholder { color: #ffc29e; opacity: .75; }
+.dp-kcal-nota { margin: 0; font-size: .74rem; line-height: 1.4; color: var(--faint); }
+.dp-kcal-nota a { color: #ffc29e; }
+.dp-item-meta .dp-item-kcal svg { color: #ffa26b; opacity: 1; }
 .dp-vueltas { display: grid; gap: .4rem; }
 .dp-vueltas div { display: flex; flex-wrap: wrap; gap: .35rem; }
 .dp-vueltas div span { padding: .3rem .55rem; border-radius: 9px; font-size: .74rem; color: var(--muted); background: rgba(255, 255, 255, .04); font-variant-numeric: tabular-nums; }
@@ -357,6 +369,12 @@
 .dp-crono.corriendo .dp-crono-reloj { text-shadow: 0 0 40px rgba(127, 224, 168, .35); }
 .dp-crono-reloj.vuelta { animation: dp-vuelta .35s var(--e); }
 @keyframes dp-vuelta { 40% { color: var(--verde); transform: scale(1.03); } }
+.dp-crono-kcal { display: inline-flex; align-items: center; gap: .35rem; margin-top: -.4rem; padding: .35rem .85rem; border-radius: 99px; font-size: .95rem; color: var(--muted); background: rgba(255, 162, 107, .08); border: 1px solid rgba(255, 162, 107, .18); font-variant-numeric: tabular-nums; }
+.dp-crono-kcal svg { width: 17px; height: 17px; color: #ffa26b; }
+.dp-crono-kcal b { display: inline-block; color: var(--text); }
+.dp-crono-kcal b.sube { animation: dp-salta .3s var(--rebote); }
+.dp-crono.corriendo .dp-crono-kcal svg { animation: dp-llama 1.6s ease-in-out infinite; }
+@keyframes dp-llama { 50% { transform: scale(1.15) rotate(-4deg); } }
 .dp-crono-vuelta { min-height: 1.4em; font-size: 1rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .dp-crono-vuelta small { font-size: .8em; }
 .dp-crono-botones { display: flex; align-items: center; gap: 1.6rem; margin: .6rem 0; }
@@ -403,7 +421,6 @@
   .dp-acciones { width: 100%; }
   .dp-empezar, .dp-registrar { flex: 1; justify-content: center; }
   .dp-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
-  .dp-cifra:last-child { grid-column: 1 / -1; }
   .dp-cifra { min-height: 96px; padding: .85rem; border-radius: 18px; }
   .dp-cifra strong { font-size: 1.55rem; }
   .dp-bloque { padding: .95rem .85rem; border-radius: 20px; }
@@ -426,6 +443,7 @@
   .dp-crono-deportes button { height: 32px; padding: 0 .65rem; font-size: .76rem; border-radius: 10px; }
   .dp-crono-deportes button svg { width: 14px; height: 14px; }
   .dp-crono-reloj { margin-top: .4rem; }
+  .dp-kcal .dp-con-unidad { width: 120px; }
 }
 @keyframes dp-hoja { from { transform: translateY(100%); } }
 @keyframes dp-hoja-sale { to { transform: translateY(100%); } }

@@ -197,6 +197,7 @@
         if (s.marcador) meta.push(`${icono('trofeo')}${s.resultado === 'ganado' ? 'Ganado' : s.resultado === 'perdido' ? 'Perdido' : 'Empate'} ${escapar(s.marcador)}`);
         if (s.duracion) meta.push(`${icono('reloj')}${escapar(s.duracion)}`);
         if (s.distancia) meta.push(`${icono('rayo')}${escapar(s.distancia)}`);
+        if (s.calorias) meta.push(`${icono('llama')}${s.calorias.toLocaleString('es-CO')} kcal`);
       } else {
         tipo = `<span class="cal-item-tipo gym">${icono('pesa')}Gym</span>`;
         meta.push(it.hecho ? `${icono('chulo')}Entrenaste${it.gym.minutos ? ` · ${it.gym.minutos} min` : ''}` : `${icono('rayo')}Toca entrenar`);

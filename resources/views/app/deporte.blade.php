@@ -33,6 +33,7 @@
                     <button type="button" data-metrica="segundos" aria-pressed="true">Tiempo</button>
                     <button type="button" data-metrica="metros" aria-pressed="false">Km</button>
                     <button type="button" data-metrica="sesiones" aria-pressed="false">Sesiones</button>
+                    <button type="button" data-metrica="calorias" aria-pressed="false">Kcal</button>
                 </div>
             </header>
             <div class="dp-grafica" id="dp-grafica" role="img" aria-label="Gráfica de las últimas semanas"></div>
@@ -130,6 +131,13 @@
                     <span class="dp-con-unidad"><input type="number" name="distancia" min="0" step="0.01" inputmode="decimal" placeholder="0"><small data-unidad>km</small></span>
                 </label>
                 <p class="dp-ritmo" data-ritmo hidden></p>
+                <div class="dp-kcal">
+                    <label class="dp-kcal-fila">
+                        <span class="dp-kcal-eti"><svg aria-hidden="true"><use href="#i-llama"/></svg> Calorías</span>
+                        <span class="dp-con-unidad"><input type="number" name="calorias" min="1" max="20000" inputmode="numeric" placeholder="—"><small>kcal</small></span>
+                    </label>
+                    <p class="dp-kcal-nota" data-kcal-nota></p>
+                </div>
             </div>
 
             <div class="dp-vueltas" data-vueltas hidden></div>
@@ -211,6 +219,7 @@
         </header>
         <div class="dp-crono-deportes" id="dp-crono-deportes" role="group" aria-label="Deporte"></div>
         <div class="dp-crono-reloj" id="dp-crono-reloj" aria-live="off">0:00<small>.0</small></div>
+        <div class="dp-crono-kcal" id="dp-crono-kcal"><svg aria-hidden="true"><use href="#i-llama"/></svg><b>0</b> kcal</div>
         <div class="dp-crono-vuelta" id="dp-crono-vuelta"></div>
         <div class="dp-crono-botones">
             <button type="button" class="dp-crono-sec" data-crono-vuelta disabled><svg aria-hidden="true"><use href="#i-repetir"/></svg><span>Vuelta</span></button>

@@ -34,6 +34,7 @@ class DeporteController extends Controller
             'marcas' => Deportes::marcas($user),
             'semanas' => $semanas,
             'metas' => Deportes::metas($user, $semanas),
+            'peso' => Deportes::peso($user),
         ]);
     }
 
@@ -42,6 +43,7 @@ class DeporteController extends Controller
         $user = $request->user();
         $antes = Deportes::marcas($user);
         $s = $user->sportSessions()->create($this->validar($request));
+        $this->calcularCalorias($s);
 
         return response()->json(['sesion' => $s->json(), 'records' => Deportes::nuevas($antes, Deportes::marcas($user), $s->id)], 201);
     }
@@ -54,9 +56,23 @@ class DeporteController extends Controller
         if ($sesion->isDirty(['date', 'time', 'remind_minutes', 'planned'])) {
             $sesion->notified_for = null;
         }
-        $sesion->save();
+        $this->calcularCalorias($sesion);
 
         return response()->json(['sesion' => $sesion->json(), 'records' => Deportes::nuevas($antes, Deportes::marcas($request->user()), $sesion->id)]);
+    }
+
+    /** Si la persona no escribió las calorías, se estiman con su peso de ese día. Guarda la sesión. */
+    private function calcularCalorias(SportSession $s): void
+    {
+        if ($s->planned) {
+            $s->calories = null;
+            $s->calories_manual = false;
+        } elseif (! $s->calories_manual) {
+            $user = $s->user;
+            $tipo = Deportes::deportes($user)[$s->sport]['tipo'] ?? 'generico';
+            $s->calories = Deportes::calorias($s->sport, $tipo, $s->duration_seconds, $s->distance_m, Deportes::peso($user, $s->date->toDateString())['kg']);
+        }
+        $s->save();
     }
 
     public function destroy(Request $request, SportSession $sesion): JsonResponse
@@ -127,6 +143,7 @@ class DeporteController extends Controller
             'hora' => ['nullable', 'date_format:H:i'],
             'duracion' => ['nullable', 'integer', 'min:0', 'max:172800'],
             'distancia' => ['nullable', 'integer', 'min:0', 'max:2000000'],
+            'calorias' => ['nullable', 'integer', 'min:1', 'max:20000'],
             'partido' => ['boolean'],
             'rival' => ['nullable', 'string', 'max:80'],
             'a_favor' => ['nullable', 'integer', 'min:0', 'max:999'],
@@ -155,6 +172,8 @@ class DeporteController extends Controller
             'timezone' => Zona::actual(),
             'duration_seconds' => $plan ? null : ($v['duracion'] ?? null ?: null),
             'distance_m' => $plan || $tipo !== 'distancia' ? null : ($v['distancia'] ?? null ?: null),
+            'calories' => $plan ? null : ($v['calorias'] ?? null),
+            'calories_manual' => ! $plan && isset($v['calorias']),
             'is_match' => $equipo && ($v['partido'] ?? false),
             'opponent' => $equipo ? $limpio($v['rival'] ?? null) : null,
             'score_for' => $equipo && ! $plan ? ($v['a_favor'] ?? null) : null,

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\BodyWeight;
 use App\Models\SportSession;
 use App\Models\User;
 use Illuminate\Support\Carbon;
@@ -33,6 +34,22 @@ class Deportes
         'otro' => ['Otro', 'generico', 'rayo', null],
     ];
 
+    /**
+     * Intensidad (MET) de cada deporte cuando no se sabe la velocidad.
+     * Valores del Compendio de Actividades Físicas (Ainsworth et al.).
+     */
+    public const MET = [
+        'correr' => 9.8, 'caminar' => 3.8, 'bici' => 7.5, 'natacion' => 7.0,
+        'futbol' => 7.0, 'baloncesto' => 6.5, 'voleibol' => 4.0,
+        'tenis' => 7.3, 'boxeo' => 7.8, 'artes' => 7.5, 'yoga' => 2.5, 'otro' => 5.0,
+    ];
+
+    /** MET de los deportes propios, según su tipo. */
+    public const MET_TIPO = ['distancia' => 7.0, 'equipo' => 6.5, 'generico' => 5.0];
+
+    /** Peso que se usa si la persona no ha registrado el suyo. */
+    public const PESO_POR_DEFECTO = 70.0;
+
     public const TIPOS = ['distancia' => 'Distancia y tiempo', 'equipo' => 'Deporte de equipo', 'generico' => 'Tiempo y notas'];
 
     /** Distancias clásicas de carrera (metros => nombre) para "Mejor 5 km", etc. */
@@ -43,13 +60,14 @@ class Deportes
     {
         $lista = [];
         foreach (self::CATALOGO as $k => [$nombre, $tipo, $icono, $medida]) {
-            $lista[$k] = ['clave' => $k, 'nombre' => $nombre, 'tipo' => $tipo, 'icono' => $icono, 'medida' => $medida, 'propio' => false];
+            $lista[$k] = ['clave' => $k, 'nombre' => $nombre, 'tipo' => $tipo, 'icono' => $icono, 'medida' => $medida, 'propio' => false, 'met' => self::MET[$k]];
         }
         foreach ($user->userSports()->orderBy('name')->get() as $s) {
             $lista["u{$s->id}"] = [
                 'clave' => "u{$s->id}", 'nombre' => $s->name, 'tipo' => $s->kind, 'propio' => true,
                 'icono' => ['distancia' => 'correr', 'equipo' => 'balon', 'generico' => 'rayo'][$s->kind] ?? 'rayo',
                 'medida' => $s->kind === 'distancia' ? 'ritmo' : null,
+                'met' => self::MET_TIPO[$s->kind] ?? 5.0,
             ];
         }
 
@@ -152,7 +170,7 @@ class Deportes
     /**
      * Números de las últimas semanas (de lunes a domingo, en la zona del usuario), de la más vieja a la actual.
      *
-     * @return list<array{inicio: string, sesiones: int, segundos: int, metros: int}>
+     * @return list<array{inicio: string, sesiones: int, segundos: int, metros: int, calorias: int}>
      */
     public static function semanas(User $user, int $cuantas = 8): array
     {
@@ -169,7 +187,8 @@ class Deportes
                 'sesiones' => $en->count(),
                 'segundos' => (int) $en->sum('duration_seconds'),
                 'metros' => (int) $en->sum('distance_m'),
-                'por_deporte' => $en->groupBy('sport')->map(fn ($l) => ['sesiones' => $l->count(), 'segundos' => (int) $l->sum('duration_seconds'), 'metros' => (int) $l->sum('distance_m')])->all(),
+                'calorias' => (int) $en->sum('calories'),
+                'por_deporte' => $en->groupBy('sport')->map(fn ($l) => ['sesiones' => $l->count(), 'segundos' => (int) $l->sum('duration_seconds'), 'metros' => (int) $l->sum('distance_m'), 'calorias' => (int) $l->sum('calories')])->all(),
             ];
         }
 
@@ -179,18 +198,72 @@ class Deportes
     /** Metas con lo que lleva esta semana. */
     public static function metas(User $user, array $semanas): array
     {
-        $actual = end($semanas) ?: ['sesiones' => 0, 'segundos' => 0, 'metros' => 0, 'por_deporte' => []];
+        $vacia = ['sesiones' => 0, 'segundos' => 0, 'metros' => 0, 'calorias' => 0];
+        $actual = end($semanas) ?: $vacia + ['por_deporte' => []];
 
-        return $user->sportGoals()->orderBy('id')->get()->map(function ($g) use ($actual) {
-            $base = $g->sport ? ($actual['por_deporte'][$g->sport] ?? ['sesiones' => 0, 'segundos' => 0, 'metros' => 0]) : $actual;
+        return $user->sportGoals()->orderBy('id')->get()->map(function ($g) use ($actual, $vacia) {
+            $base = $g->sport ? ($actual['por_deporte'][$g->sport] ?? $vacia) : $actual;
             $lleva = match ($g->metric) {
                 'sesiones' => $base['sesiones'],
                 'minutos' => intdiv($base['segundos'], 60),
                 'km' => round($base['metros'] / 1000, 1),
+                'kcal' => $base['calorias'],
             };
 
             return ['id' => $g->id, 'metrica' => $g->metric, 'sport' => $g->sport, 'meta' => $g->target, 'lleva' => $lleva];
         })->all();
+    }
+
+    // ---------- Calorías ----------
+
+    /**
+     * Intensidad de la sesión. En correr, caminar, bici y natación depende de la velocidad
+     * (fórmulas de la ACSM para correr y caminar; tramos del Compendio para bici y natación).
+     */
+    public static function met(string $sport, string $tipo, int $segundos, ?int $metros): float
+    {
+        $base = self::MET[$sport] ?? self::MET_TIPO[$tipo] ?? 5.0;
+        if (! $metros || $segundos < 60) {
+            return $base;
+        }
+        $mMin = $metros / ($segundos / 60); // metros por minuto
+        $kmh = $mMin * 0.06;
+
+        return match ($sport) {
+            // Caminando a más de 8 km/h ya es trotar
+            'correr' => (0.2 * min(max($mMin, 100), 420) + 3.5) / 3.5,
+            'caminar' => $kmh > 8 ? (0.2 * $mMin + 3.5) / 3.5 : (0.1 * max($mMin, 40) + 3.5) / 3.5,
+            'bici' => match (true) {
+                $kmh < 16 => 4.0, $kmh < 19 => 6.8, $kmh < 22 => 8.0, $kmh < 25 => 10.0, $kmh < 30 => 12.0, default => 15.8,
+            },
+            'natacion' => $mMin < 30 ? 5.8 : ($mMin < 45 ? 8.3 : 9.8),
+            default => $base,
+        };
+    }
+
+    /**
+     * Peso de la persona en esa fecha (el último registrado hasta ese día, o el más viejo
+     * si la sesión es de antes de su primer registro).
+     *
+     * @return array{kg: float, real: bool}
+     */
+    public static function peso(User $user, ?string $fecha = null): array
+    {
+        $q = fn () => BodyWeight::where('user_id', $user->id);
+        $p = $fecha ? $q()->where('date', '<=', $fecha)->orderByDesc('date')->first() : null;
+        $p ??= $fecha ? $q()->orderBy('date')->first() : $q()->orderByDesc('date')->first();
+
+        return $p ? ['kg' => (float) $p->weight, 'real' => true] : ['kg' => self::PESO_POR_DEFECTO, 'real' => false];
+    }
+
+    /** Calorías estimadas: MET × kg × horas. Null si no hay duración. */
+    public static function calorias(string $sport, string $tipo, ?int $segundos, ?int $metros, float $kg): ?int
+    {
+        if (! $segundos) {
+            return null;
+        }
+
+        return (int) round(self::met($sport, $tipo, $segundos, $metros) * $kg * $segundos / 3600);
     }
 
     // ---------- Textos ----------

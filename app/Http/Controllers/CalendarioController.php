@@ -101,6 +101,7 @@ class CalendarioController extends Controller
             'marcador' => $s->score_for !== null && $s->score_against !== null ? "{$s->score_for} – {$s->score_against}" : null,
             'duracion' => $s->duration_seconds ? Deportes::duracion($s->duration_seconds) : null,
             'distancia' => $s->distance_m ? Deportes::distancia($s->distance_m, $catalogo[$s->sport]['medida'] ?? null) : null,
+            'calorias' => $s->calories,
         ])->values();
 
         return response()->json(['eventos' => $eventos, 'recordatorios' => $recordatorios, 'gym' => $gym, 'deporte' => $deporte]);

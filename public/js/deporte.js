@@ -42,6 +42,21 @@
     return `${reloj(s / (m / 1000))} /km`;
   }
   const hora12 = (v) => { if (!v) return ''; const [h, m] = v.split(':').map(Number); return `${h % 12 || 12}:${dos(m)} ${h >= 12 ? 'p. m.' : 'a. m.'}`; };
+  // Calorías: MET × kg × horas (mismas fórmulas que App\Support\Deportes)
+  function met(sport, s, m) {
+    const d = dep(sport);
+    const base = d?.met ?? 5;
+    if (!m || s < 60) return base;
+    const mMin = m / (s / 60);
+    const kmh = mMin * 0.06;
+    if (sport === 'correr') return (0.2 * Math.min(Math.max(mMin, 100), 420) + 3.5) / 3.5;
+    if (sport === 'caminar') return kmh > 8 ? (0.2 * mMin + 3.5) / 3.5 : (0.1 * Math.max(mMin, 40) + 3.5) / 3.5;
+    if (sport === 'bici') return kmh < 16 ? 4 : kmh < 19 ? 6.8 : kmh < 22 ? 8 : kmh < 25 ? 10 : kmh < 30 ? 12 : 15.8;
+    if (sport === 'natacion') return mMin < 30 ? 5.8 : mMin < 45 ? 8.3 : 9.8;
+    return base;
+  }
+  const kcal = (sport, s, m) => (s ? Math.round(met(sport, s, m) * (D?.peso?.kg || 70) * s / 3600) : 0);
+
   function fechaRel(f) {
     const h = hoy();
     if (f === h) return 'Hoy';
@@ -103,7 +118,7 @@
   }
 
   function pintarEsqueleto() {
-    $('#dp-cifras').innerHTML = '<div class="dp-cifra cargando"></div>'.repeat(3);
+    $('#dp-cifras').innerHTML = '<div class="dp-cifra cargando"></div>'.repeat(4);
     $('#dp-historial').innerHTML = '<div class="dp-cargando"></div><div class="dp-cargando"></div>';
   }
 
@@ -129,10 +144,12 @@
     $('#dp-cifras').innerHTML = `
       <div class="dp-cifra" style="--n:0"><span class="dp-cifra-eti">${icono('rayo')} Sesiones</span><strong>${ahora.sesiones}</strong>${cambio(ahora.sesiones, antes.sesiones, (x) => x)}</div>
       <div class="dp-cifra" style="--n:1"><span class="dp-cifra-eti">${icono('reloj')} Tiempo</span><strong>${ahora.segundos ? largo(ahora.segundos) : '0 min'}</strong>${cambio(ahora.segundos, antes.segundos, largo)}</div>
-      <div class="dp-cifra" style="--n:2"><span class="dp-cifra-eti">${icono('correr')} Distancia</span><strong>${num(ahora.metros / 1000, 1)} <em>km</em></strong>${cambio(ahora.metros, antes.metros, (x) => `${num(x / 1000, 1)} km`)}</div>`;
+      <div class="dp-cifra" style="--n:2"><span class="dp-cifra-eti">${icono('correr')} Distancia</span><strong>${num(ahora.metros / 1000, 1)} <em>km</em></strong>${cambio(ahora.metros, antes.metros, (x) => `${num(x / 1000, 1)} km`)}</div>
+      <div class="dp-cifra kcal" style="--n:3"><span class="dp-cifra-eti">${icono('llama')} Calorías</span><strong>${num(ahora.calorias)} <em>kcal</em></strong>${cambio(ahora.calorias, antes.calorias, (x) => `${num(x)} kcal`)}</div>`;
     const partes = [`${ahora.sesiones} ${ahora.sesiones === 1 ? 'sesión' : 'sesiones'} esta semana`];
     if (ahora.segundos) partes.push(largo(ahora.segundos));
     if (ahora.metros) partes.push(`${num(ahora.metros / 1000, 1)} km`);
+    if (ahora.calorias) partes.push(`${num(ahora.calorias)} kcal`);
     const racha = rachaSemanas();
     if (racha > 1) partes.push(`${racha} semanas seguidas activo`);
     $('#dp-resumen').textContent = partes.join(' · ');
@@ -152,9 +169,9 @@
   // ---------- Gráfica ----------
   function pintarGrafica() {
     const g = $('#dp-grafica');
-    const valores = D.semanas.map((s) => s[metrica]);
-    const max = Math.max(...valores, metrica === 'sesiones' ? 3 : metrica === 'metros' ? 5000 : 3600);
-    const fmt = (v) => (metrica === 'segundos' ? (v ? largo(v) : '0') : metrica === 'metros' ? num(v / 1000, 1) : String(v));
+    const valores = D.semanas.map((s) => s[metrica] ?? 0);
+    const max = Math.max(...valores, { sesiones: 3, metros: 5000, calorias: 1000 }[metrica] ?? 3600);
+    const fmt = (v) => (metrica === 'segundos' ? (v ? largo(v) : '0') : metrica === 'metros' ? num(v / 1000, 1) : num(v));
     if (g.children.length !== D.semanas.length) {
       g.innerHTML = D.semanas.map((s, i) => {
         const d = deTexto(s.inicio);
@@ -184,14 +201,14 @@
   function pintarMetas() {
     const ul = $('#dp-metas');
     if (!D.metas.length) {
-      ul.innerHTML = `<li class="dp-vacio dp-vacio-meta">${icono('trofeo')}<span>Ponte una meta para la semana: por ejemplo <b>3 sesiones</b> o <b>20 km</b>.</span></li>`;
+      ul.innerHTML = `<li class="dp-vacio dp-vacio-meta">${icono('trofeo')}<span>Ponte una meta para la semana: por ejemplo <b>3 sesiones</b>, <b>20 km</b> o <b>2.000 kcal</b>.</span></li>`;
       return;
     }
     ul.innerHTML = D.metas.map((m, i) => {
       const p = Math.min(100, (m.lleva / m.meta) * 100);
       const lista = m.lleva >= m.meta;
       const quien = m.sport ? dep(m.sport).nombre : 'Todo';
-      const unidad = { sesiones: m.meta === 1 ? 'sesión' : 'sesiones', minutos: 'min', km: 'km' }[m.metrica];
+      const unidad = { sesiones: m.meta === 1 ? 'sesión' : 'sesiones', minutos: 'min', km: 'km', kcal: 'kcal' }[m.metrica];
       return `<li class="dp-meta ${lista ? 'cumplida' : ''}" style="--p:0%;--meta-p:${p}%;--n:${i}">
         <div class="dp-meta-fila">
           <span class="dp-meta-quien">${icono(m.sport ? dep(m.sport).icono : 'rayo')} ${escapar(quien)}</span>
@@ -263,6 +280,7 @@
     if (s.duracion) meta.push(`<span>${icono('reloj')}${reloj(s.duracion)}</span>`);
     if (s.distancia) meta.push(`<span>${icono('correr')}${distancia(s.distancia, d.medida)}</span>`);
     if (s.duracion && s.distancia) meta.push(`<span>${icono('rayo')}${ritmo(s.duracion, s.distancia, d.medida)}</span>`);
+    if (s.calorias) meta.push(`<span class="dp-item-kcal">${icono('llama')}${num(s.calorias)} kcal</span>`);
     if (s.goles) meta.push(`<span>${icono('balon')}${s.goles} ${s.goles === 1 ? 'gol' : 'goles'}</span>`);
     if (s.asistencias) meta.push(`<span>${s.asistencias} asist.</span>`);
     if (s.vueltas?.length) meta.push(`<span>${icono('repetir')}${s.vueltas.length} vueltas</span>`);
@@ -387,6 +405,7 @@
     campo('title').placeholder = tipo === 'equipo' ? (partido ? 'Ej: Final del torneo' : 'Ej: Entreno de definición') : tipo === 'distancia' ? 'Ej: Fondo largo' : 'Ej: Sparring';
     $('#dp-dlg-titulo').textContent = editando ? (plan ? 'Editar agendado' : 'Editar sesión') : plan ? 'Agendar' : 'Registrar sesión';
     pintarRitmo();
+    pintarKcal();
     const v = form.querySelector('[data-vueltas]');
     v.hidden = plan || !vueltas.length;
   }
@@ -399,6 +418,19 @@
     const r = tipoElegido() === 'distancia' && !plan ? ritmo(segundos(), metros(), medidaElegida()) : '';
     p.innerHTML = r ? `${icono('rayo')} ${medidaElegida() === 'velocidad' ? 'Velocidad media' : 'Ritmo'}: <b>${r}</b>` : '';
     p.hidden = !r;
+  }
+
+  // Estimación en vivo de las calorías (se muestra como sugerencia si no escribió las suyas)
+  function pintarKcal() {
+    const sport = form.querySelector('input[name="sport"]:checked')?.value;
+    const est = sport ? kcal(sport, segundos(), tipoElegido() === 'distancia' ? metros() : 0) : 0;
+    campo('calorias').placeholder = est ? `≈ ${num(est)}` : '—';
+    const p = D?.peso;
+    const nota = form.querySelector('[data-kcal-nota]');
+    if (campo('calorias').value) nota.textContent = 'Usaremos las que escribiste.';
+    else if (!est) nota.textContent = 'Se calculan solas con la duración.';
+    else if (p?.real) nota.textContent = `Estimadas con tu peso (${num(p.kg, 1)} kg). Si tu reloj te dio otras, escríbelas.`;
+    else nota.innerHTML = `Estimadas con 70 kg. <a href="/app/gym/peso">Registra tu peso</a> para que sean exactas.`;
   }
 
   function ponerDuracion(s) {
@@ -433,6 +465,7 @@
     ['rival', 'a_favor', 'en_contra', 'goles', 'asistencias', 'minutos', 'posicion'].forEach((k) => { campo(k).value = s?.[k] ?? ''; });
     campo('aviso').value = s ? (s.aviso ?? '') : '60';
     campo('title').value = s?.title ?? '';
+    campo('calorias').value = s?.calorias_propias ? s.calorias : '';
     campo('notas').value = s?.notas ?? '';
     vueltas = extra.vueltas ?? s?.vueltas ?? [];
     pintarVueltas();
@@ -450,7 +483,10 @@
       if (f < hoy() && plan && !editando) { plan = false; visibles(); }
     }
   });
-  form.addEventListener('input', (e) => { if (/^dur_|distancia/.test(e.target.name)) pintarRitmo(); });
+  form.addEventListener('input', (e) => {
+    if (/^dur_|distancia/.test(e.target.name)) pintarRitmo();
+    if (/^dur_|distancia|calorias/.test(e.target.name)) pintarKcal();
+  });
   form.addEventListener('click', (e) => {
     const p = e.target.closest('[data-plan]');
     if (p) { plan = p.dataset.plan === '1'; if (plan && campo('fecha').value < hoy()) campo('fecha').value = hoy(); return visibles(); }
@@ -491,6 +527,7 @@
       rival: campo('rival').value, posicion: campo('posicion').value,
       a_favor: entero('a_favor'), en_contra: entero('en_contra'), goles: entero('goles'), asistencias: entero('asistencias'), minutos: entero('minutos'),
       vueltas: plan ? null : vueltas,
+      calorias: plan ? null : entero('calorias'),
       aviso: plan && campo('aviso').value !== '' ? +campo('aviso').value : null,
     };
     if (!plan && !datos.duracion && !datos.distancia && tipo !== 'equipo') {
@@ -646,6 +683,10 @@
       const ultima = e?.vueltas?.length ? e.vueltas[e.vueltas.length - 1] : 0;
       $('#dp-crono-vuelta').innerHTML = e?.vueltas?.length ? `Vuelta ${e.vueltas.length + 1} · ${formato(t - ultima)}` : '';
       pildora.querySelector('span').textContent = `${formato(t, false)} · ${e?.terminado ? 'sin guardar' : dep(e?.sport).nombre}`;
+      // Calorías en vivo (con el MET del deporte, sin distancia todavía)
+      const k = e ? kcal(e.sport, t / 1000, 0) : 0;
+      const kb = $('#dp-crono-kcal b');
+      if (kb.textContent !== num(k)) { kb.textContent = num(k); if (k) reanimar(kb, 'sube'); }
     }
 
     function pintarTodo() {

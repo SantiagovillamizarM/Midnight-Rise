@@ -5,10 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Meta semanal de deporte: sesiones, minutos o km (de un deporte o de todos). */
+/** Meta semanal de deporte: sesiones, minutos, km o calorías (de un deporte o de todos). */
 class SportGoal extends Model
 {
-    public const METRICAS = ['sesiones' => 'sesiones', 'minutos' => 'minutos', 'km' => 'km'];
+    public const METRICAS = ['sesiones' => 'sesiones', 'minutos' => 'minutos', 'km' => 'km', 'kcal' => 'kcal'];
 
     public const MAXIMO = 6;
 

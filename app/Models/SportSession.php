@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
 class SportSession extends Model
 {
     protected $fillable = [
-        'sport', 'title', 'date', 'time', 'timezone', 'duration_seconds', 'distance_m',
+        'sport', 'title', 'date', 'time', 'timezone', 'duration_seconds', 'distance_m', 'calories', 'calories_manual',
         'is_match', 'opponent', 'score_for', 'score_against', 'goals', 'assists', 'minutes_played', 'position',
         'laps', 'notes', 'planned', 'remind_minutes', 'notified_for',
     ];
@@ -20,6 +20,8 @@ class SportSession extends Model
         'date' => 'date:Y-m-d',
         'duration_seconds' => 'integer',
         'distance_m' => 'integer',
+        'calories' => 'integer',
+        'calories_manual' => 'boolean',
         'is_match' => 'boolean',
         'score_for' => 'integer',
         'score_against' => 'integer',
@@ -77,6 +79,8 @@ class SportSession extends Model
             'hora' => $this->time,
             'duracion' => $this->duration_seconds,
             'distancia' => $this->distance_m,
+            'calorias' => $this->calories,
+            'calorias_propias' => $this->calories_manual,
             'partido' => $this->is_match,
             'rival' => $this->opponent,
             'a_favor' => $this->score_for,

@@ -126,4 +126,49 @@ class DeporteTest extends TestCase
         $this->assertCount(1, Push::$fingidos);
         $this->assertSame(['Partido de Fútbol vs Los Tigres', 'En 1 h · 7:00 p. m.'], [Push::$fingidos[0][1]['title'], Push::$fingidos[0][1]['body']]);
     }
+
+    public function test_calorias_estimadas_con_el_peso_de_ese_dia(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        // Sin peso registrado: 70 kg. Correr 30 min a 10 km/h → MET 10,5 → 10,5 × 70 × 0,5 ≈ 368
+        $s = $this->postJson('/api/deporte/sesiones', ['sport' => 'correr', 'fecha' => '2027-03-01', 'duracion' => 1800, 'distancia' => 5000])->json('sesion');
+        $this->assertSame(368, $s['calorias']);
+        $this->assertFalse($s['calorias_propias']);
+
+        // Con peso: se usa el de esa fecha (80 kg) aunque después haya otro
+        $user->bodyWeights()->create(['date' => '2027-02-01', 'weight' => 80]);
+        $user->bodyWeights()->create(['date' => '2027-04-01', 'weight' => 60]);
+        $yoga = $this->postJson('/api/deporte/sesiones', ['sport' => 'yoga', 'fecha' => '2027-03-02', 'duracion' => 3600])->json('sesion');
+        $this->assertSame(200, $yoga['calorias']); // 2,5 × 80 × 1
+
+        // Más rápido quema más
+        $rapido = $this->postJson('/api/deporte/sesiones', ['sport' => 'bici', 'fecha' => '2027-03-03', 'duracion' => 3600, 'distancia' => 32000])->json('sesion');
+        $lento = $this->postJson('/api/deporte/sesiones', ['sport' => 'bici', 'fecha' => '2027-03-03', 'duracion' => 3600, 'distancia' => 15000])->json('sesion');
+        $this->assertGreaterThan($lento['calorias'] * 3, $rapido['calorias']);
+
+        // Las del reloj se respetan; al borrarlas se vuelven a estimar
+        $this->patchJson("/api/deporte/sesiones/{$yoga['id']}", ['sport' => 'yoga', 'fecha' => '2027-03-02', 'duracion' => 3600, 'calorias' => 250])
+            ->assertOk()->assertJsonPath('sesion.calorias', 250)->assertJsonPath('sesion.calorias_propias', true);
+        $this->patchJson("/api/deporte/sesiones/{$yoga['id']}", ['sport' => 'yoga', 'fecha' => '2027-03-02', 'duracion' => 1800])
+            ->assertJsonPath('sesion.calorias', 100)->assertJsonPath('sesion.calorias_propias', false);
+
+        // Lo agendado no tiene calorías
+        $this->postJson('/api/deporte/sesiones', ['sport' => 'futbol', 'fecha' => '2027-05-01', 'plan' => true, 'calorias' => 500])->assertJsonPath('sesion.calorias', null);
+
+        $this->getJson('/api/deporte')->assertJsonPath('peso.kg', 60)->assertJsonPath('peso.real', true);
+    }
+
+    public function test_meta_de_calorias(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2027-03-03 12:00', 'America/Bogota'));
+        $this->actingAs(User::factory()->create());
+        $this->postJson('/api/deporte/metas', ['metrica' => 'kcal', 'meta' => 1000])->assertCreated();
+        $this->postJson('/api/deporte/sesiones', ['sport' => 'yoga', 'fecha' => '2027-03-02', 'duracion' => 3600]); // 175 kcal
+
+        $d = $this->getJson('/api/deporte')->json();
+        $this->assertSame(175, end($d['semanas'])['calorias']);
+        $this->assertSame(175, $d['metas'][0]['lleva']);
+    }
 }
