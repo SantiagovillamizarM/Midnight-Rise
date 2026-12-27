@@ -3,6 +3,7 @@
 use App\Http\Controllers\CalendarioController;
 use App\Http\Controllers\AlimentacionController;
 use App\Http\Controllers\DeporteController;
+use App\Http\Controllers\DineroController;
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\LoginController;
@@ -83,6 +84,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/app/calendario', [CalendarioController::class, 'index'])->name('calendario');
     Route::get('/app/deporte', [DeporteController::class, 'index'])->name('deporte');
     Route::get('/app/alimentacion', [AlimentacionController::class, 'index'])->name('alimentacion');
+    Route::get('/app/dinero', [DineroController::class, 'index'])->name('dinero');
     Route::get('/app/recordatorios/imagen/{task}/{nombre}', [TaskImagenController::class, 'show'])->where('nombre', '[A-Za-z0-9\-]+\.[a-z]+');
 
     // Gym
@@ -158,6 +160,30 @@ Route::middleware('auth')->group(function () {
         Route::post('/alimentacion/favoritos', [AlimentacionController::class, 'favorito']);
         Route::put('/alimentacion/agua', [AlimentacionController::class, 'agua']);
         Route::patch('/alimentacion/ajustes', [AlimentacionController::class, 'ajustes']);
+
+        // Dinero
+        Route::get('/dinero', [DineroController::class, 'datos']);
+        Route::post('/dinero/movimientos', [DineroController::class, 'store'])->middleware('throttle:120,1');
+        Route::patch('/dinero/movimientos/{movimiento}', [DineroController::class, 'update']);
+        Route::delete('/dinero/movimientos/{movimiento}', [DineroController::class, 'destroy']);
+        Route::post('/dinero/cuentas', [DineroController::class, 'crearCuenta']);
+        Route::patch('/dinero/cuentas/{cuenta}', [DineroController::class, 'editarCuenta']);
+        Route::delete('/dinero/cuentas/{cuenta}', [DineroController::class, 'borrarCuenta']);
+        Route::post('/dinero/categorias', [DineroController::class, 'crearCategoria']);
+        Route::patch('/dinero/categorias/{categoria}', [DineroController::class, 'editarCategoria']);
+        Route::delete('/dinero/categorias/{categoria}', [DineroController::class, 'borrarCategoria']);
+        Route::post('/dinero/fijos', [DineroController::class, 'crearFijo']);
+        Route::patch('/dinero/fijos/{fijo}', [DineroController::class, 'editarFijo']);
+        Route::delete('/dinero/fijos/{fijo}', [DineroController::class, 'borrarFijo']);
+        Route::post('/dinero/fijos/{fijo}/pagar', [DineroController::class, 'pagarFijo'])->middleware('throttle:60,1');
+        Route::post('/dinero/metas', [DineroController::class, 'crearMeta']);
+        Route::patch('/dinero/metas/{meta}', [DineroController::class, 'editarMeta']);
+        Route::delete('/dinero/metas/{meta}', [DineroController::class, 'borrarMeta']);
+        Route::post('/dinero/metas/{meta}/aportar', [DineroController::class, 'aportar'])->middleware('throttle:60,1');
+        Route::post('/dinero/deudas', [DineroController::class, 'crearDeuda']);
+        Route::delete('/dinero/deudas/{deuda}', [DineroController::class, 'borrarDeuda']);
+        Route::post('/dinero/deudas/{deuda}/abonar', [DineroController::class, 'abonar'])->middleware('throttle:60,1');
+        Route::patch('/dinero/ajustes', [DineroController::class, 'ajustes']);
         Route::get('/calendario', [CalendarioController::class, 'datos']);
         Route::get('/calendario/alarmas', [CalendarioController::class, 'alarmas']);
         Route::post('/eventos', [CalendarioController::class, 'store'])->middleware('throttle:60,1');

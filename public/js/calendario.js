@@ -22,6 +22,7 @@
   const COLOR_REC = '#9aa6ff';
   const COLOR_GYM = '#7fe0a8';
   const COLOR_DEP = '#ffa26b';
+  const COLOR_PAGO = '#f5c46b';
 
   let hoy = DATOS.hoy;
   let mes = deTexto(hoy.slice(0, 8) + '01');
@@ -92,6 +93,7 @@
     for (const r of d.recordatorios) poner(r.fecha, { tipo: 'rec', color: COLOR_REC, title: r.title, hora: r.hora, todoDia: !r.hora, rec: r, hecho: r.done });
     for (const g of d.gym) poner(g.fecha, { tipo: 'gym', color: COLOR_GYM, title: g.title, hora: g.hora, todoDia: !g.hora, gym: g, hecho: g.tipo === 'hecho' });
     for (const s of d.deporte || []) poner(s.fecha, { tipo: 'dep', color: COLOR_DEP, title: s.title, hora: s.hora, todoDia: !s.hora, dep: s });
+    for (const p of d.pagos || []) poner(p.fecha, { tipo: 'pago', color: COLOR_PAGO, title: p.title, hora: null, todoDia: true, pago: p });
     // Primero los de todo el día, luego por hora
     Object.values(porDia).forEach((l) => l.sort((a, b) => (a.todoDia === b.todoDia ? (a.hora || '').localeCompare(b.hora || '') : a.todoDia ? -1 : 1)));
   }
@@ -198,6 +200,11 @@
         if (s.duracion) meta.push(`${icono('reloj')}${escapar(s.duracion)}`);
         if (s.distancia) meta.push(`${icono('rayo')}${escapar(s.distancia)}`);
         if (s.calorias) meta.push(`${icono('llama')}${s.calorias.toLocaleString('es-CO')} kcal`);
+      } else if (it.tipo === 'pago') {
+        const p = it.pago;
+        tipo = `<span class="cal-item-tipo pago">${icono('moneda')}${p.tipo === 'ingreso' ? 'Ingreso' : 'Pago'}</span>`;
+        meta.push(`${icono('moneda')}${escapar(p.monto)}`);
+        if (p.auto) meta.push(`${icono('repetir')}Se anota solo`);
       } else {
         tipo = `<span class="cal-item-tipo gym">${icono('pesa')}Gym</span>`;
         meta.push(it.hecho ? `${icono('chulo')}Entrenaste${it.gym.minutos ? ` · ${it.gym.minutos} min` : ''}` : `${icono('rayo')}Toca entrenar`);
@@ -297,6 +304,7 @@
     if (it.tipo === 'ev') abrir(it.ev);
     else if (it.tipo === 'rec') location.href = '/app/recordatorios';
     else if (it.tipo === 'dep') location.href = `/app/deporte?sesion=${it.dep.id}`;
+    else if (it.tipo === 'pago') location.href = '/app/dinero';
     else location.href = it.gym.url;
   });
 

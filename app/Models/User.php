@@ -16,7 +16,7 @@ use Illuminate\Notifications\Notifiable;
     'rec_tono', 'rec_tono_archivo', 'rec_tono_nombre', 'rec_alarma',
     'aviso_recordatorios', 'aviso_gym', 'aviso_gym_min',
     'nut_goal', 'nut_activity', 'nut_kcal', 'nut_protein', 'nut_carbs', 'nut_fat', 'nut_water', 'nut_glass_ml', 'nut_exercise', 'nut_timezone', 'nut_setup_at',
-    'aviso_agua', 'aviso_agua_horas', 'aviso_agua_desde', 'aviso_agua_hasta', 'aviso_agua_at'])]
+    'aviso_agua', 'aviso_agua_horas', 'aviso_agua_desde', 'aviso_agua_hasta', 'aviso_agua_at', 'money_currency'])]
 #[Hidden(['password', 'remember_token', 'google_id', 'rec_tono_archivo'])]
 class User extends Authenticatable
 {
@@ -36,6 +36,7 @@ class User extends Authenticatable
         'aviso_agua_horas' => 2,
         'aviso_agua_desde' => 8,
         'aviso_agua_hasta' => 21,
+        'money_currency' => 'COP',
     ];
 
     /**
@@ -142,6 +143,36 @@ class User extends Authenticatable
     public function waterDays(): HasMany
     {
         return $this->hasMany(WaterDay::class);
+    }
+
+    public function moneyAccounts(): HasMany
+    {
+        return $this->hasMany(MoneyAccount::class);
+    }
+
+    public function moneyCategories(): HasMany
+    {
+        return $this->hasMany(MoneyCategory::class);
+    }
+
+    public function moneyTransactions(): HasMany
+    {
+        return $this->hasMany(MoneyTransaction::class);
+    }
+
+    public function savingsGoals(): HasMany
+    {
+        return $this->hasMany(SavingsGoal::class);
+    }
+
+    public function debts(): HasMany
+    {
+        return $this->hasMany(Debt::class);
+    }
+
+    public function recurringPayments(): HasMany
+    {
+        return $this->hasMany(RecurringPayment::class);
     }
 
     public function pushSubscriptions(): HasMany

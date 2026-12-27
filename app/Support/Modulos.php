@@ -82,8 +82,8 @@ class Modulos
                 'icono' => 'moneda',
                 'grupo' => 'vida',
                 'descripcion' => 'Gastos, ingresos y ahorro.',
-                'planes' => ['Gastos e ingresos por categoría', 'Presupuesto del mes', 'Metas de ahorro'],
-                'listo' => false,
+                'planes' => [],
+                'listo' => true,
                 'movil' => true,
             ],
             'musica' => [

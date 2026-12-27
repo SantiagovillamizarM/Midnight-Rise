@@ -36,6 +36,7 @@
                 <span><i class="rec"></i>Recordatorios</span>
                 <span><i class="gym"></i>Gym</span>
                 <span><i class="dep"></i>Deporte</span>
+                <span><i class="pago"></i>Pagos</span>
             </div>
         </section>
 

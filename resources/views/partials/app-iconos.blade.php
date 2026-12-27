@@ -47,6 +47,25 @@
     <symbol id="i-luna" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></symbol>
     <symbol id="i-cubiertos" viewBox="0 0 24 24"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2 1-3.5 3.5-3.5 7v3H17"/></symbol>
     <symbol id="i-manzana" viewBox="0 0 24 24"><path d="M12 7.5c-1.6-1-4.5-1.3-6 .7-1.8 2.4-1 6.6 1 9.6 1.4 2 3 2.7 5 1.7 2 1 3.6.3 5-1.7 2-3 2.8-7.2 1-9.6-1.5-2-4.4-1.7-6-.7Z"/><path d="M12 7.5c0-2 .8-3.6 2.5-4.5"/></symbol>
+    <symbol id="i-carrito" viewBox="0 0 24 24"><path d="M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></symbol>
+    <symbol id="i-bus" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="14" rx="3"/><path d="M5 11h14M8 17.5V20M16 17.5V20"/><circle cx="8.5" cy="14.3" r=".6"/><circle cx="15.5" cy="14.3" r=".6"/></symbol>
+    <symbol id="i-copa" viewBox="0 0 24 24"><path d="M7 3.5h10l-.6 5a4.4 4.4 0 0 1-8.8 0L7 3.5ZM12 13v7M8.5 20.5h7"/></symbol>
+    <symbol id="i-bolsa" viewBox="0 0 24 24"><path d="M5.5 8h13l-1 12.5h-11L5.5 8Z"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5"/></symbol>
+    <symbol id="i-cruz" viewBox="0 0 24 24"><path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6v-6Z"/></symbol>
+    <symbol id="i-libro" viewBox="0 0 24 24"><path d="M4 5.5A2 2 0 0 1 6 3.5h13v14H6a2 2 0 0 0-2 2V5.5Z"/><path d="M4 19.5a2 2 0 0 0 2 2h13v-4"/></symbol>
+    <symbol id="i-regalo" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.5h14V12M12 8v12.5M12 8c-1.5-3.5-5.5-4-5.5-1.5S10 8 12 8Zm0 0c1.5-3.5 5.5-4 5.5-1.5S14 8 12 8Z"/></symbol>
+    <symbol id="i-maletin" viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="12.5" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/></symbol>
+    <symbol id="i-celular" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+    <symbol id="i-tarjeta" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19M6 15h4"/></symbol>
+    <symbol id="i-corazon" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/></symbol>
+    <symbol id="i-patita" viewBox="0 0 24 24"><ellipse cx="12" cy="15.5" rx="4" ry="3.5"/><circle cx="6.5" cy="10.5" r="1.7"/><circle cx="17.5" cy="10.5" r="1.7"/><circle cx="9.5" cy="6.5" r="1.7"/><circle cx="14.5" cy="6.5" r="1.7"/></symbol>
+    <symbol id="i-avion" viewBox="0 0 24 24"><path d="M10.5 13.5 3 11l1.5-1.5 7 1L16 6a2.1 2.1 0 0 1 3 3l-4.5 4.5 1 7L14 22l-2.5-7.5L8 18v2.5L6.5 22 5 19l-3-1.5L3.5 16H6l3.5-3.5"/></symbol>
+    <symbol id="i-herramienta" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 0-5-5l2.5 2.5-1 2-2 1L8.5 6.5"/></symbol>
+    <symbol id="i-billetera" viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v3"/><rect x="4" y="8" width="16.5" height="11.5" rx="2.5"/><path d="M16 13.8h1.5"/></symbol>
+    <symbol id="i-banco" viewBox="0 0 24 24"><path d="M3.5 9.5 12 4l8.5 5.5h-17ZM5.5 10v7M10 10v7M14 10v7M18.5 10v7M3.5 20h17"/></symbol>
+    <symbol id="i-alcancia" viewBox="0 0 24 24"><path d="M4.5 12.5c0-3.6 3.4-6 7.5-6 1.4 0 2.7.3 3.8.8L19 6v3.4c.9.8 1.4 1.8 1.5 3h1v3h-1.6a6.3 6.3 0 0 1-1.9 2.4V20h-3v-1.3a9.4 9.4 0 0 1-4 0V20h-3v-1.7c-2.1-1.2-3.5-3.3-3.5-5.8Z"/><path d="M10 9.5h3.5"/><circle cx="16" cy="11.5" r=".6"/></symbol>
+    <symbol id="i-transferir" viewBox="0 0 24 24"><path d="M4 8.5h14.5M15 5l3.5 3.5L15 12M20 15.5H5.5M9 12l-3.5 3.5L9 19"/></symbol>
+    <symbol id="i-mano" viewBox="0 0 24 24"><path d="M3 14.5h3l3.5-2h3a1.5 1.5 0 0 1 0 3H10m2.5 0H16l4-2.5a1.4 1.4 0 0 1 1.5 2.2L16.5 20H8l-2 .5H3"/><circle cx="15" cy="6.5" r="2.5"/></symbol>
     <symbol id="i-llama" viewBox="0 0 24 24"><path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.6 2.6-5.6 3.6-8.8.3 2 1.4 3.2 2.6 3.7.3-2.8 1.7-5.2 3.8-6.7-.3 2.9 3 5.4 3 10 0 4.6-2.6 8-6.5 8Z"/><path d="M12 21c-1.7 0-2.8-1.2-2.8-2.8 0-1.8 1.4-2.7 2-4.2.9 1.4 3.6 2.2 3.6 4.4 0 1.5-1.1 2.6-2.8 2.6Z"/></symbol>
     <symbol id="i-bascula" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.5 10a5 5 0 0 1 7 0M12 10.2 13.4 8"/></symbol>
     <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>

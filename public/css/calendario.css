@@ -86,6 +86,7 @@
 .cal-leyenda .rec { background: #9aa6ff; box-shadow: 0 0 0 2px rgba(154, 166, 255, .25); }
 .cal-leyenda .gym { background: #7fe0a8; }
 .cal-leyenda .dep { background: #ffa26b; }
+.cal-leyenda .pago { background: #f5c46b; }
 
 /* Agenda del día */
 .cal-agenda { position: sticky; top: 1.2rem; padding: 1.1rem 1rem 1rem; min-height: 200px; }
@@ -126,6 +127,7 @@
 .cal-item-tipo svg { width: 11px; height: 11px; }
 .cal-item-tipo.gym { color: #7fe0a8; background: rgba(127, 224, 168, .1); }
 .cal-item-tipo.dep { color: #ffa26b; background: rgba(255, 162, 107, .1); }
+.cal-item-tipo.pago { color: #f5c46b; background: rgba(245, 196, 107, .1); }
 .cal-item.t-dep.hecho strong { color: var(--text); text-decoration: none; }
 .cal-item-tipo.oro { color: var(--oro); background: rgba(245, 196, 107, .12); }
 .cal-item-tipo.oro svg { fill: var(--oro); }

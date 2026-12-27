@@ -6,6 +6,7 @@ use App\Models\Event;
 use App\Models\Task;
 use App\Models\TaskList;
 use App\Support\Deportes;
+use App\Support\Dinero;
 use App\Support\Zona;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -104,7 +105,16 @@ class CalendarioController extends Controller
             'calorias' => $s->calories,
         ])->values();
 
-        return response()->json(['eventos' => $eventos, 'recordatorios' => $recordatorios, 'gym' => $gym, 'deporte' => $deporte]);
+        // Dinero: pagos e ingresos fijos en las fechas que tocan
+        $moneda = $user->money_currency ?: 'COP';
+        $pagos = [];
+        foreach ($user->recurringPayments()->where('next_date', '<=', $hasta)->get() as $f) {
+            foreach ($f->ocurrencias($desde, $hasta) as $fecha) {
+                $pagos[] = ['id' => $f->id, 'title' => $f->name, 'fecha' => $fecha, 'tipo' => $f->type, 'monto' => Dinero::formato($f->amount, $moneda), 'auto' => $f->auto];
+            }
+        }
+
+        return response()->json(['eventos' => $eventos, 'recordatorios' => $recordatorios, 'gym' => $gym, 'deporte' => $deporte, 'pagos' => $pagos]);
     }
 
     public function store(Request $request): JsonResponse
