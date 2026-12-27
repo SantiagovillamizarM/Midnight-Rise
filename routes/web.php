@@ -4,6 +4,7 @@ use App\Http\Controllers\CalendarioController;
 use App\Http\Controllers\AlimentacionController;
 use App\Http\Controllers\DeporteController;
 use App\Http\Controllers\DineroController;
+use App\Http\Controllers\MusicaController;
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\LoginController;
@@ -85,6 +86,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/app/deporte', [DeporteController::class, 'index'])->name('deporte');
     Route::get('/app/alimentacion', [AlimentacionController::class, 'index'])->name('alimentacion');
     Route::get('/app/dinero', [DineroController::class, 'index'])->name('dinero');
+    Route::get('/app/musica', [MusicaController::class, 'index'])->name('musica');
     Route::get('/app/recordatorios/imagen/{task}/{nombre}', [TaskImagenController::class, 'show'])->where('nombre', '[A-Za-z0-9\-]+\.[a-z]+');
 
     // Gym
@@ -131,9 +133,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/ejercicios/{exercise}/unir', [ExerciseController::class, 'unir']);
         Route::delete('/ejercicios/{exercise}', [ExerciseController::class, 'destroy']);
     });
-    Route::get('/app/{modulo}', [AppController::class, 'modulo'])
-        ->whereIn('modulo', array_keys(array_filter(Modulos::todos(), fn ($m) => ! $m['listo'])))
-        ->name('modulo');
+    // Pantalla "Pronto" para módulos que aún no están listos (si queda alguno)
+    if ($pendientes = array_keys(array_filter(Modulos::todos(), fn ($m) => ! $m['listo']))) {
+        Route::get('/app/{modulo}', [AppController::class, 'modulo'])->whereIn('modulo', $pendientes)->name('modulo');
+    }
 
     // API de tareas (la usa public/js/tasks.js): cada usuario ve solo las suyas
     Route::prefix('api')->group(function () {
@@ -184,6 +187,26 @@ Route::middleware('auth')->group(function () {
         Route::delete('/dinero/deudas/{deuda}', [DineroController::class, 'borrarDeuda']);
         Route::post('/dinero/deudas/{deuda}/abonar', [DineroController::class, 'abonar'])->middleware('throttle:60,1');
         Route::patch('/dinero/ajustes', [DineroController::class, 'ajustes']);
+
+        // Música
+        Route::get('/musica', [MusicaController::class, 'datos']);
+        Route::post('/musica/subir', [MusicaController::class, 'iniciar'])->middleware('throttle:60,1');
+        Route::post('/musica/subir/{subida}/parte', [MusicaController::class, 'parte'])->middleware('throttle:900,1');
+        Route::post('/musica/subir/{subida}/terminar', [MusicaController::class, 'terminar'])->middleware('throttle:60,1');
+        Route::delete('/musica/subir/{subida}', [MusicaController::class, 'cancelar']);
+        Route::get('/musica/canciones/{cancion}/audio', [MusicaController::class, 'audio']);
+        Route::get('/musica/canciones/{cancion}/portada', [MusicaController::class, 'portada']);
+        Route::patch('/musica/canciones/{cancion}', [MusicaController::class, 'editarCancion']);
+        Route::delete('/musica/canciones/{cancion}', [MusicaController::class, 'borrarCancion']);
+        Route::post('/musica/canciones/{cancion}/escuchada', [MusicaController::class, 'escuchada'])->middleware('throttle:120,1');
+        Route::post('/musica/listas', [MusicaController::class, 'crearLista']);
+        Route::patch('/musica/listas/{lista}', [MusicaController::class, 'editarLista']);
+        Route::delete('/musica/listas/{lista}', [MusicaController::class, 'borrarLista']);
+        Route::put('/musica/listas/{lista}/canciones', [MusicaController::class, 'cancionesLista']);
+        Route::post('/musica/enlaces', [MusicaController::class, 'crearEnlace'])->middleware('throttle:30,1');
+        Route::delete('/musica/enlaces/{enlace}', [MusicaController::class, 'borrarEnlace']);
+        Route::post('/musica/enfoque', [MusicaController::class, 'enfoque'])->middleware('throttle:30,1');
+        Route::patch('/musica/ajustes', [MusicaController::class, 'ajustes']);
         Route::get('/calendario', [CalendarioController::class, 'datos']);
         Route::get('/calendario/alarmas', [CalendarioController::class, 'alarmas']);
         Route::post('/eventos', [CalendarioController::class, 'store'])->middleware('throttle:60,1');

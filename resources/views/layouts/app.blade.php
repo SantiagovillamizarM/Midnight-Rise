@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="@v('/css/validacion.css')">
     <link rel="stylesheet" href="@v('/css/despliegue.css')">
     <link rel="stylesheet" href="@v('/css/selectores.css')">
+    <link rel="stylesheet" href="@v('/css/musica-mini.css')">
     @stack('styles')
     {{-- Zona horaria del dispositivo, para que "hoy" sea tu hoy y no el del servidor --}}
     <script>document.cookie = 'tz=' + encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone) + ';path=/;max-age=31536000;samesite=lax';</script>
@@ -174,6 +175,8 @@
     <script src="@v('/js/despliegue.js')" defer></script>
     {{-- Los campos de hora en a. m. / p. m. --}}
     <script src="@v('/js/selectores.js')" defer></script>
+    {{-- Música: sigue sonando al cambiar de pantalla (mini reproductor, enfoque y temporizador para dormir) --}}
+    <script src="@v('/js/musica-player.js')" defer></script>
     <script>
         // Al cerrar sesión, este dispositivo deja de recibir los avisos de esta cuenta
         document.querySelectorAll('form[action="/app/salir"]').forEach((f) => f.addEventListener('submit', async (e) => {

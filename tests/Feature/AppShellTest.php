@@ -56,12 +56,14 @@ class AppShellTest extends TestCase
             ->assertSee('/js/tasks.js', false);
     }
 
-    public function test_cada_modulo_pendiente_muestra_en_construccion(): void
+    public function test_cada_modulo_abre_y_los_pendientes_muestran_en_construccion(): void
     {
         $user = User::factory()->create();
 
         foreach (Modulos::todos() as $slug => $m) {
             if ($m['listo']) {
+                $this->actingAs($user)->get(Modulos::url($slug))->assertOk()->assertDontSee('En construcción');
+
                 continue;
             }
             $this->actingAs($user)->get(Modulos::url($slug))

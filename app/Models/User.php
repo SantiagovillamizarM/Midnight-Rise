@@ -48,6 +48,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'music_focus' => 'array',
             'password' => 'hashed',
             'muted_alerts' => 'array',
             'gym_birthdate' => 'date',
@@ -173,6 +174,26 @@ class User extends Authenticatable
     public function recurringPayments(): HasMany
     {
         return $this->hasMany(RecurringPayment::class);
+    }
+
+    public function songs(): HasMany
+    {
+        return $this->hasMany(Song::class);
+    }
+
+    public function playlists(): HasMany
+    {
+        return $this->hasMany(Playlist::class);
+    }
+
+    public function musicLinks(): HasMany
+    {
+        return $this->hasMany(MusicLink::class);
+    }
+
+    public function focusSessions(): HasMany
+    {
+        return $this->hasMany(FocusSession::class);
     }
 
     public function pushSubscriptions(): HasMany

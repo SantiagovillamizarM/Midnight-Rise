@@ -91,8 +91,8 @@ class Modulos
                 'icono' => 'nota',
                 'grupo' => 'vida',
                 'descripcion' => 'Para entrenar y concentrarte.',
-                'planes' => ['Listas para entrenar, enfocarte y dormir', 'Acceso rápido desde el gym', 'Temporizador de enfoque con música'],
-                'listo' => false,
+                'planes' => [],
+                'listo' => true,
                 'movil' => false,
             ],
         ];

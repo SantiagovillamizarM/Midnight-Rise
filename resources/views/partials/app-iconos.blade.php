@@ -75,4 +75,12 @@
     <symbol id="i-estrella" viewBox="0 0 24 24"><path d="m12 3.8 2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7 1-5.6-4.1-3.9 5.6-.8Z"/></symbol>
     <symbol id="i-repetir" viewBox="0 0 24 24"><path d="M4.5 11a7.5 7.5 0 0 1 13-4.5L19.5 9M19.5 4.5V9H15M19.5 13a7.5 7.5 0 0 1-13 4.5L4.5 15M4.5 19.5V15H9"/></symbol>
     <symbol id="i-basura" viewBox="0 0 24 24"><path d="M4.5 7h15M10 4h4M6.5 7l.8 11.5A2 2 0 0 0 9.3 20.5h5.4a2 2 0 0 0 2-1.9L17.5 7"/></symbol>
+    <symbol id="i-foco" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9"/></symbol>
+    <symbol id="i-siguiente" viewBox="0 0 24 24"><path d="M5.5 5.5v13l9.5-6.5Z"/><path d="M18.5 5.5v13"/></symbol>
+    <symbol id="i-anterior" viewBox="0 0 24 24"><path d="M18.5 5.5v13L9 12Z"/><path d="M5.5 5.5v13"/></symbol>
+    <symbol id="i-aleatorio" viewBox="0 0 24 24"><path d="M3.5 7h3c2 0 3.2 1 4.3 2.6l2.4 4.8C14.3 16 15.5 17 17.5 17h3"/><path d="M3.5 17h3c1.3 0 2.2-.4 3-1.2M14.3 8.2c.8-.8 1.8-1.2 3.2-1.2h3"/><path d="m18 4.5 2.5 2.5L18 9.5M18 14.5l2.5 2.5-2.5 2.5"/></symbol>
+    <symbol id="i-subir" viewBox="0 0 24 24"><path d="M12 15.5V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4.5 14.5v3a2.5 2.5 0 0 0 2.5 2.5h10a2.5 2.5 0 0 0 2.5-2.5v-3"/></symbol>
+    <symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.75" cy="6.5" r=".9"/><circle cx="4.75" cy="12" r=".9"/><circle cx="4.75" cy="17.5" r=".9"/></symbol>
+    <symbol id="i-audifonos" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4.5" height="6.5" rx="1.8"/><rect x="16" y="14" width="4.5" height="6.5" rx="1.8"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/><path d="m16 9.5 5 5m0-5-5 5"/></symbol>
 </svg>
