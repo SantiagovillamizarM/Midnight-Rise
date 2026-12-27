@@ -281,9 +281,6 @@
     estadoUsuario('', P.usuario ? '' : null);
     revisarForm();
   }
-  // Color a tu gusto: al tocarlo o moverlo queda elegido (antes de que el formulario revise los cambios)
-  $('#pf-color').addEventListener('input', () => { pintarMiColor(); marcar('portada', 'color'); });
-  $('#pf-color').addEventListener('click', () => { if (radio('portada') !== 'color') { marcar('portada', 'color'); revisarForm(); } });
   form.addEventListener('input', revisarForm);
   form.addEventListener('change', revisarForm);
   barra.querySelector('[data-deshacer]').addEventListener('click', () => { llenarForm(); $('[data-error]', form).hidden = true; });
@@ -304,6 +301,127 @@
     revisarForm();
   });
   ['h1', 'h2', 's'].forEach((n) => campo(n).addEventListener('input', () => { marcar('tema_clave', temaDe(temaForm() ?? [campo('h1').value, campo('h2').value, campo('s').value].map(Number))); }));
+
+  // ---------- Selector de color propio (para la portada "a tu gusto") ----------
+  const paleta = $('#pf-paleta');
+  const sv = $('[data-p-sv]', paleta);
+  const tono = $('[data-p-tono]', paleta);
+  const hexIn = $('[data-p-hex]', paleta);
+  let hsv = [250, 0.56, 0.96];
+  const hsvAHex = ([h, s, v]) => {
+    const f = (n) => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
+    return '#' + [f(5), f(3), f(1)].map((x) => Math.round(x * 255).toString(16).padStart(2, '0')).join('');
+  };
+  const hexAHsv = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const max = Math.max(r, g, b);
+    const d = max - Math.min(r, g, b);
+    let h = 0;
+    if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [(h * 60 + 360) % 360, max ? d / max : 0, max];
+  };
+  function pintarPaleta(escribirHex = true) {
+    const hex = hsvAHex(hsv);
+    paleta.style.setProperty('--tono', `hsl(${hsv[0]} 100% 50%)`);
+    paleta.style.setProperty('--color', hex);
+    const [a, b] = coloresDe(hex);
+    paleta.style.setProperty('--pa', a);
+    paleta.style.setProperty('--pb', b);
+    $('[data-p-sv-punto]', paleta).style.cssText = `left:${hsv[1] * 100}%;top:${(1 - hsv[2]) * 100}%`;
+    $('[data-p-tono-punto]', paleta).style.left = `${(hsv[0] / 360) * 100}%`;
+    sv.setAttribute('aria-valuetext', `Saturación ${Math.round(hsv[1] * 100)}%, brillo ${Math.round(hsv[2] * 100)}%`);
+    tono.setAttribute('aria-valuenow', String(Math.round(hsv[0])));
+    if (escribirHex) hexIn.value = hex.slice(1);
+    $$('[data-p-sug]', paleta).forEach((x) => x.classList.toggle('activo', x.dataset.pSug === hex));
+  }
+  // Aplica el color a la portada en vivo
+  function usarColor() {
+    $('#pf-color').value = hsvAHex(hsv);
+    pintarMiColor();
+    marcar('portada', 'color');
+    revisarForm();
+  }
+  function abrirPaleta() {
+    if (!paleta.hidden) return;
+    hsv = hexAHsv($('#pf-color').value);
+    pintarPaleta();
+    paleta.hidden = false;
+    // Debajo de "A tu gusto", sin salirse del bloque
+    const caja = $('#pf-portadas').getBoundingClientRect();
+    const t = $('#pf-color-vista').getBoundingClientRect();
+    const ancho = paleta.offsetWidth;
+    paleta.style.left = `${Math.max(12, Math.min(t.left - caja.left + t.width / 2 - ancho / 2, caja.width - ancho - 12))}px`;
+    paleta.style.top = `${t.bottom - caja.top + 8}px`;
+    if (!quieto.matches) paleta.animate([{ opacity: 0, transform: 'translateY(-8px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    // Si no cabe en pantalla (celular), la página baja suave hasta mostrarlo entero
+    requestAnimationFrame(() => paleta.scrollIntoView({ block: 'nearest', behavior: quieto.matches ? 'auto' : 'smooth' }));
+  }
+  function cerrarPaleta() {
+    if (paleta.hidden) return;
+    if (quieto.matches) { paleta.hidden = true; return; }
+    paleta.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-6px) scale(.98)' }], { duration: 160, easing: 'ease-in' }).onfinish = () => { paleta.hidden = true; };
+  }
+  $('.pf-op-mio').addEventListener('click', () => setTimeout(abrirPaleta));
+  $('.pf-op-mio > input').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); marcar('portada', 'color'); revisarForm(); abrirPaleta(); sv.focus(); } });
+  // Arrastrar en el cuadro y en la barra de tono
+  function arrastre(el, mover) {
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      el.setPointerCapture(e.pointerId);
+      el.classList.add('agarrado');
+      const paso = (ev) => { const r = el.getBoundingClientRect(); mover(Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height))); pintarPaleta(); usarColor(); };
+      paso(e);
+      const soltar = () => { el.classList.remove('agarrado'); el.removeEventListener('pointermove', paso); };
+      el.addEventListener('pointermove', paso);
+      el.addEventListener('pointerup', soltar, { once: true });
+      el.addEventListener('pointercancel', soltar, { once: true });
+      el.focus({ preventScroll: true });
+    });
+  }
+  arrastre(sv, (x, y) => { hsv[1] = x; hsv[2] = 1 - y; });
+  arrastre(tono, (x) => { hsv[0] = Math.min(359.9, x * 360); });
+  // Con el teclado: flechas (con Shift, pasos más grandes)
+  const teclas = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+  sv.addEventListener('keydown', (e) => {
+    const t = teclas[e.key];
+    if (!t) return;
+    e.preventDefault();
+    const p = e.shiftKey ? 0.1 : 0.02;
+    hsv[1] = Math.min(1, Math.max(0, hsv[1] + t[0] * p));
+    hsv[2] = Math.min(1, Math.max(0, hsv[2] + t[1] * p));
+    pintarPaleta(); usarColor();
+  });
+  tono.addEventListener('keydown', (e) => {
+    const t = teclas[e.key];
+    if (!t) return;
+    e.preventDefault();
+    hsv[0] = (hsv[0] + (t[0] || t[1]) * (e.shiftKey ? 20 : 4) + 360) % 360;
+    pintarPaleta(); usarColor();
+  });
+  hexIn.addEventListener('input', () => {
+    const v = hexIn.value.replace(/[^0-9a-f]/gi, '').slice(0, 6);
+    if (v !== hexIn.value) hexIn.value = v;
+    const corto = /^[0-9a-f]{3}$/i.test(v) ? v.replace(/./g, '$&$&') : v;
+    if (/^[0-9a-f]{6}$/i.test(corto)) { hsv = hexAHsv(`#${corto.toLowerCase()}`); pintarPaleta(false); usarColor(); }
+  });
+  hexIn.addEventListener('blur', () => pintarPaleta());
+  hexIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); pintarPaleta(); cerrarPaleta(); } });
+  paleta.addEventListener('click', (e) => {
+    const s = e.target.closest('[data-p-sug]');
+    if (s) { hsv = hexAHsv(s.dataset.pSug); pintarPaleta(); usarColor(); reanimar(s, 'cambia'); }
+    if (e.target.closest('[data-p-listo], [data-p-cerrar]')) cerrarPaleta();
+  });
+  // Cuentagotas (solo donde el navegador lo permite)
+  const gotero = $('[data-p-gotero]', paleta);
+  if ('EyeDropper' in window) {
+    gotero.hidden = false;
+    gotero.addEventListener('click', async () => {
+      try { const { sRGBHex } = await new window.EyeDropper().open(); hsv = hexAHsv(sRGBHex.toLowerCase()); pintarPaleta(); usarColor(); } catch { /* lo canceló */ }
+    });
+  }
+  document.addEventListener('pointerdown', (e) => { if (!paleta.hidden && !e.target.closest('#pf-paleta, .pf-op-mio')) cerrarPaleta(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !paleta.hidden) { cerrarPaleta(); $('.pf-op-mio > input').focus(); } });
+  form.addEventListener('change', (e) => { if (e.target.name === 'portada' && e.target.value !== 'color') cerrarPaleta(); });
 
   // Estado: emoji + texto
   const emojiBtn = $('#pf-emoji-btn');

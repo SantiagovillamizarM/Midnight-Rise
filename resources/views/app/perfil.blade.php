@@ -89,11 +89,8 @@
                                 </label>
                             @endforeach
                             <label class="pf-op pf-op-mio" title="Un color a tu gusto">
-                                <input type="radio" name="portada" value="color" @checked($miColor)>
-                                <span class="pf-op-escena pf-op-color" id="pf-color-vista" style="--pa:{{ $coloresMio[0] }};--pb:{{ $coloresMio[1] }}">
-                                    <svg aria-hidden="true"><use href="#i-pincel"/></svg>
-                                    <input type="color" id="pf-color" value="{{ $miColor ? $p['portada'] : '#7b6cf6' }}" aria-label="Elige el color de tu portada">
-                                </span>
+                                <input type="radio" name="portada" value="color" @checked($miColor) aria-haspopup="dialog" aria-controls="pf-paleta">
+                                <span class="pf-op-escena pf-op-color" id="pf-color-vista" style="--pa:{{ $coloresMio[0] }};--pb:{{ $coloresMio[1] }}"><svg aria-hidden="true"><use href="#i-pincel"/></svg></span>
                                 <small>A tu gusto</small>
                             </label>
                             <label class="pf-op pf-op-propia" id="pf-op-propia" title="Tu imagen" @unless ($p['banner']) hidden @endunless>
@@ -107,6 +104,27 @@
                                 <small>Imagen o GIF</small>
                                 <input type="file" id="pf-portada-archivo" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
                             </label>
+                        </div>
+                        <input type="hidden" id="pf-color" value="{{ $miColor ? $p['portada'] : '#7b6cf6' }}">
+                        {{-- Selector de color propio (el del sistema no va con la app) --}}
+                        <div class="pf-paleta" id="pf-paleta" role="dialog" aria-label="Color de tu portada" hidden>
+                            <div class="pf-paleta-cab">
+                                <span class="pf-paleta-muestra" data-p-muestra></span>
+                                <b>Color de tu portada</b>
+                                <button type="button" class="pf-paleta-x" data-p-cerrar aria-label="Cerrar"><svg aria-hidden="true"><use href="#i-cerrar"/></svg></button>
+                            </div>
+                            <div class="pf-paleta-sv" data-p-sv role="slider" tabindex="0" aria-label="Saturación y brillo" aria-valuetext=""><i data-p-sv-punto></i></div>
+                            <div class="pf-paleta-tono" data-p-tono role="slider" tabindex="0" aria-label="Tono" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"><i data-p-tono-punto></i></div>
+                            <div class="pf-paleta-fila">
+                                <label class="pf-paleta-hex"><span>#</span><input type="text" data-p-hex maxlength="7" spellcheck="false" autocomplete="off" aria-label="Código del color"></label>
+                                <button type="button" class="pf-paleta-gotero" data-p-gotero aria-label="Tomar un color de la pantalla" title="Tomar un color de la pantalla" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5 4 4M4 20l1-4 9.2-9.2a2 2 0 0 1 2.8 0l1.2 1.2a2 2 0 0 1 0 2.8L9 20Z"/></svg></button>
+                            </div>
+                            <div class="pf-paleta-sug">
+                                @foreach (['#9aa6ff', '#7b6cf6', '#c084fc', '#f472b6', '#fb7185', '#fb923c', '#facc15', '#4ade80', '#2dd4bf', '#38bdf8', '#64748b', '#1e1b4b'] as $c)
+                                    <button type="button" data-p-sug="{{ $c }}" style="--c:{{ $c }}" aria-label="Color {{ $c }}"></button>
+                                @endforeach
+                            </div>
+                            <button type="button" class="pf-btn chico principal" data-p-listo>Listo</button>
                         </div>
                     </div>
 
