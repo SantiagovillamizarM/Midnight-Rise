@@ -65,10 +65,6 @@ class PerfilController extends Controller
         if ($request->has('usuario')) {
             $request->merge(['usuario' => Perfil::limpiarUsuario($request->input('usuario')) ?: null]);
         }
-        $portadas = array_keys(Perfil::PORTADAS);
-        if ($user->banner) {
-            $portadas[] = 'propia';
-        }
         $v = $request->validate([
             'nombre' => ['sometimes', 'required', 'string', 'max:60'],
             'usuario' => ['sometimes', 'nullable', 'string', 'max:20'],
@@ -76,10 +72,13 @@ class PerfilController extends Controller
             'bio' => ['sometimes', 'nullable', 'string', 'max:190'],
             'estado_emoji' => ['sometimes', 'nullable', 'string', 'max:16'],
             'estado_texto' => ['sometimes', 'nullable', 'string', 'max:80'],
-            'portada' => ['sometimes', Rule::in($portadas)],
+            'portada' => ['sometimes', 'string', function ($campo, $valor, $falla) use ($user) {
+                if (! is_string($valor) || ! (Perfil::esPortada($valor) || ($valor === 'propia' && $user->banner))) {
+                    $falla('Esa portada no existe.');
+                }
+            }],
             'tema' => ['sometimes', 'nullable', 'array', 'size:3'],
             'tema.*' => ['integer', 'min:0', 'max:360'],
-            'deco' => ['sometimes', Rule::in(array_keys(Perfil::DECORACIONES))],
             'efecto' => ['sometimes', Rule::in(array_keys(Perfil::EFECTOS))],
             'fuente' => ['sometimes', Rule::in(array_keys(Perfil::FUENTES))],
             'estilo_nombre' => ['sometimes', Rule::in(array_keys(Perfil::NOMBRES))],
@@ -100,8 +99,11 @@ class PerfilController extends Controller
                 $cambios[$columna] = $campo === 'bio' ? (trim((string) $v['bio']) ?: null) : $texto($v[$campo]);
             }
         }
+        if (isset($cambios['cover'])) {
+            $cambios['cover'] = strtolower($cambios['cover']);
+        }
         $estilo = Perfil::estilo($user);
-        foreach (['tema' => 'tema', 'deco' => 'deco', 'efecto' => 'efecto', 'fuente' => 'fuente', 'estilo_nombre' => 'nombre'] as $campo => $llave) {
+        foreach (['tema' => 'tema', 'efecto' => 'efecto', 'fuente' => 'fuente', 'estilo_nombre' => 'nombre'] as $campo => $llave) {
             if (array_key_exists($campo, $v)) {
                 $estilo[$llave] = $v[$campo];
             }

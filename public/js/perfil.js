@@ -56,10 +56,14 @@
 
   // ---------- Tarjeta de perfil (cabecera, vista previa y menú de la cuenta) ----------
   const fechaLarga = (iso) => new Date(iso).toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
-  const nuevoUid = () => `u${Math.random().toString(36).slice(2, 8)}`;
-  // Las miniaturas del editor traen el dibujo de cada portada / decoración / efecto: se copian con id nuevos
-  const clonarEscena = (k) => $(`.pf-op-escena[data-escena="${k}"] svg`)?.outerHTML.replaceAll(`tpl${k}`, nuevoUid()) ?? '';
-  const clonarDeco = (k) => $(`.pf-op-av[data-deco="${k}"] .tj-deco`)?.innerHTML.replaceAll(`tpd${k}`, nuevoUid()) ?? '';
+  // Colores de la portada: los de la lista vienen en sus miniaturas; "a tu gusto" se aclara/oscurece igual que en Perfil::colores
+  const mezclar = (c, con, f) => '#' + [1, 3, 5].map((i) => { const a = parseInt(c.slice(i, i + 2), 16); const b = parseInt(con.slice(i, i + 2), 16); return Math.round(a + (b - a) * f).toString(16).padStart(2, '0'); }).join('');
+  function coloresDe(k) {
+    if (/^#[0-9a-f]{6}$/i.test(k)) return [mezclar(k.toLowerCase(), '#ffffff', 0.22), mezclar(k.toLowerCase(), '#000000', 0.38)];
+    const t = $(`.pf-op-color[data-clave="${k}"]`) ?? $('.pf-op-color[data-clave="noche"]');
+    return [t.dataset.pa, t.dataset.pb];
+  }
+  // Las miniaturas del editor traen el dibujo de cada efecto: se copia
   const clonarEfecto = (k) => $(`[data-efecto="${k}"]`)?.innerHTML ?? '';
 
   function pintarFoto(el, url, inicial = P.inicial) {
@@ -94,13 +98,19 @@
     else ['--h1', '--h2', '--s'].forEach((p) => tj.style.removeProperty(p));
     const port = $('[data-t-portada]', tj);
     const llave = v.portada === 'propia' ? `propia:${v.banner}` : v.portada;
-    if (port.dataset.tPortada !== llave) {
-      const html = v.portada === 'propia' ? (v.banner ? `<img class="tj-banner" src="${escapar(v.banner)}" alt="">` : '') : clonarEscena(v.portada);
-      if (html) { port.dataset.tPortada = llave; fundir(port, html); }
+    const antes = port.dataset.tPortada ?? '';
+    if (antes !== llave && (v.portada !== 'propia' || v.banner)) {
+      port.dataset.tPortada = llave;
+      if (v.portada === 'propia') fundir(port, `<img class="tj-banner" src="${escapar(v.banner)}" alt="">`);
+      else {
+        // El degradado cambia suave (--pa/--pb son colores animables); si había imagen, se desvanece
+        const [a, b] = coloresDe(v.portada);
+        port.style.setProperty('--pa', a);
+        port.style.setProperty('--pb', b);
+        if (antes.startsWith('propia:')) fundir(port, '');
+      }
     }
     pintarFoto($('[data-t-avatar]', tj), v.foto, v.inicial);
-    const deco = $('[data-t-deco]', tj);
-    if (deco.dataset.tDeco !== e.deco) { deco.dataset.tDeco = e.deco; deco.innerHTML = clonarDeco(e.deco); }
     const n = $('[data-t-nombre]', tj);
     const clase = `tj-nombre nf-${e.fuente} ne-${e.nombre}`;
     if (n.textContent !== v.nombre) n.textContent = v.nombre;
@@ -130,8 +140,6 @@
     $$('[data-yo-nombre]').forEach((x) => { x.textContent = P.nombre; });
     $$('[data-yo-sub]').forEach((x) => { x.textContent = subtitulo(P); });
     $$('[data-avatar]').forEach((x) => pintarFoto(x, P.foto));
-    $$('[data-deco-mini]').forEach((x) => { if (x.dataset.decoMini !== P.estilo.deco) { x.dataset.decoMini = P.estilo.deco; x.innerHTML = clonarDeco(P.estilo.deco); } });
-    $$('.pf-mini-av').forEach((x) => pintarFoto(x, P.foto));
   }
   // Lo que estás editando: cabecera y vista previa, en vivo
   let pintando = 0;
@@ -209,12 +217,12 @@
     return {
       nombre: limpiarT(campo('nombre').value) ?? '', usuario: limpiarU(campo('usuario').value) || null, pronombres: limpiarT(campo('pronombres').value),
       bio: campo('bio').value.trim() || null, estado_emoji: campo('estado_emoji').value || null, estado_texto: limpiarT(campo('estado_texto').value),
-      portada: radio('portada') ?? 'noche', tema: temaForm(), deco: radio('deco'), efecto: radio('efecto'), fuente: radio('fuente'), estilo_nombre: radio('estilo_nombre'),
+      portada: radio('portada') === 'color' ? $('#pf-color').value.toLowerCase() : radio('portada') ?? 'noche', tema: temaForm(), efecto: radio('efecto'), fuente: radio('fuente'), estilo_nombre: radio('estilo_nombre'),
     };
   }
   const guardados = () => ({
     nombre: P.nombre, usuario: P.usuario ?? null, pronombres: P.pronombres ?? null, bio: P.bio ?? null, estado_emoji: P.estado.emoji ?? null, estado_texto: P.estado.texto ?? null,
-    portada: P.portada, tema: P.estilo.tema, deco: P.estilo.deco, efecto: P.estilo.efecto, fuente: P.estilo.fuente, estilo_nombre: P.estilo.nombre,
+    portada: P.portada, tema: P.estilo.tema, efecto: P.estilo.efecto, fuente: P.estilo.fuente, estilo_nombre: P.estilo.nombre,
   });
   function cambios() {
     const v = valores();
@@ -226,7 +234,7 @@
     const v = valores();
     return {
       ...P, nombre: v.nombre || P.nombre, usuario: v.usuario, pronombres: v.pronombres, bio: v.bio, estado: { emoji: v.estado_emoji, texto: v.estado_texto },
-      portada: v.portada, estilo: { tema: v.tema, deco: v.deco, efecto: v.efecto, fuente: v.fuente, nombre: v.estilo_nombre },
+      portada: v.portada, estilo: { tema: v.tema, efecto: v.efecto, fuente: v.fuente, nombre: v.estilo_nombre },
     };
   }
   function ponerBarra(si) {
@@ -245,6 +253,15 @@
     pintarVista();
   }
   function marcar(n, valor) { const r = form.querySelector(`[name="${n}"][value="${valor}"]`); if (r) r.checked = true; }
+  function pintarMiColor() {
+    const [a, b] = coloresDe($('#pf-color').value);
+    const t = $('#pf-color-vista');
+    t.style.setProperty('--pa', a);
+    t.style.setProperty('--pb', b);
+  }
+  function marcarPortada(p) {
+    if (/^#/.test(p)) { $('#pf-color').value = p; pintarMiColor(); marcar('portada', 'color'); } else marcar('portada', p);
+  }
   function llenarForm() {
     campo('nombre').value = P.nombre;
     campo('usuario').value = P.usuario ?? '';
@@ -252,9 +269,8 @@
     campo('bio').value = P.bio ?? '';
     campo('estado_emoji').value = P.estado.emoji ?? '';
     campo('estado_texto').value = P.estado.texto ?? '';
-    marcar('portada', P.portada);
+    marcarPortada(P.portada);
     const e = P.estilo;
-    marcar('deco', e.deco);
     marcar('efecto', e.efecto);
     marcar('fuente', e.fuente);
     marcar('estilo_nombre', e.nombre);
@@ -265,6 +281,9 @@
     estadoUsuario('', P.usuario ? '' : null);
     revisarForm();
   }
+  // Color a tu gusto: al tocarlo o moverlo queda elegido (antes de que el formulario revise los cambios)
+  $('#pf-color').addEventListener('input', () => { pintarMiColor(); marcar('portada', 'color'); });
+  $('#pf-color').addEventListener('click', () => { if (radio('portada') !== 'color') { marcar('portada', 'color'); revisarForm(); } });
   form.addEventListener('input', revisarForm);
   form.addEventListener('change', revisarForm);
   barra.querySelector('[data-deshacer]').addEventListener('click', () => { llenarForm(); $('[data-error]', form).hidden = true; });
@@ -420,7 +439,7 @@
       const estaba = radio('portada') === 'propia';
       P = await api('DELETE', '/api/perfil/portada');
       poner($('#pf-op-propia'), false);
-      if (estaba) marcar('portada', P.portada);
+      if (estaba) marcarPortada(P.portada);
       pintarGuardado();
       revisarForm();
       avisar('Quitamos tu imagen de portada');

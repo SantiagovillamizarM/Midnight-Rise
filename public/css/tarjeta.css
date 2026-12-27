@@ -1,4 +1,7 @@
-/* ---------- Tarjeta de perfil (estilo Discord): portada animada, foto con decoración, efecto y tema ---------- */
+/* ---------- Tarjeta de perfil (estilo Discord): portada de color o imagen, efecto y tema ---------- */
+/* Los tonos de la portada se registran como colores para que el degradado cambie suave */
+@property --pa { syntax: '<color>'; inherits: true; initial-value: #2b3480; }
+@property --pb { syntax: '<color>'; inherits: true; initial-value: #0b0f2e; }
 .tj {
   --fondo: #0c0d15;
   --anillo: #0c0d15;
@@ -14,9 +17,14 @@
   background: linear-gradient(180deg, var(--arriba), var(--fondo) 78%);
   border-color: hsl(var(--h1) calc(var(--s) * .6%) 55% / .45);
 }
-.tj-portada { position: relative; overflow: hidden; aspect-ratio: 4 / 1; min-height: 120px; background: #05060c; }
+.tj-portada {
+  --pa: #2b3480; --pb: #0b0f2e;
+  position: relative; overflow: hidden; aspect-ratio: 4 / 1; min-height: 120px;
+  background: radial-gradient(120% 140% at 0% 0%, rgba(255, 255, 255, .14), transparent 55%), linear-gradient(135deg, var(--pa), var(--pb));
+  transition: --pa .6s ease, --pb .6s ease;
+}
 .tj-portada > * { animation: tj-aparece .6s ease-out; }
-.tj-portada .escena, .tj-banner { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.tj-banner { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 .tj-portada::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, .35)); pointer-events: none; }
 .tj-portada-vieja { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 @keyframes tj-aparece { from { opacity: 0; } }
@@ -46,9 +54,6 @@ button.tj-avatar-caja:active { transform: scale(.97); }
 .tj-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: tj-aparece .45s ease-out; }
 .tj-avatar.cambia { animation: tj-pop .45s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes tj-pop { 0% { transform: scale(.88); } }
-.tj-deco { position: absolute; inset: -20%; z-index: 2; pointer-events: none; }
-.tj-deco .deco { animation: tj-deco .5s cubic-bezier(.3, 1.5, .5, 1); }
-@keyframes tj-deco { from { opacity: 0; transform: scale(.85) rotate(-8deg); } }
 .tj-cam {
   position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; border-radius: 50%; color: #fff; background: rgba(0, 0, 0, .45);
   opacity: 0; transition: opacity .2s;
@@ -109,86 +114,6 @@ button.tj-avatar-caja:hover .tj-cam, button.tj-avatar-caja:focus-visible .tj-cam
 }
 @keyframes ne-brillo { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 
-/* ---------- Escenas de portada ---------- */
-.escena { display: block; width: 100%; height: 100%; }
-/* Que ninguna regla de íconos (svg { stroke… }) les ponga bordes */
-svg.escena.escena, svg.deco.deco { fill: #000; stroke: none; stroke-width: 1; }
-.es-estrellas circle { fill: #fff; animation: es-titila 3.4s ease-in-out infinite alternate; animation-delay: calc(var(--d, 0s) * -1); }
-.es-estrellas.tenues circle { fill: #e9f0ff; }
-@keyframes es-titila { from { opacity: 1; } to { opacity: .15; } }
-.es-fugaz { opacity: 0; animation: es-fugaz 9s linear infinite 1.5s; }
-@keyframes es-fugaz {
-  0% { transform: translate(70px, 12px) rotate(18deg); opacity: 0; }
-  2% { opacity: 1; }
-  10%, 100% { transform: translate(330px, 96px) rotate(18deg); opacity: 0; }
-}
-.es-nubes { animation: es-deriva 40s ease-in-out infinite alternate; }
-@keyframes es-deriva { to { transform: translateX(60px); } }
-.es-gira { transform-origin: 0 0; animation: es-rota 90s linear infinite; }
-.es-gira.lento { animation-duration: 240s; }
-.es-galaxia .es-gira { animation-duration: 70s; }
-.es-galaxia .es-gira.medio { animation-duration: 160s; }
-.es-columna { transform-box: fill-box; transform-origin: 50% 0; animation: es-columna 3.5s ease-in-out infinite alternate; }
-@keyframes es-columna { from { opacity: .9; transform: scaleX(1); } to { opacity: .45; transform: scaleX(.6); } }
-@keyframes es-rota { to { transform: rotate(360deg); } }
-.es-nebulosa, .es-halo, .es-calor { animation: es-respira 9s ease-in-out infinite alternate; }
-.es-calor { animation-duration: 2.6s; }
-@keyframes es-respira { to { opacity: .55; } }
-.es-planeta { animation: es-flota 7s ease-in-out infinite alternate; }
-@keyframes es-flota { to { transform: translateY(-5px); } }
-.es-cortina { transform-box: fill-box; transform-origin: 50% 100%; mix-blend-mode: screen; animation: es-ondea var(--t, 9s) ease-in-out infinite alternate var(--d, 0s); }
-@keyframes es-ondea {
-  0% { transform: skewX(-12deg) scaleY(.86); opacity: .7; }
-  50% { opacity: 1; }
-  100% { transform: skewX(12deg) scaleY(1.12); opacity: .8; }
-}
-.es-ola { animation: es-ola var(--t, 8s) linear infinite; }
-.es-ola.inv { animation-direction: reverse; }
-@keyframes es-ola { to { transform: translateX(-100px); } }
-.es-reflejo rect { animation: es-brilla 2.4s ease-in-out infinite alternate; animation-delay: calc(var(--d, 0s) * -1); }
-@keyframes es-brilla { from { opacity: .85; } to { opacity: .15; } }
-.es-barco { transform-box: fill-box; transform-origin: 50% 100%; animation: es-mece 4s ease-in-out infinite alternate; }
-@keyframes es-mece { from { transform: rotate(-3deg); } to { transform: rotate(3deg) translateY(1.5px); } }
-.es-aves { animation: es-vuelan 28s linear infinite; }
-@keyframes es-vuelan { from { transform: translate(-60px, 62px); } to { transform: translate(660px, 26px); } }
-.es-ave { transform-box: fill-box; transform-origin: center; animation: es-aletea .45s ease-in-out infinite alternate var(--d, 0s); }
-@keyframes es-aletea { to { transform: scaleY(.35); } }
-.es-llama { transform-box: fill-box; transform-origin: 50% 100%; animation: es-flama var(--t, 1.2s) ease-in-out infinite alternate var(--d, 0s); }
-@keyframes es-flama { 0% { transform: scaleY(.84) skewX(-5deg); } 100% { transform: scaleY(1.14) skewX(5deg); } }
-.es-brasas circle { fill: #ffb347; animation: es-brasa var(--t, 5s) linear infinite var(--d, 0s); }
-@keyframes es-brasa { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(var(--x, 0), -175px); opacity: 0; } }
-.es-niebla { animation: es-niebla var(--t, 30s) ease-in-out infinite alternate; }
-.es-niebla.inv { animation-direction: alternate-reverse; }
-@keyframes es-niebla { from { transform: translateX(-50px); } to { transform: translateX(50px); } }
-.es-luciernagas g { animation: es-luci var(--t, 6s) ease-in-out infinite alternate var(--d, 0s); }
-@keyframes es-luci { 0% { transform: translate(0, 0); opacity: .15; } 50% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)); opacity: .35; } }
-.es-pulso { transform-box: fill-box; transform-origin: center; animation: es-pulso 5s ease-in-out infinite alternate; }
-@keyframes es-pulso { to { transform: scale(1.09); opacity: .75; } }
-.es-diamante { transform-box: fill-box; transform-origin: center; animation: es-diamante 3.4s ease-in-out infinite; }
-@keyframes es-diamante { 0%, 100% { transform: scale(.75); opacity: .7; } 50% { transform: scale(1.2) rotate(20deg); opacity: 1; } }
-
-/* ---------- Decoraciones de la foto ---------- */
-.deco { display: block; width: 100%; height: 100%; overflow: visible; }
-.dc-gira { transform-origin: 70px 70px; animation: es-rota 16s linear infinite; }
-.dc-gira.rapido { animation-duration: 3.4s; }
-.dc-aurora .dc-gira { animation-duration: 7s; }
-.dc-destello { transform-box: fill-box; transform-origin: center; animation: dc-destello 2.6s ease-in-out infinite var(--d, 0s); }
-@keyframes dc-destello { 0%, 100% { transform: scale(.15); opacity: .2; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
-.dc-flama { transform-box: fill-box; transform-origin: 50% 100%; animation: es-flama .8s ease-in-out infinite alternate var(--d, 0s); }
-.dc-mece { transform-origin: 70px 70px; animation: dc-mece 5s ease-in-out infinite alternate; }
-@keyframes dc-mece { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
-.dc-neon { animation: dc-neon 4.5s linear infinite; }
-@keyframes dc-neon { 0%, 17%, 23%, 60%, 66%, 100% { opacity: 1; } 20% { opacity: .35; } 63% { opacity: .6; } }
-.dc-oreja { transform-box: fill-box; transform-origin: 50% 100%; animation: dc-oreja 6s ease-in-out infinite; }
-.dc-oreja.der { animation-name: dc-oreja-der; animation-delay: .12s; }
-@keyframes dc-oreja { 0%, 86%, 100% { transform: rotate(0); } 90% { transform: rotate(-12deg); } 94% { transform: rotate(5deg); } }
-@keyframes dc-oreja-der { 0%, 86%, 100% { transform: rotate(0); } 90% { transform: rotate(12deg); } 94% { transform: rotate(-5deg); } }
-
-/* Decoración en la foto chica (barra, celular) */
-.avatar-caja { position: relative; display: grid; flex: none; }
-.avatar-deco { position: absolute; inset: -20%; z-index: 1; pointer-events: none; }
-.avatar-deco:empty { display: none; }
-
 /* ---------- Efectos sobre la tarjeta ---------- */
 .tj-efecto { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; container-type: size; }
 .ef { position: absolute; inset: 0; animation: tj-aparece .8s ease-out; }
@@ -229,6 +154,6 @@ svg.escena.escena, svg.deco.deco { fill: #000; stroke: none; stroke-width: 1; }
 .ef-corazones i::before { content: '\2665'; }
 
 @media (prefers-reduced-motion: reduce) {
-  .escena *, .deco *, .deco, .ne-brillo, .tj * { animation: none !important; transition: none !important; }
+  .ne-brillo, .tj * { animation: none !important; transition: none !important; }
   .tj-efecto { display: none; }
 }

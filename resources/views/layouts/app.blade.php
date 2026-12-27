@@ -2,7 +2,6 @@
     use App\Support\Modulos;
 
     $usuario = auth()->user();
-    $estiloYo = \App\Support\Perfil::estilo($usuario);
     $modulos = Modulos::todos();
     $actual = $actual ?? 'inicio';
     $abajo = array_filter($modulos, fn ($m) => $m['movil']);
@@ -63,7 +62,7 @@
         @endforeach
 
         <button type="button" class="cuenta" popovertarget="menu-cuenta" title="Tu cuenta">
-            <span class="avatar-caja">@include('partials.app-avatar')<span class="avatar-deco" data-deco-mini="{{ $estiloYo['deco'] }}">@include('partials.perfil.deco', ['clave' => $estiloYo['deco']])</span></span>
+            @include('partials.app-avatar')
             <span class="cuenta-txt">
                 <strong data-yo-nombre>{{ $usuario->name }}</strong>
                 <small data-yo-sub>{{ \App\Support\Perfil::subtitulo($usuario) }}</small>
@@ -98,7 +97,7 @@
             <span>{{ config('app.name') }}</span>
         </a>
         <button type="button" class="arriba-avatar" popovertarget="menu-cuenta" aria-label="Tu cuenta">
-            <span class="avatar-caja">@include('partials.app-avatar')<span class="avatar-deco" data-deco-mini="{{ $estiloYo['deco'] }}">@include('partials.perfil.deco', ['clave' => $estiloYo['deco']])</span></span>
+            @include('partials.app-avatar')
         </button>
     </header>
 

@@ -10,29 +10,20 @@ use Illuminate\Support\Facades\Storage;
 /** Perfil de la cuenta: @usuario, portada, foto, sesiones abiertas, exportar y borrar. */
 class Perfil
 {
-    /** Portadas: escenas animadas (resources/views/partials/perfil/escena.blade.php). "propia" = la que subió. */
+    /** Portadas: colores (degradado suave) [nombre, color claro, color oscuro]. También "#rrggbb" (a tu gusto) o "propia" (la que subió). */
     public const PORTADAS = [
-        'noche' => 'Medianoche',
-        'galaxia' => 'Galaxia',
-        'aurora' => 'Aurora boreal',
-        'oceano' => 'Océano',
-        'atardecer' => 'Atardecer',
-        'fuego' => 'Fuego',
-        'bosque' => 'Bosque',
-        'eclipse' => 'Eclipse',
-    ];
-
-    /** Decoraciones alrededor de la foto (partials/perfil/deco.blade.php). */
-    public const DECORACIONES = [
-        'ninguna' => 'Ninguna',
-        'orbita' => 'Órbita lunar',
-        'destellos' => 'Destellos',
-        'llamas' => 'Llamas',
-        'aurora' => 'Aurora',
-        'laurel' => 'Laurel',
-        'neon' => 'Neón',
-        'cometa' => 'Cometa',
-        'orejas' => 'Orejas de gato',
+        'noche' => ['Medianoche', '#2b3480', '#0b0f2e'],
+        'lavanda' => ['Lavanda', '#a9b1ff', '#5a52c9'],
+        'galaxia' => ['Galaxia', '#7b3fe4', '#250d52'],
+        'aurora' => ['Aurora', '#3ee0a8', '#14607a'],
+        'oceano' => ['Océano', '#3a8dde', '#0d2a63'],
+        'atardecer' => ['Atardecer', '#ff9a6b', '#b83f74'],
+        'sakura' => ['Sakura', '#ffb3cf', '#c95a88'],
+        'fuego' => ['Fuego', '#ff6a3d', '#851a1a'],
+        'oro' => ['Oro', '#f6cf72', '#a8691a'],
+        'bosque' => ['Bosque', '#4f9a6e', '#123526'],
+        'grafito' => ['Grafito', '#5b6070', '#1f222a'],
+        'eclipse' => ['Eclipse', '#2a2a35', '#050507'],
     ];
 
     /** Efectos que se mueven sobre toda la tarjeta (partials/perfil/efecto.blade.php). */
@@ -65,13 +56,12 @@ class Perfil
         'grafito' => ['Grafito', 230, 230, 8],
     ];
 
-    public const ESTILO = ['tema' => null, 'deco' => 'ninguna', 'efecto' => 'ninguno', 'fuente' => 'normal', 'nombre' => 'solido'];
+    public const ESTILO = ['tema' => null, 'efecto' => 'ninguno', 'fuente' => 'normal', 'nombre' => 'solido'];
 
     /** El estilo guardado, siempre completo y válido. */
     public static function estilo(User $user): array
     {
         $e = array_merge(self::ESTILO, array_intersect_key((array) $user->profile_style, self::ESTILO));
-        $e['deco'] = isset(self::DECORACIONES[$e['deco']]) ? $e['deco'] : 'ninguna';
         $e['efecto'] = isset(self::EFECTOS[$e['efecto']]) ? $e['efecto'] : 'ninguno';
         $e['fuente'] = isset(self::FUENTES[$e['fuente']]) ? $e['fuente'] : 'normal';
         $e['nombre'] = isset(self::NOMBRES[$e['nombre']]) ? $e['nombre'] : 'solido';
@@ -81,10 +71,34 @@ class Perfil
         return $e;
     }
 
+    /** Un color de la lista o uno a tu gusto (#rrggbb). */
+    public static function esPortada(string $p): bool
+    {
+        return isset(self::PORTADAS[$p]) || (bool) preg_match('/^#[0-9a-f]{6}$/i', $p);
+    }
+
+    /** Los dos tonos del degradado de la portada (perfil.js hace la misma cuenta para "a tu gusto"). */
+    public static function colores(string $p): array
+    {
+        if (preg_match('/^#[0-9a-f]{6}$/i', $p)) {
+            return [self::mezclar($p, '#ffffff', .22), self::mezclar($p, '#000000', .38)];
+        }
+        [, $a, $b] = self::PORTADAS[$p] ?? self::PORTADAS['noche'];
+
+        return [$a, $b];
+    }
+
+    private static function mezclar(string $c, string $con, float $f): string
+    {
+        [$a, $b] = [sscanf(strtolower($c), '#%02x%02x%02x'), sscanf($con, '#%02x%02x%02x')];
+
+        return '#'.implode('', array_map(fn ($x, $y) => sprintf('%02x', (int) round($x + ($y - $x) * $f)), $a, $b));
+    }
+
     /** Lo que muestra la tarjeta de perfil (la misma forma la usa perfil.js). */
     public static function tarjeta(User $user): array
     {
-        $portada = $user->cover === 'propia' && $user->banner ? 'propia' : (isset(self::PORTADAS[$user->cover]) ? $user->cover : 'noche');
+        $portada = $user->cover === 'propia' && $user->banner ? 'propia' : (self::esPortada((string) $user->cover) ? strtolower($user->cover) : 'noche');
 
         return [
             'nombre' => $user->name,
@@ -93,6 +107,7 @@ class Perfil
             'bio' => $user->bio,
             'estado' => ['emoji' => $user->status_emoji, 'texto' => $user->status_text],
             'portada' => $portada,
+            'colores' => self::colores($portada),
             'banner' => $user->bannerUrl(),
             'foto' => $user->fotoUrl(),
             'inicial' => mb_strtoupper(mb_substr($user->name, 0, 1)),

@@ -1,4 +1,4 @@
-{{-- Tarjeta de perfil (estilo Discord). $t = Perfil::tarjeta($user); $tam = grande|mini; $editable = la foto y la portada abren sus editores. perfil.js la repinta con [data-t-*]. --}}
+{{-- Tarjeta de perfil (estilo Discord): portada de color o imagen propia. $t = Perfil::tarjeta($user); $tam = grande|mini; $editable = la foto y la portada abren sus editores. perfil.js la repinta con [data-t-*]. --}}
 @php
     $e = $t['estado'];
     $tema = $t['estilo']['tema'];
@@ -6,11 +6,9 @@
 @endphp
 <div class="tj tj-{{ $tam }} {{ $tema ? 'con-tema' : '' }}" data-tarjeta
      @if ($tema) style="--h1:{{ $tema[0] }};--h2:{{ $tema[1] }};--s:{{ $tema[2] }}" @endif>
-    <div class="tj-portada" data-t-portada="{{ $t['portada'] === 'propia' ? 'propia:'.$t['banner'] : $t['portada'] }}">
+    <div class="tj-portada" data-t-portada="{{ $t['portada'] === 'propia' ? 'propia:'.$t['banner'] : $t['portada'] }}" style="--pa:{{ $t['colores'][0] }};--pb:{{ $t['colores'][1] }}">
         @if ($t['portada'] === 'propia')
             <img class="tj-banner" src="{{ $t['banner'] }}" alt="" loading="lazy">
-        @else
-            @include('partials.perfil.escena', ['clave' => $t['portada']])
         @endif
     </div>
     @if (! empty($editable))
@@ -26,7 +24,6 @@
                 <b>{{ $t['inicial'] }}</b>
                 @if ($t['foto']) <img src="{{ $t['foto'] }}" alt="" referrerpolicy="no-referrer" onerror="this.remove()"> @endif
             </span>
-            <span class="tj-deco" data-t-deco="{{ $t['estilo']['deco'] }}">@include('partials.perfil.deco', ['clave' => $t['estilo']['deco']])</span>
             @if (! empty($editable)) <span class="tj-cam"><svg aria-hidden="true"><use href="#i-camara"/></svg></span> @endif
         @if (! empty($editable)) </button> @else </span> @endif
         <div class="tj-info">

@@ -163,33 +163,31 @@ class PerfilTest extends TestCase
         $u = User::factory()->create();
         $this->actingAs($u)->patchJson('/api/perfil', [
             'pronombres' => ' él ', 'estado_emoji' => '💪', 'estado_texto' => 'Entrenando', 'bio' => str_repeat('a', 190),
-            'portada' => 'aurora', 'tema' => [275, 255, 70], 'deco' => 'orbita', 'efecto' => 'nieve', 'fuente' => 'redonda', 'estilo_nombre' => 'degradado',
+            'portada' => 'aurora', 'tema' => [275, 255, 70], 'efecto' => 'nieve', 'fuente' => 'redonda', 'estilo_nombre' => 'degradado',
         ])->assertOk()
             ->assertJsonPath('pronombres', 'él')->assertJsonPath('estado.emoji', '💪')->assertJsonPath('portada', 'aurora')
-            ->assertJsonPath('estilo.tema', [275, 255, 70])->assertJsonPath('estilo.deco', 'orbita')->assertJsonPath('estilo.efecto', 'nieve')
+            ->assertJsonPath('estilo.tema', [275, 255, 70])->assertJsonPath('estilo.efecto', 'nieve')
             ->assertJsonPath('estilo.fuente', 'redonda')->assertJsonPath('estilo.nombre', 'degradado');
-        // Se ve en toda la app: barra con el estado, tarjeta en el menú con la escena y la decoración
-        $this->get('/app')->assertOk()->assertSee('💪 Entrenando')->assertSee('es-aurora', false)->assertSee('dc-orbita', false)->assertSee('ne-degradado', false);
+        // Se ve en toda la app: barra con el estado y tarjeta en el menú con el color de la portada
+        $this->get('/app')->assertOk()->assertSee('💪 Entrenando')->assertSee('--pa:#3ee0a8;--pb:#14607a', false)->assertSee('ne-degradado', false);
         // Cambiar una cosa no borra las demás
-        $this->patchJson('/api/perfil', ['deco' => 'neon'])->assertJsonPath('estilo.efecto', 'nieve')->assertJsonPath('estilo.deco', 'neon');
+        $this->patchJson('/api/perfil', ['fuente' => 'ancha'])->assertJsonPath('estilo.efecto', 'nieve')->assertJsonPath('estilo.fuente', 'ancha');
+        // Color a tu gusto: se guarda en minúscula y el degradado sale de ese color
+        $this->patchJson('/api/perfil', ['portada' => '#FF8800'])->assertOk()->assertJsonPath('portada', '#ff8800')->assertJsonPath('colores', ['#ffa238', '#9e5400']);
         $this->patchJson('/api/perfil', ['tema' => null])->assertJsonPath('estilo.tema', null);
         // Lo que no existe no pasa
-        foreach ([['deco' => 'dragon'], ['efecto' => 'lava'], ['fuente' => 'comic'], ['tema' => [1, 2]], ['portada' => 'propia'], ['bio' => str_repeat('a', 191)]] as $malo) {
+        foreach ([['portada' => '#12345'], ['portada' => 'red'], ['efecto' => 'lava'], ['fuente' => 'comic'], ['tema' => [1, 2]], ['portada' => 'propia'], ['bio' => str_repeat('a', 191)]] as $malo) {
             $this->patchJson('/api/perfil', $malo)->assertUnprocessable();
         }
     }
 
-    public function test_cada_portada_decoracion_y_efecto_se_dibuja(): void
+    public function test_cada_portada_y_efecto_se_dibuja(): void
     {
-        foreach (array_keys(Perfil::PORTADAS) as $k) {
-            $svg = view('partials.perfil.escena', ['clave' => $k, 'uid' => 'x'])->render();
-            $this->assertNotFalse(simplexml_load_string($svg), "Portada {$k}");
-            $this->assertStringContainsString("es-{$k}", $svg);
+        foreach (Perfil::PORTADAS as $k => [, $a, $b]) {
+            $this->assertSame([$a, $b], Perfil::colores($k), "Portada {$k}");
+            $this->assertMatchesRegularExpression('/^#[0-9a-f]{6}#[0-9a-f]{6}$/', $a.$b);
         }
-        foreach (array_keys(Perfil::DECORACIONES) as $k) {
-            $h = trim(view('partials.perfil.deco', ['clave' => $k, 'uid' => 'x'])->render());
-            $k === 'ninguna' ? $this->assertSame('', $h) : $this->assertNotFalse(simplexml_load_string($h), "Decoración {$k}");
-        }
+        $this->assertSame(Perfil::colores('noche'), Perfil::colores('no-existe'));
         foreach (array_keys(Perfil::EFECTOS) as $k) {
             $h = view('partials.perfil.efecto', ['clave' => $k])->render();
             $k === 'ninguno' ? $this->assertSame('', trim($h)) : $this->assertStringContainsString("ef-{$k}", $h);
@@ -206,7 +204,7 @@ class PerfilTest extends TestCase
         Storage::disk('local')->assertExists("perfil/{$u->id}/{$u->banner}");
         $this->get('/app/perfil/portada')->assertOk();
         $this->postJson('/api/perfil/portada', ['portada' => UploadedFile::fake()->image('chica.jpg', 200, 60)])->assertUnprocessable();
-        // Elegir una escena y volver a la propia
+        // Elegir un color y volver a la propia
         $this->patchJson('/api/perfil', ['portada' => 'fuego'])->assertJsonPath('portada', 'fuego');
         $this->patchJson('/api/perfil', ['portada' => 'propia'])->assertJsonPath('portada', 'propia');
         $viejo = $u->banner;

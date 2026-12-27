@@ -13,6 +13,8 @@
     $est = $p['estilo'];
     $tema = $est['tema'] ?? [232, 240, 70];
     $temaClave = $est['tema'] ? (collect(\App\Support\Perfil::TEMAS)->search(fn ($x) => [$x[1], $x[2], $x[3]] === $est['tema']) ?: 'propio') : 'ninguno';
+    $miColor = str_starts_with($p['portada'], '#');
+    $coloresMio = \App\Support\Perfil::colores($miColor ? $p['portada'] : '#7b6cf6');
     $emojis = ['😀', '😎', '🥳', '😌', '😴', '🤒', '🤓', '🧠', '🔥', '💪', '🏋️', '🏃', '⚽', '🚴', '🧘', '🎮', '🎧', '🎵', '📚', '💻', '☕', '🍕', '🥗', '💧', '🌙', '⭐', '✨', '🌈', '❤️', '💜', '💙', '💚', '🎯', '✅', '⏳', '🚀', '🌊', '🌲', '🐱', '🐶', '🦊', '🎉', '🙏', '📈', '💸', '✈️', '🏖️', '🎬'];
 @endphp
 <div class="pf rc" style="--h1:{{ $tema[0] }};--h2:{{ $tema[1] }};--s:{{ $tema[2] }}">
@@ -79,13 +81,21 @@
                     <div class="pf-bloque" id="pf-portadas">
                         <h2 class="pf-titulo"><svg aria-hidden="true"><use href="#i-imagen"/></svg>Portada</h2>
                         <div class="pf-ops pf-ops-escenas">
-                            @foreach (\App\Support\Perfil::PORTADAS as $clave => $nombre)
+                            @foreach (\App\Support\Perfil::PORTADAS as $clave => [$nombre, $ca, $cb])
                                 <label class="pf-op" title="{{ $nombre }}">
                                     <input type="radio" name="portada" value="{{ $clave }}" @checked($p['portada'] === $clave)>
-                                    <span class="pf-op-escena" data-escena="{{ $clave }}">@include('partials.perfil.escena', ['clave' => $clave, 'uid' => 'tpl'.$clave])</span>
+                                    <span class="pf-op-escena pf-op-color" data-clave="{{ $clave }}" data-pa="{{ $ca }}" data-pb="{{ $cb }}" style="--pa:{{ $ca }};--pb:{{ $cb }}"></span>
                                     <small>{{ $nombre }}</small>
                                 </label>
                             @endforeach
+                            <label class="pf-op pf-op-mio" title="Un color a tu gusto">
+                                <input type="radio" name="portada" value="color" @checked($miColor)>
+                                <span class="pf-op-escena pf-op-color" id="pf-color-vista" style="--pa:{{ $coloresMio[0] }};--pb:{{ $coloresMio[1] }}">
+                                    <svg aria-hidden="true"><use href="#i-pincel"/></svg>
+                                    <input type="color" id="pf-color" value="{{ $miColor ? $p['portada'] : '#7b6cf6' }}" aria-label="Elige el color de tu portada">
+                                </span>
+                                <small>A tu gusto</small>
+                            </label>
                             <label class="pf-op pf-op-propia" id="pf-op-propia" title="Tu imagen" @unless ($p['banner']) hidden @endunless>
                                 <input type="radio" name="portada" value="propia" @checked($p['portada'] === 'propia')>
                                 <span class="pf-op-escena"><img src="{{ $p['banner'] }}" alt=""></span>
@@ -113,22 +123,6 @@
                             <label class="pf-tono"><span>Color principal</span><input type="range" name="h1" min="0" max="359" value="{{ $tema[0] }}" class="hue"></label>
                             <label class="pf-tono"><span>Color de fondo</span><input type="range" name="h2" min="0" max="359" value="{{ $tema[1] }}" class="hue"></label>
                             <label class="pf-tono"><span>Intensidad</span><input type="range" name="s" min="0" max="100" value="{{ $tema[2] }}" class="sat"></label>
-                        </div>
-                    </div>
-
-                    <div class="pf-bloque">
-                        <h2 class="pf-titulo"><svg aria-hidden="true"><use href="#i-estrella"/></svg>Decoración de la foto</h2>
-                        <div class="pf-ops pf-ops-decos">
-                            @foreach (\App\Support\Perfil::DECORACIONES as $clave => $nombre)
-                                <label class="pf-op pf-op-deco" title="{{ $nombre }}">
-                                    <input type="radio" name="deco" value="{{ $clave }}" @checked($est['deco'] === $clave)>
-                                    <span class="pf-op-av" data-deco="{{ $clave }}">
-                                        <span class="tj-avatar pf-mini-av"><b>{{ $p['inicial'] }}</b>@if ($p['foto'])<img src="{{ $p['foto'] }}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">@endif</span>
-                                        <span class="tj-deco">@include('partials.perfil.deco', ['clave' => $clave, 'uid' => 'tpd'.$clave])</span>
-                                    </span>
-                                    <small>{{ $nombre }}</small>
-                                </label>
-                            @endforeach
                         </div>
                     </div>
 
