@@ -77,7 +77,7 @@
     const a = $('#pf-arroba');
     const at = P.usuario ? `@${P.usuario}` : 'Sin nombre de usuario';
     if (a.textContent !== at) { a.textContent = at; reanimar(a, 'cambia'); }
-    a.classList.toggle('vacio', !P.usuario);
+    a.classList.toggle('sin-usuario', !P.usuario);
     const b = $('#pf-bio');
     if (b.textContent !== (P.bio ?? '')) b.textContent = P.bio ?? '';
     if (!!P.bio === b.hidden) suave($('.pf-yo-txt'), () => { b.hidden = !P.bio; });

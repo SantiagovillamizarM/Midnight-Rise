@@ -59,7 +59,7 @@
 .pf-yo-txt { align-self: flex-start; min-width: 0; padding-top: 64px; }
 .pf-yo-txt h1 { margin: 0; font-size: clamp(1.5rem, 3.2vw, 2.1rem); line-height: 1.1; letter-spacing: -.035em; overflow-wrap: anywhere; }
 .pf-arroba { margin: .25rem 0 0; font: 550 .9rem/1.3 var(--mono); color: var(--lila); }
-.pf-arroba.vacio { color: var(--faint); font-family: inherit; font-style: italic; font-size: .85rem; }
+.pf-arroba.sin-usuario { color: var(--faint); font-family: inherit; font-style: italic; font-size: .85rem; }
 .pf-bio { margin: .45rem 0 0; max-width: 52ch; font-size: .9rem; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
 .pf-desde { margin: .4rem 0 0; font-size: .76rem; color: var(--faint); }
 .pf .cambia { animation: pf-cambia .4s var(--e); }
