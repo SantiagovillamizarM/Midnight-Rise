@@ -16,5 +16,6 @@ Schedule::command('gym:avisar')->everyMinute()->withoutOverlapping(5);
 Schedule::command('calendario:avisar')->everyMinute()->withoutOverlapping(5);
 // Partidos y sesiones de deporte agendados con aviso
 Schedule::command('deporte:avisar')->everyMinute()->withoutOverlapping(5);
+Schedule::command('agua:avisar')->everyMinute()->withoutOverlapping(5);
 // Los recordatorios de una sola vez, ya hechos, se borran a los 30 días
 Schedule::command('recordatorios:limpiar')->dailyAt('03:30');

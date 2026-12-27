@@ -14,7 +14,9 @@ use Illuminate\Notifications\Notifiable;
 #[Fillable(['name', 'email', 'password', 'google_id', 'avatar', 'gym_goal',
     'gym_birthdate', 'gym_sex', 'gym_height', 'gym_level', 'gym_objective', 'gym_minutes', 'gym_limits', 'gym_profile_at',
     'rec_tono', 'rec_tono_archivo', 'rec_tono_nombre', 'rec_alarma',
-    'aviso_recordatorios', 'aviso_gym', 'aviso_gym_min'])]
+    'aviso_recordatorios', 'aviso_gym', 'aviso_gym_min',
+    'nut_goal', 'nut_activity', 'nut_kcal', 'nut_protein', 'nut_carbs', 'nut_fat', 'nut_water', 'nut_glass_ml', 'nut_exercise', 'nut_timezone', 'nut_setup_at',
+    'aviso_agua', 'aviso_agua_horas', 'aviso_agua_desde', 'aviso_agua_hasta', 'aviso_agua_at'])]
 #[Hidden(['password', 'remember_token', 'google_id', 'rec_tono_archivo'])]
 class User extends Authenticatable
 {
@@ -28,6 +30,12 @@ class User extends Authenticatable
         'aviso_recordatorios' => true,
         'aviso_gym' => true,
         'aviso_gym_min' => 30,
+        'nut_glass_ml' => 250,
+        'nut_exercise' => true,
+        'aviso_agua' => false,
+        'aviso_agua_horas' => 2,
+        'aviso_agua_desde' => 8,
+        'aviso_agua_hasta' => 21,
     ];
 
     /**
@@ -48,6 +56,10 @@ class User extends Authenticatable
             'aviso_recordatorios' => 'boolean',
             'aviso_gym' => 'boolean',
             'aviso_gym_min' => 'integer',
+            'nut_exercise' => 'boolean',
+            'nut_setup_at' => 'datetime',
+            'aviso_agua' => 'boolean',
+            'aviso_agua_at' => 'datetime',
         ];
     }
 
@@ -107,6 +119,31 @@ class User extends Authenticatable
     }
 
     /** Dispositivos donde activó las notificaciones. */
+    public function foods(): HasMany
+    {
+        return $this->hasMany(Food::class);
+    }
+
+    public function foodEntries(): HasMany
+    {
+        return $this->hasMany(FoodEntry::class);
+    }
+
+    public function savedMeals(): HasMany
+    {
+        return $this->hasMany(SavedMeal::class);
+    }
+
+    public function foodFavorites(): HasMany
+    {
+        return $this->hasMany(FoodFavorite::class);
+    }
+
+    public function waterDays(): HasMany
+    {
+        return $this->hasMany(WaterDay::class);
+    }
+
     public function pushSubscriptions(): HasMany
     {
         return $this->hasMany(PushSubscription::class);

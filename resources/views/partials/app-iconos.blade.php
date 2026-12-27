@@ -42,6 +42,11 @@
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3.5h6M10 3.5v6l-3 3.5h10l-3-3.5v-6M12 13v7.5"/></symbol>
     <symbol id="i-cadena" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></symbol>
     <symbol id="i-campana" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-gota" viewBox="0 0 24 24"><path d="M12 3.2c3.3 4 6 7.4 6 10.8a6 6 0 0 1-12 0c0-3.4 2.7-6.8 6-10.8Z"/><path d="M9.2 14.6a2.9 2.9 0 0 0 2.6 2.6"/></symbol>
+    <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+    <symbol id="i-luna" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-cubiertos" viewBox="0 0 24 24"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2 1-3.5 3.5-3.5 7v3H17"/></symbol>
+    <symbol id="i-manzana" viewBox="0 0 24 24"><path d="M12 7.5c-1.6-1-4.5-1.3-6 .7-1.8 2.4-1 6.6 1 9.6 1.4 2 3 2.7 5 1.7 2 1 3.6.3 5-1.7 2-3 2.8-7.2 1-9.6-1.5-2-4.4-1.7-6-.7Z"/><path d="M12 7.5c0-2 .8-3.6 2.5-4.5"/></symbol>
     <symbol id="i-llama" viewBox="0 0 24 24"><path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.6 2.6-5.6 3.6-8.8.3 2 1.4 3.2 2.6 3.7.3-2.8 1.7-5.2 3.8-6.7-.3 2.9 3 5.4 3 10 0 4.6-2.6 8-6.5 8Z"/><path d="M12 21c-1.7 0-2.8-1.2-2.8-2.8 0-1.8 1.4-2.7 2-4.2.9 1.4 3.6 2.2 3.6 4.4 0 1.5-1.1 2.6-2.8 2.6Z"/></symbol>
     <symbol id="i-bascula" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.5 10a5 5 0 0 1 7 0M12 10.2 13.4 8"/></symbol>
     <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>

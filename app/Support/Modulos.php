@@ -73,8 +73,8 @@ class Modulos
                 'icono' => 'hoja',
                 'grupo' => 'cuerpo',
                 'descripcion' => 'Comidas, agua y macros.',
-                'planes' => ['Comidas del día', 'Vasos de agua', 'Calorías y macros contra tu meta'],
-                'listo' => false,
+                'planes' => [],
+                'listo' => true,
                 'movil' => false,
             ],
             'dinero' => [

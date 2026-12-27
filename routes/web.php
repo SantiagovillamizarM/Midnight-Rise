@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CalendarioController;
+use App\Http\Controllers\AlimentacionController;
 use App\Http\Controllers\DeporteController;
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\Auth\GoogleController;
@@ -81,6 +82,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/app/recordatorios', [AppController::class, 'recordatorios'])->name('recordatorios');
     Route::get('/app/calendario', [CalendarioController::class, 'index'])->name('calendario');
     Route::get('/app/deporte', [DeporteController::class, 'index'])->name('deporte');
+    Route::get('/app/alimentacion', [AlimentacionController::class, 'index'])->name('alimentacion');
     Route::get('/app/recordatorios/imagen/{task}/{nombre}', [TaskImagenController::class, 'show'])->where('nombre', '[A-Za-z0-9\-]+\.[a-z]+');
 
     // Gym
@@ -141,6 +143,21 @@ Route::middleware('auth')->group(function () {
         Route::delete('/deporte/deportes/{deporte}', [DeporteController::class, 'borrarDeporte']);
         Route::post('/deporte/metas', [DeporteController::class, 'crearMeta']);
         Route::delete('/deporte/metas/{meta}', [DeporteController::class, 'borrarMeta']);
+
+        // Alimentación
+        Route::get('/alimentacion', [AlimentacionController::class, 'datos']);
+        Route::post('/alimentacion/entradas', [AlimentacionController::class, 'store'])->middleware('throttle:120,1');
+        Route::patch('/alimentacion/entradas/{entrada}', [AlimentacionController::class, 'update']);
+        Route::delete('/alimentacion/entradas/{entrada}', [AlimentacionController::class, 'destroy']);
+        Route::post('/alimentacion/repetir', [AlimentacionController::class, 'repetir'])->middleware('throttle:30,1');
+        Route::post('/alimentacion/guardadas', [AlimentacionController::class, 'guardar']);
+        Route::post('/alimentacion/guardadas/{guardada}/usar', [AlimentacionController::class, 'usarGuardada'])->middleware('throttle:30,1');
+        Route::delete('/alimentacion/guardadas/{guardada}', [AlimentacionController::class, 'borrarGuardada']);
+        Route::post('/alimentacion/alimentos', [AlimentacionController::class, 'crearAlimento']);
+        Route::delete('/alimentacion/alimentos/{alimento}', [AlimentacionController::class, 'borrarAlimento']);
+        Route::post('/alimentacion/favoritos', [AlimentacionController::class, 'favorito']);
+        Route::put('/alimentacion/agua', [AlimentacionController::class, 'agua']);
+        Route::patch('/alimentacion/ajustes', [AlimentacionController::class, 'ajustes']);
         Route::get('/calendario', [CalendarioController::class, 'datos']);
         Route::get('/calendario/alarmas', [CalendarioController::class, 'alarmas']);
         Route::post('/eventos', [CalendarioController::class, 'store'])->middleware('throttle:60,1');
