@@ -107,6 +107,10 @@
 
     <main class="contenido" id="contenido">
         @yield('content')
+        {{-- Tutorial de Nox de este módulo (lo pinta guia.js) --}}
+        @if (\App\Support\Tutoriales::existe($actual ?? null))
+            <script type="application/json" id="datos-guia">@json(\App\Support\Tutoriales::de($usuario, $actual))</script>
+        @endif
     </main>
 
     {{-- ===== Barra de abajo (celular) ===== --}}
@@ -171,6 +175,7 @@
     <template id="nox-plantilla">@include('partials.nox', ['clase' => 'nox-andante'])</template>
     <script data-fijo src="@v('/js/nox-core.js')" defer></script>
     <script data-fijo src="@v('/js/nox-vivo.js')" defer></script>
+    <script data-fijo src="@v('/js/guia.js')" defer></script>
     {{-- El cursor se desliza al escribir --}}
     <script data-fijo src="@v('/js/escritura.js')" defer></script>
     <script data-fijo src="@v('/js/validacion.js')" defer></script>

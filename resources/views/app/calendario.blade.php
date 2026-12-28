@@ -11,7 +11,7 @@
     {{-- ================= Cabecera: mes y navegación ================= --}}
     <section class="cal-cab">
         <div>
-            <p class="eyebrow"><span class="pulso"></span>Calendario<span class="cal-hoy-txt"> · {{ \App\Support\Zona::ahora()->translatedFormat('l j \d\e F') }}</span></p>
+            <p class="eyebrow"><span class="pulso"></span>Calendario<span class="cal-hoy-txt"> · {{ \App\Support\Zona::ahora()->translatedFormat('l j \d\e F') }}</span><button type="button" class="guia-abrir" data-guia-abrir aria-label="Ver el tutorial"><svg aria-hidden="true"><use href="#i-rayo"/></svg>Tutorial</button></p>
             <h1 class="cal-titulo" id="cal-titulo" aria-live="polite">&nbsp;</h1>
         </div>
         <div class="cal-nav">

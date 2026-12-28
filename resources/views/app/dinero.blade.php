@@ -11,7 +11,7 @@
     {{-- ================= Portada y mes ================= --}}
     <section class="dn-cab">
         <div class="dn-cab-txt">
-            <p class="eyebrow"><span class="pulso"></span>Dinero</p>
+            <p class="eyebrow"><span class="pulso"></span>Dinero<button type="button" class="guia-abrir" data-guia-abrir aria-label="Ver el tutorial"><svg aria-hidden="true"><use href="#i-rayo"/></svg>Tutorial</button></p>
             <div class="dn-mes">
                 <button type="button" data-mes="-1" aria-label="Mes anterior"><svg aria-hidden="true"><use href="#i-volver"/></svg></button>
                 <h1 id="dn-titulo">&nbsp;</h1>

@@ -11,7 +11,7 @@
     {{-- ================= Portada y día ================= --}}
     <section class="al-cab">
         <div class="al-cab-txt">
-            <p class="eyebrow"><span class="pulso"></span>Alimentación</p>
+            <p class="eyebrow"><span class="pulso"></span>Alimentación<button type="button" class="guia-abrir" data-guia-abrir aria-label="Ver el tutorial"><svg aria-hidden="true"><use href="#i-rayo"/></svg>Tutorial</button></p>
             <h1 id="al-titulo">Hoy</h1>
             <p class="sub" id="al-resumen">&nbsp;</p>
         </div>

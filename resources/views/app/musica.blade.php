@@ -11,7 +11,7 @@
     {{-- ================= Portada ================= --}}
     <section class="mu-cab">
         <div>
-            <p class="eyebrow"><span class="pulso"></span>Música</p>
+            <p class="eyebrow"><span class="pulso"></span>Música<button type="button" class="guia-abrir" data-guia-abrir aria-label="Ver el tutorial"><svg aria-hidden="true"><use href="#i-rayo"/></svg>Tutorial</button></p>
             <h1>Música</h1>
             <p class="sub" id="mu-resumen">&nbsp;</p>
         </div>

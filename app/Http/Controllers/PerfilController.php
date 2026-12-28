@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Support\GymPerfil;
 use App\Support\Perfil;
 use App\Support\Push;
+use App\Support\Tutoriales;
 use App\Support\Zona;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -303,6 +304,14 @@ class PerfilController extends Controller
         Zona::cambiar($request->user(), $v['zona']);
 
         return response()->json(['zona' => $v['zona'], 'actual' => Zona::actual()]);
+    }
+
+    /** Vio (o saltó) el tutorial de Nox de un módulo: no vuelve a salir solo. */
+    public function tutorialVisto(Request $request, string $modulo): JsonResponse
+    {
+        Tutoriales::marcar($request->user(), $modulo);
+
+        return response()->json(['ok' => true]);
     }
 
     // ---------- Tus datos ----------

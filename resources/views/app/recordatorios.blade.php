@@ -11,7 +11,7 @@
     {{-- ================= Portada: lo de hoy + anillo del día ================= --}}
     <section class="rc-portada">
         <div class="rc-portada-txt">
-            <p class="eyebrow"><span class="pulso"></span>Recordatorios<span class="rc-fecha"> · {{ \App\Support\Zona::ahora()->translatedFormat('l j \d\e F') }}</span></p>
+            <p class="eyebrow"><span class="pulso"></span>Recordatorios<span class="rc-fecha"> · {{ \App\Support\Zona::ahora()->translatedFormat('l j \d\e F') }}</span><button type="button" class="guia-abrir" data-guia-abrir aria-label="Ver el tutorial"><svg aria-hidden="true"><use href="#i-rayo"/></svg>Tutorial</button></p>
             <h1><span class="rc-brillo">Lo que tienes pendiente</span></h1>
             <p class="sub" id="counter">Cargando…</p>
         </div>

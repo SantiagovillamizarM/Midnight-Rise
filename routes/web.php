@@ -25,6 +25,7 @@ use App\Http\Controllers\TaskListController;
 use App\Http\Controllers\TonoController;
 use App\Support\Modulos;
 use App\Support\Pwa;
+use App\Support\Tutoriales;
 use Illuminate\Support\Facades\Route;
 
 // Landing: presenta la app y tiene el botón "Instalar"
@@ -198,6 +199,7 @@ Route::middleware('auth')->group(function () {
         Route::patch('/dinero/ajustes', [DineroController::class, 'ajustes']);
 
         // Música
+        Route::post('/tutoriales/{modulo}', [PerfilController::class, 'tutorialVisto'])->whereIn('modulo', Tutoriales::modulos())->middleware('throttle:60,1');
         Route::patch('/perfil', [PerfilController::class, 'update'])->middleware('throttle:60,1');
         Route::get('/perfil/usuario-libre', [PerfilController::class, 'usuarioLibre'])->middleware('throttle:90,1');
         Route::post('/perfil/foto', [PerfilController::class, 'subirFoto'])->middleware('throttle:20,1');
