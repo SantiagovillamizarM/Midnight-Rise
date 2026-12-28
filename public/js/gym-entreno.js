@@ -639,6 +639,15 @@
   let fin = +(localStorage.getItem('mr-descanso-fin') || 0);
   let reloj = null;
 
+  // Mientras se ve, lo que flota abajo (música, Spotify, Nox) se sube para no taparlo: --piso es hasta dónde llega
+  const piso = () => {
+    const alto = caja.offsetHeight ? innerHeight - caja.offsetTop : 0;
+    document.documentElement.style.setProperty('--piso', `${alto}px`);
+    dispatchEvent(new CustomEvent('mr-piso', { detail: { alto, izq: caja.offsetLeft, der: caja.offsetLeft + caja.offsetWidth } }));
+  };
+  new ResizeObserver(piso).observe(caja);
+  window.MRNav?.alSalir(() => { document.documentElement.style.removeProperty('--piso'); dispatchEvent(new CustomEvent('mr-piso', { detail: { alto: 0 } })); });
+
   function empezarDescanso() {
     fin = Date.now() + total * 1000;
     localStorage.setItem('mr-descanso-fin', fin);

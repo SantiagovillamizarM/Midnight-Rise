@@ -20,6 +20,13 @@
   let reloj = null;
   const pos = { x: 0, y: 0, t: 72 };
 
+  let piso = { alto: 0 };
+  addEventListener('mr-piso', (e) => {
+    piso = e.detail;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) caja.style.transition = 'opacity .45s ease, transform .45s cubic-bezier(.2, .8, .2, 1)';
+    colocar();
+  });
+
   // Esquina de abajo a la derecha, por encima de la barra de navegación del móvil
   function colocar() {
     const movil = innerWidth < 720;
@@ -29,6 +36,7 @@
     pos.t = t;
     pos.x = innerWidth - t - 14;
     pos.y = innerHeight - t - (visible ? abajo.offsetHeight : 0) - 14;
+    if (piso.alto && piso.der > pos.x) pos.y = Math.min(pos.y, innerHeight - piso.alto - t - 10); // el descanso del gym
     caja.style.setProperty('--nox-t', `${t}px`);
     caja.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
   }
