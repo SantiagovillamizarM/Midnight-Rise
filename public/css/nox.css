@@ -107,7 +107,8 @@
 .guia-nox { flex: none; width: 64px; height: 64px; padding: 7px; border-radius: 18px; background: #0c0c10; border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 14px 34px rgba(0, 0, 0, .5); }
 .guia-nox .nox { display: block; width: 100%; height: 100%; }
 .guia .nox-globo { flex: 1; min-width: 0; padding: .95rem 1.1rem .9rem; border-radius: 18px; background: #101014; }
-.guia .nox-globo::before { top: 24px; background: #101014; }
+/* La posición completa: en el gym, gym.css la cambia en celular */
+.guia .nox-globo::before { left: -9px; top: 24px; margin-left: 0; transform: rotate(45deg); background: #101014; }
 .guia-cab { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .55rem; }
 .guia .nox-quien { flex-wrap: wrap; margin: 0; line-height: 1.3; }
 .guia .nox-saltar { flex: none; height: 32px; margin-right: -.5rem; padding: 0 .5rem; font-size: .82rem; transition: opacity .25s, color .2s; }

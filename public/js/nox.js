@@ -1,5 +1,6 @@
 // Nox, la mascota: se presenta antes del formulario del perfil del gym (escribiendo sus frases)
-// y después comenta cada paso. Si ya lo vio en este dispositivo, va directo al formulario.
+// y después comenta cada paso. Sale siempre que falte el perfil: es lo que explica por qué se pide.
+// Cómo se usa el gym lo cuenta después, con el perfil listo (app/Support/Tutoriales.php).
 // Nox no se mueve: solo cambia la mirada y "habla" con los ojos. Expresiones: nox-core.js (carga al final de la página, por eso se espera a DOMContentLoaded).
 addEventListener('DOMContentLoaded', () => {
   const N = window.NoxCore;
@@ -7,7 +8,6 @@ addEventListener('DOMContentLoaded', () => {
   const contenido = document.getElementById('pf-contenido');
   const form = document.getElementById('pf');
   const suave = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const VISTO = 'mr-nox-intro';
 
   // ---------- Escribir como si hablara ----------
   function escribir(caja, texto, nox) {
@@ -42,80 +42,72 @@ addEventListener('DOMContentLoaded', () => {
 
   // ---------- Presentación ----------
   if (intro) {
-    let visto = false;
-    try { visto = localStorage.getItem(VISTO) === '1'; } catch {}
-    if (visto) {
-      intro.remove();
-      contenido.classList.remove('pf-esperando');
-    } else {
-      const nombre = intro.dataset.nombre;
-      // [frase, expresión]
-      const FRASES = [
-        [`Hey${nombre ? `, ${nombre}` : ''}. Soy Nox, tu compañero de entreno.`, 'travieso'],
-        ['Antes de mover un solo kilo necesito conocerte: tu edad, tu cuerpo, tu experiencia y lo que quieres lograr.', 'pensativo'],
-        ['Con eso ajusto los consejos, las alertas y el peso que te sugiero.', 'normal'],
-        ['Son 6 pasos cortos, menos de un minuto, y solo lo ves tú. ¿Listo?', 'energizado'],
-      ];
-      const texto = document.getElementById('nox-texto');
-      const seguir = document.getElementById('nox-seguir');
-      const saltar = document.getElementById('nox-saltar');
-      const pasos = document.getElementById('nox-pasos');
-      const nox = intro.querySelector('.nox');
-      let n = -1;
-      let actual = null;
-      pasos.innerHTML = FRASES.map(() => '<i></i>').join('');
+    const nombre = intro.dataset.nombre;
+    // [frase, expresión]
+    const FRASES = [
+      [`Este es el gym${nombre ? `, ${nombre}` : ''}. Aquí mando yo.`, 'travieso'],
+      ['Antes de explicártelo necesito que llenes unas cosas: tu edad, tu cuerpo, tu experiencia y lo que quieres lograr.', 'pensativo'],
+      ['Con eso ajusto los consejos, las alertas y el peso que te sugiero.', 'normal'],
+      ['Son 6 pasos cortos y solo lo ves tú. Cuando termines, te enseño cómo funciona todo.', 'energizado'],
+    ];
+    const texto = document.getElementById('nox-texto');
+    const seguir = document.getElementById('nox-seguir');
+    const saltar = document.getElementById('nox-saltar');
+    const pasos = document.getElementById('nox-pasos');
+    const nox = intro.querySelector('.nox');
+    let n = -1;
+    let actual = null;
+    pasos.innerHTML = FRASES.map(() => '<i></i>').join('');
 
-      const decir = () => {
-        n += 1;
-        [...pasos.children].forEach((p, k) => p.classList.toggle('on', k <= n));
-        const ultima = n === FRASES.length - 1;
-        seguir.innerHTML = `${ultima ? 'Empecemos' : 'Siguiente'} <svg aria-hidden="true"><use href="#i-flecha"/></svg>`;
-        seguir.classList.toggle('final', ultima);
-        saltar.hidden = ultima;
-        const [frase, cara] = FRASES[n];
-        mirada(nox, cara);
-        actual = escribir(texto, frase, nox);
-        actual.listo.then(() => { actual = null; });
-      };
+    const decir = () => {
+      n += 1;
+      [...pasos.children].forEach((p, k) => p.classList.toggle('on', k <= n));
+      const ultima = n === FRASES.length - 1;
+      seguir.innerHTML = `${ultima ? 'Empecemos' : 'Siguiente'} <svg aria-hidden="true"><use href="#i-flecha"/></svg>`;
+      seguir.classList.toggle('final', ultima);
+      saltar.hidden = ultima;
+      const [frase, cara] = FRASES[n];
+      mirada(nox, cara);
+      actual = escribir(texto, frase, nox);
+      actual.listo.then(() => { actual = null; });
+    };
 
-      const empezar = () => {
-        try { localStorage.setItem(VISTO, '1'); } catch {}
-        actual?.terminar();
-        N?.expresion(nox, 'energizado');
-        setTimeout(() => intro.classList.add('saliendo'), suave ? 250 : 0);
-        setTimeout(() => {
-          intro.remove();
-          contenido.classList.remove('pf-esperando');
-          contenido.classList.add('pf-aparece');
-          scrollTo({ top: 0 });
-          form.querySelector('.pf-paso:not([hidden]) input')?.focus({ preventScroll: true });
-        }, suave ? 650 : 0);
-      };
+    const empezar = () => {
+      actual?.terminar();
+      N?.expresion(nox, 'energizado');
+      setTimeout(() => intro.classList.add('saliendo'), suave ? 250 : 0);
+      setTimeout(() => {
+        intro.remove();
+        contenido.classList.remove('pf-esperando');
+        contenido.classList.add('pf-aparece');
+        scrollTo({ top: 0 });
+        form.querySelector('.pf-paso:not([hidden]) input')?.focus({ preventScroll: true });
+      }, suave ? 650 : 0);
+    };
 
-      const avanzar = () => {
-        if (actual) return actual.terminar(); // primero termina la frase
-        if (n >= FRASES.length - 1) return empezar();
-        decir();
-      };
+    const avanzar = () => {
+      if (actual) return actual.terminar(); // primero termina la frase
+      if (n >= FRASES.length - 1) return empezar();
+      decir();
+    };
 
-      seguir.addEventListener('click', avanzar);
-      saltar.addEventListener('click', empezar);
-      intro.querySelector('.nox-globo').addEventListener('click', (e) => { if (!e.target.closest('button')) avanzar(); });
-      addEventListener('keydown', function tecla(e) {
-        if (!document.body.contains(intro)) return removeEventListener('keydown', tecla);
-        if (e.key === 'Enter' && !e.target.closest('button')) { e.preventDefault(); avanzar(); }
-        if (e.key === 'Escape') empezar();
-      });
+    seguir.addEventListener('click', avanzar);
+    saltar.addEventListener('click', empezar);
+    intro.querySelector('.nox-globo').addEventListener('click', (e) => { if (!e.target.closest('button')) avanzar(); });
+    addEventListener('keydown', function tecla(e) {
+      if (!document.body.contains(intro)) return removeEventListener('keydown', tecla);
+      if (e.key === 'Enter' && !e.target.closest('button')) { e.preventDefault(); avanzar(); }
+      if (e.key === 'Escape') empezar();
+    });
 
-      // Tocarlo: cambia la mirada un momento
-      nox.style.cursor = 'pointer';
-      nox.addEventListener('click', () => {
-        if (N && !actual) N.expresion(nox, ['sorprendido', 'travieso', 'feliz'][Math.floor(Math.random() * 3)], 1400);
-      });
+    // Tocarlo: cambia la mirada un momento
+    nox.style.cursor = 'pointer';
+    nox.addEventListener('click', () => {
+      if (N && !actual) N.expresion(nox, ['sorprendido', 'travieso', 'feliz'][Math.floor(Math.random() * 3)], 1400);
+    });
 
-      setTimeout(decir, suave ? 650 : 0);
-      seguir.focus({ preventScroll: true });
-    }
+    setTimeout(decir, suave ? 650 : 0);
+    seguir.focus({ preventScroll: true });
   }
 
   // ---------- Comentario en cada paso ----------

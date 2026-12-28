@@ -108,7 +108,7 @@
     <main class="contenido" id="contenido">
         @yield('content')
         {{-- Tutorial de Nox de este módulo (lo pinta guia.js) --}}
-        @if (\App\Support\Tutoriales::existe($actual ?? null))
+        @if (\App\Support\Tutoriales::enPantalla($actual ?? null, request()->path()))
             <script type="application/json" id="datos-guia">@json(\App\Support\Tutoriales::de($usuario, $actual))</script>
         @endif
     </main>

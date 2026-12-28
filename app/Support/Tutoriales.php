@@ -42,6 +42,15 @@ class Tutoriales
             ['Nuevo evento', 'Crea citas, cumpleaños o viajes. Puedes pedirme que te avise antes.', 'energizado', '.cal-nuevo'],
             ['Moverte', 'Con las flechas cambias de mes, y Hoy te trae de vuelta si te pierdes.', 'travieso', '.cal-ir-hoy'],
         ],
+        // Sale después del perfil: la presentación de antes está en public/js/nox.js
+        'gym' => [
+            ['Gym', 'Listo, {nombre}, ya te conozco. Ahora sí te explico cómo funciona el gym.', 'energizado', null],
+            ['Tu entreno', 'Aquí te digo qué toca hoy. Tocas el botón para empezar y vas anotando cada serie.', 'normal', '.g-hoy'],
+            ['Tu semana', 'El anillo cuenta los días que entrenaste frente a tu meta. No me lo dejes a medias.', 'enfadado', '.g-orbita'],
+            ['Tus rutinas', 'Arma tus rutinas y dales un día. Si no sabes por dónde empezar, hay plantillas.', 'pensativo', '.g-rutinas-celda'],
+            ['Tu peso', 'Anota tu peso cada tanto y te muestro hacia dónde va.', 'normal', '.g-peso-celda'],
+            ['Más herramientas', 'Tus ejercicios, el calendario, la calculadora de discos y tu perfil, por si algo cambia.', 'travieso', '.g-herramientas'],
+        ],
         'deporte' => [
             ['Deporte', 'Fútbol, correr, bici, lo que sea. Si te mueves fuera del gym, se anota aquí.', 'energizado', null],
             ['En vivo', 'Toca Empezar sesión y uso el cronómetro mientras juegas o entrenas. Al terminar, guardas.', 'normal', '.dp-empezar'],
@@ -76,9 +85,10 @@ class Tutoriales
         ],
     ];
 
-    public static function existe(?string $modulo): bool
+    /** Solo en la pantalla principal del módulo, no en las de adentro (/app/gym/peso, etc.). */
+    public static function enPantalla(?string $modulo, string $ruta): bool
     {
-        return isset(self::PASOS[$modulo ?? '']);
+        return isset(self::PASOS[$modulo ?? '']) && '/'.trim($ruta, '/') === Modulos::url($modulo);
     }
 
     /** @return list<string> */
@@ -96,6 +106,7 @@ class Tutoriales
 
         return [
             'modulo' => $modulo,
+            'cuenta' => $user->id,
             'visto' => in_array($modulo, $user->tutoriales ?? [], true),
             'pasos' => array_map(fn ($p) => ['titulo' => $p[0], 'frase' => str_replace('{nombre}', $nombre, $p[1]), 'cara' => $p[2], 'en' => $p[3]], $pasos),
         ];

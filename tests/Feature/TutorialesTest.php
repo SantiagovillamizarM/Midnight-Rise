@@ -21,7 +21,7 @@ class TutorialesTest extends TestCase
 
     public function test_cada_modulo_trae_su_tutorial_y_el_boton_para_repetirlo(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create(['gym_profile_at' => now()]));
 
         foreach (Tutoriales::modulos() as $m) {
             $url = $m === 'inicio' ? '/app' : "/app/$m";
@@ -33,6 +33,7 @@ class TutorialesTest extends TestCase
             $this->get($url)->assertSee('data-guia-abrir', false);
         }
         $this->assertNull($this->guia('/app/perfil'));
+        $this->assertNull($this->guia('/app/gym/ejercicios'), 'Solo en la pantalla principal del módulo');
     }
 
     public function test_la_bienvenida_de_inicio_saluda_por_el_nombre(): void
@@ -42,6 +43,19 @@ class TutorialesTest extends TestCase
         $g = $this->guia('/app');
         $this->assertStringStartsWith('Hey, Laura.', $g['pasos'][0]['frase']);
         $this->assertStringNotContainsString('{nombre}', json_encode($g));
+    }
+
+    public function test_en_el_gym_primero_se_presenta_nox_y_el_tutorial_sale_con_el_perfil_listo(): void
+    {
+        $user = User::factory()->create(['gym_profile_at' => null]);
+        $this->actingAs($user);
+
+        $this->get('/app/gym')->assertRedirect('/app/gym/perfil');
+        $this->get('/app/gym/perfil')->assertSee('id="nox-intro"', false)->assertDontSee('id="datos-guia"', false);
+
+        $user->forceFill(['gym_profile_at' => now()])->save();
+        $this->assertFalse($this->guia('/app/gym')['visto']);
+        $this->get('/app/gym/perfil')->assertDontSee('id="nox-intro"', false);
     }
 
     public function test_verlo_se_recuerda_en_la_cuenta_y_solo_para_ese_modulo(): void

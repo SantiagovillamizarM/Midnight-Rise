@@ -8,7 +8,11 @@
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');
   const MARGEN = 16;
   const HUECO = 16; // entre lo señalado y el globo
-  const vistos = new Set(); // cerrados en esta visita, por si el servidor aún no se entera
+  // Los cerrados también se recuerdan aquí: el gym se abre sin señal desde una copia guardada que puede no saberlo
+  const VISTOS = 'mr-guias';
+  const enCurso = new Set();
+  const llave = (d) => `${d.cuenta}:${d.modulo}`;
+  const vistos = () => { try { return new Set([...enCurso, ...JSON.parse(localStorage.getItem(VISTOS) || '[]')]); } catch { return enCurso; } };
   let abierta = null;
   let espera = null;
   let tocado = false;
@@ -21,13 +25,14 @@
     return null;
   }
 
-  function recordar(modulo) {
-    if (vistos.has(modulo)) return;
-    vistos.add(modulo);
-    fetch(`/api/tutoriales/${modulo}`, {
+  function recordar(d) {
+    enCurso.add(llave(d));
+    try { localStorage.setItem(VISTOS, JSON.stringify([...vistos()])); } catch {}
+    if (d.visto) return;
+    fetch(`/api/tutoriales/${d.modulo}`, {
       method: 'POST', keepalive: true, credentials: 'same-origin',
       headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? '' },
-    }).then((r) => { if (!r.ok) throw r; }).catch(() => vistos.delete(modulo)); // sin conexión: saldrá otra vez en la próxima visita
+    }).then((r) => { if (r.ok) d.visto = true; }).catch(() => {});
   }
 
   function abrir(d) {
@@ -215,7 +220,7 @@
 
     function cerrar() {
       if (abierta?.caja !== caja) return;
-      recordar(d.modulo);
+      recordar(d);
       quitar();
       caja.classList.add('saliendo');
       scrollTo({ top: inicio, behavior: quieto.matches ? 'instant' : 'smooth' });
@@ -246,7 +251,7 @@
     tocado = false;
     const d = datos();
     // Si vino a algo concreto (un enlace a una sesión, una lista…) no se interrumpe
-    if (!d || d.visto || vistos.has(d.modulo) || location.search || location.hash) return;
+    if (!d || d.visto || vistos().has(llave(d)) || location.search || location.hash) return;
     espera = setTimeout(() => { if (!tocado && !ocupado() && !document.hidden) abrir(d); }, 900);
   }
   // Ya empezó a usar la pantalla: no se le atraviesa, saldrá la próxima vez

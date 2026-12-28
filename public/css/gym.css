@@ -200,6 +200,9 @@
 .g-orbita { position: relative; width: 100%; max-width: 470px; aspect-ratio: 1; justify-self: center; }
 .g-orbita > svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .g-orbita > .g-orb-gira { position: absolute; inset: 0; will-change: transform; animation: girar 60s linear infinite; }
+/* Al girar, las esquinas se salen del borde: que no aparezca una barra de lado */
+.contenido { overflow-x: clip; }
+@media (max-width: 720px) { .g-dia-hoy { display: none; } }
 .g-orbita svg * { transform-box: view-box; }
 .g-orb-cruz line { stroke: rgba(255, 255, 255, .12); stroke-width: .8; }
 .g-orb-halo { stroke: none; }

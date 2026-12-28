@@ -86,7 +86,7 @@
     {{-- ================= Portada: lo de hoy + la órbita de la semana ================= --}}
     <section class="g-portada">
         <div class="g-portada-txt">
-            <p class="eyebrow"><span class="pulso"></span>Gym · {{ \App\Support\Zona::ahora()->translatedFormat('l j \d\e F') }}</p>
+            <p class="eyebrow"><span class="pulso"></span>Gym<span class="g-dia-hoy"> · {{ \App\Support\Zona::ahora()->translatedFormat('l j \d\e F') }}</span><button type="button" class="guia-abrir" data-guia-abrir aria-label="Ver el tutorial"><svg aria-hidden="true"><use href="#i-rayo"/></svg>Tutorial</button></p>
 
             {{-- Lo que vive solo en el celular (entreno empezado sin señal): lo muestra gym-inicio.js --}}
             <a href="/app/gym/en-vivo" class="g-hoy g-encurso" id="g-local" hidden>
