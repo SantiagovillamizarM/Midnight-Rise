@@ -131,6 +131,6 @@ class RecordatoriosTest extends TestCase
 
         $this->actingAs($u)->get('/app')->assertOk()
             ->assertSeeInOrder(['Se me pasó', 'Para el viernes', 'Sin fecha'])
-            ->assertSee('1 vencido');
+            ->assertSee('Atrasado');
     }
 }

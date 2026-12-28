@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Inicio;
 use App\Support\Modulos;
+use App\Support\Musica;
+use App\Support\Recordatorios;
+use App\Support\Zona;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -11,17 +15,19 @@ class AppController extends Controller
 {
     public function inicio(Request $request): View
     {
-        $tareas = $request->user()->tasks();
-        $pendientes = (clone $tareas)->where('done', false)
-            ->orderByRaw('due_at is null')->orderBy('due_at')->orderByDesc('important')->latest()->get();
+        $user = $request->user();
+        $agenda = Inicio::agenda($user);
 
         return view('app.inicio', [
             'actual' => 'inicio',
-            'pendientes' => $pendientes->count(),
-            'vencidos' => $pendientes->filter->vencido()->count(),
-            // Primero lo vencido (el más importante antes), luego lo que sigue por fecha
-            'proximas' => $pendientes->sortBy(fn ($t) => $t->vencido() ? ($t->important ? 0 : 1) : 2)->take(3),
-            'hechas' => (clone $tareas)->where('done', true)->count(),
+            'agenda' => $agenda,
+            'puntos' => Inicio::puntos($agenda['con_hora']),
+            'hechosHoy' => collect(Recordatorios::resumen($user)['semana'])->last()['n'],
+            'gym' => Inicio::gym($user),
+            'comida' => Inicio::comida($user),
+            'dinero' => Inicio::dinero($user),
+            'deporte' => Inicio::deporte($user),
+            'enfoque' => Musica::enfoque($user, Zona::ahora()->toDateString()),
         ]);
     }
 

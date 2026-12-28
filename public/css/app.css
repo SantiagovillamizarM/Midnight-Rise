@@ -229,45 +229,6 @@ a.tarjeta:hover .t-ir { transform: translateX(3px); color: var(--text); }
 }
 .icono svg { width: 19px; height: 19px; }
 
-/* Inicio: resumen */
-.resumen { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1rem; }
-.cifra { display: flex; align-items: baseline; gap: .7rem; margin: 0 0 1rem; }
-.cifra strong { font-size: 3.2rem; line-height: 1; letter-spacing: -.05em; font-weight: 700; }
-.cifra span { color: var(--muted); font-size: .92rem; }
-.t-lista { list-style: none; margin: 0; padding: 1rem 0 0; display: grid; gap: .55rem; border-top: 1px solid var(--line); }
-.t-lista li {
-  position: relative; padding-left: 1.1rem; font-size: .92rem; color: var(--muted);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.t-lista li::before { content: ""; position: absolute; left: 0; top: .55em; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid var(--accent); }
-.t-lista small { margin-left: .5rem; font-size: .78rem; color: var(--faint); }
-.t-lista li.vencido small { color: var(--error); }
-.t-lista li.vencido::before { border-color: var(--error); }
-.t-vencidos { font-style: normal; color: var(--error); }
-
-.t-protocolo { display: flex; flex-direction: column; }
-.anillo {
-  display: grid; place-content: center; text-align: center; width: 92px; height: 92px; margin: 0 0 1.1rem;
-  border-radius: 50%; border: 1.5px dashed rgba(154, 166, 255, .35);
-  box-shadow: inset 0 0 30px rgba(154, 166, 255, .08);
-}
-.anillo span { font-size: 1.6rem; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
-.anillo small { font: 500 .6rem/1.6 var(--mono); letter-spacing: .15em; text-transform: uppercase; color: var(--faint); }
-
-/* Inicio: módulos */
-.modulos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .8rem; }
-.modulo {
-  position: relative; display: grid; gap: .25rem; padding: 1.1rem; border-radius: 16px;
-  border: 1px solid var(--line); background: var(--card); color: var(--text); text-decoration: none;
-  transition: border-color .25s, background .25s, transform .25s;
-}
-.modulo .icono { margin-bottom: .6rem; }
-.modulo strong { font-size: .95rem; font-weight: 600; }
-.modulo small { color: var(--faint); font-size: .82rem; line-height: 1.4; }
-.modulo .pronto { position: absolute; top: 1rem; right: 1rem; }
-.modulo:hover { border-color: rgba(255, 255, 255, .18); background: var(--card-2); }
-.modulo:active { transform: scale(.98); }
-
 /* ---------- Recordatorios ---------- */
 .nueva { display: flex; gap: .6rem; margin-bottom: 1.2rem; max-width: 680px; }
 .nueva input {
@@ -449,11 +410,6 @@ a.menu-item { text-decoration: none; }
 
   .menu { inset: calc(3.6rem + env(safe-area-inset-top)) .8rem auto auto; }
 
-  .resumen { grid-template-columns: 1fr; }
-  .modulos { grid-template-columns: 1fr 1fr; gap: .6rem; }
-  .modulo { padding: 1rem; }
-  .modulo .pronto { top: .9rem; right: .9rem; }
-  .cifra strong { font-size: 2.8rem; }
 }
 
 /* ---------- Al cambiar de página ----------

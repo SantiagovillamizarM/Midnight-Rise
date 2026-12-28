@@ -24,7 +24,7 @@ class AppShellTest extends TestCase
             ->assertSee('Comprar creatina')
             ->assertSee('Pagar el gym')
             ->assertDontSee('Ya hecha')
-            ->assertSeeInOrder(['<strong>2</strong>', 'pendientes', '1 hecho'], false);
+            ->assertSee('<b id="in-pendientes">2</b>', false);
     }
 
     public function test_inicio_no_muestra_recordatorios_de_otros(): void
@@ -35,7 +35,7 @@ class AppShellTest extends TestCase
         $this->actingAs(User::factory()->create())->get('/app')
             ->assertOk()
             ->assertDontSee('Secreto de otro')
-            ->assertSee('Nada pendiente');
+            ->assertSee('Tu día está libre');
     }
 
     public function test_la_navegacion_muestra_todos_los_modulos_y_marca_el_actual(): void
