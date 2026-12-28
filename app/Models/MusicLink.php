@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Un enlace de Spotify o YouTube guardado en una lista (suena embebido). */
+/** Un enlace de Spotify o YouTube guardado en una lista o suelto (suena embebido). */
 class MusicLink extends Model
 {
     protected $fillable = ['playlist_id', 'kind', 'ref', 'url', 'title', 'thumb', 'position'];

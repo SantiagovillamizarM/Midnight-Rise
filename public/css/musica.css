@@ -403,6 +403,8 @@ body.con-musica .mu-toast { bottom: calc(10rem + env(safe-area-inset-bottom)); }
 @media (max-width: 620px) {
   .mu-acciones { width: 100%; }
   .mu-acciones .mu-btn { flex: 1; }
+  .mu-acciones .mu-btn { white-space: nowrap; }
+  .mu-acciones .principal { flex-basis: 100%; }
   .mu-sonando { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 1.1rem .9rem; }
   .mu-son-portada { width: min(240px, 70vw); }
   .mu-son-cuerpo { width: 100%; }

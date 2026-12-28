@@ -41,6 +41,8 @@ class MusicaController extends Controller
             'hoy' => $hoy,
             'canciones' => $user->songs()->latest('id')->get()->map->json(),
             'listas' => $user->playlists()->with(['songs:id', 'links'])->orderBy('position')->orderBy('id')->get()->map->json(),
+            // Los sueltos: enlaces que no están en ninguna lista
+            'enlaces' => $user->musicLinks()->whereNull('playlist_id')->latest('id')->get()->map->json(),
             'uso' => Musica::uso($user),
             'enfoque' => Musica::enfoque($user, $hoy),
         ]);
@@ -273,7 +275,7 @@ class MusicaController extends Controller
         $user = $request->user();
         $v = $request->validate([
             'url' => ['required', 'string', 'max:500'],
-            'lista' => ['required', Rule::exists('playlists', 'id')->where('user_id', $user->id)],
+            'lista' => ['nullable', Rule::exists('playlists', 'id')->where('user_id', $user->id)], // sin lista = suelto
             'titulo' => ['nullable', 'string', 'max:150'],
         ], ['url.required' => 'Pega el enlace.']);
         $e = Musica::enlace($v['url']);
@@ -281,11 +283,11 @@ class MusicaController extends Controller
         abort_if($user->musicLinks()->count() >= 300, 422, 'Llegaste al máximo de enlaces.');
 
         [$titulo, $miniatura] = $this->oembed($e['kind'], trim($v['url']));
-        $lista = $user->playlists()->find($v['lista']);
+        $lista = isset($v['lista']) ? $user->playlists()->find($v['lista']) : null;
         $link = $user->musicLinks()->create([
-            'playlist_id' => $lista->id, 'kind' => $e['kind'], 'ref' => $e['ref'], 'url' => trim($v['url']),
+            'playlist_id' => $lista?->id, 'kind' => $e['kind'], 'ref' => $e['ref'], 'url' => trim($v['url']),
             'title' => $this->limpio($v['titulo'] ?? null) ?? $titulo ?? ($e['kind'] === 'spotify' ? 'Spotify' : 'YouTube'),
-            'thumb' => $miniatura, 'position' => ($lista->links()->max('position') ?? -1) + 1,
+            'thumb' => $miniatura, 'position' => $lista ? ($lista->links()->max('position') ?? -1) + 1 : 0,
         ]);
 
         return response()->json($link->json(), 201);

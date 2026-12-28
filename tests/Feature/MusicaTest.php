@@ -141,6 +141,26 @@ class MusicaTest extends TestCase
         $this->assertNull(Musica::enlace('https://youtube.com/watch?v=<script>'));
     }
 
+    public function test_enlaces_sueltos_sin_lista(): void
+    {
+        Http::fake(['*' => Http::response(['title' => 'Lofi'])]);
+        $u = User::factory()->create();
+        $this->actingAs($u);
+        $a = $this->postJson('/api/musica/enlaces', ['url' => 'https://youtu.be/dQw4w9WgXcQ'])->assertCreated()->assertJsonPath('lista', null)->assertJsonPath('titulo', 'Lofi')->json('id');
+        $b = $this->postJson('/api/musica/enlaces', ['url' => 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', 'lista' => null, 'titulo' => 'Mi tema'])->assertCreated()->json('id');
+        $d = $this->getJson('/api/musica')->json();
+        $this->assertSame([$b, $a], array_column($d['enlaces'], 'id'));
+        $this->assertSame([], array_merge(...array_column($d['listas'], 'enlaces')));
+        // Una lista ajena no sirve, y nadie más los ve ni los borra
+        $otro = User::factory()->create();
+        $ajena = $otro->playlists()->create(['name' => 'X', 'moment' => 'otra', 'color' => '#ffffff']);
+        $this->postJson('/api/musica/enlaces', ['url' => 'https://youtu.be/dQw4w9WgXcQ', 'lista' => $ajena->id])->assertJsonValidationErrors('lista');
+        $this->actingAs($otro)->deleteJson("/api/musica/enlaces/{$a}")->assertNotFound();
+        $this->assertSame([], $this->getJson('/api/musica')->json('enlaces'));
+        $this->actingAs($u)->deleteJson("/api/musica/enlaces/{$a}")->assertOk();
+        $this->assertCount(1, $this->getJson('/api/musica')->json('enlaces'));
+    }
+
     public function test_guarda_enlaces_con_titulo_del_servicio(): void
     {
         Http::fake(['open.spotify.com/oembed*' => Http::response(['title' => 'Lofi para estudiar', 'thumbnail_url' => 'https://i.scdn.co/image/abc'])]);

@@ -20,6 +20,7 @@
                 <svg aria-hidden="true"><use href="#i-subir"/></svg><span>Subir canciones</span>
                 <input type="file" id="mu-archivos" multiple accept="audio/*,.mp3,.m4a,.aac,.ogg,.oga,.opus,.wav,.flac,.webm" hidden>
             </label>
+            <button type="button" class="mu-btn" data-enlace-suelto><svg aria-hidden="true"><use href="#i-cadena"/></svg><span>Spotify / YouTube</span></button>
             <button type="button" class="mu-btn" data-abrir-enfoque><svg aria-hidden="true"><use href="#i-foco"/></svg><span>Enfoque</span></button>
         </div>
     </section>
@@ -75,6 +76,15 @@
 
     {{-- Una lista abierta --}}
     <section class="mu-bloque mu-detalle" id="mu-detalle" hidden></section>
+
+    {{-- ================= Enlaces sueltos (sin lista) ================= --}}
+    <section class="mu-bloque" id="mu-sueltos" hidden data-desplegable>
+        <header class="mu-bloque-cab">
+            <h2><svg aria-hidden="true"><use href="#i-cadena"/></svg> Spotify y YouTube</h2>
+            <button type="button" class="mu-mini" data-enlace-suelto><svg aria-hidden="true"><use href="#i-sumar"/></svg> Enlace</button>
+        </header>
+        <div class="mu-enlaces" id="mu-sueltos-lista"></div>
+    </section>
 
     {{-- ================= Enfoque ================= --}}
     <section class="mu-bloque mu-enfoque" id="mu-enfoque"></section>

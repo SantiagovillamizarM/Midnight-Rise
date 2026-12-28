@@ -77,6 +77,7 @@
     pintarResumen();
     pintarSonando();
     pintarListas();
+    pintarSueltos();
     if (abierta) suave($('#mu-detalle'), pintarDetalle);
     pintarEnfoque();
     suave($('.mu-biblioteca'), pintarCanciones);
@@ -237,6 +238,52 @@
     </li>`;
   }
 
+  // ---------- Enlaces de Spotify / YouTube (en una lista o sueltos) ----------
+  const filaEnlace = (x, i) => `
+    <div class="mu-enlace ${x.tipo}" data-enlace="${x.id}" style="--n:${i}">
+      <button type="button" class="mu-enlace-cab" data-ver-enlace="${x.id}">
+        <span class="mu-enlace-mini">${x.miniatura ? `<img src="${escapar(x.miniatura)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : icono('nota')}<i>${icono('play')}</i></span>
+        <span class="mu-enlace-txt"><strong>${escapar(x.titulo)}</strong><small>${x.tipo === 'spotify' ? 'Spotify' : 'YouTube'}</small></span>
+      </button>
+      <button type="button" class="mu-fila-mas" data-borrar-enlace="${x.id}" aria-label="Quitar enlace">${icono('basura')}</button>
+      <div class="mu-enlace-marco" data-marco data-desplegable hidden></div>
+    </div>`;
+  function alternarEnlace(v, enlaces) {
+    const caja = v.closest('.mu-enlace');
+    const marco = caja.querySelector('[data-marco]');
+    const x = enlaces.find((y) => y.id === +v.dataset.verEnlace);
+    const abrir = marco.hidden;
+    if (abrir) {
+      if (!marco.firstChild) marco.innerHTML = `<iframe src="${escapar(x.embed)}${x.tipo === 'youtube' ? '&autoplay=1' : ''}" height="${x.tipo === 'youtube' ? 0 : x.alto}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="${escapar(x.titulo)}"></iframe>`;
+      if (P.estado().sonando) P.pausar(); // que no suenen dos cosas a la vez
+    }
+    caja.classList.toggle('abierto', abrir);
+    poner(marco, abrir);
+    if (!abrir) setTimeout(() => { if (marco.hidden) marco.innerHTML = ''; }, 400); // al cerrar, deja de sonar
+  }
+  // Solo agrega o quita lo que cambió: volver a pintar todo cortaría el que esté sonando
+  function pintarSueltos() {
+    const caja = $('#mu-sueltos-lista');
+    const ids = new Set(D.enlaces.map((x) => x.id));
+    [...caja.children].forEach((el) => { if (!ids.has(+el.dataset.enlace)) el.remove(); });
+    [...D.enlaces].reverse().forEach((x, i) => { if (!caja.querySelector(`[data-enlace="${x.id}"]`)) caja.insertAdjacentHTML('afterbegin', filaEnlace(x, D.enlaces.length - 1 - i)); });
+    const hay = D.enlaces.length > 0;
+    if (hay === $('#mu-sueltos').hidden) poner($('#mu-sueltos'), hay);
+  }
+  $('#mu-sueltos').addEventListener('click', async (e) => {
+    const v = e.target.closest('[data-ver-enlace]');
+    if (v) return alternarEnlace(v, D.enlaces);
+    const b = e.target.closest('[data-borrar-enlace]');
+    if (!b || !confirm('¿Quitar este enlace?')) return;
+    try {
+      await api('DELETE', `/api/musica/enlaces/${b.dataset.borrarEnlace}`);
+      D.enlaces = D.enlaces.filter((x) => x.id !== +b.dataset.borrarEnlace);
+      if (D.enlaces.length) suave($('#mu-sueltos-lista'), pintarSueltos);
+      else { poner($('#mu-sueltos'), false); setTimeout(pintarSueltos, 400); } // se encoge con el último adentro
+    } catch (er) { avisar(er.mensaje, 'alerta'); }
+  });
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-enlace-suelto]') && D) abrirEnlace(null); });
+
   function pintarDetalle() {
     const l = lista(abierta);
     const caja = $('#mu-detalle');
@@ -263,15 +310,7 @@
         <button type="button" class="mu-btn icono" data-editar-lista aria-label="Editar la lista" title="Editar la lista">${icono('ajustes')}</button>
       </div>
       ${cs.length ? `<ul class="mu-canciones" data-lista-canciones>${cs.map((c, i) => filaCancion(c, i, { enLista: true })).join('')}</ul>` : `<p class="mu-vacio">Añade canciones de tu biblioteca, sube nuevas aquí o pega un enlace de Spotify o YouTube.</p>`}
-      ${l.enlaces.length ? `<h3 class="mu-det-sub">${icono('cadena')} Spotify y YouTube</h3><div class="mu-enlaces">${l.enlaces.map((x, i) => `
-        <div class="mu-enlace ${x.tipo}" data-enlace="${x.id}" style="--n:${i}">
-          <button type="button" class="mu-enlace-cab" data-ver-enlace="${x.id}">
-            <span class="mu-enlace-mini">${x.miniatura ? `<img src="${escapar(x.miniatura)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : icono('nota')}<i>${icono('play')}</i></span>
-            <span class="mu-enlace-txt"><strong>${escapar(x.titulo)}</strong><small>${x.tipo === 'spotify' ? 'Spotify' : 'YouTube'}</small></span>
-          </button>
-          <button type="button" class="mu-fila-mas" data-borrar-enlace="${x.id}" aria-label="Quitar enlace">${icono('basura')}</button>
-          <div class="mu-enlace-marco" data-marco data-desplegable hidden></div>
-        </div>`).join('')}</div>` : ''}`;
+      ${l.enlaces.length ? `<h3 class="mu-det-sub">${icono('cadena')} Spotify y YouTube</h3><div class="mu-enlaces">${l.enlaces.map(filaEnlace).join('')}</div>` : ''}`;
     marcarSonando();
     activarOrden(caja.querySelector('[data-lista-canciones]'), l);
   }
@@ -297,20 +336,7 @@
       return;
     }
     const v = e.target.closest('[data-ver-enlace]');
-    if (v) {
-      const caja = v.closest('.mu-enlace');
-      const marco = caja.querySelector('[data-marco]');
-      const x = l.enlaces.find((y) => y.id === +v.dataset.verEnlace);
-      const abrir = marco.hidden;
-      if (abrir) {
-        if (!marco.firstChild) marco.innerHTML = `<iframe src="${escapar(x.embed)}${x.tipo === 'youtube' ? '&autoplay=1' : ''}" height="${x.tipo === 'youtube' ? 0 : x.alto}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="${escapar(x.titulo)}"></iframe>`;
-        if (P.estado().sonando) P.pausar(); // que no suenen dos cosas a la vez
-      }
-      caja.classList.toggle('abierto', abrir);
-      poner(marco, abrir);
-      if (!abrir) setTimeout(() => { if (marco.hidden) marco.innerHTML = ''; }, 400); // al cerrar, deja de sonar
-      return;
-    }
+    if (v) return alternarEnlace(v, l.enlaces);
     const be = e.target.closest('[data-borrar-enlace]');
     if (be) {
       if (!confirm('¿Quitar este enlace de la lista?')) return;
@@ -519,18 +545,24 @@
   const dlgEnlace = $('#mu-dlg-enlace');
   const formEnlace = $('#mu-form-enlace');
   let enlaceLista = null;
-  function abrirEnlace(l) { enlaceLista = l; formEnlace.reset(); $('#mu-enlace-titulo').textContent = `Enlace en ${l.nombre}`; abrirDlg(dlgEnlace); setTimeout(() => formEnlace.elements.url.focus(), 60); }
+  function abrirEnlace(l) { enlaceLista = l; formEnlace.reset(); $('#mu-enlace-titulo').textContent = l ? `Enlace en ${l.nombre}` : 'Spotify o YouTube'; abrirDlg(dlgEnlace); setTimeout(() => formEnlace.elements.url.focus(), 60); }
   formEnlace.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!formEnlace.reportValidity()) return;
     const boton = formEnlace.querySelector('.mu-guardar');
     boton.disabled = true;
     try {
-      const x = await api('POST', '/api/musica/enlaces', { url: formEnlace.elements.url.value, titulo: formEnlace.elements.titulo.value, lista: enlaceLista.id });
-      enlaceLista.enlaces.push(x);
+      const x = await api('POST', '/api/musica/enlaces', { url: formEnlace.elements.url.value, titulo: formEnlace.elements.titulo.value, lista: enlaceLista?.id ?? null });
       cerrarDlg(dlgEnlace);
-      pintarListas();
-      suave($('#mu-detalle'), pintarDetalle);
+      if (enlaceLista) {
+        enlaceLista.enlaces.push(x);
+        pintarListas();
+        suave($('#mu-detalle'), pintarDetalle);
+      } else {
+        D.enlaces.unshift(x);
+        if ($('#mu-sueltos').hidden) pintarSueltos(); else suave($('#mu-sueltos-lista'), pintarSueltos);
+        setTimeout(() => $('#mu-sueltos').scrollIntoView({ behavior: quieto.matches ? 'auto' : 'smooth', block: 'center' }), 350);
+      }
       avisar(`Añadido: ${x.titulo}`);
     } catch (er) { error(formEnlace, er); } finally { boton.disabled = false; }
   });
