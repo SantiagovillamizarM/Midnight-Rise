@@ -419,6 +419,7 @@
             <span>{{ config('app.name') }}</span>
         </a>
         <p>© {{ date('Y') }} {{ config('app.name') }} · Hecho de noche.</p>
+        <nav class="footer-legal" aria-label="Legal"><a href="/privacidad">Privacidad</a><a href="/terminos">Términos</a></nav>
     </footer>
 
     {{-- Ventanita con instrucciones para iPhone (Apple no permite botón de instalar) --}}

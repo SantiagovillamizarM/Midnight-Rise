@@ -30,6 +30,10 @@ use Illuminate\Support\Facades\Route;
 // Landing: presenta la app y tiene el botón "Instalar"
 Route::view('/', 'landing')->name('landing');
 
+// Textos legales: públicos, se leen sin cuenta (el contacto sale de config/legal.php)
+Route::view('/privacidad', 'legal.privacidad')->name('privacidad');
+Route::view('/terminos', 'legal.terminos')->name('terminos');
+
 // Manifest de la app instalable. Se genera aquí (no es un archivo fijo) para que
 // en la PC de desarrollo se llame "Midnight Rise (dev)" y no se confunda con la real.
 Route::get('/manifest.json', fn () => response()->json([

@@ -59,5 +59,7 @@
         </button>
     </form>
 
+    <p class="auth-legal">Al crear tu cuenta, también con Google, aceptas los <a href="/terminos" target="_blank" rel="noopener">términos</a> y autorizas el uso de tus datos según la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</p>
+
     <p class="auth-switch">¿Ya tienes cuenta? <a href="/app/entrar">Entra</a></p>
 @endsection

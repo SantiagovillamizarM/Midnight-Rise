@@ -273,6 +273,11 @@
                 <p class="pf-ayuda">Descarga todo lo que guardaste en la app (recordatorios, gym, deporte, comidas, dinero, música…) en un archivo. Tus contraseñas y llaves no se incluyen.</p>
                 <div class="pf-pie inicio"><a class="pf-btn" href="/app/perfil/exportar" data-exportar download><svg aria-hidden="true"><use href="#i-descargar"/></svg><span>Descargar mis datos</span></a></div>
             </div>
+            <div class="pf-bloque">
+                <h2 class="pf-titulo"><svg aria-hidden="true"><use href="#i-candado"/></svg>Privacidad y términos</h2>
+                <p class="pf-ayuda">Qué guardamos, para qué lo usamos y las reglas de la app.</p>
+                <div class="pf-pie inicio"><a class="pf-btn" href="/privacidad" target="_blank" rel="noopener"><span>Política de privacidad</span></a><a class="pf-btn" href="/terminos" target="_blank" rel="noopener"><span>Términos de uso</span></a></div>
+            </div>
             <div class="pf-bloque pf-peligro">
                 <h2 class="pf-titulo"><svg aria-hidden="true"><use href="#i-alerta"/></svg>Borrar la cuenta</h2>
                 <p class="pf-ayuda">Se borra tu cuenta con todo lo que tiene: recordatorios, entrenos, comidas, movimientos, canciones y fotos. No se puede deshacer.</p>

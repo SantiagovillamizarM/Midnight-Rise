@@ -512,6 +512,9 @@ html:has(.landing) { scroll-behavior: smooth; background: #000; scrollbar-gutter
   background: #000;
 }
 .footer p { margin: 0; }
+.footer-legal { display: flex; gap: 1.4rem; }
+.footer-legal a { padding: .4rem 0; color: var(--muted); transition: color .2s; }
+.footer-legal a:hover { color: #fff; }
 
 /* ---------- Instrucciones iPhone ---------- */
 .sheet {

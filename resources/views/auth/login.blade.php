@@ -45,5 +45,7 @@
         </button>
     </form>
 
+    <p class="auth-legal">Si entras con Google por primera vez, se crea tu cuenta y aceptas los <a href="/terminos" target="_blank" rel="noopener">términos</a> y la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</p>
+
     <p class="auth-switch">¿Aún no tienes cuenta? <a href="/app/registro">Crea una</a></p>
 @endsection

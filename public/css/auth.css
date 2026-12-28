@@ -152,6 +152,10 @@ html:has(.auth) { background: #000; }
   background: rgba(255, 155, 138, .07); border: 1px solid rgba(255, 155, 138, .22);
 }
 
+/* Aceptación de los términos */
+.auth-legal { margin: 1.1rem 0 0; text-align: center; color: var(--muted); font-size: .8rem; line-height: 1.55; text-wrap: balance; }
+.auth-legal a { color: var(--text, #fff); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, .35); }
+.auth-legal a:hover { text-decoration-color: #fff; }
 .auth-switch { margin: 1.6rem 0 0; text-align: center; color: var(--muted); font-size: .92rem; }
 .auth-switch a { color: #fff; font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, .35); padding-bottom: 1px; }
 .auth-switch a:hover { border-color: #fff; }
@@ -378,6 +382,7 @@ html:has(.auth) { background: #000; }
 .entrada .auth-form > :nth-child(4) { --i: 7; }
 .entrada .auth-form > :nth-child(5) { --i: 8; }
 .entrada .auth-form > :nth-child(6) { --i: 9; }
+.entrada .auth-main > .auth-legal { --i: 9; }
 .entrada .auth-main > .auth-switch { --i: 10; }
 .entrada .auth-foot { animation: e-fade 1s 1s backwards; }
 
