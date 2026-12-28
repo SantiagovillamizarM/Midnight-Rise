@@ -79,7 +79,8 @@ class Tutoriales
         'musica' => [
             ['Música', 'Tu música, dentro de la app. Sigue sonando aunque cambies de pantalla.', 'energizado', null],
             ['Sube canciones', 'Sube los archivos de música que tengas guardados. Solo los escuchas tú.', 'normal', '.mu-acciones label'],
-            ['Spotify', 'También puedes pegar enlaces de Spotify: canciones, discos o listas.', 'pensativo', '.mu-cab [data-enlace-suelto]'],
+            ['Spotify', '¿Te quedaste sin espacio? Añade canciones, discos o listas de Spotify pegando el enlace. No ocupan nada.', 'pensativo', '.mu-cab [data-enlace-suelto]'],
+            ['Tu cuenta', 'Eso sí: entra a tu cuenta de Spotify para escuchar las canciones. Si no, solo suena una muestra. El enlace para entrar está en este botón.', 'normal', '.mu-cab [data-enlace-suelto]'],
             ['Listas', 'Arma listas para cada momento, como entrenar o estudiar.', 'feliz', '.mu-bloque:has(#mu-listas)'],
             ['Enfoque', 'Bloques para concentrarte con descansos. La música suena mientras trabajas y para cuando descansas.', 'travieso', '.mu-cab [data-abrir-enfoque]'],
         ],

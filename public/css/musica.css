@@ -311,6 +311,7 @@ body.mu-soltando .mu::after { content: 'Suelta tus canciones aquí'; position: f
 .mu-dlg .mu-buscar input { padding-left: 2.1rem; }
 .mu-dlg input:focus, .mu-dlg select:focus { border-color: rgba(154, 166, 255, .55); box-shadow: 0 0 0 3px rgba(154, 166, 255, .1); }
 .mu-ayuda { margin: 0; font-size: .8rem; line-height: 1.5; color: var(--muted); }
+.mu-ayuda a { color: #1ed760; font-weight: 600; text-underline-offset: .2em; }
 .mu-error { margin: 0; padding: .6rem .8rem; border-radius: 11px; font-size: .82rem; color: #ffb4a6; background: rgba(255, 155, 138, .08); border: 1px solid rgba(255, 155, 138, .3); }
 .mu-error.tiembla { animation: mu-tiembla .4s; }
 @keyframes mu-tiembla { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }

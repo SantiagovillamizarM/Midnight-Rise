@@ -154,7 +154,7 @@
     <dialog class="mu-dlg mu-dlg-chico" id="mu-dlg-enlace" aria-labelledby="mu-enlace-titulo">
         <form id="mu-form-enlace" novalidate>
             <header class="mu-dlg-cab"><h2 id="mu-enlace-titulo">Añadir de Spotify</h2><button type="button" class="mu-x" data-cerrar aria-label="Cerrar"><svg aria-hidden="true"><use href="#i-cerrar"/></svg></button></header>
-            <p class="mu-ayuda">Pega el enlace de una playlist, álbum o canción de Spotify. Suena aquí mismo; para oírla completa, inicia sesión en open.spotify.com en este navegador.</p>
+            <p class="mu-ayuda">Pega el enlace de una playlist, álbum o canción de Spotify. Suena aquí mismo; para oírla completa, <a href="https://accounts.spotify.com/login?continue=https%3A%2F%2Fopen.spotify.com%2F" target="_blank" rel="noopener">inicia sesión en Spotify</a> y vuelve.</p>
             <label class="mu-campo"><span class="mu-eti">Enlace</span><input type="text" name="url" inputmode="url" autocomplete="off" required data-falta="Pega el enlace." placeholder="https://open.spotify.com/playlist/…"></label>
             <label class="mu-campo"><span class="mu-eti">Nombre (opcional)</span><input type="text" name="titulo" maxlength="150" placeholder="Se toma del enlace"></label>
             <p class="mu-error" data-error hidden></p>

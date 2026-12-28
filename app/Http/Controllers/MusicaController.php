@@ -62,7 +62,7 @@ class MusicaController extends Controller
         abort_if($v['tamano'] > Song::MAX_MB_ARCHIVO * 1024 * 1024, 422, 'La canción es muy pesada (máximo '.Song::MAX_MB_ARCHIVO.' MB).');
         $uso = Musica::uso($user);
         abort_if($uso['canciones'] >= Song::MAX_CANCIONES, 422, 'Llegaste al máximo de canciones.');
-        abort_if($uso['bytes'] + $v['tamano'] > $uso['max'], 422, 'No queda espacio: borra algunas canciones para subir más.');
+        abort_if($uso['bytes'] + $v['tamano'] > $uso['max'], 422, 'No queda espacio: borra algunas canciones o añádelas desde Spotify, que no ocupan nada.');
 
         $this->limpiarViejas($user);
         $id = Str::uuid()->toString();
