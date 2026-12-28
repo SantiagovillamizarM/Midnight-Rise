@@ -136,5 +136,13 @@ class CorreoTest extends TestCase
         $m->assertSeeInHtml('012345');
         $m->assertSeeInHtml('contraseña nueva');
         $m->assertSeeInText('012345');
+        $m->assertSeeInHtml('src="data:image/jpeg;base64,', false);
+        (new CodigoCorreo('012345', Correo::CONFIRMAR, 'Ana'))->assertSeeInHtml('Confirma que eres tú');
+    }
+
+    public function test_el_correo_de_prueba_usa_el_mismo_diseno(): void
+    {
+        $this->artisan('correo:probar', ['correo' => 'a@b.co'])->assertSuccessful();
+        $this->assertSame('000000', $this->codigo('a@b.co'));
     }
 }

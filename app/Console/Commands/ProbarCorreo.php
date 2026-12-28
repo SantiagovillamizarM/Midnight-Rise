@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Mail\CodigoCorreo;
+use App\Support\Correo;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -15,13 +17,14 @@ class ProbarCorreo extends Command
 
     public function handle(): int
     {
-        if (! \App\Support\Correo::listo()) {
+        if (! Correo::listo()) {
             $this->error('Falta MAIL_MAILER=smtp en el .env (o correr php artisan config:clear).');
 
             return self::FAILURE;
         }
         try {
-            Mail::raw('Si lees esto, '.config('app.name').' ya puede enviar correos.', fn ($m) => $m->to($this->argument('correo'))->subject('Prueba de correo'));
+            // El mismo diseño que reciben los usuarios, con un código que no abre nada
+            Mail::to($this->argument('correo'))->send(new CodigoCorreo('000000', Correo::CONFIRMAR, 'Nox'));
         } catch (Throwable $e) {
             $this->error('No salió: '.$e->getMessage());
 
