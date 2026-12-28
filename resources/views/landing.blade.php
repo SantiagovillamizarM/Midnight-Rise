@@ -8,7 +8,7 @@
         document.documentElement.classList.add('js');
         // Dentro de la app instalada la landing no tiene sentido: ir directo a la app
         var modoApp = matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui), (display-mode: window-controls-overlay)');
-        if (modoApp.matches || navigator.standalone === true) location.replace('/app');
+        if (modoApp.matches || navigator.standalone === true || window.MREscritorio) location.replace('/app');
         // Al instalar, Chrome/Edge pasan esta misma pestaña a la ventana de la app sin recargarla:
         // en cuanto se vuelve app, ir a /app.
         modoApp.addEventListener('change', function (e) { if (e.matches) location.replace('/app'); });
@@ -316,6 +316,12 @@
                         <li>O en el ícono de instalar de la barra de direcciones.</li>
                         <li>Queda en el menú Inicio y el escritorio.</li>
                     </ol>
+                    @if (is_file(public_path('descargas/MidnightRise.exe')))
+                        <div class="step-win">
+                            <p><b>¿Usas Windows?</b> Con el programa, al cerrar la ventana la app se queda junto al reloj: la música y las alarmas siguen.</p>
+                            <a class="btn btn-ghost" href="@v('/descargas/MidnightRise.exe')" download="MidnightRise.exe">Descargar para Windows</a>
+                        </div>
+                    @endif
                 </article>
             </div>
         </section>

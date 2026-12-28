@@ -298,6 +298,8 @@ html:has(.landing) { scroll-behavior: smooth; background: #000; scrollbar-gutter
 .step ol { margin: 0; padding-left: 1.2rem; color: var(--muted); }
 .step li { margin-bottom: .45rem; }
 .step b { color: var(--text); font-weight: 600; }
+.step-win { margin-top: 1.2rem; padding-top: 1.1rem; border-top: 1px solid rgba(255, 255, 255, .1); color: var(--muted); }
+.step-win p { margin: 0 0 .9rem; }
 .step.current { border-color: rgba(255, 255, 255, .55); box-shadow: 0 0 40px -10px rgba(255, 255, 255, .35); }
 .step.current h3::after {
   content: "Tu dispositivo"; margin-left: .6rem; vertical-align: middle;

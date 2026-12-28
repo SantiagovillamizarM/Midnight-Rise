@@ -37,4 +37,11 @@ class PwaTest extends TestCase
             ->assertSee($css, false)
             ->assertSee($js, false);
     }
+
+    public function test_la_app_acepta_el_programa_de_windows_y_se_puede_descargar(): void
+    {
+        $this->get('/')->assertOk()->assertSee('/descargas/MidnightRise.exe?v=', false)->assertSee('window.MREscritorio', false);
+        $this->get('/app/entrar')->assertOk()->assertSee('window.MREscritorio', false);
+        $this->assertSame('MZ', file_get_contents(public_path('descargas/MidnightRise.exe'), length: 2));
+    }
 }
