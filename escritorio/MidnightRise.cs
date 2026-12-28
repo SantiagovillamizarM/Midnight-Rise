@@ -147,7 +147,9 @@ class Ventana : Form
             c.Settings.IsStatusBarEnabled = false;
             await c.AddScriptToExecuteOnDocumentCreatedAsync(GUION.Replace("SITIO", sitio.GetLeftPart(UriPartial.Authority)));
             c.WebMessageReceived += Mensaje;
-            c.NavigationStarting += (s, e) => { if (!Dentro(e.Uri)) { e.Cancel = true; Afuera(e.Uri); } };
+            // Solo se saca al navegador lo que sale de la app. Al entrar con Google, él pasa por varias direcciones
+            // suyas antes de volver: si se le corta una, responde con un error 400
+            c.NavigationStarting += (s, e) => { if (!Dentro(e.Uri) && Mia(c.Source)) { e.Cancel = true; Afuera(e.Uri); } };
             // Entrar a Spotify o a Google se hace aquí, para que la sesión quede en la app; lo demás, en el navegador
             c.NewWindowRequested += (s, e) => { if (!De(e.Uri, "spotify.com") && !De(e.Uri, "accounts.google.com")) { e.Handled = true; Afuera(e.Uri); } };
             c.NavigationCompleted += (s, e) =>

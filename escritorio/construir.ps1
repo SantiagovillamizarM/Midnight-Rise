@@ -20,5 +20,8 @@ New-Item -ItemType Directory -Force $salida | Out-Null
     "/res:$piezas\runtimes\win-x64\native\WebView2Loader.dll,WebView2Loader.dll" "/res:$aqui\icono.ico,icono.ico" "$aqui\MidnightRise.cs"
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 # La misma, pero para probar con la app de este computador (http://localhost:8000)
+# (si está abierta, Windows no deja reemplazarla pero sí cambiarle el nombre)
+Remove-Item "$aqui\vieja-*.exe" -ErrorAction SilentlyContinue
+if (Test-Path "$aqui\MidnightRise-dev.exe") { Rename-Item "$aqui\MidnightRise-dev.exe" "vieja-$(Get-Random).exe" }
 Copy-Item "$salida\MidnightRise.exe" "$aqui\MidnightRise-dev.exe" -Force
 Get-Item "$salida\MidnightRise.exe" | Select-Object Name, Length
