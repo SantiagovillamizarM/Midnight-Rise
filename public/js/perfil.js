@@ -626,7 +626,8 @@
 
   // ---------- Seguridad ----------
   function pintarSeguridad() {
-    $('#pf-correo').textContent = P.correo;
+    $('#pf-correo').textContent = P.confirmarCorreo ? `${P.correo} · sin confirmar` : P.correo;
+    $('#pf-confirmar').hidden = !P.confirmarCorreo;
     $('#pf-clave-txt').textContent = P.tieneContrasena ? 'Protege tu cuenta con una contraseña que no uses en otra parte.' : 'Aún no tienes: entras solo con Google.';
     $('#pf-clave-btn').textContent = P.tieneContrasena ? 'Cambiar' : 'Crear';
   }
@@ -641,7 +642,7 @@
       pintarGuardado();
       reanimar($('#pf-correo'), 'cambia');
       cerrarDlg(f.closest('dialog'));
-      avisar('Correo actualizado');
+      avisar(P.confirmarCorreo ? 'Correo actualizado. Te enviamos un código para confirmarlo' : 'Correo actualizado');
     } catch (er) { errorDlg(f, er); }
     cargando(b, false);
   });

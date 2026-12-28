@@ -7,8 +7,10 @@ use App\Http\Controllers\DineroController;
 use App\Http\Controllers\MusicaController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\AppController;
+use App\Http\Controllers\Auth\ConfirmarCorreoController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RecuperarController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Gym\BodyWeightController;
 use App\Http\Controllers\Gym\ExerciseController;
@@ -70,6 +72,12 @@ Route::middleware('guest')->prefix('app')->group(function () {
     Route::get('/registro', [RegisterController::class, 'create'])->name('register');
     Route::post('/registro', [RegisterController::class, 'store'])->middleware('throttle:10,1');
 
+    // Recuperar la contraseña con un código al correo
+    Route::get('/olvide', [RecuperarController::class, 'create']);
+    Route::post('/olvide', [RecuperarController::class, 'store'])->middleware('throttle:10,1');
+    Route::get('/restablecer', [RecuperarController::class, 'edit']);
+    Route::post('/restablecer', [RecuperarController::class, 'update'])->middleware('throttle:10,1');
+
     // Entrar con Google
     Route::get('/google', [GoogleController::class, 'redirect'])->name('google')->middleware('throttle:20,1');
     Route::get('/google/vuelta', [GoogleController::class, 'callback'])->middleware('throttle:20,1');
@@ -85,6 +93,9 @@ Route::middleware(['signed:relative', 'throttle:30,1'])->prefix('avisos/{task}')
 Route::middleware('auth')->group(function () {
     Route::get('/app', [AppController::class, 'inicio'])->name('app');
     Route::post('/app/salir', [LoginController::class, 'destroy'])->name('logout');
+    Route::get('/app/confirmar', [ConfirmarCorreoController::class, 'create']);
+    Route::post('/app/confirmar', [ConfirmarCorreoController::class, 'store'])->middleware('throttle:10,1');
+    Route::post('/app/confirmar/enviar', [ConfirmarCorreoController::class, 'enviar'])->middleware('throttle:10,1');
 
     // Módulos (la lista está en App\Support\Modulos)
     Route::get('/app/recordatorios', [AppController::class, 'recordatorios'])->name('recordatorios');

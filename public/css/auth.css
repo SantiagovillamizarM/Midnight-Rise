@@ -159,6 +159,14 @@ html:has(.auth) { background: #000; }
 .auth-switch { margin: 1.6rem 0 0; text-align: center; color: var(--muted); font-size: .92rem; }
 .auth-switch a { color: #fff; font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, .35); padding-bottom: 1px; }
 .auth-switch a:hover { border-color: #fff; }
+/* Un botón que se ve como enlace (enviar otro código) */
+.auth-enlace { padding: 0 0 1px; border: 0; border-bottom: 1px solid rgba(255, 255, 255, .35); background: none; color: #fff; font: inherit; font-weight: 600; cursor: pointer; transition: border-color .2s; }
+.auth-enlace:hover { border-color: #fff; }
+.auth-correo { color: #fff; font-weight: 600; overflow-wrap: anywhere; }
+.auth-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.auth-olvide { color: var(--muted); font-size: .88rem; text-decoration: none; transition: color .2s; }
+.auth-olvide:hover { color: #fff; }
+.auth input.codigo { font-family: var(--mono); font-size: 1.2rem; letter-spacing: .35em; }
 
 .auth-foot { font-size: .78rem; color: var(--faint); }
 

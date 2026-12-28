@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\Correo;
 use App\Support\GymPerfil;
 use App\Support\Perfil;
 use App\Support\Push;
@@ -43,6 +44,7 @@ class PerfilController extends Controller
 
         return Perfil::tarjeta($user) + [
             'correo' => $user->email,
+            'confirmarCorreo' => Correo::listo() && $user->email_verified_at === null,
             'fotoPropia' => (bool) $user->photo && $user->photo !== 'ninguna',
             'fotoGoogle' => $user->avatar,
             'tieneContrasena' => $user->password !== null,
@@ -233,6 +235,9 @@ class PerfilController extends Controller
         if ($v['correo'] !== $user->email) {
             // El correo nuevo no está comprobado: si alguien entra con Google usando ese correo, manda Google
             $user->forceFill(['email' => $v['correo'], 'email_verified_at' => null])->save();
+            if (Correo::listo() && ! Correo::demasiados(Correo::CONFIRMAR, $user->email)) {
+                Correo::enviarLuego($user, Correo::CONFIRMAR);
+            }
         }
 
         return response()->json($this->datos($request));

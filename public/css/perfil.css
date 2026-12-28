@@ -449,3 +449,9 @@ body.pf-adios .mr { opacity: 0; transform: scale(.98); transition: opacity .4s, 
 @media (prefers-reduced-motion: reduce) {
   .pf *, .pf-toast { animation: none !important; transition: none !important; }
 }
+
+/* Correo sin confirmar: con dos botones no cabe en celular, así que van debajo */
+@media (max-width: 560px) {
+  .pf-fila:has(#pf-confirmar:not([hidden])) { flex-wrap: wrap; }
+  .pf-fila:has(#pf-confirmar:not([hidden])) .pf-fila-txt { flex-basis: calc(100% - 4rem); }
+}

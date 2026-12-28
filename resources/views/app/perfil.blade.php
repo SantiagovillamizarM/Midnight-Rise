@@ -189,6 +189,7 @@
                 <div class="pf-fila">
                     <span class="pf-fila-ic"><svg aria-hidden="true"><use href="#i-correo"/></svg></span>
                     <span class="pf-fila-txt"><strong>Correo</strong><small id="pf-correo">{{ $p['correo'] }}</small></span>
+                    <a href="/app/confirmar" class="pf-btn chico" id="pf-confirmar" @if (! $p['confirmarCorreo']) hidden @endif>Confirmar</a>
                     <button type="button" class="pf-btn chico" data-abrir="dlg-correo">Cambiar</button>
                 </div>
                 <div class="pf-fila">

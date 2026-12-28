@@ -34,10 +34,15 @@
             @error('password') <small class="field-error">{{ $message }}</small> @enderror
         </label>
 
-        <label class="recordar">
-            <input type="checkbox" name="remember" value="1" checked>
-            <span>Mantener la sesión iniciada</span>
-        </label>
+        <div class="auth-fila">
+            <label class="recordar">
+                <input type="checkbox" name="remember" value="1" checked>
+                <span>Mantener la sesión</span>
+            </label>
+            @if (\App\Support\Correo::listo())
+                <a href="/app/olvide" class="auth-olvide">Olvidé mi contraseña</a>
+            @endif
+        </div>
 
         <button type="submit" class="btn-primary">
             <span>Entrar</span>

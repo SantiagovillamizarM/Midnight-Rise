@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\Correo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -44,6 +45,13 @@ class RegisterController extends Controller
         Auth::login($user, remember: true);
         $request->session()->regenerate();
 
-        return redirect('/app');
+        if (! Correo::listo()) {
+            return redirect('/app');
+        }
+        if (! Correo::demasiados(Correo::CONFIRMAR, $user->email)) {
+            Correo::enviarLuego($user, Correo::CONFIRMAR);
+        }
+
+        return redirect('/app/confirmar');
     }
 }

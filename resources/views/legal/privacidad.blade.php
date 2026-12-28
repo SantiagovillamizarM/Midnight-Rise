@@ -35,6 +35,7 @@
 <ul>
     <li>Mostrarte tu información en todos tus dispositivos.</li>
     <li>Enviarte los avisos que actives.</li>
+    <li>Escribirte al correo solo para confirmar tu cuenta o recuperar tu contraseña.</li>
     <li>Hacer los cálculos de la app, como calorías, rachas o saldos.</li>
     <li>Proteger tu cuenta, por ejemplo limitando los intentos de entrar y mostrándote tus sesiones abiertas.</li>
     <li>Encontrar y corregir errores.</li>
