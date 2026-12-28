@@ -46,8 +46,8 @@
                             </label>
                             <label class="pf-campo">
                                 <span class="pf-eti">Pronombres</span>
-                                <input type="text" name="pronombres" maxlength="30" value="{{ $p['pronombres'] }}" placeholder="él/ella/elle…" list="pf-pron-ideas">
-                                <datalist id="pf-pron-ideas"><option value="él"><option value="ella"><option value="elle"><option value="él/ella"><option value="cualquiera"></datalist>
+                                <input type="text" name="pronombres" maxlength="30" value="{{ $p['pronombres'] }}" placeholder="él/ella…" list="pf-pron-ideas">
+                                <datalist id="pf-pron-ideas"><option value="él"><option value="ella"><option value="él/ella"><option value="cualquiera"></datalist>
                             </label>
                         </div>
                         <label class="pf-campo">
