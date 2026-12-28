@@ -240,28 +240,21 @@
 
   // ---------- Enlaces de Spotify (en una lista o sueltos) ----------
   const filaEnlace = (x, i) => `
-    <div class="mu-enlace ${x.tipo}" data-enlace="${x.id}" style="--n:${i}">
+    <div class="mu-enlace ${x.tipo}${P.spotify.abierto() === x.id ? ' abierto' : ''}" data-enlace="${x.id}" style="--n:${i}">
       <button type="button" class="mu-enlace-cab" data-ver-enlace="${x.id}">
         <span class="mu-enlace-mini">${x.miniatura ? `<img src="${escapar(x.miniatura)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : icono('nota')}<i>${icono('play')}</i></span>
         <span class="mu-enlace-txt"><strong>${escapar(x.titulo)}</strong><small>Spotify</small></span>
       </button>
       <button type="button" class="mu-fila-mas" data-borrar-enlace="${x.id}" aria-label="Quitar enlace">${icono('basura')}</button>
-      <div class="mu-enlace-marco" data-marco data-desplegable hidden></div>
     </div>`;
+  // Suena en el reproductor flotante (musica-player.js), que sigue vivo al cambiar de pantalla
   function alternarEnlace(v, enlaces) {
-    const caja = v.closest('.mu-enlace');
-    const marco = caja.querySelector('[data-marco]');
     const x = enlaces.find((y) => y.id === +v.dataset.verEnlace);
-    const abrir = marco.hidden;
-    if (abrir) {
-      if (!marco.firstChild) marco.innerHTML = `<iframe src="${escapar(x.embed)}" height="${x.alto}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="${escapar(x.titulo)}"></iframe>`;
-      if (P.estado().sonando) P.pausar(); // que no suenen dos cosas a la vez
-    }
-    caja.classList.toggle('abierto', abrir);
-    poner(marco, abrir);
-    if (!abrir) setTimeout(() => { if (marco.hidden) marco.innerHTML = ''; }, 400); // al cerrar, deja de sonar
+    if (P.spotify.abierto() === x.id) P.spotify.cerrar(); else P.spotify.abrir(x);
   }
-  // Solo agrega o quita lo que cambió: volver a pintar todo cortaría el que esté sonando
+  P.on('spotify', (id) => document.querySelectorAll('[data-enlace]').forEach((el) => el.classList.toggle('abierto', +el.dataset.enlace === id)));
+  const enlaceBorrado = (id) => { if (P.spotify.abierto() === id) P.spotify.cerrar(); };
+  // Solo agrega o quita lo que cambió, para que lo demás no se vuelva a animar
   function pintarSueltos() {
     const caja = $('#mu-sueltos-lista');
     const ids = new Set(D.enlaces.map((x) => x.id));
@@ -277,6 +270,7 @@
     if (!b || !confirm('¿Quitar este enlace?')) return;
     try {
       await api('DELETE', `/api/musica/enlaces/${b.dataset.borrarEnlace}`);
+      enlaceBorrado(+b.dataset.borrarEnlace);
       D.enlaces = D.enlaces.filter((x) => x.id !== +b.dataset.borrarEnlace);
       if (D.enlaces.length) suave($('#mu-sueltos-lista'), pintarSueltos);
       else { poner($('#mu-sueltos'), false); setTimeout(pintarSueltos, 400); } // se encoge con el último adentro
@@ -340,7 +334,7 @@
     const be = e.target.closest('[data-borrar-enlace]');
     if (be) {
       if (!confirm('¿Quitar este enlace de la lista?')) return;
-      try { await api('DELETE', `/api/musica/enlaces/${be.dataset.borrarEnlace}`); l.enlaces = l.enlaces.filter((x) => x.id !== +be.dataset.borrarEnlace); suave($('#mu-detalle'), pintarDetalle); pintarListas(); } catch (er) { avisar(er.mensaje, 'alerta'); }
+      try { await api('DELETE', `/api/musica/enlaces/${be.dataset.borrarEnlace}`); enlaceBorrado(+be.dataset.borrarEnlace); l.enlaces = l.enlaces.filter((x) => x.id !== +be.dataset.borrarEnlace); suave($('#mu-detalle'), pintarDetalle); pintarListas(); } catch (er) { avisar(er.mensaje, 'alerta'); }
     }
   });
 

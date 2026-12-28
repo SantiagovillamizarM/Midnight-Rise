@@ -191,12 +191,10 @@ body.mu-soltando .mu::after { content: 'Suelta tus canciones aquí'; position: f
 .mu-enlace-mini img { width: 100%; height: 100%; object-fit: cover; }
 .mu-enlace-mini i { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(0, 0, 0, .35); opacity: 0; transition: opacity .2s; }
 .mu-enlace-mini i svg { width: 20px; height: 20px; fill: currentColor; }
-.mu-enlace-cab:hover .mu-enlace-mini i { opacity: 1; }
+:is(.mu-enlace-cab:hover, .mu-enlace.abierto) .mu-enlace-mini i { opacity: 1; }
 .mu-enlace-txt { display: grid; gap: .2rem; min-width: 0; }
 .mu-enlace-txt strong { font-size: .88rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mu-enlace-txt small { font: 600 .6rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--marca); }
-.mu-enlace-marco { grid-column: 1 / -1; overflow: hidden; border-radius: 12px; }
-.mu-enlace-marco iframe { display: block; width: 100%; border: 0; border-radius: 12px; background: #000; }
 
 /* ---------- Filas de canciones ---------- */
 .mu-canciones { display: grid; gap: .15rem; margin: 0; padding: 0; list-style: none; }

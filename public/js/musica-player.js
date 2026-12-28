@@ -68,6 +68,7 @@
 
   async function tocar() {
     if (!actual()) return;
+    cerrarSpotify(); // que no suenen dos cosas a la vez
     if (!audio.src) cargar(st.i, st.t);
     fundido = 0;
     volumen();
@@ -194,6 +195,7 @@
       st.dormir = null;
       sueno = 1;
       pausar(false);
+      cerrarSpotify();
       emitir('dormir', null);
       return;
     }
@@ -209,9 +211,68 @@
     };
   }
 
+  // ================= Spotify =================
+  // Su reproductor vive aquí, fuera del contenido, y no se mueve nunca de sitio: si el <iframe> se quita
+  // o cambia de lugar en la página, el navegador lo recarga y la canción se corta.
+  const ms = document.createElement('div');
+  ms.className = 'ms';
+  ms.hidden = true;
+  ms.setAttribute('role', 'region');
+  ms.setAttribute('aria-label', 'Reproductor de Spotify');
+  ms.innerHTML = `
+    <div class="ms-cab"><span>Spotify</span>
+      <button type="button" data-ms="tam"></button>
+      <button type="button" data-ms="cerrar" aria-label="Cerrar Spotify" title="Cerrar">${icono('cerrar')}</button>
+    </div>
+    <div class="ms-marco"></div>`;
+  let spot = null; // id del enlace abierto
+  function tamSpotify(grande) {
+    ms.classList.toggle('grande', grande);
+    const b = ms.querySelector('[data-ms="tam"]');
+    b.innerHTML = icono('abajo');
+    b.title = grande ? 'Achicar' : 'Agrandar';
+    b.setAttribute('aria-label', `${b.title} Spotify`);
+    b.setAttribute('aria-expanded', String(grande));
+  }
+  function abrirSpotify(x) {
+    if (spot === x.id) return;
+    if (!audio.paused || st.sonando) pausar();
+    spot = x.id;
+    const f = document.createElement('iframe');
+    f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    f.title = x.titulo;
+    f.src = x.embed;
+    ms.querySelector('.ms-marco').replaceChildren(f);
+    ms.style.setProperty('--alto', `${x.alto}px`);
+    tamSpotify(true);
+    ms.hidden = false;
+    document.body.classList.add('con-spotify');
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (spot) ms.classList.add('visible'); }));
+    pintarMini();
+    emitir('spotify', spot);
+  }
+  function cerrarSpotify() {
+    if (!spot) return;
+    spot = null;
+    ms.classList.remove('visible');
+    document.body.classList.remove('con-spotify');
+    setTimeout(() => { if (!spot) { ms.hidden = true; ms.querySelector('.ms-marco').replaceChildren(); } }, quieto.matches ? 0 : 320);
+    pintarMini();
+    emitir('spotify', null);
+  }
+  ms.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-ms]')?.dataset.ms;
+    if (a === 'cerrar') cerrarSpotify();
+    else if (a === 'tam') tamSpotify(!ms.classList.contains('grande'));
+  });
+  // Fuera de Música se achica para no tapar la pantalla
+  addEventListener('mr-navego', () => { if (spot && !enMusica()) tamSpotify(false); });
+
   // ================= API =================
   window.MRMusica = {
     on: onPantalla, estado,
+    spotify: { abrir: abrirSpotify, cerrar: cerrarSpotify, abierto: () => spot },
     /** Pone una cola y empieza por la canción i. */
     reproducir(cola, i = 0, { lista = null, origen = '', aleatorio } = {}) {
       if (!cola?.length) return;
@@ -325,7 +386,7 @@
       avisoEnf('¡Bloque de enfoque terminado!', `Descansa ${minFase(enf.fase)} min. Llevas ${enf.ciclo} ${enf.ciclo === 1 ? 'bloque' : 'bloques'}.`);
     } else {
       enf.fase = 'trabajo';
-      if (enf.musica && actual()) tocar();
+      if (enf.musica && actual() && !spot) tocar();
       avisoEnf('A enfocarse', `${enf.cfg.trabajo} minutos. Tú puedes.`);
     }
     enf.fin = Date.now() + minFase(enf.fase) * 60000;
@@ -345,7 +406,7 @@
       pintarMini();
     },
     pausar() { if (!enf || enf.pausado) return; enf.queda = Math.max(0, enf.fin - Date.now()); enf.pausado = true; guardarEnf(); if (enf.musica && !audio.paused) pausar(); emitir('enfoque', estadoEnf()); pintarMini(); },
-    seguir() { if (!enf?.pausado) return; enf.fin = Date.now() + enf.queda; enf.pausado = false; guardarEnf(); if (enf.musica && enf.fase === 'trabajo' && actual()) tocar(); emitir('enfoque', estadoEnf()); pintarMini(); },
+    seguir() { if (!enf?.pausado) return; enf.fin = Date.now() + enf.queda; enf.pausado = false; guardarEnf(); if (enf.musica && enf.fase === 'trabajo' && actual() && !spot) tocar(); emitir('enfoque', estadoEnf()); pintarMini(); },
     saltar() { if (!enf) return; enf.fin = Date.now() - 1; if (enf.pausado) { enf.pausado = false; } guardarEnf(); tickEnfoque(); },
     detener() { enf = null; guardarEnf(); emitir('enfoque', null); pintarMini(); },
   };
@@ -374,7 +435,7 @@
   rapido.innerHTML = `${icono('audifonos')}<span>Música para entrenar</span>`;
 
   function montar() {
-    document.body.append(mini, rapido);
+    document.body.append(mini, rapido, ms);
     pintarMini();
     // Al volver de otra pantalla: retoma la canción donde iba
     if (st.cola.length && actual()) {
@@ -418,7 +479,7 @@
     if (e) { chip.querySelector('b').textContent = fmtT(e.queda / 1000); chip.classList.toggle('descanso', e.fase !== 'trabajo'); chip.classList.toggle('pausado', !!e.pausado); }
     // Acceso rápido en gym y deporte cuando no suena nada
     const enEntreno = /^\/app\/(gym|deporte)/.test(location.pathname);
-    rapido.hidden = !(enEntreno && !c);
+    rapido.hidden = !(enEntreno && !c && !spot);
   }
   on('cambio', pintarMini);
   on('estado', pintarMini);

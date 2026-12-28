@@ -55,7 +55,31 @@
 .mm-rapido:disabled { opacity: .6; }
 @keyframes mm-rapido { from { opacity: 0; transform: translateY(12px) scale(.9); } }
 
+/* Spotify: flota encima del mini reproductor (si también está). Pequeño = la barra de 80 px de Spotify */
+.ms {
+  --ms-e: cubic-bezier(.2, .8, .2, 1);
+  position: fixed; z-index: 31; left: calc(var(--lado, 264px) + 1.2rem); bottom: 1.2rem; width: min(400px, calc(100vw - var(--lado, 264px) - 9rem));
+  padding: .3rem .4rem .4rem; border-radius: 20px; color: var(--text, #f4f5fa); background: rgba(10, 11, 18, .92);
+  border: 1px solid rgba(30, 215, 96, .28); box-shadow: 0 18px 50px rgba(0, 0, 0, .55), 0 0 40px -18px rgba(30, 215, 96, .6);
+  opacity: 0; transform: translateY(16px) scale(.98); transition: opacity .3s var(--ms-e), transform .4s var(--ms-e), left .3s var(--ms-e), bottom .35s var(--ms-e);
+}
+.ms[hidden] { display: none; }
+.ms.visible { opacity: 1; transform: none; }
+body.con-musica .ms { bottom: 6rem; }
+.ms-cab { display: flex; align-items: center; gap: .1rem; padding-left: .5rem; }
+.ms-cab span { flex: 1; font: 600 .62rem/1 var(--mono, monospace); letter-spacing: .12em; text-transform: uppercase; color: #1ed760; }
+.ms-cab button { display: grid; place-items: center; width: 36px; height: 32px; padding: 0; border: 0; border-radius: 10px; cursor: pointer; color: var(--muted, rgba(236, 239, 255, .6)); background: none; transition: color .2s, background .2s, transform .15s; }
+.ms-cab button:hover { color: #fff; background: rgba(255, 255, 255, .07); }
+.ms-cab button:active { transform: scale(.9); }
+.ms-cab svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s var(--ms-e); }
+.ms:not(.grande) [data-ms="tam"] svg { transform: rotate(180deg); }
+.ms-marco { height: 80px; max-height: calc(100dvh - 15rem); overflow: hidden; border-radius: 13px; background: #121212; transition: height .4s var(--ms-e); }
+.ms.grande .ms-marco { height: var(--alto, 152px); }
+.ms-marco iframe { display: block; width: 100%; height: 100%; border: 0; }
+
 body.con-musica .contenido { padding-bottom: 7rem; }
+body.con-spotify .contenido { padding-bottom: 11rem; }
+body.con-spotify.con-musica .contenido { padding-bottom: 16rem; }
 
 @media (max-width: 900px) {
   .mm, .mm-rapido { left: .7rem; bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
@@ -64,10 +88,16 @@ body.con-musica .contenido { padding-bottom: 7rem; }
   .mm [data-mm="anterior"], .mm-cerrar { display: none; }
   .mm-enf { padding: 0 .45rem; }
   body.con-musica .contenido { padding-bottom: calc(10.5rem + env(safe-area-inset-bottom)); }
+  .ms { left: .7rem; right: calc(58px + 1.6rem); width: auto; bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
+  body.con-musica .ms { bottom: calc(9rem + env(safe-area-inset-bottom)); }
+  body.con-spotify .contenido { padding-bottom: calc(14rem + env(safe-area-inset-bottom)); }
+  body.con-spotify.con-musica .contenido { padding-bottom: calc(18rem + env(safe-area-inset-bottom)); }
+  body.mr.con-spotify .pf-toast { bottom: calc(13.5rem + env(safe-area-inset-bottom)); }
+  body.mr.con-spotify.con-musica .pf-toast { bottom: calc(17.5rem + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 420px) {
   .mm-enf svg { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mm, .mm *, .mm-rapido { animation: none !important; transition: none !important; }
+  .mm, .mm *, .mm-rapido, .ms, .ms * { animation: none !important; transition: none !important; }
 }

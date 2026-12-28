@@ -66,7 +66,8 @@
   };
 
   // ---------- Cambiar de pantalla ----------
-  const sonando = () => !!window.MRMusica?.estado().sonando;
+  // Spotify no avisa si suena: mientras su reproductor esté abierto se cuida igual
+  const sonando = () => !!(window.MRMusica?.estado().sonando || window.MRMusica?.spotify.abierto());
   const llave = (u) => u.pathname + u.search;
   let vista = llave(location); // lo que está pintado ahora
   let turno = 0;
