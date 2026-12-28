@@ -714,6 +714,7 @@
       const paso = () => { pintar(); cuadro = requestAnimationFrame(paso); };
       if (corriendo()) cuadro = requestAnimationFrame(paso);
     }
+    window.MRNav?.alSalir(() => { cancelAnimationFrame(cuadro); despierto(false); });
 
     // Que la pantalla no se apague mientras corre
     async function despierto(si) {

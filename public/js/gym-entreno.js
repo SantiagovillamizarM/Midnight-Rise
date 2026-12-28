@@ -24,7 +24,7 @@
     G.poner(e);
   }
   if (!e) {
-    location.replace('/app/gym'); // no hay nada en curso
+    MRNav.ir('/app/gym', { reemplazar: true }); // no hay nada en curso
     return;
   }
   if (G.pendiente(e)) G.sincronizar();
@@ -592,11 +592,11 @@
 
     try {
       const r = await G.subirAhora(e.uuid, { ir: true });
-      location.href = r?.url || '/app/gym';
+      MRNav.ir(r?.url || '/app/gym');
     } catch {
       // Sin señal: se sube solo cuando vuelva. El inicio del gym muestra que está pendiente.
       G.sincronizar();
-      location.href = '/app/gym';
+      MRNav.ir('/app/gym');
     }
   });
 
@@ -607,7 +607,7 @@
     // Siempre se avisa al servidor (aunque parezca que nunca llegó: puede ir en camino)
     e.descartado = true;
     G.guardar(e, { sinSubir: true });
-    location.href = '/app/gym';
+    MRNav.ir('/app/gym');
   });
 
   // ---------- ¿Se está subiendo? ----------
@@ -809,6 +809,7 @@
     try { if ('wakeLock' in navigator && document.visibilityState === 'visible') candado = await navigator.wakeLock.request('screen'); } catch {}
   }
   mantenerEncendida();
+  window.MRNav?.alSalir(() => { candado?.release(); audio?.close(); });
   // El navegador suelta el candado al salir de la app: se pide otra vez al volver
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && (!candado || candado.released)) mantenerEncendida();

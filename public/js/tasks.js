@@ -943,8 +943,10 @@
   addEventListener('mr-recordatorios', () => { if (!editando) load(); });
 
   // Ventana flotante: se queda encima de todo (juegos, otros programas) y muestra los recordatorios al llegar su hora
+  // Apagada: el botón nunca llegó a mostrarse (este archivo corre antes que alarma.js) y le faltan estilos
+  const CON_FLOTANTE = false;
   const botonFlotante = document.querySelector('[data-flotante]');
-  if (botonFlotante && window.MRAlarma?.puedeFlotar) {
+  if (CON_FLOTANTE && botonFlotante && window.MRAlarma?.puedeFlotar) {
     const pintarFlotante = () => {
       const abierta = window.MRAlarma.flotanteAbierta();
       botonFlotante.querySelector('span').textContent = abierta ? 'Cerrar ventana flotante' : 'Ventana flotante';

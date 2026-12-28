@@ -36,7 +36,7 @@
     ev.preventDefault();
 
     if (G.activo() || activoServidor) {
-      location.href = '/app/gym/en-vivo';
+      MRNav.ir('/app/gym/en-vivo');
       return;
     }
 
@@ -65,7 +65,7 @@
     };
     // Se sube desde la pantalla en vivo (aquí se cortaría al cambiar de página)
     G.guardar(entreno, { sinSubir: true });
-    location.href = '/app/gym/en-vivo';
+    MRNav.ir('/app/gym/en-vivo');
   });
 
   // Entrenos terminados sin señal que todavía no se suben
@@ -80,7 +80,7 @@
         : `${n === 1 ? 'Tienes 1 entreno guardado' : `Tienes ${n} entrenos guardados`} en el celular. Se sube${n === 1 ? '' : 'n'} solo${n === 1 ? '' : 's'} cuando haya señal.`;
     }
     // Se acaba de subir: recarga para que aparezca en "Últimos entrenos"
-    if (habia && !n && navigator.onLine) location.reload();
+    if (habia && !n && navigator.onLine) MRNav.ir(location.href, { reemplazar: true });
     habia = n;
   }
   addEventListener('mr-gym-estado', (ev) => pintar(ev.detail));

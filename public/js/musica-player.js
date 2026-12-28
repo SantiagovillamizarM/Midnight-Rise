@@ -1,5 +1,5 @@
 // Reproductor de música de toda la app: una sola cola que sigue sonando al cambiar de pantalla
-// (se retoma donde iba), mini reproductor flotante, controles en la pantalla bloqueada,
+// sin cortarse (navegar.js; si la página se recarga de verdad, se retoma donde iba), mini reproductor flotante, controles en la pantalla bloqueada,
 // temporizador para dormir (baja el volumen poco a poco) y temporizador de enfoque (pomodoro).
 (() => {
   if (window.MRMusica) return;
@@ -14,6 +14,8 @@
 
   const oyentes = {};
   const on = (ev, fn) => { (oyentes[ev] ||= []).push(fn); };
+  // Para las pantallas: deja de escuchar al salir de ella (navegar.js)
+  const onPantalla = (ev, fn) => { on(ev, fn); window.MRNav?.alSalir(() => { oyentes[ev] = oyentes[ev].filter((f) => f !== fn); }); };
   const emitir = (ev, d) => (oyentes[ev] || []).forEach((f) => { try { f(d); } catch (e) { console.error(e); } });
 
   // ================= Estado =================
@@ -209,7 +211,7 @@
 
   // ================= API =================
   window.MRMusica = {
-    on, estado,
+    on: onPantalla, estado,
     /** Pone una cola y empieza por la canción i. */
     reproducir(cola, i = 0, { lista = null, origen = '', aleatorio } = {}) {
       if (!cola?.length) return;
@@ -335,7 +337,7 @@
   }
   window.MREnfoque = {
     estado: estadoEnf,
-    on: (fn) => on('enfoque', fn),
+    on: (fn) => onPantalla('enfoque', fn),
     iniciar(cfg, { musica = false } = {}) {
       enf = { fase: 'trabajo', fin: Date.now() + cfg.trabajo * 60000, pausado: false, queda: 0, ciclo: 0, cfg, musica };
       guardarEnf();
@@ -421,6 +423,7 @@
   on('cambio', pintarMini);
   on('estado', pintarMini);
   on('cola', pintarMini);
+  addEventListener('mr-navego', pintarMini);
   on('tiempo', ({ t, d }) => { mini.querySelector('.mm-progreso i').style.transform = `scaleX(${d ? Math.min(1, t / d) : 0})`; });
 
   mini.addEventListener('click', (e) => {

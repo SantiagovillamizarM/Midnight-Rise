@@ -215,5 +215,10 @@
   addEventListener('resize', colocar, { passive: true });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) programar(); });
 
+  // Cambió de pantalla sin recargar: aparece o se esconde según dónde esté
+  addEventListener('mr-navego', () => {
+    if (enOtraParte()) { clearTimeout(reloj); globo?.remove(); caja.classList.add('escondido'); } else if (!oculto && caja.classList.contains('escondido')) mostrar(true);
+  });
+
   if (!oculto) mostrar(true);
 })();

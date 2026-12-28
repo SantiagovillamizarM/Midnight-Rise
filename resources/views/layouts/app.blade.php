@@ -28,8 +28,10 @@
     @stack('styles')
     {{-- Zona horaria del dispositivo, para que "hoy" sea tu hoy y no el del servidor --}}
     <script>document.cookie = 'tz=' + encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone) + ';path=/;max-age=31536000;samesite=lax';</script>
+    {{-- Con música sonando, cambia de pantalla sin recargar (los scripts con data-fijo siguen vivos). Antes que los demás --}}
+    <script data-fijo src="@v('/js/navegar.js')"></script>
     {{-- Si eligió una zona en Ajustes, manda esa --}}
-    <script src="@v('/js/zona.js')" data-zona="{{ $usuario->timezone }}"></script>
+    <script data-fijo src="@v('/js/zona.js')" data-zona="{{ $usuario->timezone }}"></script>
 </head>
 <body class="mr">
     @include('partials.app-cielo')
@@ -161,23 +163,23 @@
     </div>
 
     {{-- Sube al servidor lo que se anotó en el gym sin señal (desde cualquier pantalla) --}}
-    <script src="@v('/js/gym-sync.js')"></script>
+    <script data-fijo src="@v('/js/gym-sync.js')"></script>
     {{-- Alarma de los recordatorios (suena el tono si la app está abierta cuando llega el aviso) --}}
     <script type="application/json" id="datos-tono">@json($usuario->tonoJson())</script>
-    <script src="@v('/js/alarma.js')" defer></script>
+    <script data-fijo src="@v('/js/alarma.js')" defer></script>
     {{-- Nox, la mascota: anda por la app --}}
     <template id="nox-plantilla">@include('partials.nox', ['clase' => 'nox-andante'])</template>
-    <script src="@v('/js/nox-core.js')" defer></script>
-    <script src="@v('/js/nox-vivo.js')" defer></script>
+    <script data-fijo src="@v('/js/nox-core.js')" defer></script>
+    <script data-fijo src="@v('/js/nox-vivo.js')" defer></script>
     {{-- El cursor se desliza al escribir --}}
-    <script src="@v('/js/escritura.js')" defer></script>
-    <script src="@v('/js/validacion.js')" defer></script>
+    <script data-fijo src="@v('/js/escritura.js')" defer></script>
+    <script data-fijo src="@v('/js/validacion.js')" defer></script>
     {{-- Todo lo que se abre o se cierra lo hace suave --}}
-    <script src="@v('/js/despliegue.js')" defer></script>
+    <script data-fijo src="@v('/js/despliegue.js')" defer></script>
     {{-- Los campos de hora en a. m. / p. m. --}}
-    <script src="@v('/js/selectores.js')" defer></script>
+    <script data-fijo src="@v('/js/selectores.js')" defer></script>
     {{-- Música: sigue sonando al cambiar de pantalla (mini reproductor, enfoque y temporizador para dormir) --}}
-    <script src="@v('/js/musica-player.js')" defer></script>
+    <script data-fijo src="@v('/js/musica-player.js')" defer></script>
     <script>
         // Al cerrar sesión, este dispositivo deja de recibir los avisos de esta cuenta
         document.querySelectorAll('form[action="/app/salir"]').forEach((f) => f.addEventListener('submit', async (e) => {
@@ -194,6 +196,8 @@
             f.submit();
         }));
     </script>
+    {{-- De aquí para abajo, los scripts de cada pantalla (navegar.js los vuelve a ejecutar al entrar) --}}
+    <template id="scripts-pantalla"></template>
     @stack('scripts')
 </body>
 </html>

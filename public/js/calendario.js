@@ -302,10 +302,10 @@
     const it = (porDia[elegido] || [])[+b.dataset.item];
     if (!it) return;
     if (it.tipo === 'ev') abrir(it.ev);
-    else if (it.tipo === 'rec') location.href = '/app/recordatorios';
-    else if (it.tipo === 'dep') location.href = `/app/deporte?sesion=${it.dep.id}`;
-    else if (it.tipo === 'pago') location.href = '/app/dinero';
-    else location.href = it.gym.url;
+    else if (it.tipo === 'rec') MRNav.ir('/app/recordatorios');
+    else if (it.tipo === 'dep') MRNav.ir(`/app/deporte?sesion=${it.dep.id}`);
+    else if (it.tipo === 'pago') MRNav.ir('/app/dinero');
+    else MRNav.ir(it.gym.url);
   });
 
   document.addEventListener('click', (e) => { if (e.target.closest('[data-nuevo]')) abrir(null, elegido < hoy ? hoy : elegido); });

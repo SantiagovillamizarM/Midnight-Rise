@@ -190,4 +190,19 @@ class MusicaTest extends TestCase
         $u = User::factory()->create();
         $this->actingAs($u)->get('/app/gym')->assertOk()->assertSee('/js/musica-player.js', false)->assertSee('/css/musica-mini.css', false);
     }
+
+    /** navegar.js cambia de pantalla sin recargar: necesita saber qué scripts son del layout y cuáles de la pantalla. */
+    public function test_la_musica_no_se_corta_al_cambiar_de_pantalla(): void
+    {
+        $this->actingAs(User::factory()->create());
+        foreach (['/app', '/app/musica', '/app/dinero', '/app/gym'] as $ruta) {
+            $html = $this->get($ruta)->assertOk()->getContent();
+            [$layout, $pantalla] = explode('<template id="scripts-pantalla"></template>', $html);
+            // En la cabecera puede haber de los dos; entre <body> y la marca, fuera de <main>, solo del layout
+            $layout = preg_replace(['/^.*<body/s', '/<main.*<\/main>/s'], '', $layout);
+            $this->assertDoesNotMatchRegularExpression('/<script (?!data-fijo)[^>]*src=/', $layout, $ruta);
+            $this->assertStringNotContainsString('data-fijo', $pantalla, $ruta);
+            $this->assertLessThan(strpos($html, '/js/zona.js'), strpos($html, '/js/navegar.js'), $ruta);
+        }
+    }
 }

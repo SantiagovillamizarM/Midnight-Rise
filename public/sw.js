@@ -2,7 +2,7 @@
 // CSS y JS llevan ?v=<fecha del archivo> (lo pone @v() en Blade), así que NO hace falta
 // tocar este archivo cuando cambian: una URL nueva = descarga nueva.
 // Sube VERSION solo si cambias la lógica de este archivo o la lista de abajo.
-const VERSION = 'v48';
+const VERSION = 'v49';
 const CACHE = `midnight-rise-${VERSION}`;
 // Páginas del gym (para usarlo sin señal). Se borran al cerrar sesión (auth.js).
 const PAGINAS = 'mr-paginas';
@@ -64,11 +64,16 @@ self.addEventListener('fetch', (event) => {
   // Descargas (CSV): siempre de internet, nunca se guardan
   if (url.pathname.startsWith('/app/gym/exportar/')) return;
 
+  // Cambio de pantalla sin recargar (public/js/navegar.js): cuenta como abrir la página
+  const suave = req.headers.has('X-MR-Nav');
+
   // Gym: funciona sin señal (ver public/js/gym-sync.js)
-  if (req.mode === 'navigate' && /^\/app\/gym(\/|$)/.test(url.pathname)) {
+  if ((req.mode === 'navigate' || suave) && /^\/app\/gym(\/|$)/.test(url.pathname)) {
     event.respondWith(paginaGym(event));
     return;
   }
+
+  if (suave) return;
 
   // Resto de páginas: siempre desde internet. Solo la landing se guarda para verla sin conexión;
   // las demás páginas de la app NO se guardan (tienen datos de la cuenta).
