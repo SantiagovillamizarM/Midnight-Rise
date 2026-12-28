@@ -3,17 +3,30 @@
 namespace App\Support;
 
 use App\Models\User;
+use Illuminate\Support\Str;
 
 /**
- * Tutoriales de Nox: uno corto por módulo. Sale solo la primera vez que se abre (por cuenta) y se puede
+ * Tutoriales de Nox: la bienvenida en Inicio y uno corto por módulo. Sale solo la primera vez que se abre (por cuenta) y se puede
  * repetir con el botón "Tutorial" de la cabecera. Lo pinta public/js/guia.js.
  *
  * Cada paso: [título, frase, expresión de Nox, elementos que señala]. En "elementos" va un selector CSS
  * (o varios con coma, por orden de preferencia); si ninguno se ve en pantalla, el paso se salta. null = Nox en el centro.
+ * {nombre} se cambia por el nombre de la persona.
  */
 class Tutoriales
 {
     private const PASOS = [
+        // La bienvenida a toda la app
+        'inicio' => [
+            ['Bienvenida', 'Hey, {nombre}. Soy Nox. Vivo en esta app y desde hoy estoy de tu lado.', 'travieso', null],
+            ['Midnight Rise', 'Aquí llevas todo tu día en un solo lugar: pendientes, entrenos, comida, plata y música.', 'energizado', null],
+            ['Tu día', 'Lo de hoy sale aquí, venga del módulo que venga. También puedes anotar un pendiente rápido.', 'normal', '#in-agenda'],
+            ['Cómo vas', 'Cada tarjeta te resume un módulo. Entra desde ella cuando quieras ver más.', 'pensativo', '.in-gym'],
+            // Uno es de PC y el otro de celular: sale el que se vea
+            ['El menú', 'Desde aquí llegas a todo. La primera vez que entres a un módulo, te enseño a usarlo.', 'normal', '.lado'],
+            ['El menú', 'Desde aquí llegas a todo; lo que no veas está en Más. La primera vez que entres a un módulo, te enseño a usarlo.', 'normal', '.abajo'],
+            ['Tu cuenta', 'Tu perfil y tus ajustes están aquí. Y si un día te canso, también me puedes esconder.', 'enfadado', '.cuenta, .arriba-avatar'],
+        ],
         'recordatorios' => [
             ['Recordatorios', 'Aquí me dejas todo lo que no quieres olvidar. Tú lo escribes y yo te aviso a la hora.', 'travieso', null],
             ['Escríbelo', 'Escribe aquí lo que tienes que hacer y toca Agregar. Así de simple.', 'normal', '.rc-nuevo-fila'],
@@ -79,10 +92,12 @@ class Tutoriales
     {
         $pasos = [...self::PASOS[$modulo], ['Eso es todo', 'Si algo se te olvida, toca aquí y te lo explico otra vez.', 'feliz', '[data-guia-abrir]']];
 
+        $nombre = Str::before(trim($user->name), ' ') ?: $user->name;
+
         return [
             'modulo' => $modulo,
             'visto' => in_array($modulo, $user->tutoriales ?? [], true),
-            'pasos' => array_map(fn ($p) => ['titulo' => $p[0], 'frase' => $p[1], 'cara' => $p[2], 'en' => $p[3]], $pasos),
+            'pasos' => array_map(fn ($p) => ['titulo' => $p[0], 'frase' => str_replace('{nombre}', $nombre, $p[1]), 'cara' => $p[2], 'en' => $p[3]], $pasos),
         ];
     }
 

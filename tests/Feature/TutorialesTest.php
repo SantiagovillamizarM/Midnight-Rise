@@ -24,14 +24,24 @@ class TutorialesTest extends TestCase
         $this->actingAs(User::factory()->create());
 
         foreach (Tutoriales::modulos() as $m) {
-            $g = $this->guia("/app/$m");
+            $url = $m === 'inicio' ? '/app' : "/app/$m";
+            $g = $this->guia($url);
             $this->assertSame($m, $g['modulo']);
             $this->assertFalse($g['visto']);
             $this->assertNull($g['pasos'][0]['en'], 'Empieza con Nox en el centro');
             $this->assertSame('[data-guia-abrir]', end($g['pasos'])['en']);
-            $this->get("/app/$m")->assertSee('data-guia-abrir', false);
+            $this->get($url)->assertSee('data-guia-abrir', false);
         }
-        $this->assertNull($this->guia('/app'));
+        $this->assertNull($this->guia('/app/perfil'));
+    }
+
+    public function test_la_bienvenida_de_inicio_saluda_por_el_nombre(): void
+    {
+        $this->actingAs(User::factory()->create(['name' => 'Laura <b> Gómez']));
+
+        $g = $this->guia('/app');
+        $this->assertStringStartsWith('Hey, Laura.', $g['pasos'][0]['frase']);
+        $this->assertStringNotContainsString('{nombre}', json_encode($g));
     }
 
     public function test_verlo_se_recuerda_en_la_cuenta_y_solo_para_ese_modulo(): void

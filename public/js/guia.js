@@ -1,4 +1,4 @@
-// Tutorial de Nox en cada módulo: se presenta en el centro y luego señala las partes de la pantalla.
+// Bienvenida de Nox en Inicio y tutorial en cada módulo: se presenta en el centro y luego señala las partes de la pantalla.
 // Sale solo la primera vez (se recuerda en la cuenta) y se repite con el botón "Tutorial" (data-guia-abrir).
 // Los textos están en app/Support/Tutoriales.php y llegan en #datos-guia. Un paso cuyo elemento no se ve, se salta.
 (() => {
@@ -17,7 +17,7 @@
   const seVe = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
   // El primero que se vea, por orden de preferencia
   function buscar(selector) {
-    for (const s of selector.split(',')) for (const e of document.querySelectorAll(`#contenido ${s.trim()}`)) if (seVe(e)) return e;
+    for (const s of selector.split(',')) for (const e of document.querySelectorAll(s)) if (seVe(e)) return e;
     return null;
   }
 
@@ -111,7 +111,7 @@
       else if (arr - HUECO - h >= MARGEN) y = arr - HUECO - h;
       else if (vw - der >= w + HUECO + MARGEN) { x = der + HUECO; y = encaja(arr, vh - h); }
       else if (izq >= w + HUECO + MARGEN) { x = izq - HUECO - w; y = encaja(arr, vh - h); }
-      else y = arr > vh - aba ? MARGEN : vh - h - MARGEN;
+      else y = arr > vh / 4 ? MARGEN : vh - h - MARGEN; // no cabe al lado: encima de lo señalado, sin tapar su título
       return { fx: izq, fy: arr, fw: der - izq, fh: aba - arr, x, y };
     }
 
@@ -132,7 +132,7 @@
     // Deja lo señalado y el globo juntos en la pantalla
     function llevar() {
       const e = pasos[n].en && buscar(pasos[n].en);
-      if (!e) return;
+      if (!e?.closest('#contenido')) return; // los menús están fijos: no hay que mover la página
       const r = e.getBoundingClientRect();
       const barra = document.querySelector('.arriba');
       const tope = (barra && seVe(barra) ? barra.offsetHeight : 0) + MARGEN + 8;
@@ -150,7 +150,7 @@
       $('.nox-quien small').textContent = `· ${p.titulo}`;
       $('.guia-lector').textContent = `${p.titulo}. ${p.frase}`;
       caja.querySelectorAll('.nox-pasos i').forEach((m, i) => m.classList.toggle('on', i === n));
-      seguir.innerHTML = ultima ? 'Entendido' : `${n ? 'Siguiente' : 'Muéstrame'} <svg aria-hidden="true"><use href="#i-flecha"/></svg>`;
+      seguir.innerHTML = ultima ? 'Entendido' : `${!p.en && pasos[n + 1].en ? 'Muéstrame' : 'Siguiente'} <svg aria-hidden="true"><use href="#i-flecha"/></svg>`;
       seguir.classList.toggle('final', ultima);
       atras.classList.toggle('no', !n);
       atras.disabled = !n;

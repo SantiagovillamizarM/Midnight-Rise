@@ -34,7 +34,7 @@
             </svg>
         </div>
         <header class="in-saludo">
-            <p class="in-fecha" id="hoy-fecha">Hoy</p>
+            <p class="in-fecha"><span id="hoy-fecha">Hoy</span><button type="button" class="guia-abrir" data-guia-abrir aria-label="Ver la bienvenida de Nox"><svg aria-hidden="true"><use href="#i-rayo"/></svg>Tutorial</button></p>
             <h1 id="hoy-saludo" data-nombre="{{ $nombre }}">Hola, {{ $nombre }}</h1>
             <p class="in-sigue" id="in-sigue" aria-live="polite">&nbsp;</p>
         </header>
