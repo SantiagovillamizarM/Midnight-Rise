@@ -202,6 +202,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/perfil/portada', [PerfilController::class, 'quitarPortada']);
         Route::put('/perfil/correo', [PerfilController::class, 'correo'])->middleware('throttle:6,1');
         Route::put('/perfil/contrasena', [PerfilController::class, 'contrasena'])->middleware('throttle:6,1');
+        Route::put('/perfil/zona', [PerfilController::class, 'zona'])->middleware('throttle:30,1');
         Route::delete('/perfil/sesiones/{llave}', [PerfilController::class, 'cerrarSesion']);
         Route::delete('/perfil/sesiones', [PerfilController::class, 'cerrarOtras']);
         Route::delete('/perfil', [PerfilController::class, 'borrar'])->middleware('throttle:5,1');

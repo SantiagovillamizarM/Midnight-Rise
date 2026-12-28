@@ -19,13 +19,15 @@
 
   // ---------- Formatos ----------
   const sinDec = () => DATOS.sinDecimales.includes(D?.moneda || 'COP');
+  const simbolo = () => DATOS.simbolos[D?.moneda] ?? '$';
   let fmt = null;
   function plata(n, signo = false) {
     if (!fmt || fmt.moneda !== D.moneda) {
-      fmt = new Intl.NumberFormat('es-CO', { style: 'currency', currency: D.moneda, maximumFractionDigits: sinDec() ? 0 : 2, minimumFractionDigits: 0 });
+      fmt = new Intl.NumberFormat('es-CO', { maximumFractionDigits: sinDec() ? 0 : 2, minimumFractionDigits: 0 });
       fmt.moneda = D.moneda;
     }
-    const t = fmt.format(Math.abs(n)).replace(/\u00a0/g, ' ');
+    const num = fmt.format(Math.abs(n));
+    const t = D.moneda === 'EUR' ? `${num} €` : `${simbolo()} ${num}`; // igual que Dinero::formato
     return `${n < 0 ? '−' : signo && n > 0 ? '+' : ''}${t}`;
   }
   function corta(n) {
@@ -131,7 +133,7 @@
     try {
       D = await api('GET', `/api/dinero${nuevo ? `?mes=${nuevo}` : ''}`);
       mes = D.mes.mes;
-      $$('[data-simbolo]').forEach((s) => { s.textContent = D.moneda === 'EUR' ? '€' : '$'; });
+      $$('[data-simbolo]').forEach((s) => { s.textContent = simbolo(); s.parentElement.style.setProperty('--sim', simbolo().length); });
       pintar(cambia);
     } catch {
       if (!D) $('#dn-movs').innerHTML = '<p class="dn-vacio">No se pudo cargar. Revisa tu conexión.</p>';

@@ -86,7 +86,7 @@ class Task extends Model
 
     public function zona(): string
     {
-        return $this->timezone && in_array($this->timezone, timezone_identifiers_list(), true) ? $this->timezone : Zona::POR_DEFECTO;
+        return Zona::valida($this->timezone);
     }
 
     /** La fecha en la hora del usuario. */

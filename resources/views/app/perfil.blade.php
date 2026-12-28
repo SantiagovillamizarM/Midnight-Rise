@@ -251,16 +251,17 @@
                 </label>
                 <label class="pf-fila">
                     <span class="pf-fila-ic"><svg aria-hidden="true"><use href="#i-moneda"/></svg></span>
-                    <span class="pf-fila-txt"><strong>Moneda</strong><small>La que usas en Dinero.</small></span>
-                    <select id="pf-moneda" class="pf-select">
-                        @foreach (\App\Support\Dinero::MONEDAS as $cod => $nombre)
-                            <option value="{{ $cod }}" @selected($p['moneda'] === $cod)>{{ $cod }} · {{ $nombre }}</option>
-                        @endforeach
+                    <span class="pf-fila-txt"><strong>Moneda</strong><small>La que usas en Dinero. No convierte lo que ya anotaste.</small></span>
+                    <select id="pf-moneda" class="pf-select" data-buscar="Moneda" data-pista="Busca por país, nombre o código">
+@foreach (\App\Support\Dinero::MONEDAS as $region => $lista)
+<optgroup label="{{ $region }}">@foreach ($lista as $cod => $m)<option value="{{ $cod }}" data-corto="{{ $cod }} · {{ $m[0] }}" data-s="{{ $cod }}" data-pais="{{ substr($cod, 0, 2) }}" data-busca="{{ $m[2] ?? '' }}" data-der="{{ $m[1] }}" @selected($p['moneda'] === $cod)>{{ $m[0] }}</option>@endforeach</optgroup>
+@endforeach
                     </select>
                 </label>
                 <div class="pf-fila">
                     <span class="pf-fila-ic"><svg aria-hidden="true"><use href="#i-reloj"/></svg></span>
-                    <span class="pf-fila-txt"><strong>Zona horaria</strong><small id="pf-zona">{{ \App\Support\Zona::actual() }}</small></span>
+                    <span class="pf-fila-txt"><strong>Zona horaria</strong><small id="pf-zona-hora">Para tus fechas, horas y avisos.</small></span>
+                    <button type="button" id="pf-zona" class="pf-select bus-boton" aria-haspopup="dialog"><span class="sel-valor">{{ $p['zona'] ?? 'Automática' }}</span></button>
                 </div>
             </div>
         </section>
@@ -361,11 +362,12 @@
     </dialog>
 </div>
 
-<script type="application/json" id="datos-pf">@json(['perfil' => $p])</script>
+<script type="application/json" id="datos-pf">@json(['perfil' => $p, 'zonas' => \App\Support\Zona::lista()])</script>
 <script type="application/json" id="datos-avisos">@json(['clave' => \App\Support\Push::clavePublica(), 'rutinas' => $rutinasConHora])</script>
 @endsection
 
 @push('scripts')
+    <script src="@v('/js/buscador.js')" defer></script>
     <script src="@v('/js/perfil.js')" defer></script>
     <script src="@v('/js/avisos.js')" defer></script>
 @endpush

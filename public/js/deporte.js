@@ -19,7 +19,7 @@
   let primeraVez = true;
 
   // ---------- Formatos ----------
-  const hoy = () => { const d = new Date(); return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`; };
+  const hoy = () => { const d = MRZona.ahora(); return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`; };
   const deTexto = (v) => { const [a, m, d] = v.split('-').map(Number); return new Date(a, m - 1, d); };
   const sumar = (v, n) => { const d = deTexto(v); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`; };
   function reloj(s) {
@@ -63,7 +63,7 @@
     if (f === sumar(h, -1)) return 'Ayer';
     if (f === sumar(h, 1)) return 'Mañana';
     const d = deTexto(f);
-    return d.toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) }).replace(/\./g, '');
+    return d.toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short', ...(d.getFullYear() !== MRZona.ahora().getFullYear() ? { year: 'numeric' } : {}) }).replace(/\./g, '');
   }
   const dep = (clave) => deportes[clave] || { nombre: 'Deporte', tipo: 'generico', icono: 'rayo', medida: null };
   const nombreSesion = (s) => s.title || (s.partido && s.rival ? `${dep(s.sport).nombre} vs ${s.rival}` : dep(s.sport).nombre);
@@ -776,7 +776,7 @@
         pintarTodo();
         bucle();
         minimizar();
-        const ini = new Date(e.empezo || Date.now() - e.acumulado);
+        const ini = MRZona.local(e.empezo || Date.now() - e.acumulado);
         const vs = e.vueltas.map((v, i) => Math.round((v - (e.vueltas[i - 1] || 0)) / 1000));
         // Si marcó vueltas, la última parte (desde la última vuelta) también cuenta
         if (vs.length) vs.push(Math.round((e.acumulado - e.vueltas[e.vueltas.length - 1]) / 1000));

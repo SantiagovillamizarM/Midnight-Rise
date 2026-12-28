@@ -268,7 +268,7 @@ class Perfil
         return [
             'exportado' => now()->toIso8601String(),
             'app' => config('app.name'),
-            'cuenta' => collect($user->toArray())->only(['name', 'username', 'email', 'bio', 'pronouns', 'status_emoji', 'status_text', 'cover', 'profile_style', 'created_at', 'money_currency'])->all(),
+            'cuenta' => collect($user->toArray())->only(['name', 'username', 'email', 'bio', 'pronouns', 'status_emoji', 'status_text', 'cover', 'profile_style', 'created_at', 'money_currency', 'timezone'])->all(),
             'cuerpo' => collect($user->toArray())->filter(fn ($v, $k) => str_starts_with($k, 'gym_') || str_starts_with($k, 'nut_'))->all(),
             'recordatorios' => ['grupos' => $lista('taskLists'), 'tareas' => $lista('tasks')],
             'calendario' => $lista('events'),

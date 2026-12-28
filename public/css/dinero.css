@@ -334,7 +334,7 @@
 /* Monto grande */
 .dn-monto { display: flex; align-items: baseline; justify-content: center; gap: .3rem; padding: .6rem .8rem; border-radius: 18px; background: rgba(255, 255, 255, .025); border: 1px solid rgba(255, 255, 255, .08); transition: border-color .2s, box-shadow .2s; cursor: text; }
 .dn-monto:focus-within { border-color: rgba(154, 166, 255, .5); box-shadow: 0 0 0 3px rgba(154, 166, 255, .08); }
-.dn-monto span { font-size: 1.6rem; font-weight: 300; color: var(--faint); }
+.dn-monto span { white-space: nowrap; font-size: 1.6rem; font-weight: 300; color: var(--faint); }
 .dn-dlg .dn-monto input { width: 100%; max-width: 12ch; field-sizing: content; min-width: 1ch; height: auto; padding: 0; text-align: center; font-size: clamp(2rem, 8vw, 2.6rem); font-weight: 650; letter-spacing: -.03em; font-variant-numeric: tabular-nums; background: none; border: 0; box-shadow: none; }
 .dn-monto-chico span { font-size: 1.2rem; }
 .dn-dlg .dn-monto-chico input { font-size: 1.6rem; }
@@ -342,7 +342,7 @@
 #dn-form-mov[data-tipo="ingreso"] .dn-monto input { color: #b6f5d2; }
 .dn-con-simbolo { position: relative; display: block; }
 .dn-con-simbolo > span { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); font-size: .9rem; color: var(--faint); pointer-events: none; }
-.dn-dlg .dn-con-simbolo input { padding-left: 1.8rem; font-variant-numeric: tabular-nums; }
+.dn-dlg .dn-con-simbolo input { padding-left: calc(1.2rem + var(--sim, 1) * .6rem); font-variant-numeric: tabular-nums; }
 
 /* Categorías como fichas */
 .dn-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: .4rem; }

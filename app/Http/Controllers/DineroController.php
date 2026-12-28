@@ -433,7 +433,7 @@ class DineroController extends Controller
 
     public function ajustes(Request $request): JsonResponse
     {
-        $v = $request->validate(['moneda' => ['required', Rule::in(array_keys(Dinero::MONEDAS))]]);
+        $v = $request->validate(['moneda' => ['required', Rule::in(array_keys(Dinero::simbolos()))]]);
         $request->user()->forceFill(['money_currency' => $v['moneda']])->save();
 
         return response()->json(['moneda' => $v['moneda']]);

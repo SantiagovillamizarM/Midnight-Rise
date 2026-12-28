@@ -33,7 +33,7 @@
     const v = form.nacimiento.value;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
     const [a, m, d] = v.split('-').map(Number);
-    const hoy = new Date();
+    const hoy = MRZona.ahora();
     let e = hoy.getFullYear() - a;
     if (hoy.getMonth() + 1 < m || (hoy.getMonth() + 1 === m && hoy.getDate() < d)) e--;
     return e;

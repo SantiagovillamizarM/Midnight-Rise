@@ -75,7 +75,7 @@ class Routine extends Model
         if (! $this->hora || ! $this->days) {
             return null;
         }
-        $zona = $this->timezone ?: Zona::POR_DEFECTO;
+        $zona = Zona::valida($this->timezone);
         $local = $ahora->copy()->setTimezone($zona);
 
         foreach ([$local->copy(), $local->copy()->addDay()] as $dia) {

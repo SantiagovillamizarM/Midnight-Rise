@@ -328,7 +328,7 @@
     Object.keys(u).forEach((k) => { if (Date.now() - u[k] > 2 * 864e5) delete u[k]; });
     try { localStorage.setItem(ULTIMOS, JSON.stringify(u)); } catch {}
   }
-  const vence = (t) => { const [y, mo, d] = t.fecha.split('-').map(Number); const [h, mi] = (t.hora || '08:00').split(':').map(Number); return new Date(y, mo - 1, d, h, mi); };
+  const vence = (t) => { const [y, mo, d] = t.fecha.split('-').map(Number); const [h, mi] = (t.hora || '08:00').split(':').map(Number); return MRZona.instante(y, mo, d, h, mi); };
 
   async function cargar() {
     try {
@@ -432,7 +432,7 @@
     let falta = '';
     if (proximo) {
       const min = Math.round((proximo.cuando - ahora) / 60000);
-      falta = min < 60 ? `en ${Math.max(min, 1)} min` : min < 1440 ? `en ${Math.floor(min / 60)} h ${min % 60 ? `${min % 60} min` : ''}` : proximo.cuando.toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' });
+      falta = min < 60 ? `en ${Math.max(min, 1)} min` : min < 1440 ? `en ${Math.floor(min / 60)} h ${min % 60 ? `${min % 60} min` : ''}` : MRZona.local(proximo.cuando).toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' });
     }
     d.body.className = '';
     d.body.innerHTML = `<div class="f">${noxFlotante}

@@ -79,7 +79,7 @@
   ];
   const unaDe = (lista) => lista[Math.floor(Math.random() * lista.length)];
   function momento() {
-    const h = new Date().getHours();
+    const h = MRZona.ahora().getHours();
     return h < 5 ? 'madrugada' : h < 12 ? 'manana' : h < 19 ? 'tarde' : 'noche';
   }
   function seccion() {

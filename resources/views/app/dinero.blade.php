@@ -194,7 +194,12 @@
             <ul class="dn-cats-lista" id="dn-cats-lista"></ul>
             <button type="button" class="dn-anadir" data-nueva-cat><svg aria-hidden="true"><use href="#i-sumar"/></svg> Nueva categoría</button>
             <label class="dn-campo dn-moneda"><span class="dn-eti">Moneda</span>
-                <select id="dn-moneda">@foreach (\App\Support\Dinero::MONEDAS as $k => $n)<option value="{{ $k }}">{{ $n }} ({{ $k }})</option>@endforeach</select>
+                <select id="dn-moneda" data-buscar="Moneda" data-pista="Busca por país, nombre o código">
+@foreach (\App\Support\Dinero::MONEDAS as $region => $lista)
+<optgroup label="{{ $region }}">@foreach ($lista as $cod => $m)<option value="{{ $cod }}" data-corto="{{ $cod }} · {{ $m[0] }}" data-s="{{ $cod }}" data-pais="{{ substr($cod, 0, 2) }}" data-busca="{{ $m[2] ?? '' }}" data-der="{{ $m[1] }}">{{ $m[0] }}</option>@endforeach</optgroup>
+@endforeach
+                </select>
+                <small class="dn-ayuda">Cambia el símbolo; no convierte los montos que ya anotaste.</small>
             </label>
         </div>
     </dialog>
@@ -324,11 +329,13 @@
         'tiposCuenta' => collect(\App\Models\MoneyAccount::TIPOS)->map(fn ($t) => ['nombre' => $t[0], 'icono' => $t[1]]),
         'avisos' => \App\Models\RecurringPayment::AVISOS,
         'sinDecimales' => \App\Support\Dinero::SIN_DECIMALES,
+        'simbolos' => \App\Support\Dinero::simbolos(),
     ])
     <script type="application/json" id="datos-dn">@json($datosDn)</script>
 </div>
 @endsection
 
 @push('scripts')
+    <script src="@v('/js/buscador.js')" defer></script>
     <script src="@v('/js/dinero.js')" defer></script>
 @endpush

@@ -917,7 +917,64 @@
       avisar(`Moneda: ${e.target.value}`);
     } catch (er) { e.target.value = antes; avisar(er.mensaje, 'alerta'); }
   });
-  try { $('#pf-zona').textContent = Intl.DateTimeFormat().resolvedOptions().timeZone.replace(/_/g, ' ') || $('#pf-zona').textContent; } catch {}
+
+  // ---------- Zona horaria ----------
+  // Los nombres vienen en inglés ("Europe/London"): aquí las ciudades que cambian en español
+  const CIUDADES = {
+    'America/Bogota': 'Bogotá', 'America/Mexico_City': 'Ciudad de México', 'America/New_York': 'Nueva York', 'America/Los_Angeles': 'Los Ángeles', 'America/Panama': 'Panamá',
+    'America/Havana': 'La Habana', 'America/Sao_Paulo': 'São Paulo', 'America/Asuncion': 'Asunción', 'America/Cancun': 'Cancún', 'America/Merida': 'Mérida', 'America/Mazatlan': 'Mazatlán',
+    'America/Ciudad_Juarez': 'Ciudad Juárez', 'America/Bahia_Banderas': 'Bahía de Banderas', 'America/Argentina/Cordoba': 'Córdoba', 'America/Argentina/Tucuman': 'Tucumán',
+    'America/Santo_Domingo': 'Santo Domingo', 'America/Puerto_Rico': 'San Juan', 'America/Belem': 'Belém', 'America/Cuiaba': 'Cuiabá', 'Pacific/Galapagos': 'Galápagos', 'Pacific/Easter': 'Isla de Pascua',
+    'Atlantic/Canary': 'Canarias', 'Europe/London': 'Londres', 'Europe/Paris': 'París', 'Europe/Berlin': 'Berlín', 'Europe/Rome': 'Roma', 'Europe/Lisbon': 'Lisboa', 'Europe/Brussels': 'Bruselas',
+    'Europe/Vienna': 'Viena', 'Europe/Prague': 'Praga', 'Europe/Warsaw': 'Varsovia', 'Europe/Moscow': 'Moscú', 'Europe/Athens': 'Atenas', 'Europe/Copenhagen': 'Copenhague', 'Europe/Stockholm': 'Estocolmo',
+    'Europe/Dublin': 'Dublín', 'Europe/Zurich': 'Zúrich', 'Europe/Istanbul': 'Estambul', 'Europe/Bucharest': 'Bucarest', 'Europe/Amsterdam': 'Ámsterdam', 'Europe/Luxembourg': 'Luxemburgo', 'Europe/Monaco': 'Mónaco',
+    'Europe/Belgrade': 'Belgrado', 'Europe/Kyiv': 'Kiev', 'Asia/Tokyo': 'Tokio', 'Asia/Seoul': 'Seúl', 'Asia/Shanghai': 'Shanghái', 'Asia/Singapore': 'Singapur', 'Asia/Dubai': 'Dubái', 'Asia/Jerusalem': 'Jerusalén',
+    'Asia/Kolkata': 'Calcuta', 'Asia/Beirut': 'Beirut', 'Asia/Riyadh': 'Riad', 'Asia/Tehran': 'Teherán', 'Asia/Taipei': 'Taipéi', 'Australia/Sydney': 'Sídney', 'Africa/Cairo': 'El Cairo',
+    'Africa/Johannesburg': 'Johannesburgo', 'Africa/Algiers': 'Argel', 'Africa/Tunis': 'Túnez', UTC: 'UTC',
+  };
+  const CERCA = ['America/Bogota', 'America/Mexico_City', 'America/Argentina/Buenos_Aires', 'America/Santiago', 'America/Lima', 'America/Caracas', 'America/Guayaquil', 'America/New_York', 'America/Los_Angeles', 'Europe/Madrid'];
+  const ciudad = (z) => CIUDADES[z] ?? z.split('/').pop().replace(/_/g, ' ');
+  const paises = (() => { try { return new Intl.DisplayNames(['es'], { type: 'region' }); } catch { return null; } })();
+  const pais = (z) => { const c = DATOS.zonas[z]; try { return c ? paises?.of(c) ?? '' : ''; } catch { return ''; } };
+  const gmt = (z) => { try { return new Intl.DateTimeFormat('en-US', { timeZone: z, timeZoneName: 'shortOffset' }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName').value; } catch { return ''; } };
+  const horaEn = (z) => { try { return new Date().toLocaleTimeString('es-CO', { timeZone: z, hour: 'numeric', minute: '2-digit' }); } catch { return ''; } };
+  const btnZona = $('#pf-zona');
+
+  function pintarZona() {
+    const z = P.zona || MRZona.dispositivo();
+    $('.sel-valor', btnZona).textContent = P.zona ? ciudad(P.zona) : 'Automática';
+    btnZona.setAttribute('aria-label', `Zona horaria: ${P.zona ? ciudad(P.zona) : `automática, ${ciudad(z)}`}. Cambiar`);
+    $('#pf-zona-hora').textContent = `${P.zona ? pais(z) || 'Elegida por ti' : `La de este dispositivo: ${ciudad(z)}`} · ${horaEn(z)} (${gmt(z)})`;
+  }
+  btnZona.addEventListener('click', async () => {
+    const disp = MRZona.dispositivo();
+    const opcion = (z, grupo) => ({ v: z, t: ciudad(z), s: [pais(z), gmt(z)].filter(Boolean).join(' · '), der: horaEn(z), grupo, busca: z });
+    // Solo las que este navegador conoce (con las demás no podría calcular la hora)
+    const todas = Object.keys(DATOS.zonas).filter((z) => gmt(z));
+    const orden = new Intl.Collator('es');
+    const v = await MRBuscador.abrir({
+      titulo: 'Zona horaria', pista: 'Busca una ciudad o un país', valor: P.zona ?? '',
+      opciones: [
+        { v: '', t: 'Automática', s: `La de este dispositivo: ${ciudad(disp)}`, der: horaEn(disp), grupo: 'Recomendada' },
+        ...CERCA.filter((z) => todas.includes(z)).map((z) => opcion(z, 'Más usadas')),
+        ...todas.filter((z) => !CERCA.includes(z)).map((z) => opcion(z, 'Todas')).sort((a, b) => orden.compare(a.t, b.t)),
+      ],
+    });
+    if (v === undefined || v === (P.zona ?? '')) return;
+    btnZona.disabled = true;
+    try {
+      const r = await api('PUT', '/api/perfil/zona', { zona: v || null });
+      P.zona = r.zona;
+      MRZona.poner(r.zona);
+      const fila = btnZona.closest('.pf-fila');
+      suave(fila, pintarZona);
+      dispatchEvent(new CustomEvent('mr-recordatorios')); // la alarma vuelve a leer las horas
+      avisar(r.zona ? `Zona horaria: ${ciudad(r.zona)}` : 'Zona horaria automática');
+    } catch (er) { avisar(er.mensaje, 'alerta'); }
+    btnZona.disabled = false;
+  });
+  pintarZona();
+  setInterval(pintarZona, 20000);
 
   // ---------- Cuenta ----------
   $('[data-exportar]').addEventListener('click', () => avisar('Preparando tu archivo…'));

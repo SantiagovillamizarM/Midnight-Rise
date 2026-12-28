@@ -28,6 +28,8 @@
     @stack('styles')
     {{-- Zona horaria del dispositivo, para que "hoy" sea tu hoy y no el del servidor --}}
     <script>document.cookie = 'tz=' + encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone) + ';path=/;max-age=31536000;samesite=lax';</script>
+    {{-- Si eligió una zona en Ajustes, manda esa --}}
+    <script src="@v('/js/zona.js')" data-zona="{{ $usuario->timezone }}"></script>
 </head>
 <body class="mr">
     @include('partials.app-cielo')

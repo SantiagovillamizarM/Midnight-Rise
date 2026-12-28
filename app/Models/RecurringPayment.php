@@ -30,7 +30,7 @@ class RecurringPayment extends Model
 
     public function zona(): string
     {
-        return $this->timezone && in_array($this->timezone, timezone_identifiers_list(), true) ? $this->timezone : Zona::POR_DEFECTO;
+        return Zona::valida($this->timezone);
     }
 
     /** La fecha siguiente a $f (se queda en el mismo día del mes; si no existe, el último). */

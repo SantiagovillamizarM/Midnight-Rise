@@ -14,10 +14,78 @@ use Illuminate\Support\Carbon;
  */
 class Dinero
 {
-    public const MONEDAS = ['COP' => 'Peso colombiano', 'USD' => 'Dólar', 'EUR' => 'Euro', 'MXN' => 'Peso mexicano', 'ARS' => 'Peso argentino', 'CLP' => 'Peso chileno', 'PEN' => 'Sol peruano'];
+    /** Las monedas que se pueden elegir, por región: código => [nombre, símbolo, otros países que la usan (para el buscador)]. */
+    public const MONEDAS = [
+        'América' => [
+            'COP' => ['Peso colombiano', '$'],
+            'USD' => ['Dólar', 'US$', 'Ecuador El Salvador Puerto Rico Panamá EEUU USA'],
+            'MXN' => ['Peso mexicano', '$'],
+            'ARS' => ['Peso argentino', '$'],
+            'CLP' => ['Peso chileno', '$'],
+            'PEN' => ['Sol peruano', 'S/'],
+            'BRL' => ['Real brasileño', 'R$'],
+            'VES' => ['Bolívar venezolano', 'Bs.'],
+            'BOB' => ['Boliviano', 'Bs'],
+            'UYU' => ['Peso uruguayo', '$U'],
+            'PYG' => ['Guaraní paraguayo', '₲'],
+            'CRC' => ['Colón costarricense', '₡'],
+            'GTQ' => ['Quetzal guatemalteco', 'Q'],
+            'HNL' => ['Lempira hondureño', 'L'],
+            'NIO' => ['Córdoba nicaragüense', 'C$'],
+            'PAB' => ['Balboa panameño', 'B/.'],
+            'DOP' => ['Peso dominicano', 'RD$'],
+            'CUP' => ['Peso cubano', '$'],
+            'CAD' => ['Dólar canadiense', 'CA$'],
+        ],
+        'Europa' => [
+            'EUR' => ['Euro', '€', 'España Francia Italia Alemania Portugal Países Bajos Bélgica Irlanda Grecia Austria Finlandia'],
+            'GBP' => ['Libra esterlina', '£'],
+            'CHF' => ['Franco suizo', 'CHF'],
+            'SEK' => ['Corona sueca', 'kr'],
+            'NOK' => ['Corona noruega', 'kr'],
+            'DKK' => ['Corona danesa', 'kr'],
+            'PLN' => ['Esloti polaco', 'zł'],
+            'CZK' => ['Corona checa', 'Kč'],
+            'HUF' => ['Forinto húngaro', 'Ft'],
+            'RON' => ['Leu rumano', 'lei'],
+            'UAH' => ['Grivna ucraniana', '₴'],
+            'RUB' => ['Rublo ruso', '₽'],
+            'TRY' => ['Lira turca', '₺'],
+        ],
+        'Asia y Oceanía' => [
+            'JPY' => ['Yen japonés', '¥'],
+            'CNY' => ['Yuan chino', '¥'],
+            'KRW' => ['Won surcoreano', '₩'],
+            'INR' => ['Rupia india', '₹'],
+            'IDR' => ['Rupia indonesia', 'Rp'],
+            'PHP' => ['Peso filipino', '₱'],
+            'THB' => ['Baht tailandés', '฿'],
+            'VND' => ['Dong vietnamita', '₫'],
+            'SGD' => ['Dólar de Singapur', 'S$'],
+            'HKD' => ['Dólar de Hong Kong', 'HK$'],
+            'TWD' => ['Dólar taiwanés', 'NT$'],
+            'AUD' => ['Dólar australiano', 'A$'],
+            'NZD' => ['Dólar neozelandés', 'NZ$'],
+        ],
+        'África y Medio Oriente' => [
+            'AED' => ['Dírham emiratí', 'AED'],
+            'SAR' => ['Riyal saudí', 'SAR'],
+            'ILS' => ['Séquel israelí', '₪'],
+            'EGP' => ['Libra egipcia', 'E£'],
+            'MAD' => ['Dírham marroquí', 'MAD'],
+            'ZAR' => ['Rand sudafricano', 'R'],
+            'NGN' => ['Naira nigeriana', '₦'],
+        ],
+    ];
 
     /** Monedas que no usan centavos al mostrarse. */
-    public const SIN_DECIMALES = ['COP', 'CLP', 'ARS'];
+    public const SIN_DECIMALES = ['COP', 'CLP', 'ARS', 'PYG', 'JPY', 'KRW', 'VND', 'IDR', 'HUF'];
+
+    /** Código => símbolo, de todas. */
+    public static function simbolos(): array
+    {
+        return array_map(fn ($m) => $m[1], array_merge(...array_values(self::MONEDAS)));
+    }
 
     /** Las que trae cualquier persona la primera vez (se pueden editar o borrar). */
     public const CATEGORIAS = [
@@ -159,10 +227,8 @@ class Dinero
         $dec = in_array($moneda, self::SIN_DECIMALES, true) ? 0 : 2;
         $txt = number_format($monto, $dec, ',', '.');
 
-        return match ($moneda) {
-            'EUR' => "{$txt} €",
-            'USD' => "US\$ {$txt}",
-            default => "\$ {$txt}",
-        };
+        $simbolo = self::simbolos()[$moneda] ?? '$';
+
+        return $moneda === 'EUR' ? "{$txt} €" : "{$simbolo} {$txt}";
     }
 }

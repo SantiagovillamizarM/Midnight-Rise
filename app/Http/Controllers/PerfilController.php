@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Support\GymPerfil;
 use App\Support\Perfil;
 use App\Support\Push;
+use App\Support\Zona;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -54,6 +55,7 @@ class PerfilController extends Controller
             ] : null,
             'agua' => (bool) $user->aviso_agua,
             'moneda' => $user->money_currency ?: 'COP',
+            'zona' => $user->timezone, // null = automática
         ];
     }
 
@@ -288,6 +290,19 @@ class PerfilController extends Controller
         $user->save();
         Auth::login($user, remember: true);
         $request->session()->regenerate();
+    }
+
+    // ---------- Zona horaria ----------
+
+    /** zona: una de la lista, o null para usar la del dispositivo. */
+    public function zona(Request $request): JsonResponse
+    {
+        $v = $request->validate([
+            'zona' => ['present', 'nullable', 'string', fn ($campo, $valor, $falla) => Zona::existe($valor) || $falla('Esa zona horaria no existe.')],
+        ]);
+        Zona::cambiar($request->user(), $v['zona']);
+
+        return response()->json(['zona' => $v['zona'], 'actual' => Zona::actual()]);
     }
 
     // ---------- Tus datos ----------

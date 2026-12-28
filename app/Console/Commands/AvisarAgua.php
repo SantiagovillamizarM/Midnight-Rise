@@ -44,7 +44,7 @@ class AvisarAgua extends Command
     /** El aviso que le toca ahora, o null. */
     public static function aviso(User $u, Carbon $ahora): ?array
     {
-        $zona = in_array($u->nut_timezone, timezone_identifiers_list(), true) ? $u->nut_timezone : Zona::POR_DEFECTO;
+        $zona = Zona::valida($u->timezone ?? $u->nut_timezone);
         $local = $ahora->copy()->setTimezone($zona);
         $desde = (int) $u->aviso_agua_desde;
         $hasta = (int) $u->aviso_agua_hasta;

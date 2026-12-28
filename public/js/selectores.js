@@ -22,9 +22,10 @@
   };
 
   // ---------- Fechas ----------
+  const ahoraEn = () => window.MRZona?.ahora() ?? new Date(); // en la zona de la cuenta
   const aTexto = (d) => `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
   const deTexto = (v) => { const [a, m, d] = (v || '').split('-').map(Number); return a && m && d ? new Date(a, m - 1, d) : null; };
-  const hoyTexto = () => aTexto(new Date());
+  const hoyTexto = () => aTexto(ahoraEn());
   const fechaBonita = (v) => { const d = deTexto(v); return d ? `${d.getDate()} ${MESES_C[d.getMonth()]} ${d.getFullYear()}` : ''; };
 
   // ---------- Horas ----------
@@ -71,7 +72,7 @@
     actual = { input, ancla, tipo, vista: 'dias', mes: null, paso: 'hora' };
     panel.dataset.tipo = tipo;
     panel.setAttribute('aria-label', tipo === 'hora' ? 'Elegir hora' : 'Elegir fecha');
-    const d = deTexto(leer(input)) || limitar(new Date(), input);
+    const d = deTexto(leer(input)) || limitar(ahoraEn(), input);
     actual.mes = new Date(d.getFullYear(), d.getMonth(), 1);
     pintar();
     ancla.setAttribute('aria-expanded', 'true');
@@ -162,7 +163,7 @@
       cuerpo = `<div class="sel-rejilla">${Array.from({ length: 12 }, (_, i) => {
         const y = desde + i;
         const fuera = (input.min && String(y) < input.min.slice(0, 4)) || (input.max && String(y) > input.max.slice(0, 4));
-        return `<button type="button" class="sel-op ${String(y) === elegido.slice(0, 4) ? 'elegido' : ''} ${y === new Date().getFullYear() ? 'hoy' : ''}" data-anio="${y}" ${fuera ? 'disabled' : ''} ${y === a ? 'data-foco' : ''}>${y}</button>`;
+        return `<button type="button" class="sel-op ${String(y) === elegido.slice(0, 4) ? 'elegido' : ''} ${y === ahoraEn().getFullYear() ? 'hoy' : ''}" data-anio="${y}" ${fuera ? 'disabled' : ''} ${y === a ? 'data-foco' : ''}>${y}</button>`;
       }).join('')}</div>`;
       ant = new Date(desde - 1, 11, 31);
       sig = new Date(desde + 12, 0, 1);
@@ -192,7 +193,7 @@
     const v = leer(input);
     const [hh, mm] = v ? v.split(':').map(Number) : [null, null];
     const h12 = hh === null ? null : hh % 12 || 12;
-    const pm = hh === null ? new Date().getHours() >= 12 : hh >= 12;
+    const pm = hh === null ? ahoraEn().getHours() >= 12 : hh >= 12;
     actual.pm = actual.pm ?? pm;
     const minutos = Array.from({ length: 12 }, (_, i) => i * 5);
     if (mm !== null && !minutos.includes(mm)) { minutos.push(mm); minutos.sort((a, b) => a - b); }
@@ -268,7 +269,7 @@
       return repintar('sig');
     }
     if (b.dataset.m) {
-      const ahora = new Date().getHours();
+      const ahora = ahoraEn().getHours();
       ponerHora(hh === null ? ahora % 12 || 12 : hh % 12 || 12, +b.dataset.m, actual.pm);
       return cerrar(); // hora y minutos listos
     }

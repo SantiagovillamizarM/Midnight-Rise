@@ -53,7 +53,7 @@ class Event extends Model
 
     public function zona(): string
     {
-        return $this->timezone && in_array($this->timezone, timezone_identifiers_list(), true) ? $this->timezone : Zona::POR_DEFECTO;
+        return Zona::valida($this->timezone);
     }
 
     /** Cuántos días dura además del primero (0 = un solo día). */

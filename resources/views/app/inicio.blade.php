@@ -17,7 +17,7 @@
     {{-- Saludo según la hora del celular/PC (no la del servidor). Va aquí para que no parpadee. --}}
     <script>
         (() => {
-            const h = new Date().getHours();
+            const h = MRZona.ahora().getHours();
             const [saludo, frase] =
                 h < 6 ? ['Buenas noches', 'Medianoche. El mejor momento para planear el mañana.'] :
                 h < 12 ? ['Buenos días', 'Empieza fuerte: lo difícil primero.'] :
@@ -26,8 +26,8 @@
             const t = document.getElementById('hoy-saludo');
             t.textContent = `${saludo}, ${t.dataset.nombre}`;
             document.getElementById('hoy-frase').textContent = frase;
-            const f = new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
-            const hora = new Date().toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit', hour12: true });
+            const f = MRZona.ahora().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
+            const hora = MRZona.ahora().toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit', hour12: true });
             document.getElementById('hoy-fecha').textContent = `${f} · ${hora}`;
         })();
     </script>

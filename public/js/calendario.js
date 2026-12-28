@@ -162,7 +162,7 @@
     const rel = elegido === hoy ? 'Hoy' : elegido === sumarDias(hoy, 1) ? 'Mañana' : elegido === sumarDias(hoy, -1) ? 'Ayer' : '';
     const semana = d.toLocaleDateString('es-CO', { weekday: 'long' });
     $('#cal-agenda-sem').textContent = rel ? `${rel} · ${semana}` : semana;
-    $('#cal-agenda-dia').textContent = d.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) });
+    $('#cal-agenda-dia').textContent = d.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', ...(d.getFullYear() !== MRZona.ahora().getFullYear() ? { year: 'numeric' } : {}) });
     const items = porDia[elegido] || [];
     if (cargando) {
       lista.innerHTML = '<li class="cal-cargando"></li><li class="cal-cargando"></li>';
@@ -281,7 +281,7 @@
   });
 
   document.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => irMes(+b.dataset.ir)));
-  $('[data-ir-hoy]').addEventListener('click', () => { hoy = aTexto(new Date()); elegir(hoy); });
+  $('[data-ir-hoy]').addEventListener('click', () => { hoy = aTexto(MRZona.ahora()); elegir(hoy); });
 
   // Deslizar el mes con el dedo
   let toque = null;
@@ -338,7 +338,7 @@
     campo('inicio').value = ev?.inicio ?? fecha;
     campo('fin').value = ev?.fin ?? fecha;
     // Un evento nuevo empieza en la próxima hora en punto
-    const prox = `${dos(Math.min(new Date().getHours() + 1, 23))}:00`;
+    const prox = `${dos(Math.min(MRZona.ahora().getHours() + 1, 23))}:00`;
     campo('hora').value = ev ? (ev.hora ?? '') : prox;
     campo('hora_fin').value = ev ? (ev.hora_fin ?? '') : masUnaHora(prox);
     campo('location').value = ev?.location ?? '';
@@ -461,7 +461,7 @@
   // Si la app queda abierta de un día para otro, "hoy" se actualiza
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
-    const ahora = aTexto(new Date());
+    const ahora = aTexto(MRZona.ahora());
     if (ahora !== hoy) { hoy = ahora; pintar(); }
     cargar({ forzar: true });
   });

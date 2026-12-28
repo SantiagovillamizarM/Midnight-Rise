@@ -41,7 +41,7 @@ class SportSession extends Model
 
     public function zona(): string
     {
-        return $this->timezone && in_array($this->timezone, timezone_identifiers_list(), true) ? $this->timezone : Zona::POR_DEFECTO;
+        return Zona::valida($this->timezone);
     }
 
     /** Cuándo empieza (los que no tienen hora: 8:00, para el aviso). */

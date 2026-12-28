@@ -42,9 +42,9 @@
   const icono = (n) => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
   const dos = (n) => String(n).padStart(2, '0');
   const ymd = (d) => `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
-  const masDias = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
-  const hoy = () => ymd(new Date());
-  const ahoraHM = () => { const d = new Date(); return `${dos(d.getHours())}:${dos(d.getMinutes())}`; };
+  const masDias = (n) => { const d = MRZona.ahora(); d.setDate(d.getDate() + n); return ymd(d); };
+  const hoy = () => ymd(MRZona.ahora());
+  const ahoraHM = () => { const d = MRZona.ahora(); return `${dos(d.getHours())}:${dos(d.getMinutes())}`; };
   const fechaDe = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 
   function textoHora(h) {
@@ -59,7 +59,7 @@
     if (dias === -1) return 'Ayer';
     const d = fechaDe(f);
     if (dias > 1 && dias < 7) return d.toLocaleDateString('es-CO', { weekday: 'long' }).replace(/^./, (c) => c.toUpperCase());
-    const opciones = { day: 'numeric', month: 'short', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) };
+    const opciones = { day: 'numeric', month: 'short', ...(d.getFullYear() !== MRZona.ahora().getFullYear() ? { year: 'numeric' } : {}) };
     return d.toLocaleDateString('es-CO', { weekday: 'short', ...opciones });
   }
 
@@ -343,7 +343,7 @@
   function falta(t) {
     const [y, m, d] = t.fecha.split('-').map(Number);
     const [hh, mm] = t.hora.split(':').map(Number);
-    const min = Math.round((new Date(y, m - 1, d, hh, mm) - new Date()) / 60000);
+    const min = Math.round((new Date(y, m - 1, d, hh, mm) - MRZona.ahora()) / 60000);
     if (min < 60) return `en ${Math.max(min, 1)} min`;
     if (min < 24 * 60) return `en ${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}`;
     return cuandoTexto(t);
