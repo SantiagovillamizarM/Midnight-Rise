@@ -1,8 +1,7 @@
-// Inicio: mueve el astro por el arco del día, dice qué sigue, marca y agrega recordatorios y cuenta el agua.
+// Inicio: mueve el cielo con la hora, dice qué sigue, marca y agrega recordatorios y cuenta el agua.
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
-  const dia = $('#in-dia');
-  if (!dia) return;
+  if (!$('#in-paisaje')) return;
   const agenda = $('#in-agenda');
   const csrf = $('meta[name="csrf-token"]').content;
   const dos = (n) => String(n).padStart(2, '0');
@@ -26,9 +25,7 @@
     apagar = setTimeout(() => { p.hidden = true; }, 5000);
   }
 
-  // ---------- La hora: astro, lo que ya pasó y lo que sigue ----------
-  // La misma curva que App\Support\Inicio::enArco
-  const enArco = (min) => { const t = min / 1440; return [3 + t * 94, 96 - Math.sin(Math.PI * t) ** 0.55 * 88]; };
+  // ---------- La hora: el cielo, lo que ya pasó y lo que sigue ----------
   const falta = (min) => { const h = Math.floor(min / 60); const m = min % 60; return min < 60 ? `${min} min` : m ? `${h} h ${m} min` : `${h} h`; };
 
   function reloj() {
@@ -38,11 +35,7 @@
       if (sessionStorage.getItem('mr-in-dia') !== a.toDateString()) { sessionStorage.setItem('mr-in-dia', a.toDateString()); (window.MRNav?.ir ?? ((u) => location.replace(u)))('/app', { reemplazar: true }); return; }
     }
     const min = a.getHours() * 60 + a.getMinutes();
-    const [x, y] = enArco(min);
-    dia.style.setProperty('--x', x.toFixed(2));
-    dia.style.setProperty('--y', y.toFixed(2));
-    dia.classList.toggle('dia', min >= 360 && min < 1110);
-    dia.querySelectorAll('.in-punto').forEach((p) => p.classList.toggle('paso', +p.dataset.min < min));
+    MRPaisaje();
 
     let sigue = null;
     let ahora = null;

@@ -103,44 +103,6 @@ class Inicio
         ]);
     }
 
-    /**
-     * Puntos del arco del día: lo que cae en la misma hora se junta en uno solo.
-     *
-     * @return list<array{min: int, color: string, n: int, titulo: string}>
-     */
-    public static function puntos(Collection $conHora): array
-    {
-        $puntos = [];
-        foreach ($conHora as $f) {
-            [$h, $m] = array_map('intval', explode(':', $f['hora']));
-            $min = $h * 60 + $m;
-            $u = count($puntos) - 1;
-            if ($u >= 0 && $min - $puntos[$u]['min'] < 50) {
-                $puntos[$u]['n']++;
-                $puntos[$u]['titulo'] .= ', '.$f['titulo'];
-
-                continue;
-            }
-            $puntos[] = ['min' => $min, 'color' => $f['color'], 'n' => 1, 'titulo' => Event::hora12($f['hora']).' · '.$f['titulo']];
-        }
-
-        return $puntos;
-    }
-
-    /** Dónde queda un minuto del día en el arco, en % del ancho y del alto (la misma cuenta la hace inicio.js). */
-    public static function enArco(float $min): array
-    {
-        $t = max(0, min(1, $min / 1440));
-
-        return [round(3 + $t * 94, 2), round(96 - (sin(M_PI * $t) ** .55) * 88, 2)];
-    }
-
-    /** El trazo del arco, en un lienzo de 100 × 100. */
-    public static function trazo(): string
-    {
-        return 'M'.collect([0, 1, 3, 6, 10, 15, 22, ...range(30, 1410, 15), 1418, 1425, 1430, 1434, 1437, 1439, 1440])->map(fn ($m) => implode(' ', self::enArco($m)))->implode('L');
-    }
-
     // ---------- Tarjetas ----------
 
     public static function gym(User $user): array

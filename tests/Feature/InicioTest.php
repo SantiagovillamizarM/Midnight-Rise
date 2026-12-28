@@ -86,15 +86,6 @@ class InicioTest extends TestCase
         $this->get('/app')->assertSee('Creatina')->assertSee('<b id="in-hechos">0</b>', false);
     }
 
-    public function test_los_puntos_cercanos_del_arco_se_juntan(): void
-    {
-        $f = fn ($h, $t) => ['hora' => $h, 'titulo' => $t, 'color' => '#fff'];
-        $p = Inicio::puntos(collect([$f('08:00', 'A'), $f('08:30', 'B'), $f('12:00', 'C')]));
-        $this->assertSame([[480, 2], [720, 1]], array_map(fn ($x) => [$x['min'], $x['n']], $p));
-        [$x, $y] = Inicio::enArco(720);
-        $this->assertSame([50.0, 8.0], [$x, $y]);
-    }
-
     public function test_una_cuenta_nueva_ve_por_donde_empezar(): void
     {
         $this->user->forceFill(['gym_profile_at' => null, 'gym_birthdate' => null])->save();

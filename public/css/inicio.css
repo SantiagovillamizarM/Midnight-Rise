@@ -1,45 +1,52 @@
-/* Inicio: el arco del día (de medianoche a medianoche), la agenda de hoy y el estado de cada módulo. */
+/* Inicio: el saludo con un paisaje que cambia con la hora, la agenda de hoy y el estado de cada módulo. */
 
-/* ---------- El arco ---------- */
-html:has(.in-dia), .mr:has(.in-dia) { overflow-x: clip; } /* el resplandor puede pasar del borde */
-.in-dia { position: relative; display: grid; align-items: end; justify-items: center; height: clamp(250px, 29vw, 330px); margin-bottom: 1.6rem; }
-.in-dia::before { /* resplandor del astro */
-  content: ""; position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: 340px; height: 340px; margin: -170px 0 0 -170px; pointer-events: none;
-  background: radial-gradient(circle, var(--luz, rgba(154, 166, 255, .2)), transparent 66%); transition: left 1s linear, top 1s linear;
+/* ---------- El paisaje ---------- */
+.in-paisaje {
+  position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: clamp(230px, 24vw, 280px); overflow: hidden; border-radius: 24px;
+  --lejos: #23264d; --medio: #14162f; --cerca: #080914;
 }
-.in-dia.dia::before { --luz: rgba(255, 205, 150, .17); }
-.in-arco { position: absolute; inset: 0; }
-.in-arco svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.in-arco path { stroke: url(#in-cielo); stroke-width: 2; vector-effect: non-scaling-stroke; }
-.in-pista { opacity: .2; stroke-dasharray: 2 7; }
-.in-pasado { clip-path: inset(-10px calc(100% - var(--x) * 1%) -10px -10px); animation: in-recorre 1.5s .15s cubic-bezier(.33, 1, .68, 1) backwards; }
-@keyframes in-recorre { from { clip-path: inset(-10px 100% -10px -10px); } }
-.in-astro, .in-punto { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); border-radius: 50%; }
-.in-astro {
-  width: 26px; height: 26px; margin: -13px; overflow: hidden; background: #eef0ff; box-shadow: 0 0 0 5px rgba(0, 0, 0, .9), 0 0 26px 6px rgba(170, 180, 255, .5);
-  transition: left 1s linear, top 1s linear, background .6s, box-shadow .6s; animation: in-asoma .7s .9s var(--entra) backwards;
+.in-paisaje::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09); pointer-events: none; }
+.in-escena { position: absolute; inset: 0; z-index: -1; }
+.in-escena::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(4, 5, 12, .62), rgba(4, 5, 12, .3) 42%, transparent 68%); }
+.in-cielo { position: absolute; inset: 0; opacity: 0; transition: opacity 2.5s; }
+.in-cielo.madrugada { background: linear-gradient(#05060f, #10122c 55%, #2b2a5c); }
+.in-cielo.amanecer { background: linear-gradient(#1b2050, #6a4f8f 42%, #e08a7d 70%, #ffc896); }
+.in-cielo.dia { background: linear-gradient(#1c3a78, #3f6db0 50%, #9fc0e4); }
+.in-cielo.atardecer { background: linear-gradient(#22194d, #7b3f7c 42%, #e8705f 70%, #ffb066); }
+.in-cielo.noche { background: linear-gradient(#070817, #171a3e 55%, #3d3a78); }
+.in-paisaje[data-fase="madrugada"] .madrugada, .in-paisaje[data-fase="amanecer"] .amanecer, .in-paisaje[data-fase="dia"] .dia,
+.in-paisaje[data-fase="atardecer"] .atardecer, .in-paisaje[data-fase="noche"] .noche { opacity: 1; }
+.in-paisaje[data-fase="amanecer"] { --lejos: #74507f; --medio: #40305c; --cerca: #17132a; }
+.in-paisaje[data-fase="dia"] { --lejos: #4d72a6; --medio: #2b4a78; --cerca: #11213d; }
+.in-paisaje[data-fase="atardecer"] { --lejos: #6d3a68; --medio: #3b2349; --cerca: #150e22; }
+.in-estrellas, .in-montes { position: absolute; inset: 0; width: 100%; height: 100%; }
+.in-estrellas { opacity: 0; transition: opacity 2.5s; }
+.in-paisaje .in-estrellas circle { fill: #fff; stroke: none; }
+.in-paisaje:is([data-fase="noche"], [data-fase="madrugada"]) .in-estrellas { opacity: .85; }
+.in-paisaje:is([data-fase="amanecer"], [data-fase="atardecer"]) .in-estrellas { opacity: .2; }
+.in-paisaje .in-montes path { stroke: none; transition: fill 2.5s; animation: in-monte 1.1s var(--entra) backwards; }
+.in-montes { left: -3px; width: calc(100% + 6px); }
+.in-montes .lejos { fill: var(--lejos); }
+.in-montes .medio { fill: var(--medio); animation-delay: .08s; }
+.in-montes .cerca { fill: var(--cerca); animation-delay: .16s; }
+@keyframes in-monte { from { transform: translateY(46px); } }
+.in-astro { /* de la mitad hacia la derecha, para no pasar por detrás del texto */
+  position: absolute; left: calc(56% + var(--av) * 36%); top: calc(62% - var(--alto) * 44%); width: 46px; height: 46px; margin: -23px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 34%, #fff 0 18%, #e3e6fb 60%, #c6cbee); box-shadow: 0 0 50px 12px rgba(190, 198, 255, .32); animation: in-astro 1.3s var(--entra) backwards;
 }
-.in-astro::after { content: ""; position: absolute; width: 22px; height: 22px; left: 9px; top: -3px; border-radius: 50%; background: #05060c; transition: transform .6s; }
-.in-dia.dia .in-astro { background: #ffe6bd; box-shadow: 0 0 0 5px rgba(0, 0, 0, .9), 0 0 30px 8px rgba(255, 196, 130, .5); }
-.in-dia.dia .in-astro::after { transform: translate(24px, -14px); }
-.in-punto {
-  display: grid; place-items: center; width: 15px; height: 15px; margin: -7.5px; font: 700 .6rem/1 var(--mono); color: #000; background: var(--c);
-  box-shadow: 0 0 0 4px #000; animation: in-asoma .5s calc(.45s + var(--n) * 70ms) var(--entra) backwards; transition: opacity .4s;
-}
-.in-punto.paso { opacity: .45; }
-@keyframes in-asoma { from { opacity: 0; transform: scale(.3); } }
-.in-marca { position: absolute; bottom: -1.3rem; font-size: .74rem; color: var(--faint); }
-.in-marca.ini { left: 0; } .in-marca.fin { right: 0; }
+.sol .in-astro { background: #fff3d6; box-shadow: 0 0 34px 10px rgba(255, 226, 170, .65), 0 0 110px 44px rgba(255, 196, 130, .32); }
+@keyframes in-astro { from { opacity: 0; transform: translateY(40px); } }
 
-.in-saludo { position: relative; display: grid; justify-items: center; width: min(80%, 620px); padding-bottom: clamp(1.2rem, 4vw, 3.4rem); text-align: center; }
-.in-fecha { margin: 0 0 .7rem; color: var(--muted); font-size: .92rem; }
+.in-saludo { width: min(100%, 660px); padding: clamp(1.25rem, 3vw, 2.1rem); }
+.in-fecha { margin: 0 0 .5rem; color: rgba(255, 255, 255, .82); font-size: .92rem; }
 .in-fecha::first-letter { text-transform: uppercase; }
-.mr .in-saludo h1 { margin: 0 0 .7rem; font-size: clamp(1.75rem, 4.2vw, 3.1rem); text-wrap: balance; overflow-wrap: anywhere; }
-.in-sigue { margin: 0; min-height: 1.5em; color: var(--muted); line-height: 1.5; text-wrap: balance; }
-.in-sigue b { font-weight: 600; color: var(--text); }
+.mr .in-saludo h1 { margin: 0 0 .5rem; font-size: clamp(1.8rem, 4vw, 2.9rem); color: #fff; text-wrap: balance; overflow-wrap: anywhere; }
+.in-sigue { margin: 0; min-height: 1.5em; color: rgba(255, 255, 255, .82); line-height: 1.5; }
+.in-sigue b { font-weight: 600; color: #fff; }
+.in-saludo > * { text-shadow: 0 1px 14px rgba(4, 5, 14, .55); }
 
 /* ---------- Tarjetas ---------- */
-.in-rejilla { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1rem; margin-top: 2.6rem; }
+.in-rejilla { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1rem; margin-top: 1rem; }
 .in-col { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
 .in-agenda { flex: 1; display: flex; flex-direction: column; }
 .in-cab { display: flex; align-items: center; justify-content: space-between; gap: .8rem; min-height: 24px; margin-bottom: 1rem; }
@@ -145,16 +152,17 @@ html:has(.in-dia), .mr:has(.in-dia) { overflow-x: clip; } /* el resplandor puede
 @keyframes in-sube { from { transform: scaleY(0); } }
 .in-pronto { display: block; margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--line); font-size: .84rem; line-height: 1.45; color: var(--muted); }
 
-.in-dia a:focus-visible, .in-rejilla :is(a, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.in-rejilla :is(a, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 @media (max-width: 900px) {
-  .in-rejilla { grid-template-columns: minmax(0, 1fr); margin-top: 2.2rem; gap: .8rem; }
+  .in-rejilla { grid-template-columns: minmax(0, 1fr); margin-top: .8rem; gap: .8rem; }
   .in-col { display: contents; }
   .in-col:first-child .in-mini { order: 1; } /* enfoque, al final */
 }
 @media (max-width: 720px) {
-  .in-dia { height: 235px; }
-  .in-saludo { width: 82%; padding-bottom: 1rem; }
+  .in-paisaje { min-height: 250px; border-radius: 20px; }
+  .in-escena::after { background: linear-gradient(transparent 20%, rgba(4, 5, 12, .5)); }
+  .in-astro { left: calc(18% + var(--av) * 64%); top: calc(48% - var(--alto) * 30%); }
   .in-barras { height: 34px; }
   .in-rejilla .tarjeta { padding: 1.15rem; }
 }

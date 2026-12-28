@@ -21,7 +21,6 @@ class AppController extends Controller
         return view('app.inicio', [
             'actual' => 'inicio',
             'agenda' => $agenda,
-            'puntos' => Inicio::puntos($agenda['con_hora']),
             'hechosHoy' => collect(Recordatorios::resumen($user)['semana'])->last()['n'],
             'gym' => Inicio::gym($user),
             'comida' => Inicio::comida($user),
