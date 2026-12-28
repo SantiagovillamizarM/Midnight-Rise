@@ -57,16 +57,17 @@ class Push
     }
 
     /**
-     * Crea el par de claves VAPID (curva P-256). Se le pasa a OpenSSL su archivo de configuración
-     * si PHP lo trae (en Windows no lo encuentra solo y falla al crear la clave).
+     * Crea el par de claves VAPID (curva P-256). Usa el archivo de OpenSSL del proyecto: el del sistema
+     * no se encuentra en Windows, y en Plesk mirar fuera del sitio da error (open_basedir).
      */
     private static function crear(): array
     {
-        $opciones = ['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC];
-        $cnf = dirname(PHP_BINARY).'/extras/ssl/openssl.cnf';
-        if (! getenv('OPENSSL_CONF') && is_file($cnf)) {
-            $opciones['config'] = $cnf;
-        }
+        $opciones = [
+            'curve_name' => 'prime256v1',
+            'private_key_type' => OPENSSL_KEYTYPE_EC,
+            'private_key_bits' => 2048, // no cuenta para esta curva, pero PHP da error si falta
+            'config' => resource_path('openssl.cnf'),
+        ];
         $clave = openssl_pkey_new($opciones);
         $ec = $clave ? openssl_pkey_get_details($clave)['ec'] ?? null : null;
         if (! $ec) {

@@ -1,0 +1,6 @@
+# Lo mínimo que OpenSSL necesita para crear las claves de las notificaciones (app/Support/Push.php).
+# Va dentro del proyecto porque el del sistema puede no existir (Windows) o estar fuera de lo que PHP puede leer (Plesk).
+[req]
+distinguished_name = req_dn
+
+[req_dn]

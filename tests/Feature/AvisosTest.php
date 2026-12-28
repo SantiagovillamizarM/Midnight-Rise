@@ -215,4 +215,20 @@ class AvisosTest extends TestCase
         $this->assertSame(1, end($r['semana'])['n']);
         $this->assertSame('2026-12-22', end($r['semana'])['fecha']);
     }
+
+    /** En Plesk PHP solo puede leer la carpeta del sitio: crear las claves no puede mirar fuera. */
+    public function test_las_claves_se_crean_aunque_php_solo_pueda_leer_el_proyecto(): void
+    {
+        $codigo = <<<'PHP'
+            require 'vendor/autoload.php';
+            (require 'bootstrap/app.php')->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+            $c = (new ReflectionMethod(App\Support\Push::class, 'crear'))->invoke(null);
+            echo strlen($c['publicKey']), ' ', strlen($c['privateKey']);
+            PHP;
+        $p = new \Symfony\Component\Process\Process([PHP_BINARY, '-d', 'open_basedir='.base_path(), '-r', $codigo], base_path());
+        $p->run();
+
+        // 65 y 32 bytes en base64url
+        $this->assertSame('87 43', trim($p->getOutput()), $p->getErrorOutput());
+    }
 }
