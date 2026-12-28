@@ -20,7 +20,7 @@
                 <svg aria-hidden="true"><use href="#i-subir"/></svg><span>Subir canciones</span>
                 <input type="file" id="mu-archivos" multiple accept="audio/*,.mp3,.m4a,.aac,.ogg,.oga,.opus,.wav,.flac,.webm" hidden>
             </label>
-            <button type="button" class="mu-btn" data-enlace-suelto><svg aria-hidden="true"><use href="#i-cadena"/></svg><span>Spotify / YouTube</span></button>
+            <button type="button" class="mu-btn" data-enlace-suelto><svg aria-hidden="true"><use href="#i-cadena"/></svg><span>Spotify</span></button>
             <button type="button" class="mu-btn" data-abrir-enfoque><svg aria-hidden="true"><use href="#i-foco"/></svg><span>Enfoque</span></button>
         </div>
     </section>
@@ -80,7 +80,7 @@
     {{-- ================= Enlaces sueltos (sin lista) ================= --}}
     <section class="mu-bloque" id="mu-sueltos" hidden data-desplegable>
         <header class="mu-bloque-cab">
-            <h2><svg aria-hidden="true"><use href="#i-cadena"/></svg> Spotify y YouTube</h2>
+            <h2><svg aria-hidden="true"><use href="#i-cadena"/></svg> Spotify</h2>
             <button type="button" class="mu-mini" data-enlace-suelto><svg aria-hidden="true"><use href="#i-sumar"/></svg> Enlace</button>
         </header>
         <div class="mu-enlaces" id="mu-sueltos-lista"></div>
@@ -153,8 +153,8 @@
 
     <dialog class="mu-dlg mu-dlg-chico" id="mu-dlg-enlace" aria-labelledby="mu-enlace-titulo">
         <form id="mu-form-enlace" novalidate>
-            <header class="mu-dlg-cab"><h2 id="mu-enlace-titulo">Spotify o YouTube</h2><button type="button" class="mu-x" data-cerrar aria-label="Cerrar"><svg aria-hidden="true"><use href="#i-cerrar"/></svg></button></header>
-            <p class="mu-ayuda">Pega el enlace de una playlist, álbum, canción o video. Suena aquí mismo con el reproductor de Spotify o YouTube.</p>
+            <header class="mu-dlg-cab"><h2 id="mu-enlace-titulo">Añadir de Spotify</h2><button type="button" class="mu-x" data-cerrar aria-label="Cerrar"><svg aria-hidden="true"><use href="#i-cerrar"/></svg></button></header>
+            <p class="mu-ayuda">Pega el enlace de una playlist, álbum o canción de Spotify. Suena aquí mismo; para oírla completa, inicia sesión en open.spotify.com en este navegador.</p>
             <label class="mu-campo"><span class="mu-eti">Enlace</span><input type="text" name="url" inputmode="url" autocomplete="off" required data-falta="Pega el enlace." placeholder="https://open.spotify.com/playlist/…"></label>
             <label class="mu-campo"><span class="mu-eti">Nombre (opcional)</span><input type="text" name="titulo" maxlength="150" placeholder="Se toma del enlace"></label>
             <p class="mu-error" data-error hidden></p>

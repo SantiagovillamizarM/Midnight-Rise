@@ -71,7 +71,7 @@ class Musica
     }
 
     /**
-     * Reconoce un enlace de Spotify o YouTube.
+     * Reconoce un enlace de Spotify.
      *
      * @return array{kind: string, ref: string}|null
      */
@@ -87,33 +87,11 @@ class Musica
         }
         $host = strtolower(preg_replace('/^(www\.|m\.)/', '', $p['host']));
         $ruta = $p['path'] ?? '/';
-        parse_str($p['query'] ?? '', $q);
 
         if ($host === 'open.spotify.com' && preg_match('#^/(?:intl-[a-z-]+/)?(?:embed/)?(track|album|playlist|artist|episode|show)/([A-Za-z0-9]{10,40})#', $ruta, $m)) {
             return ['kind' => 'spotify', 'ref' => "{$m[1]}/{$m[2]}"];
         }
 
-        $id = fn ($v) => is_string($v) && preg_match('/^[A-Za-z0-9_-]{6,20}$/', $v) ? $v : null;
-        $lista = fn ($v) => is_string($v) && preg_match('/^[A-Za-z0-9_-]{10,60}$/', $v) ? $v : null;
-        $v = null;
-        if ($host === 'youtu.be') {
-            $v = $id(trim($ruta, '/'));
-        } elseif (in_array($host, ['youtube.com', 'music.youtube.com', 'youtube-nocookie.com'], true)) {
-            if (preg_match('#^/(?:shorts|live|embed)/([A-Za-z0-9_-]{6,20})#', $ruta, $m)) {
-                $v = $id($m[1]);
-            } elseif ($ruta === '/watch') {
-                $v = $id($q['v'] ?? null);
-            } elseif ($ruta !== '/playlist') {
-                return null;
-            }
-        } else {
-            return null;
-        }
-        $l = $lista($q['list'] ?? null);
-        if (! $v && ! $l) {
-            return null;
-        }
-
-        return ['kind' => 'youtube', 'ref' => http_build_query(array_filter(['v' => $v, 'list' => $l]))];
+        return null;
     }
 }

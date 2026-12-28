@@ -1,5 +1,5 @@
 // Música: biblioteca, subida de canciones (por partes), listas por momento con enlaces de
-// Spotify / YouTube, lo que suena, temporizador para dormir y temporizador de enfoque.
+// Spotify, lo que suena, temporizador para dormir y temporizador de enfoque.
 (() => {
   const DATOS = JSON.parse(document.getElementById('datos-mu').textContent);
   const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
@@ -90,7 +90,7 @@
     const m = total ? Math.max(1, Math.round((total % 3600) / 60)) : 0;
     $('#mu-resumen').textContent = n
       ? `${n} ${n === 1 ? 'canción' : 'canciones'} · ${h ? `${h} h ${m} min` : `${m} min`} de música · ${D.listas.length} listas`
-      : 'Tu música para entrenar, enfocarte y dormir. Sube tus canciones o pega enlaces de Spotify y YouTube.';
+      : 'Tu música para entrenar, enfocarte y dormir. Sube tus canciones o pega enlaces de Spotify.';
     $('#mu-uso').innerHTML = n ? `<span class="mu-uso-barra"><i style="--p:${Math.min(100, (D.uso.bytes / D.uso.max) * 100)}%"></i></span>${peso(D.uso.bytes)} de ${peso(D.uso.max)} usados` : '';
   }
 
@@ -238,12 +238,12 @@
     </li>`;
   }
 
-  // ---------- Enlaces de Spotify / YouTube (en una lista o sueltos) ----------
+  // ---------- Enlaces de Spotify (en una lista o sueltos) ----------
   const filaEnlace = (x, i) => `
     <div class="mu-enlace ${x.tipo}" data-enlace="${x.id}" style="--n:${i}">
       <button type="button" class="mu-enlace-cab" data-ver-enlace="${x.id}">
         <span class="mu-enlace-mini">${x.miniatura ? `<img src="${escapar(x.miniatura)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : icono('nota')}<i>${icono('play')}</i></span>
-        <span class="mu-enlace-txt"><strong>${escapar(x.titulo)}</strong><small>${x.tipo === 'spotify' ? 'Spotify' : 'YouTube'}</small></span>
+        <span class="mu-enlace-txt"><strong>${escapar(x.titulo)}</strong><small>Spotify</small></span>
       </button>
       <button type="button" class="mu-fila-mas" data-borrar-enlace="${x.id}" aria-label="Quitar enlace">${icono('basura')}</button>
       <div class="mu-enlace-marco" data-marco data-desplegable hidden></div>
@@ -254,7 +254,7 @@
     const x = enlaces.find((y) => y.id === +v.dataset.verEnlace);
     const abrir = marco.hidden;
     if (abrir) {
-      if (!marco.firstChild) marco.innerHTML = `<iframe src="${escapar(x.embed)}${x.tipo === 'youtube' ? '&autoplay=1' : ''}" height="${x.tipo === 'youtube' ? 0 : x.alto}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="${escapar(x.titulo)}"></iframe>`;
+      if (!marco.firstChild) marco.innerHTML = `<iframe src="${escapar(x.embed)}" height="${x.alto}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="${escapar(x.titulo)}"></iframe>`;
       if (P.estado().sonando) P.pausar(); // que no suenen dos cosas a la vez
     }
     caja.classList.toggle('abierto', abrir);
@@ -306,11 +306,11 @@
         <button type="button" class="mu-btn" data-aleatorio-lista="${l.id}">${icono('aleatorio')}<span>Aleatorio</span></button>` : ''}
         <button type="button" class="mu-btn" data-elegir>${icono('sumar')}<span>Canciones</span></button>
         <label class="mu-btn">${icono('subir')}<span>Subir aquí</span><input type="file" multiple accept="audio/*,.mp3,.m4a,.aac,.ogg,.oga,.opus,.wav,.flac,.webm" hidden data-archivos data-a-lista="${l.id}"></label>
-        <button type="button" class="mu-btn" data-nuevo-enlace>${icono('cadena')}<span>Spotify / YouTube</span></button>
+        <button type="button" class="mu-btn" data-nuevo-enlace>${icono('cadena')}<span>Spotify</span></button>
         <button type="button" class="mu-btn icono" data-editar-lista aria-label="Editar la lista" title="Editar la lista">${icono('ajustes')}</button>
       </div>
-      ${cs.length ? `<ul class="mu-canciones" data-lista-canciones>${cs.map((c, i) => filaCancion(c, i, { enLista: true })).join('')}</ul>` : `<p class="mu-vacio">Añade canciones de tu biblioteca, sube nuevas aquí o pega un enlace de Spotify o YouTube.</p>`}
-      ${l.enlaces.length ? `<h3 class="mu-det-sub">${icono('cadena')} Spotify y YouTube</h3><div class="mu-enlaces">${l.enlaces.map(filaEnlace).join('')}</div>` : ''}`;
+      ${cs.length ? `<ul class="mu-canciones" data-lista-canciones>${cs.map((c, i) => filaCancion(c, i, { enLista: true })).join('')}</ul>` : `<p class="mu-vacio">Añade canciones de tu biblioteca, sube nuevas aquí o pega un enlace de Spotify.</p>`}
+      ${l.enlaces.length ? `<h3 class="mu-det-sub">${icono('cadena')} Spotify</h3><div class="mu-enlaces">${l.enlaces.map(filaEnlace).join('')}</div>` : ''}`;
     marcarSonando();
     activarOrden(caja.querySelector('[data-lista-canciones]'), l);
   }
@@ -541,11 +541,11 @@
     } catch (er) { avisar(er.mensaje, 'alerta'); } finally { e.target.disabled = false; }
   });
 
-  // Enlace de Spotify / YouTube
+  // Enlace de Spotify
   const dlgEnlace = $('#mu-dlg-enlace');
   const formEnlace = $('#mu-form-enlace');
   let enlaceLista = null;
-  function abrirEnlace(l) { enlaceLista = l; formEnlace.reset(); $('#mu-enlace-titulo').textContent = l ? `Enlace en ${l.nombre}` : 'Spotify o YouTube'; abrirDlg(dlgEnlace); setTimeout(() => formEnlace.elements.url.focus(), 60); }
+  function abrirEnlace(l) { enlaceLista = l; formEnlace.reset(); $('#mu-enlace-titulo').textContent = l ? `Enlace en ${l.nombre}` : 'Añadir de Spotify'; abrirDlg(dlgEnlace); setTimeout(() => formEnlace.elements.url.focus(), 60); }
   formEnlace.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!formEnlace.reportValidity()) return;

@@ -34,7 +34,7 @@ class Playlist extends Model
 
     public function links(): HasMany
     {
-        return $this->hasMany(MusicLink::class)->orderBy('position')->orderBy('id');
+        return $this->hasMany(MusicLink::class)->where('kind', 'spotify')->orderBy('position')->orderBy('id');
     }
 
     public function json(): array

@@ -185,7 +185,6 @@ body.mu-soltando .mu::after { content: 'Suelta tus canciones aquí'; position: f
 .mu-enlaces { display: grid; gap: .5rem; }
 .mu-enlace { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .3rem; padding: .35rem; border-radius: 16px; background: rgba(255, 255, 255, .025); border: 1px solid rgba(255, 255, 255, .06); animation: mu-sube .4s var(--e) backwards; animation-delay: calc(var(--n) * 40ms); transition: border-color .2s; }
 .mu-enlace.spotify { --marca: #1ed760; }
-.mu-enlace.youtube { --marca: #ff4e45; }
 .mu-enlace.abierto { border-color: color-mix(in srgb, var(--marca) 40%, transparent); }
 .mu-enlace-cab { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .7rem; padding: .25rem; text-align: left; border: 0; border-radius: 12px; cursor: pointer; font: inherit; color: var(--text); background: none; }
 .mu-enlace-mini { position: relative; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 11px; overflow: hidden; color: var(--marca); background: color-mix(in srgb, var(--marca) 12%, transparent); }
@@ -198,7 +197,6 @@ body.mu-soltando .mu::after { content: 'Suelta tus canciones aquí'; position: f
 .mu-enlace-txt small { font: 600 .6rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--marca); }
 .mu-enlace-marco { grid-column: 1 / -1; overflow: hidden; border-radius: 12px; }
 .mu-enlace-marco iframe { display: block; width: 100%; border: 0; border-radius: 12px; background: #000; }
-.mu-enlace.youtube .mu-enlace-marco iframe { height: auto; aspect-ratio: 16 / 9; }
 
 /* ---------- Filas de canciones ---------- */
 .mu-canciones { display: grid; gap: .15rem; margin: 0; padding: 0; list-style: none; }

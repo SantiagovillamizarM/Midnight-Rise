@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Música: tus canciones (subidas por partes para no chocar con los límites del servidor),
- * listas por momento, enlaces de Spotify / YouTube y el temporizador de enfoque.
+ * listas por momento, enlaces de Spotify y el temporizador de enfoque.
  */
 class MusicaController extends Controller
 {
@@ -42,7 +42,7 @@ class MusicaController extends Controller
             'canciones' => $user->songs()->latest('id')->get()->map->json(),
             'listas' => $user->playlists()->with(['songs:id', 'links'])->orderBy('position')->orderBy('id')->get()->map->json(),
             // Los sueltos: enlaces que no están en ninguna lista
-            'enlaces' => $user->musicLinks()->whereNull('playlist_id')->latest('id')->get()->map->json(),
+            'enlaces' => $user->musicLinks()->where('kind', 'spotify')->whereNull('playlist_id')->latest('id')->get()->map->json(),
             'uso' => Musica::uso($user),
             'enfoque' => Musica::enfoque($user, $hoy),
         ]);
@@ -268,7 +268,7 @@ class MusicaController extends Controller
         return ['name' => trim($v['nombre']), 'moment' => $v['momento'], 'color' => $v['color']];
     }
 
-    // ---------- Enlaces de Spotify / YouTube ----------
+    // ---------- Enlaces de Spotify ----------
 
     public function crearEnlace(Request $request): JsonResponse
     {
@@ -279,14 +279,14 @@ class MusicaController extends Controller
             'titulo' => ['nullable', 'string', 'max:150'],
         ], ['url.required' => 'Pega el enlace.']);
         $e = Musica::enlace($v['url']);
-        abort_unless($e, 422, 'Ese enlace no es de Spotify ni de YouTube.');
+        abort_unless($e, 422, 'Ese enlace no es de Spotify.');
         abort_if($user->musicLinks()->count() >= 300, 422, 'Llegaste al máximo de enlaces.');
 
-        [$titulo, $miniatura] = $this->oembed($e['kind'], trim($v['url']));
+        [$titulo, $miniatura] = $this->oembed(trim($v['url']));
         $lista = isset($v['lista']) ? $user->playlists()->find($v['lista']) : null;
         $link = $user->musicLinks()->create([
             'playlist_id' => $lista?->id, 'kind' => $e['kind'], 'ref' => $e['ref'], 'url' => trim($v['url']),
-            'title' => $this->limpio($v['titulo'] ?? null) ?? $titulo ?? ($e['kind'] === 'spotify' ? 'Spotify' : 'YouTube'),
+            'title' => $this->limpio($v['titulo'] ?? null) ?? $titulo ?? 'Spotify',
             'thumb' => $miniatura, 'position' => $lista ? ($lista->links()->max('position') ?? -1) + 1 : 0,
         ]);
 
@@ -302,11 +302,10 @@ class MusicaController extends Controller
     }
 
     /** Título y miniatura públicos del enlace (no se envía nada de la cuenta). */
-    private function oembed(string $kind, string $url): array
+    private function oembed(string $url): array
     {
-        $api = $kind === 'spotify' ? 'https://open.spotify.com/oembed' : 'https://www.youtube.com/oembed';
         try {
-            $r = Http::timeout(4)->acceptJson()->get($api, ['url' => str_starts_with($url, 'spotify:') ? 'https://open.spotify.com/'.str_replace(':', '/', substr($url, 8)) : $url, 'format' => 'json']);
+            $r = Http::timeout(4)->acceptJson()->get('https://open.spotify.com/oembed', ['url' => str_starts_with($url, 'spotify:') ? 'https://open.spotify.com/'.str_replace(':', '/', substr($url, 8)) : $url, 'format' => 'json']);
             if ($r->ok()) {
                 $thumb = $r->json('thumbnail_url');
 
