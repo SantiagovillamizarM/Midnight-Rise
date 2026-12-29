@@ -310,18 +310,15 @@
                     </ol>
                 </article>
                 <article class="step" data-platform="desktop" data-reveal style="--d:.2s">
-                    <h3>PC · Microsoft Edge</h3>
+                    <h3>Windows</h3>
                     <ol>
-                        <li>Abre esta página en <b>Edge</b>, que ya viene con Windows.</li>
-                        <li>Haz clic en <b>Instalar</b> arriba, o en el ícono de instalar de la barra de direcciones.</li>
-                        <li>Confirma y queda en el menú Inicio, con su propia ventana.</li>
+                        <li>Descarga el programa y ábrelo. No hay nada que instalar.</li>
+                        <li>Si Windows dice que no lo conoce: <b>Más información</b> → <b>Ejecutar de todas formas</b>.</li>
+                        <li>Al cerrar con la <b>✕</b> se queda junto al reloj: la música y las alarmas siguen.</li>
                     </ol>
-                    {{-- Solo en Windows y si el navegador no sabe instalar (Firefox…): js/install.js --}}
-                    <div class="step-extra" data-abrir-edge hidden>
-                        <p>Este navegador no puede instalarla. Ábrela en Edge y listo.</p>
-                        <a class="btn btn-ghost" href="microsoft-edge:{{ url('/') }}">Abrir en Edge</a>
-                    </div>
-                    <p class="step-nota">También sirve <b>Chrome</b>. ¿Ya la instalaste? Búscala en el menú Inicio como <b>{{ \App\Support\Pwa::nombre() }}</b>.</p>
+                    {{-- Los botones "Instalar" también lo descargan si la persona está en Windows: js/install.js --}}
+                    <a class="btn btn-primary step-bajar" id="bajar-windows" href="@v('/descargas/MidnightRise.exe')" download="MidnightRise.exe">Descargar para Windows</a>
+                    <p class="step-nota">¿Mac o Linux? Abre esta página en <b>Chrome</b> o <b>Edge</b> y haz clic en <b>Instalar</b>.</p>
                 </article>
             </div>
         </section>

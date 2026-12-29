@@ -28,11 +28,18 @@
     return;
   }
 
-  // Windows con un navegador que no instala apps (Firefox…): se ofrece abrirla en Edge
-  const abrirEdge = document.querySelector('[data-abrir-edge]');
-  if (abrirEdge && /windows/i.test(ua) && !('onbeforeinstallprompt' in window)) abrirEdge.hidden = false;
+  // Windows: el programa (.exe), que sigue junto al reloj al cerrar la ventana. No se instala desde el navegador
+  const programa = document.getElementById('bajar-windows');
+  if (programa && /windows/i.test(ua)) {
+    window.addEventListener('beforeinstallprompt', (e) => e.preventDefault());
+    botones.forEach((b) => b.addEventListener('click', () => {
+      programa.click();
+      instrucciones.scrollIntoView({ behavior: 'smooth' });
+    }));
+    return;
+  }
 
-  // Android / PC: el navegador avisa cuando la app se puede instalar
+  // Android / Mac / Linux: el navegador avisa cuando la app se puede instalar
   let deferredPrompt = null;
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();

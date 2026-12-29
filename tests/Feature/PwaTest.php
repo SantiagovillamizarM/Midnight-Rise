@@ -38,9 +38,10 @@ class PwaTest extends TestCase
             ->assertSee($js, false);
     }
 
-    public function test_en_pc_se_instala_desde_edge_y_no_con_un_exe(): void
+    public function test_en_windows_se_descarga_el_programa(): void
     {
-        $this->get('/')->assertOk()->assertSee('PC · Microsoft Edge')->assertSee('microsoft-edge:', false)->assertDontSee('.exe', false);
+        $this->get('/')->assertOk()->assertSee('/descargas/MidnightRise.exe?v=', false)->assertDontSee('microsoft-edge:', false);
+        $this->assertSame('MZ', file_get_contents(public_path('descargas/MidnightRise.exe'), length: 2));
     }
 
     public function test_la_app_acepta_el_programa_de_windows(): void
