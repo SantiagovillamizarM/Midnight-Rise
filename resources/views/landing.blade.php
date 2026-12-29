@@ -310,18 +310,18 @@
                     </ol>
                 </article>
                 <article class="step" data-platform="desktop" data-reveal style="--d:.2s">
-                    <h3>PC · Chrome o Edge</h3>
+                    <h3>PC · Microsoft Edge</h3>
                     <ol>
-                        <li>Haz clic en <b>Instalar</b> arriba.</li>
-                        <li>O en el ícono de instalar de la barra de direcciones.</li>
-                        <li>Queda en el menú Inicio y el escritorio.</li>
+                        <li>Abre esta página en <b>Edge</b>, que ya viene con Windows.</li>
+                        <li>Haz clic en <b>Instalar</b> arriba, o en el ícono de instalar de la barra de direcciones.</li>
+                        <li>Confirma y queda en el menú Inicio, con su propia ventana.</li>
                     </ol>
-                    @if (is_file(public_path('descargas/MidnightRise.exe')))
-                        <div class="step-win">
-                            <p><b>¿Usas Windows?</b> Con el programa, al cerrar la ventana la app se queda junto al reloj: la música y las alarmas siguen.</p>
-                            <a class="btn btn-ghost" href="@v('/descargas/MidnightRise.exe')" download="MidnightRise.exe">Descargar para Windows</a>
-                        </div>
-                    @endif
+                    {{-- Solo en Windows y si el navegador no sabe instalar (Firefox…): js/install.js --}}
+                    <div class="step-extra" data-abrir-edge hidden>
+                        <p>Este navegador no puede instalarla. Ábrela en Edge y listo.</p>
+                        <a class="btn btn-ghost" href="microsoft-edge:{{ url('/') }}">Abrir en Edge</a>
+                    </div>
+                    <p class="step-nota">También sirve <b>Chrome</b>. ¿Ya la instalaste? Búscala en el menú Inicio como <b>{{ \App\Support\Pwa::nombre() }}</b>.</p>
                 </article>
             </div>
         </section>

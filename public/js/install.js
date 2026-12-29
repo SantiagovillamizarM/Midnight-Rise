@@ -28,6 +28,10 @@
     return;
   }
 
+  // Windows con un navegador que no instala apps (Firefox…): se ofrece abrirla en Edge
+  const abrirEdge = document.querySelector('[data-abrir-edge]');
+  if (abrirEdge && /windows/i.test(ua) && !('onbeforeinstallprompt' in window)) abrirEdge.hidden = false;
+
   // Android / PC: el navegador avisa cuando la app se puede instalar
   let deferredPrompt = null;
   window.addEventListener('beforeinstallprompt', (e) => {
