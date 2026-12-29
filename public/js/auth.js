@@ -1,10 +1,10 @@
 // Pantallas de cuenta: anillo de partículas, mostrar/ocultar contraseña
 // y evitar enviar el formulario dos veces.
 (() => {
-  // Sin sesión: se borran las páginas del gym guardadas para usarlo sin señal (tienen datos
-  // de la cuenta). Los entrenos sin subir NO se borran: se suben al volver a entrar.
-  if ('caches' in window) caches.delete('mr-paginas').catch(() => {});
-  localStorage.removeItem('mr-gym-preparado');
+  // Sin sesión: se borra lo guardado para usar la app sin señal (páginas, datos y canciones de la
+  // cuenta). Lo que falta por subir (mr-cola y los entrenos) NO se borra: se sube al volver a entrar.
+  if ('caches' in window) ['mr-paginas', 'mr-datos', 'mr-musica'].forEach((c) => caches.delete(c).catch(() => {}));
+  Object.keys(localStorage).filter((k) => /^mr-(copia-v|preparado):|^mr-gym-preparado$/.test(k)).forEach((k) => localStorage.removeItem(k));
 
   // ---------- Mostrar / ocultar contraseña ----------
   document.querySelectorAll('[data-ver]').forEach((boton) => {

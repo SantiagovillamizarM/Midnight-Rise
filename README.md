@@ -78,6 +78,7 @@ flowchart LR
 Algunos problemas que resuelve:
 
 - **La música no se corta al cambiar de pantalla.** Cada pantalla es una página completa, así que el navegador destruiría el reproductor. Mientras algo suena, [`navegar.js`](public/js/navegar.js) cambia solo el contenido y limpia lo que dejó la pantalla anterior.
+- **Toda la app funciona sin internet.** Abres cualquier pantalla, creas, editas y borras; lo que hagas queda en el dispositivo y [`sin-red.js`](public/js/sin-red.js) lo sube una sola vez cuando vuelve la conexión. Las canciones descargadas también suenan. Solo necesita internet lo que viene de afuera, como Spotify.
 - **El gym funciona sin señal.** Las series se guardan en el celular y [`gym-sync.js`](public/js/gym-sync.js) las sube cuando vuelve la conexión.
 - **Cada quien en su hora.** Avisos, rachas y «hoy» se calculan con la zona horaria de la persona, no la del servidor.
 - **Cerrar sin apagar.** Una página web no puede quedarse junto al reloj, así que hay un [programa de Windows](escritorio/MidnightRise.cs) de un solo archivo (1 MB) donde la música y las alarmas siguen.

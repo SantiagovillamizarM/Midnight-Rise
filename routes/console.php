@@ -20,3 +20,5 @@ Schedule::command('agua:avisar')->everyMinute()->withoutOverlapping(5);
 Schedule::command('dinero:avisar')->everyMinute()->withoutOverlapping(5);
 // Los recordatorios de una sola vez, ya hechos, se borran a los 30 días
 Schedule::command('recordatorios:limpiar')->dailyAt('03:30');
+// Registro de lo que se subió desde la app sin internet
+Schedule::command('cambios:limpiar')->dailyAt('03:40');

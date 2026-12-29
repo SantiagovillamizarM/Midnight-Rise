@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="@v('/css/selectores.css')">
     <link rel="stylesheet" href="@v('/css/musica-mini.css')">
     <link rel="stylesheet" href="@v('/css/tarjeta.css')">
+    <link rel="stylesheet" href="@v('/css/sin-red.css')">
     @stack('styles')
     {{-- Zona horaria del dispositivo, para que "hoy" sea tu hoy y no el del servidor --}}
     <script>document.cookie = 'tz=' + encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone) + ';path=/;max-age=31536000;samesite=lax';</script>
@@ -32,6 +33,9 @@
     <script data-fijo src="@v('/js/navegar.js')"></script>
     {{-- Si eligió una zona en Ajustes, manda esa --}}
     <script data-fijo src="@v('/js/zona.js')" data-zona="{{ $usuario->timezone }}"></script>
+    {{-- Todo funciona sin internet: envuelve fetch, así que va antes que los scripts de las pantallas --}}
+    <script data-fijo src="@v('/js/sin-red-mundo.js')"></script>
+    <script data-fijo src="@v('/js/sin-red.js')"></script>
 </head>
 <body class="mr">
     @include('partials.app-cielo')
@@ -65,6 +69,7 @@
             </ul>
         @endforeach
 
+        <button type="button" class="red-estado" data-red="" popovertarget="red-panel" aria-live="polite" inert><i></i><span></span></button>
         <button type="button" class="cuenta" popovertarget="menu-cuenta" title="Tu cuenta">
             @include('partials.app-avatar')
             <span class="cuenta-txt">
@@ -100,6 +105,7 @@
             @include('partials.app-luna')
             <span>{{ config('app.name') }}</span>
         </a>
+        <button type="button" class="red-estado" data-red="" popovertarget="red-panel" inert><i></i><span></span></button>
         <button type="button" class="arriba-avatar" popovertarget="menu-cuenta" aria-label="Tu cuenta">
             @include('partials.app-avatar')
         </button>
@@ -146,6 +152,15 @@
         </div>
     </div>
 
+    {{-- Sin conexión: qué falta por subir (lo llena sin-red.js) --}}
+    <div id="red-panel" class="menu red-panel" popover>
+        <strong data-red-titulo></strong>
+        <p data-red-texto></p>
+        <ul data-red-lista></ul>
+        <button type="button" class="menu-item" data-red-reintentar hidden>Intentar subirlos ahora</button>
+        <button type="button" class="menu-item" data-red-olvidar hidden>Entendido</button>
+    </div>
+
     {{-- Menú de la cuenta --}}
     <div id="menu-cuenta" class="menu" popover>
         <a href="/app/perfil" class="menu-tarjeta" aria-label="Ver tu perfil">@include('partials.perfil.tarjeta', ['t' => \App\Support\Perfil::tarjeta($usuario), 'tam' => 'mini'])</a>
@@ -188,9 +203,13 @@
     <script>
         // Al cerrar sesión, este dispositivo deja de recibir los avisos de esta cuenta
         document.querySelectorAll('form[action="/app/salir"]').forEach((f) => f.addEventListener('submit', async (e) => {
-            if (f.dataset.listo || !navigator.serviceWorker?.controller) return;
+            if (f.dataset.listo) return;
             e.preventDefault();
             f.dataset.listo = '1';
+            // Lo hecho sin internet se sube antes de salir
+            if (window.MROff && !(await MROff.salir())) { delete f.dataset.listo; return; }
+            f._token.value = document.querySelector('meta[name="csrf-token"]').content;
+            if (!navigator.serviceWorker?.controller) return f.submit();
             const quitar = (async () => {
                 const sub = await (await navigator.serviceWorker.ready).pushManager?.getSubscription();
                 if (!sub) return;

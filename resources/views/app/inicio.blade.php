@@ -115,7 +115,7 @@
             <template id="in-fila-nueva">@include('app.inicio._fila', ['f' => ['tipo' => 'recordatorio', 'id' => 0, 'titulo' => '', 'detalle' => '', 'hora' => null, 'fin' => null, 'color' => Inicio::LILA, 'icono' => 'check', 'url' => '/app/recordatorios', 'hecho' => false, 'repite' => false]])</template>
         </section>
 
-        <a href="/app/musica" class="tarjeta in-mini" style="--c: {{ Inicio::LILA }}">
+        <a href="/app/musica" class="tarjeta in-mini" data-in="enfoque" style="--c: {{ Inicio::LILA }}">
             <span class="in-cab"><span class="in-h"><svg aria-hidden="true"><use href="#i-nota"/></svg>Música y enfoque</span><svg class="t-ir" aria-hidden="true"><use href="#i-flecha"/></svg></span>
             @if (array_sum(array_column($enfoque['semana'], 'minutos')))
                 <span class="in-grande">{{ $enfoque['hoy']['minutos'] }} min</span>
@@ -186,7 +186,7 @@
             </div>
         </section>
 
-        <a href="/app/dinero" class="tarjeta in-mini" style="--c: {{ Inicio::DORADO }}">
+        <a href="/app/dinero" class="tarjeta in-mini" data-in="dinero" style="--c: {{ Inicio::DORADO }}">
             <span class="in-cab"><span class="in-h"><svg aria-hidden="true"><use href="#i-moneda"/></svg>Dinero</span><svg class="t-ir" aria-hidden="true"><use href="#i-flecha"/></svg></span>
             @if ($dinero['usa'])
                 <span class="in-grande">{{ $dinero['mes'] }}</span>
@@ -199,7 +199,7 @@
             @if ($dinero['proximo'])<span class="in-pronto">{{ $dinero['proximo']['nombre'] }}, {{ $dinero['proximo']['cuando'] }}: {{ $dinero['proximo']['monto'] }}</span>@endif
         </a>
 
-        <a href="/app/deporte" class="tarjeta in-mini" style="--c: {{ Inicio::NARANJA }}">
+        <a href="/app/deporte" class="tarjeta in-mini" data-in="deporte" style="--c: {{ Inicio::NARANJA }}">
             <span class="in-cab"><span class="in-h"><svg aria-hidden="true"><use href="#i-rayo"/></svg>Deporte</span><svg class="t-ir" aria-hidden="true"><use href="#i-flecha"/></svg></span>
             @if ($deporte['usa'])
                 <span class="in-grande">{{ $deporte['semana']['sesiones'] }} {{ $deporte['semana']['sesiones'] === 1 ? 'sesión' : 'sesiones' }}</span>

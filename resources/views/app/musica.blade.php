@@ -104,6 +104,10 @@
             </div>
         </header>
         <ul class="mu-canciones" id="mu-canciones"></ul>
+        <div class="mu-fuera" id="mu-fuera" hidden data-desplegable>
+            <div><strong>Oírlas sin internet</strong><small id="mu-fuera-txt"></small><span class="mu-fuera-barra"><i></i></span></div>
+            <button type="button" class="mu-mini" data-bajar-todo>Descargar</button>
+        </div>
         <p class="mu-uso" id="mu-uso"></p>
     </section>
 

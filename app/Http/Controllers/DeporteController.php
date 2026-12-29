@@ -120,9 +120,9 @@ class DeporteController extends Controller
             'sport' => ['nullable', Rule::in(array_keys(Deportes::deportes($user)))],
             'meta' => ['required', 'integer', 'min:1', 'max:10000'],
         ], ['meta.min' => 'La meta tiene que ser de al menos 1.']);
-        $user->sportGoals()->create(['metric' => $v['metrica'], 'sport' => $v['sport'] ?? null, 'target' => $v['meta']]);
+        $g = $user->sportGoals()->create(['metric' => $v['metrica'], 'sport' => $v['sport'] ?? null, 'target' => $v['meta']]);
 
-        return response()->json(['ok' => true], 201);
+        return response()->json(['ok' => true, 'id' => $g->id], 201);
     }
 
     public function borrarMeta(Request $request, SportGoal $meta): JsonResponse

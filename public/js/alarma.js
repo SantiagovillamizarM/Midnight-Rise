@@ -464,6 +464,7 @@
     return true;
   }
   setInterval(() => pintarFlotante(true), 30000);
+  addEventListener('mr-sincronizado', cargar);
 
   // Para la pantalla de ajustes (avisos.js)
   window.MRAlarma = {

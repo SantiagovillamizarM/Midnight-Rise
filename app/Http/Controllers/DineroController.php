@@ -347,12 +347,12 @@ class DineroController extends Controller
         abort_if($retirar && $v['monto'] > $lleva + 0.001, 422, 'No puedes retirar más de lo ahorrado.');
         $monto = round((float) $v['monto'], 2) * ($retirar ? -1 : 1);
         // amount con signo: lo ahorrado es la suma; la cuenta pierde lo que la meta gana
-        $user->moneyTransactions()->create(['type' => 'ahorro', 'amount' => $monto, 'sign' => -1, 'account_id' => $v['cuenta'], 'goal_id' => $meta->id, 'date' => $v['fecha'], 'note' => $meta->name]);
+        $t = $user->moneyTransactions()->create(['type' => 'ahorro', 'amount' => $monto, 'sign' => -1, 'account_id' => $v['cuenta'], 'goal_id' => $meta->id, 'date' => $v['fecha'], 'note' => $meta->name]);
         $nuevo = $lleva + $monto;
         $cumplida = ! $meta->completed_at && $nuevo >= $meta->target;
         $meta->forceFill(['completed_at' => $nuevo >= $meta->target ? ($meta->completed_at ?? now()) : null])->save();
 
-        return response()->json(['lleva' => round($nuevo, 2), 'cumplida' => $cumplida], 201);
+        return response()->json(['lleva' => round($nuevo, 2), 'cumplida' => $cumplida, 'movimiento' => $t->id], 201);
     }
 
     private function meta(Request $request): array
@@ -389,13 +389,13 @@ class DineroController extends Controller
         ]);
         if (! empty($v['cuenta'])) {
             // Me prestaron → la plata entra; presté → la plata sale
-            $user->moneyTransactions()->create([
+            $t = $user->moneyTransactions()->create([
                 'type' => 'prestamo', 'amount' => $d->amount, 'sign' => $d->kind === 'debo' ? 1 : -1, 'account_id' => $v['cuenta'],
                 'debt_id' => $d->id, 'date' => Zona::ahora()->toDateString(), 'note' => $d->person,
             ]);
         }
 
-        return response()->json(['id' => $d->id], 201);
+        return response()->json(['id' => $d->id, 'movimiento' => isset($t) ? $t->id : null], 201);
     }
 
     public function borrarDeuda(Request $request, Debt $deuda): JsonResponse
@@ -419,14 +419,14 @@ class DineroController extends Controller
         ], ['monto.*' => 'Escribe el monto.', 'cuenta.*' => 'Elige una cuenta.']);
         $pendiente = $deuda->amount - (float) $deuda->abonos()->sum('amount');
         abort_if($v['monto'] > $pendiente + 0.001, 422, 'El abono es mayor que lo pendiente ('.Dinero::formato($pendiente, $user->money_currency ?: 'COP').').');
-        $user->moneyTransactions()->create([
+        $t = $user->moneyTransactions()->create([
             'type' => 'abono', 'amount' => round((float) $v['monto'], 2), 'sign' => $deuda->kind === 'debo' ? -1 : 1,
             'account_id' => $v['cuenta'], 'debt_id' => $deuda->id, 'date' => $v['fecha'], 'note' => $deuda->person,
         ]);
         $queda = round($pendiente - $v['monto'], 2);
         $deuda->forceFill(['closed_at' => $queda <= 0 ? now() : null])->save();
 
-        return response()->json(['pendiente' => max(0, $queda), 'cerrada' => $queda <= 0], 201);
+        return response()->json(['pendiente' => max(0, $queda), 'cerrada' => $queda <= 0, 'movimiento' => $t->id], 201);
     }
 
     // ---------- Ajustes ----------

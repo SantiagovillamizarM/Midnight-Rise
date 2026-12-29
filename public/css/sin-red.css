@@ -1,0 +1,54 @@
+/* ===================== Sin conexión (sin-red.js): qué falta por subir ===================== */
+.red-estado {
+  --c: #f5c46b;
+  display: flex; align-items: center; gap: .55rem; min-width: 0; overflow: hidden; border: 0; border-radius: 99px;
+  font: inherit; font-size: .8rem; color: var(--muted); background: rgba(255, 255, 255, .05); cursor: pointer; white-space: nowrap;
+  transition: opacity .3s ease, color .3s, transform .35s cubic-bezier(.2, .8, .2, 1), height .35s cubic-bezier(.2, .8, .2, 1), margin .35s cubic-bezier(.2, .8, .2, 1), background .2s;
+}
+.red-estado:hover { color: var(--text); background: rgba(255, 255, 255, .09); }
+.red-estado span { overflow: hidden; text-overflow: ellipsis; }
+.red-estado i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c); transition: background .3s; }
+.red-estado[data-red="subiendo"] { --c: #9aa6ff; }
+.red-estado[data-red="listo"] { --c: #7fe0a8; }
+.red-estado[data-red="falla"], .red-estado[data-red="sesion"] { --c: #ff9b8a; }
+.red-estado[data-red="subiendo"] i { animation: red-late 1s ease-in-out infinite; }
+.red-estado.salta i { animation: red-salta .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes red-late { 50% { opacity: .3; transform: scale(.7); } }
+@keyframes red-salta { 40% { transform: scale(2); } }
+
+/* En la barra lateral: encima de la cuenta. Sin nada que decir, no ocupa lugar */
+.lado .red-estado { flex: none; width: 100%; height: 36px; margin: auto 0 .6rem; padding: 0 .9rem; }
+.lado .red-estado + .cuenta { margin-top: 0; }
+.lado .red-estado[data-red=""] { height: 0; margin-bottom: 0; opacity: 0; }
+html.lado-cerrado .lado .red-estado { justify-content: center; padding: 0; background: none; }
+html.lado-cerrado .lado .red-estado span { display: none; }
+html.lado-cerrado .lado .red-estado i { width: 11px; height: 11px; }
+
+/* En el celular: en la barra de arriba, entre la marca y la foto */
+.arriba .red-estado { height: 32px; margin: 0 .7rem 0 auto; padding: 0 .8rem; }
+.arriba .red-estado[data-red=""] { opacity: 0; transform: translateY(-8px); }
+
+.red-panel { padding: 1rem; }
+.red-panel > strong { display: block; font-size: .95rem; }
+.red-panel p { margin: .35rem 0 0; font-size: .85rem; line-height: 1.45; color: var(--muted); }
+.red-panel ul { display: grid; gap: .55rem; margin: .9rem 0 0; padding: 0; list-style: none; }
+.red-panel ul:empty { display: none; }
+.red-panel li { display: grid; padding-left: .75rem; border-left: 2px solid rgba(154, 166, 255, .5); }
+.red-panel li strong { overflow: hidden; font-size: .85rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.red-panel li small { font-size: .76rem; color: var(--faint); }
+.red-panel .menu-item { margin-top: .8rem; justify-content: center; color: var(--text); background: rgba(255, 255, 255, .06); }
+.red-panel .menu-item[hidden] { display: none; }
+
+.red-toast {
+  position: fixed; z-index: 95; left: 50%; bottom: calc(1.6rem + env(safe-area-inset-bottom)); width: max-content; max-width: min(420px, calc(100vw - 2rem)); padding: .8rem 1.1rem;
+  font-size: .9rem; line-height: 1.4; text-align: center; color: var(--text); background: #14151e; border: 1px solid rgba(245, 196, 107, .4); border-radius: 14px; box-shadow: 0 16px 44px rgba(0, 0, 0, .55);
+  transform: translateX(-50%); animation: red-entra .35s cubic-bezier(.2, .8, .2, 1);
+}
+.red-toast.alerta { border-color: rgba(255, 155, 138, .5); }
+.red-toast.sale { opacity: 0; transform: translate(-50%, 10px); transition: opacity .3s, transform .3s; }
+@keyframes red-entra { from { opacity: 0; transform: translate(-50%, 14px); } }
+@media (max-width: 900px) { .red-toast { bottom: calc(5.6rem + env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: reduce) { .red-estado, .red-estado i, .red-toast { transition: none; animation: none !important; } }
+
+/* El nombre de la app no se parte cuando el aviso está a la vista */
+.arriba > a { white-space: nowrap; flex: none; }

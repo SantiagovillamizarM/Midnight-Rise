@@ -138,6 +138,9 @@
     if (c && !contada && (audio.currentTime > 30 || (audio.duration && audio.currentTime > audio.duration / 2))) {
       contada = true;
       post(`/api/musica/canciones/${c.id}/escuchada`).catch(() => {});
+      // Lo que se oye queda guardado para cuando no haya internet (sin gastar datos del plan)
+      const n = navigator.connection;
+      if (window.MROff?.enLinea && !n?.saveData && n?.type !== 'cellular') MROff.canciones.guardar(c).catch(() => {});
     }
     if ('mediaSession' in navigator && audio.duration && navigator.mediaSession.setPositionState) {
       try { navigator.mediaSession.setPositionState({ duration: audio.duration, position: Math.min(audio.currentTime, audio.duration), playbackRate: 1 }); } catch {}
@@ -153,6 +156,13 @@
   audio.addEventListener('error', () => {
     if (!audio.src) return;
     emitir('error', actual());
+    // Sin internet: a la próxima que esté guardada en el dispositivo; si no hay, para
+    if (window.MROff && (!MROff.enLinea || navigator.onLine === false)) {
+      const j = st.cola.findIndex((_, k) => k > st.i && MROff.canciones.tiene(st.cola[k].id));
+      const k = j >= 0 ? j : st.cola.findIndex((c, m) => m < st.i && MROff.canciones.tiene(c.id));
+      if (k >= 0 && st.sonando) setTimeout(() => { cargar(k); tocar(); emitir('cambio', actual()); }, 600); else pausar(false);
+      return;
+    }
     // la canción no se pudo cargar (¿la borraste?): pasa a la siguiente
     if (st.cola.length > 1 && st.sonando) setTimeout(() => siguiente(true), 600);
   });
@@ -235,6 +245,7 @@
     b.setAttribute('aria-expanded', String(grande));
   }
   function abrirSpotify(x) {
+    if (window.MROff && (!MROff.enLinea || navigator.onLine === false)) return MROff.avisar('Spotify necesita internet. Tus canciones descargadas sí suenan.', true);
     if (spot === x.id) return;
     if (!audio.paused || st.sonando) pausar();
     spot = x.id;

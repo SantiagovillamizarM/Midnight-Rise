@@ -149,7 +149,7 @@
   P.on('cola', pintarSonando);
   P.on('tiempo', pintarTiempo);
   P.on('dormir', pintarDormir);
-  P.on('error', (c) => { if (c) avisar(`No se pudo reproducir «${c.titulo}».`, 'alerta'); });
+  P.on('error', (c) => { if (c) avisar(window.MROff?.enLinea === false ? `«${c.titulo}» no está guardada para oírla sin internet.` : `No se pudo reproducir «${c.titulo}».`, 'alerta'); });
 
   $('#mu-sonando').addEventListener('click', (e) => {
     const b = e.target.closest('[data-c]');
@@ -231,6 +231,7 @@
       <button type="button" class="mu-fila-tocar" data-tocar="${c.id}">
         <span class="mu-fila-portada">${c.portada ? `<img src="${escapar(c.portada)}" alt="" loading="lazy">` : icono('nota')}<span class="mu-eq" aria-hidden="true"><i></i><i></i><i></i></span></span>
         <span class="mu-fila-txt"><strong>${escapar(c.titulo)}</strong><small>${escapar(c.artista || 'Artista desconocido')}${c.album ? ` · ${escapar(c.album)}` : ''}</small></span>
+        <span class="mu-fila-aqui" title="Suena sin internet">${icono('chulo')}</span>
         <span class="mu-fila-dur">${c.duracion ? tiempo(c.duracion) : ''}</span>
       </button>
       <button type="button" class="mu-fav ${c.favorita ? 'si' : ''}" data-fav="${c.id}" aria-pressed="${c.favorita}" aria-label="Favorita">${icono('corazon')}</button>
@@ -402,6 +403,7 @@
     if (!cs.length) { ul.innerHTML = `<li class="mu-vacio">${soloFav ? 'No tienes favoritas con ese filtro. Toca el corazón de una canción.' : 'Nada con esa búsqueda.'}</li>`; return; }
     ul.innerHTML = cs.map((c, i) => filaCancion(c, i)).join('');
     marcarSonando();
+    dispatchEvent(new CustomEvent('mr-canciones'));
   }
   function marcarSonando() {
     const e = P.estado();
@@ -613,6 +615,7 @@
     try {
       const r = await api('DELETE', `/api/musica/canciones/${c.id}`);
       P.quitar(c.id);
+      window.MROff?.canciones.quitar(c.id);
       D.canciones = D.canciones.filter((x) => x.id !== c.id);
       D.listas.forEach((l) => { l.canciones = l.canciones.filter((x) => x !== c.id); });
       D.uso = r.uso;
@@ -917,6 +920,45 @@
     img.close?.();
     return c.toDataURL('image/jpeg', 0.82);
   }
+
+  addEventListener('mr-sincronizado', () => cargar()); // se subió lo hecho sin internet (sin-red.js)
+
+  // ---------- Oírlas sin internet ----------
+  const F = window.MROff?.canciones;
+  const fuera = $('#mu-fuera');
+  let bajando = false;
+  function pintarFuera() {
+    if (!D || !F) return;
+    const faltan = D.canciones.filter((c) => !F.tiene(c.id));
+    const n = D.canciones.length - faltan.length;
+    const sin = !MROff.enLinea;
+    poner(fuera, D.canciones.length > 0);
+    $('#mu-fuera-txt').textContent = !faltan.length ? 'Todas están guardadas en este dispositivo.'
+      : `${n} de ${D.canciones.length} guardadas en este dispositivo.${n ? '' : ' Las que oyes se guardan solas.'}`;
+    fuera.style.setProperty('--p', D.canciones.length ? n / D.canciones.length : 0);
+    const b = $('[data-bajar-todo]');
+    b.hidden = !faltan.length || sin;
+    b.textContent = bajando ? 'Parar' : `Descargar${faltan.length ? ` (${peso(faltan.reduce((a, c) => a + (c.tamano || 0), 0))})` : ''}`;
+    $$('.mu-fila').forEach((f) => { const si = F.tiene(f.dataset.id); f.classList.toggle('guardada', si); f.classList.toggle('sin-copia', sin && !si); });
+  }
+  $('[data-bajar-todo]').addEventListener('click', async () => {
+    if (bajando) { bajando = false; return pintarFuera(); }
+    bajando = true;
+    navigator.storage?.persist?.(); // que el navegador no las borre para hacer espacio
+    pintarFuera();
+    try {
+      for (const c of [...D.canciones]) { if (!bajando) break; await F.guardar(c); }
+      if (bajando) avisar('Listo, ya suenan sin internet', 'fiesta');
+    } catch (e) { avisar(e.lleno ? e.message : 'Se cortó la descarga. Sigue cuando quieras.', 'alerta'); }
+    bajando = false;
+    pintarFuera();
+  });
+  // Las que se borraron desde otro dispositivo no siguen ocupando espacio en este
+  const alCargar = () => { if (D && MROff.enLinea) F.leer().then((s) => s.forEach((id) => { if (!D.canciones.some((c) => c.id === id)) F.quitar(id); })).catch(() => {}); };
+  if (F) setTimeout(alCargar, 6000);
+  window.MRNav?.alSalir(() => { bajando = false; });
+  addEventListener('mr-canciones', pintarFuera);
+  addEventListener('mr-red', pintarFuera);
 
   cargar();
 })();

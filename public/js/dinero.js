@@ -925,5 +925,6 @@
     } catch (er) { error(formDeuda, er); }
   });
 
+  addEventListener('mr-sincronizado', () => cargar()); // se subió lo hecho sin internet (sin-red.js)
   cargar();
 })();

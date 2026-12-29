@@ -91,11 +91,9 @@ class AlimentacionController extends Controller
         $user = $request->user();
         $origen = $user->foodEntries()->whereDate('date', $v['desde'])->where('meal', $v['comida'])->orderBy('id')->get();
         abort_if($origen->isEmpty(), 422, 'Ese día no registraste esta comida.');
-        foreach ($origen as $e) {
-            $user->foodEntries()->create(['date' => $v['fecha'], 'meal' => $v['comida']] + $e->copia());
-        }
+        $ids = $origen->map(fn ($e) => $user->foodEntries()->create(['date' => $v['fecha'], 'meal' => $v['comida']] + $e->copia())->id);
 
-        return response()->json(['copiadas' => $origen->count()], 201);
+        return response()->json(['copiadas' => $origen->count(), 'ids' => $ids], 201);
     }
 
     // ---------- Comidas guardadas ----------
@@ -124,11 +122,9 @@ class AlimentacionController extends Controller
             'fecha' => ['required', 'date_format:Y-m-d'],
             'comida' => ['required', Rule::in(array_keys(Comidas::COMIDAS))],
         ]);
-        foreach ($guardada->items as $i) {
-            $request->user()->foodEntries()->create(['date' => $v['fecha'], 'meal' => $v['comida']] + $i);
-        }
+        $ids = array_map(fn ($i) => $request->user()->foodEntries()->create(['date' => $v['fecha'], 'meal' => $v['comida']] + $i)->id, $guardada->items);
 
-        return response()->json(['copiadas' => count($guardada->items)], 201);
+        return response()->json(['copiadas' => count($ids), 'ids' => $ids], 201);
     }
 
     public function borrarGuardada(Request $request, SavedMeal $guardada): JsonResponse
@@ -260,7 +256,7 @@ class AlimentacionController extends Controller
 
     // ---------- Ayudas ----------
 
-    private function ajustesJson($user): array
+    public function ajustesJson($user): array
     {
         return [
             'ejercicio' => (bool) $user->nut_exercise,

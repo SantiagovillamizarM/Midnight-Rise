@@ -185,6 +185,8 @@
 
     const contenido = document.importNode(nuevo, true);
     main().replaceWith(contenido);
+    // Si vino de la copia sin internet (sw.js), sin-red.js la pone al día después
+    document.documentElement.toggleAttribute('data-copia', doc.documentElement.hasAttribute('data-copia'));
     sobran();
     document.title = doc.title;
     barras(doc);
@@ -232,5 +234,13 @@
     if (llave(location) !== vista) cambiar(location.href, { atras: true });
   });
 
-  window.MRNav = { ir, alSalir: (fn) => { limpiar.push({ quitar: fn }); } };
+  // Un formulario que alguien detuvo (sin-red.js) y ahora sí se envía
+  function enviar(f, datos) {
+    const u = new URL(f.getAttribute('action') || location.href, location.href);
+    if (sonando() && mia(u)) return cambiar(u.href, { cuerpo: datos });
+    f.querySelectorAll('[name="_token"]').forEach((x) => { x.value = datos.get('_token'); });
+    f.submit();
+  }
+
+  window.MRNav = { ir, enviar, alSalir: (fn) => { limpiar.push({ quitar: fn }); } };
 })();

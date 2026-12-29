@@ -435,6 +435,9 @@
     if (editando) return; // no se pierde lo que está escribiendo
     try {
       [tasks, listas] = await Promise.all([api('GET', '/api/tasks'), api('GET', '/api/listas')]);
+      // Sin internet la página viene de la copia: el resumen y las rachas se rehacen con lo que hay aquí
+      const W = window.MROff?.deAqui && await MROff.mundo();
+      if (W) Object.assign(RES, W.resumen());
       if (activa !== 'todos' && !listas.some((l) => l.id === activa)) elegirLista('todos', false);
       showStatus('');
       render();
@@ -965,4 +968,5 @@
 
   pintarNuevo();
   load();
+  addEventListener('mr-sincronizado', load); // se subió lo hecho sin internet (sin-red.js)
 })();

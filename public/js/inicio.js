@@ -31,7 +31,9 @@
   function reloj() {
     const a = MRZona.ahora();
     // Cambió el día con la app abierta: todo lo de hoy es otro
-    if (`${a.getFullYear()}-${dos(a.getMonth() + 1)}-${dos(a.getDate())}` !== agenda.dataset.fecha && !document.hidden && !$('#in-nuevo input').value) {
+    const otroDia = `${a.getFullYear()}-${dos(a.getMonth() + 1)}-${dos(a.getDate())}` !== agenda.dataset.fecha && !document.hidden && !$('#in-nuevo input').value;
+    if (otroDia && window.MROff?.deAqui) rearmar(); // sin internet, con lo que hay en el dispositivo
+    else if (otroDia) {
       if (sessionStorage.getItem('mr-in-dia') !== a.toDateString()) { sessionStorage.setItem('mr-in-dia', a.toDateString()); (window.MRNav?.ir ?? ((u) => location.replace(u)))('/app', { reemplazar: true }); return; }
     }
     const min = a.getHours() * 60 + a.getMinutes();
@@ -120,6 +122,69 @@
     } catch (er) { error(er.message); } finally { boton.disabled = false; campo.focus(); }
   });
 
+  // ---------- Sin internet: la página viene de una copia y se rehace con los datos del dispositivo ----------
+  const crear = (html) => { const t = document.createElement('template'); t.innerHTML = html; return t.content; };
+  const escapar = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const icono = (n) => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
+  function filaDe(f, { atrasada = false, conHora = false } = {}) { // igual a inicio/_fila.blade.php
+    const datos = f.repite ? ` data-fecha="${f.fecha}" data-hora-real="${f.hora_real ?? ''}" data-repite` : '';
+    return `<li class="in-fila${f.hecho ? ' hecho' : ''}${atrasada ? ' atrasada' : ''}${f.en_curso ? ' en-curso' : ''}" style="--c: ${f.color}" data-tipo="${f.tipo}" data-titulo="${escapar(f.titulo)}"${f.hora ? ` data-hora="${f.hora}"` : ''}${f.fin ? ` data-fin="${f.fin}"` : ''}>
+      ${conHora ? `<time class="in-hora">${hora12(f.hora)}</time>` : ''}
+      ${f.tipo === 'recordatorio' ? `<button type="button" class="in-check" data-marcar="${f.id}" aria-pressed="${f.hecho}" aria-label="Marcar como hecho: ${escapar(f.titulo)}"${datos}>${icono('chulo')}</button>` : `<span class="in-ico">${icono(f.icono)}</span>`}
+      <a href="${f.url}" class="in-txt"><strong>${escapar(f.titulo)}</strong>${f.detalle ? `<small>${escapar(f.detalle)}</small>` : ''}</a></li>`;
+  }
+  const barrasDe = (v) => { const m = Math.max(1, ...v); return `<span class="in-barras" aria-hidden="true">${v.map((x, i) => `<i style="--h: ${(x / m).toFixed(3)}; --n: ${i}"></i>`).join('')}</span>`; };
+  function tarjeta(cual, grande, nota, valores, pronto) {
+    const t = $(`[data-in="${cual}"]`);
+    [...t.children].slice(1).forEach((x) => x.remove());
+    t.append(crear(`<span class="in-grande">${escapar(grande)}</span><span class="in-nota">${escapar(nota)}</span>${valores ? barrasDe(valores) : ''}${pronto ? `<span class="in-pronto">${escapar(pronto)}</span>` : ''}`));
+  }
+  async function rearmar() {
+    const W = await MROff.mundo();
+    if (!W) return;
+    const X = W.inicio();
+    const A = X.agenda;
+    agenda.dataset.fecha = X.hoy;
+    const lista = (l, op) => l.map((f) => filaDe(f, op)).join('');
+    const bloque = (titulo, l, op = {}, clase = '') => (l.length ? `<h3 class="in-sub${op.atrasada ? ' atrasado' : ''}">${titulo}</h3><ul class="in-filas${clase}">${lista(l, op)}</ul>` : '');
+    const mas = (n) => (n > 0 ? `<a class="in-mas" href="/app/recordatorios">Ver los otros ${n}</a>` : '');
+    const vacia = !['atrasados', 'con_hora', 'sin_hora', 'proximos', 'sin_fecha'].some((k) => A[k].length);
+    const pie = agenda.querySelector('.in-pie');
+    for (let x = $('#in-error').nextElementSibling; x && x !== pie;) { const s = x.nextElementSibling; x.remove(); x = s; }
+    pie.before(crear(bloque('Atrasado', A.atrasados.slice(0, 4), { atrasada: true }) + mas(A.atrasados.length - 4) + bloque('Con hora', A.con_hora, { conHora: true }, ' horas')
+      + `<div id="in-dia-caja" data-desplegable${A.sin_hora.length ? '' : ' hidden'}><h3 class="in-sub">En el día</h3><ul class="in-filas" id="in-sin-hora">${lista(A.sin_hora)}</ul></div>`
+      + bloque('Próximos días', A.proximos) + bloque('Sin fecha', A.sin_fecha) + mas(A.sin_fecha_mas)
+      + (vacia ? '<p class="in-libre" id="in-libre" data-desplegable>Tu día está libre. Escribe arriba lo primero que quieras hacer, o planea la semana en el calendario.</p>' : '')));
+    const recs = Object.values(A).filter(Array.isArray).flat().filter((f) => f.tipo === 'recordatorio' && !f.hecho).length + A.sin_fecha_mas;
+    $('#in-pendientes').textContent = recs;
+    $('#in-hechos').textContent = X.hechos;
+    $('#in-hechos').nextElementSibling.textContent = X.hechos === 1 ? 'hecho' : 'hechos';
+
+    // Comida y agua
+    const C = X.comida;
+    const miles = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.');
+    const grande = comida.querySelector('.in-grande');
+    const nota = comida.querySelector('.in-nota');
+    if (C.lista || C.totales.kcal) {
+      grande.innerHTML = `${miles(C.totales.kcal)} <small>de ${miles(C.meta.kcal)} kcal</small>`;
+      if (!comida.querySelector('.in-barra:not(.agua)')) grande.after(crear('<div class="in-barra"><i></i></div>'));
+      comida.querySelector('.in-barra:not(.agua) i').style.setProperty('--p', Math.min(1, C.totales.kcal / Math.max(1, C.meta.kcal)));
+      nota.textContent = `Proteína: ${Math.round(C.totales.proteina)} de ${C.meta.proteina} g`;
+    }
+    comida.dataset.fecha = X.hoy;
+    comida.dataset.meta = C.meta.agua;
+    if (!espera && vasos !== C.agua) { vasos = guardados = C.agua; pintarAgua(); }
+
+    const N = X.dinero;
+    const pago = N.proximo ? `${N.proximo.nombre}, ${N.proximo.cuando}: ${N.proximo.monto}` : '';
+    if (N.usa) tarjeta('dinero', N.mes, `Gastado este mes · hoy ${N.hoy}`, N.dias, pago);
+    const S = X.deporte;
+    if (S.usa) tarjeta('deporte', `${S.semana.sesiones} ${S.semana.sesiones === 1 ? 'sesión' : 'sesiones'}`, `Esta semana${S.semana.segundos ? ` · ${S.duracion}` : ''}${S.semana.metros ? ` · ${S.distancia}` : ''}`, S.semanas.map((s) => s.segundos), S.proxima ? `Sigue: ${S.proxima}` : '');
+    const E = X.enfoque;
+    if (E.semana.some((d) => d.minutos)) tarjeta('enfoque', `${E.hoy.minutos} min`, `De enfoque hoy${E.racha > 1 ? ` · ${E.racha} días seguidos` : ''}`, E.semana.map((d) => d.minutos));
+    reloj();
+  }
+
   // ---------- Agua ----------
   const comida = $('#in-comida');
   let vasos = +comida.dataset.vasos;
@@ -150,4 +215,6 @@
   const alIrse = () => { if (espera) fetch('/api/alimentacion/agua', { method: 'PUT', keepalive: true, credentials: 'same-origin', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf }, body: JSON.stringify({ fecha: comida.dataset.fecha, vasos }) }).catch(() => {}); clearTimeout(espera); espera = 0; };
   window.addEventListener('pagehide', alIrse);
   window.MRNav?.alSalir(alIrse);
+
+  if (window.MROff?.deAqui) rearmar();
 })();

@@ -1002,6 +1002,8 @@
   pintarSeguridad();
   pintarSugerencias();
   llenarForm();
+  // Página abierta de la copia sin internet: se le ponen los cambios que hay aquí
+  if (window.MROff?.deAqui) MROff.mundo().then((W) => { if (W) { P = { ...P, ...W.perfil.perfil }; llenarForm(); pintarGuardado(); } });
   pintarSesiones(false);
   ponerBarra(false);
   irA((location.hash || '#perfil').slice(1), false);

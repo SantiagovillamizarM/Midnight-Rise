@@ -198,7 +198,7 @@ body.mu-soltando .mu::after { content: 'Suelta tus canciones aquí'; position: f
 
 /* ---------- Filas de canciones ---------- */
 .mu-canciones { display: grid; gap: .15rem; margin: 0; padding: 0; list-style: none; }
-.mu-fila { position: relative; display: flex; align-items: center; gap: .2rem; border-radius: 14px; animation: mu-sube .35s var(--e) backwards; animation-delay: calc(var(--n) * 22ms); transition: background .2s, transform .25s var(--e); }
+.mu-fila { position: relative; display: flex; align-items: center; gap: .2rem; border-radius: 14px; animation: mu-sube .35s var(--e) backwards; animation-delay: calc(var(--n) * 22ms); transition: background .2s, transform .25s var(--e), opacity .3s; }
 .mu-fila:hover { background: rgba(255, 255, 255, .035); }
 .mu-fila.actual { background: rgba(154, 166, 255, .08); }
 .mu-fila.actual .mu-fila-txt strong { color: #c9cfff; }
@@ -206,7 +206,7 @@ body.mu-soltando .mu::after { content: 'Suelta tus canciones aquí'; position: f
 @keyframes mu-nueva { 0% { opacity: 0; transform: translateX(-10px); } 30% { opacity: 1; transform: none; } 55% { background: rgba(127, 224, 168, .12); } }
 .mu-fila.sale { opacity: 0; transform: translateX(14px); transition: opacity .2s, transform .2s; }
 .mu-fila.moviendo { z-index: 2; background: rgba(20, 22, 34, .95); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); transition: background .2s; }
-.mu-fila-tocar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .75rem; flex: 1; min-width: 0; padding: .45rem .5rem; text-align: left; border: 0; border-radius: 14px; cursor: pointer; font: inherit; color: var(--text); background: none; }
+.mu-fila-tocar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .75rem; flex: 1; min-width: 0; padding: .45rem .5rem; text-align: left; border: 0; border-radius: 14px; cursor: pointer; font: inherit; color: var(--text); background: none; }
 .mu-fila-portada { position: relative; display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 10px; overflow: hidden; color: var(--lila); background: rgba(154, 166, 255, .1); }
 .mu-fila-portada svg { width: 18px; height: 18px; }
 .mu-fila-portada img { width: 100%; height: 100%; object-fit: cover; }
@@ -435,3 +435,17 @@ body.con-musica .mu-toast { bottom: calc(10rem + env(safe-area-inset-bottom)); }
 @media (prefers-reduced-motion: reduce) {
   .mu *, .mu-toast { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Oírlas sin internet ---------- */
+.mu-fuera { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; padding: .85rem 1rem; border-radius: 14px; background: rgba(255, 255, 255, .025); border: 1px solid rgba(255, 255, 255, .06); }
+.mu-fuera[hidden] { display: none; }
+.mu-fuera > div { display: grid; gap: .2rem; flex: 1; min-width: 0; }
+.mu-fuera strong { font-size: .88rem; }
+.mu-fuera small { font-size: .78rem; color: var(--faint); }
+.mu-fuera .mu-mini { flex: none; }
+.mu-fuera-barra { height: 4px; margin-top: .35rem; border-radius: 9px; overflow: hidden; background: rgba(255, 255, 255, .07); }
+.mu-fuera-barra i { display: block; height: 100%; border-radius: inherit; background: var(--lila); transform: scaleX(var(--p, 0)); transform-origin: left; transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.mu-fila-aqui { flex: none; width: 14px; color: #7fe0a8; opacity: 0; transform: scale(.4); transition: opacity .3s, transform .3s cubic-bezier(.3, 1.5, .5, 1); }
+.mu-fila-aqui svg { display: block; width: 14px; height: 14px; }
+.mu-fila.guardada .mu-fila-aqui { opacity: .85; transform: none; }
+.mu-fila.sin-copia { opacity: .45; }

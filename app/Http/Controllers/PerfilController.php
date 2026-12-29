@@ -37,7 +37,7 @@ class PerfilController extends Controller
         ]);
     }
 
-    private function datos(Request $request): array
+    public function datos(Request $request): array
     {
         $user = $request->user();
         $edad = GymPerfil::edad($user);

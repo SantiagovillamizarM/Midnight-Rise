@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CalendarioController;
 use App\Http\Controllers\AlimentacionController;
+use App\Http\Controllers\CopiaController;
 use App\Http\Controllers\DeporteController;
 use App\Http\Controllers\DineroController;
 use App\Http\Controllers\MusicaController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskImagenController;
 use App\Http\Controllers\TaskListController;
 use App\Http\Controllers\TonoController;
+use App\Http\Middleware\CambioUnico;
 use App\Support\Modulos;
 use App\Support\Pwa;
 use App\Support\Tutoriales;
@@ -89,8 +91,8 @@ Route::middleware(['signed:relative', 'throttle:30,1'])->prefix('avisos/{task}')
     Route::post('/posponer/{cuanto}', [PushController::class, 'posponer'])->name('avisos.posponer');
 });
 
-// Todo lo demás de la app exige sesión iniciada
-Route::middleware('auth')->group(function () {
+// Todo lo demás de la app exige sesión iniciada (CambioUnico: lo hecho sin internet no se repite al subirlo)
+Route::middleware(['auth', CambioUnico::class])->group(function () {
     Route::get('/app', [AppController::class, 'inicio'])->name('app');
     Route::post('/app/salir', [LoginController::class, 'destroy'])->name('logout');
     Route::get('/app/confirmar', [ConfirmarCorreoController::class, 'create']);
@@ -161,6 +163,8 @@ Route::middleware('auth')->group(function () {
 
     // API de tareas (la usa public/js/tasks.js): cada usuario ve solo las suyas
     Route::prefix('api')->group(function () {
+        // Todo lo de la cuenta de una vez, para usar la app sin internet (public/js/sin-red.js)
+        Route::get('/copia', CopiaController::class)->middleware('throttle:60,1');
         Route::get('/deporte', [DeporteController::class, 'datos']);
         Route::post('/deporte/sesiones', [DeporteController::class, 'store'])->middleware('throttle:60,1');
         Route::patch('/deporte/sesiones/{sesion}', [DeporteController::class, 'update']);

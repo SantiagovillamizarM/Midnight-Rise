@@ -24,7 +24,7 @@
   const COLOR_DEP = '#ffa26b';
   const COLOR_PAGO = '#f5c46b';
 
-  let hoy = DATOS.hoy;
+  let hoy = aTexto(MRZona.ahora()); // no la de la página: puede venir de la copia sin internet
   let mes = deTexto(hoy.slice(0, 8) + '01');
   let elegido = hoy;
   let porDia = {};
@@ -466,5 +466,6 @@
     cargar({ forzar: true });
   });
 
+  addEventListener('mr-sincronizado', () => { cache.clear(); cargar({ forzar: true }); }); // se subió lo hecho sin internet (sin-red.js)
   cargar();
 })();
