@@ -189,6 +189,7 @@
     {{-- Nox, la mascota: anda por la app --}}
     <template id="nox-plantilla">@include('partials.nox', ['clase' => 'nox-andante'])</template>
     <script data-fijo src="@v('/js/nox-core.js')" defer></script>
+    <script data-fijo src="@v('/js/nox-consejos.js')" defer></script>
     <script data-fijo src="@v('/js/nox-vivo.js')" defer></script>
     <script data-fijo src="@v('/js/guia.js')" defer></script>
     {{-- El cursor se desliza al escribir --}}

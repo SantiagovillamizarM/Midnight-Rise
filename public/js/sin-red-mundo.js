@@ -928,6 +928,7 @@
         }[u.pathname];
         return f ? clon(f()) : undefined;
       },
+      plata: (x) => plata(W, x),
       inicio: () => inicio(W),
       resumen: () => resumenTareas(W),
     };

@@ -48,7 +48,26 @@
 @keyframes nox-dice { from { opacity: 0; } }
 @keyframes nox-dice-sale { to { opacity: 0; } }
 
+/* Una recomendación: con título y botones, y aquí sí se puede tocar */
+.nox-consejo { width: min(310px, calc(100vw - 1.5rem)); max-width: none; padding: .7rem .8rem .75rem; border-radius: 16px; pointer-events: auto; background: #0b0d14; font-size: .86rem; line-height: 1.45; animation: nox-consejo .32s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes nox-consejo { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+.nox-consejo.sale { pointer-events: none; }
+.nox-consejo > span { display: block; }
+.nox-consejo-cab { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .3rem; }
+.nox-consejo-cab small { font-size: .7rem; font-weight: 600; letter-spacing: .03em; color: #c9cfff; }
+.nox-consejo-x { display: grid; place-items: center; width: 30px; height: 30px; margin: -.35rem -.4rem -.35rem 0; padding: 0; border: 0; border-radius: 10px; color: var(--faint); background: transparent; cursor: pointer; transition: color .2s, background .2s; }
+.nox-consejo-x:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+.nox-consejo-x svg { width: 13px; height: 13px; }
+.nox-consejo-pie { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .65rem; }
+.nox-consejo-hacer, .nox-consejo-otro { min-height: 34px; padding: 0 .8rem; border-radius: 10px; font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; transition: background .2s, color .2s, transform .15s; }
+.nox-consejo-hacer { color: #000; background: #fff; border: 0; }
+.nox-consejo-hacer:hover { background: #dfe3ff; }
+.nox-consejo-otro { color: var(--text); background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .14); }
+.nox-consejo-otro:hover { background: rgba(255, 255, 255, .13); }
+.nox-consejo-hacer:active, .nox-consejo-otro:active { transform: scale(.97); }
+
 @media (prefers-reduced-motion: reduce) {
+  .nox-consejo { animation: none; }
   .nox *, .nox { animation: none !important; transition: none !important; }
 }
 

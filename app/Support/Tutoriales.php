@@ -26,6 +26,7 @@ class Tutoriales
             ['Tu día', 'Lo de hoy sale aquí, venga del módulo que venga. También puedes anotar un pendiente rápido.', 'normal', '#in-agenda'],
             ['Cómo vas', 'Cada tarjeta te resume un módulo. Entra desde ella cuando quieras ver más.', 'pensativo', '.in-gym'],
             ['Sin internet', 'Si te quedas sin conexión, sigue como si nada: abre, anota y edita. Yo lo guardo en este dispositivo y lo subo cuando vuelva.', 'energizado', null, 2],
+            ['Mis consejos', 'En cada módulo te recomiendo algo según cómo vas. Si quieres otro consejo, tócame la cabeza en la esquina.', 'travieso', null, 3],
             // Uno es de PC y el otro de celular: sale el que se vea
             ['El menú', 'Desde aquí llegas a todo. La primera vez que entres a un módulo, te enseño a usarlo.', 'normal', '.lado'],
             ['El menú', 'Desde aquí llegas a todo; lo que no veas está en Más. La primera vez que entres a un módulo, te enseño a usarlo.', 'normal', '.abajo'],

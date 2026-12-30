@@ -58,7 +58,7 @@ Se instala desde el navegador en el celular y en el PC, sin tiendas de aplicacio
 | 💰 | **Dinero** | Cuentas, presupuestos, pagos fijos, metas de ahorro y deudas, en 52 monedas. Recomienda estrategias de ahorro según tus números. |
 | 🎧 | **Música** | Tus canciones, enlaces de Spotify, listas y temporizador de enfoque. |
 
-Y **Nox**, la mascota: anda por la app, reacciona y te enseña cada módulo la primera vez que entras.
+Y **Nox**, la mascota: anda por la app, reacciona, te enseña cada módulo la primera vez que entras y te recomienda qué hacer según tus datos y el módulo donde estés.
 
 ## 🔧 Por dentro
 
