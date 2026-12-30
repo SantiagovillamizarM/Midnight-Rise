@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "co.net.cybertec.midnightrise",
+      "sha256_cert_fingerprints": ["19:ED:41:A6:D6:70:95:28:8C:CB:4D:61:C0:9C:D9:FB:9D:8E:15:98:A4:19:9C:FD:29:15:BB:41:DA:B3:61:B7"]
+    }
+  }
+]
