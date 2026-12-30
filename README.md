@@ -55,7 +55,7 @@ Se instala desde el navegador en el celular y en el PC, sin tiendas de aplicacio
 | 🏋️ | **Gym** | Rutinas, series en vivo, descansos, superseries, récords, racha y consejos según lo que levantas. |
 | 🏃 | **Deporte** | Sesiones, partidos, metas semanales y mejores marcas en 11 deportes, más los que agregues. |
 | 🥗 | **Alimentación** | Calorías, macros y agua, con 129 alimentos incluidos, varios de ellos colombianos. |
-| 💰 | **Dinero** | Cuentas, presupuestos, pagos fijos, metas de ahorro y deudas, en 52 monedas. |
+| 💰 | **Dinero** | Cuentas, presupuestos, pagos fijos, metas de ahorro y deudas, en 52 monedas. Recomienda estrategias de ahorro según tus números. |
 | 🎧 | **Música** | Tus canciones, enlaces de Spotify, listas y temporizador de enfoque. |
 
 Y **Nox**, la mascota: anda por la app, reacciona y te enseña cada módulo la primera vez que entras.

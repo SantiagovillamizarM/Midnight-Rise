@@ -113,6 +113,8 @@ class SinRedTest extends TestCase
         $gasto = $this->user->moneyCategories()->where('kind', 'gasto')->first()->id;
         $ingreso = $this->user->moneyCategories()->where('kind', 'ingreso')->first()->id;
         $u = '/api/dinero';
+        $this->paso('PATCH', "{$u}/ajustes", ['siguiendo' => ['primero', '52semanas']]);
+        $this->paso('PATCH', "{$u}/ajustes", ['siguiendo' => []]);
 
         $c2 = $this->paso('POST', "{$u}/cuentas", ['nombre' => 'Banco', 'tipo' => 'banco', 'color' => '#9aa6ff', 'inicial' => '1.250.000,55'])['id'];
         $this->paso('POST', "{$u}/movimientos", ['tipo' => 'ingreso', 'monto' => '2.000.000', 'cuenta' => $c1, 'categoria' => $ingreso, 'fecha' => '2027-03-01', 'nota' => 'Sueldo']);

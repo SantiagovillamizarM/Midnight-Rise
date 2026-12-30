@@ -38,6 +38,17 @@
         <div class="dn-cuentas" id="dn-cuentas"></div>
     </section>
 
+    {{-- Estrategias de ahorro (textos y cuentas en dinero-ahorro.js) --}}
+    <section class="dn-bloque dn-ahorro">
+        <header class="dn-bloque-cab">
+            <h2><svg aria-hidden="true"><use href="#i-bombillo"/></svg> Ahorra más</h2>
+            <button type="button" class="dn-mini" data-ver-estrategias>Ver todas <svg aria-hidden="true"><use href="#i-flecha"/></svg></button>
+        </header>
+        <div class="dn-salud" id="dn-salud"></div>
+        <div class="dn-recos" id="dn-recos"></div>
+        <div class="dn-sigo" id="dn-sigo" data-desplegable hidden></div>
+    </section>
+
     <div class="dn-grid">
         {{-- En qué se va la plata --}}
         <section class="dn-bloque dn-dona-caja">
@@ -323,6 +334,19 @@
         </form>
     </dialog>
 
+    {{-- ================= Estrategias de ahorro ================= --}}
+    <dialog class="dn-dlg dn-dlg-ahorro" id="dn-dlg-ahorro" aria-labelledby="dn-ahorro-titulo">
+        <div class="dn-dlg-cuerpo">
+            <header class="dn-dlg-cab">
+                <h2 id="dn-ahorro-titulo">Estrategias de ahorro</h2>
+                <button type="button" class="dn-x" data-cerrar aria-label="Cerrar"><svg aria-hidden="true"><use href="#i-cerrar"/></svg></button>
+            </header>
+            <div class="dn-grupos" id="dn-grupos" role="group" aria-label="Tipo de estrategia"></div>
+            <ul class="dn-estrategias" id="dn-estrategias"></ul>
+            <p class="dn-ayuda">Son cálculos con lo que has anotado y consejos generales. No reemplazan a un asesor financiero.</p>
+        </div>
+    </dialog>
+
     @php($datosDn = [
         'iconos' => \App\Support\Dinero::ICONOS,
         'colores' => \App\Support\Dinero::COLORES,
@@ -337,5 +361,6 @@
 
 @push('scripts')
     <script src="@v('/js/buscador.js')" defer></script>
+    <script src="@v('/js/dinero-ahorro.js')" defer></script>
     <script src="@v('/js/dinero.js')" defer></script>
 @endpush

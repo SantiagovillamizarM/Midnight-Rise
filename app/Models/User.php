@@ -53,6 +53,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'muted_alerts' => 'array',
             'tutoriales' => 'array',
+            'money_tips' => 'array',
             'gym_birthdate' => 'date',
             'gym_limits' => 'array',
             'gym_profile_at' => 'datetime',

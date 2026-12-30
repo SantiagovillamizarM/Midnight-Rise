@@ -135,6 +135,7 @@ class Copia
             'fijos' => $user->recurringPayments()->orderBy('id')->get()->map->json(),
             'metas' => Dinero::metas($user, $hoy->toDateString()),
             'deudas' => Dinero::deudas($user),
+            'siguiendo' => $user->money_tips ?? [],
         ];
     }
 

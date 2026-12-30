@@ -46,6 +46,7 @@ class DineroController extends Controller
             'fijos' => $user->recurringPayments()->orderBy('next_date')->get()->map->json(),
             'metas' => Dinero::metas($user, $hoy),
             'deudas' => Dinero::deudas($user),
+            'siguiendo' => $user->money_tips ?? [],
         ]);
     }
 
@@ -433,10 +434,22 @@ class DineroController extends Controller
 
     public function ajustes(Request $request): JsonResponse
     {
-        $v = $request->validate(['moneda' => ['required', Rule::in(array_keys(Dinero::simbolos()))]]);
-        $request->user()->forceFill(['money_currency' => $v['moneda']])->save();
+        // La moneda o las estrategias de ahorro que sigue (dinero-ahorro.js)
+        $v = $request->validate([
+            'moneda' => [Rule::requiredIf(! $request->has('siguiendo')), Rule::in(array_keys(Dinero::simbolos()))],
+            'siguiendo' => ['sometimes', 'array', 'max:60'],
+            'siguiendo.*' => ['string', 'distinct', 'regex:/^[a-z0-9]{1,20}$/'],
+        ]);
+        $cambios = [];
+        if (isset($v['moneda'])) {
+            $cambios['money_currency'] = $v['moneda'];
+        }
+        if (isset($v['siguiendo'])) {
+            $cambios['money_tips'] = array_values($v['siguiendo']);
+        }
+        $request->user()->forceFill($cambios)->save();
 
-        return response()->json(['moneda' => $v['moneda']]);
+        return response()->json(array_intersect_key($v, ['moneda' => 1, 'siguiendo' => 1]));
     }
 
     // ---------- Ayudas ----------

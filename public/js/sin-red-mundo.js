@@ -490,7 +490,7 @@
     const hoy = W.ahora().fecha;
     const mes = /^\d{4}-(0[1-9]|1[0-2])$/.test(pedido ?? '') ? pedido : hoy.slice(0, 7);
     return {
-      hoy, moneda: N.moneda, cuentas: [...N.cuentas].sort((a, b) => a.archivada - b.archivada), categorias: N.categorias, mes: mesDinero(W, mes),
+      hoy, siguiendo: N.siguiendo ?? [], moneda: N.moneda, cuentas: [...N.cuentas].sort((a, b) => a.archivada - b.archivada), categorias: N.categorias, mes: mesDinero(W, mes),
       meses: [5, 4, 3, 2, 1, 0].map((i) => { const m = sumarMeses(`${mes}-01`, -i).slice(0, 7); const l = N.movimientos.filter((t) => t.fecha.slice(0, 7) === m); return { mes: m, ingresos: redondear(suma(l.filter((t) => t.tipo === 'ingreso'), 'monto'), 2), gastos: redondear(suma(l.filter((t) => t.tipo === 'gasto'), 'monto'), 2) }; }),
       fijos: [...N.fijos].sort((a, b) => menor(a.fecha, b.fecha) || orden(a.id) - orden(b.id)),
       metas: N.metas.map((g) => metaJson(g, hoy)).sort((a, b) => a.lista - b.lista || orden(a.id) - orden(b.id)),
@@ -805,7 +805,7 @@
     d.cerrada = d.pendiente <= 0;
     return [201, { pendiente: d.pendiente, cerrada: d.cerrada, movimiento: t.id }];
   }, (j) => [j.movimiento]);
-  ruta('PATCH', '/api/dinero/ajustes', 'dinero perfil', (W, b) => { if (!W.dinero.simbolos[b.moneda]) no('Elige una moneda.', 'moneda'); W.dinero.moneda = b.moneda; W.perfil.perfil.moneda = b.moneda; return [200, { moneda: b.moneda }]; });
+  ruta('PATCH', '/api/dinero/ajustes', 'dinero perfil', (W, b) => { if (b.siguiendo) { W.dinero.siguiendo = [...b.siguiendo]; if (!b.moneda) return [200, { siguiendo: b.siguiendo }]; } if (!W.dinero.simbolos[b.moneda]) no('Elige una moneda.', 'moneda'); W.dinero.moneda = b.moneda; W.perfil.perfil.moneda = b.moneda; return [200, { moneda: b.moneda }]; });
 
   // Música
   ruta('PATCH', '/api/musica/canciones/{id}', 'musica', (W, b, p) => {

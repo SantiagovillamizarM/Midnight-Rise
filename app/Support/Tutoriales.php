@@ -71,6 +71,7 @@ class Tutoriales
             ['Dinero', 'Vamos a ver en qué se te va la plata. Sin regaños. Bueno, alguno.', 'travieso', null],
             ['Tus cuentas', 'Crea una por cada sitio donde tienes dinero: efectivo, banco, tarjeta. Pon cuánto hay hoy.', 'normal', '.dn-cuentas-caja'],
             ['Gastos e ingresos', 'Anota cada gasto o ingreso apenas pase. El tercer botón mueve dinero entre tus cuentas.', 'energizado', '.dn-acciones'],
+            ['Ahorra más', 'Miro tus números y te digo qué estrategia de ahorro te conviene. No tienes que buscar nada por tu cuenta.', 'feliz', '.dn-ahorro'],
             ['En qué se va', 'Mira qué categoría pesa más y ponle un tope en Presupuestos.', 'pensativo', '.dn-dona-caja'],
             ['Pagos fijos', 'Arriendo, internet, suscripciones: guárdalos una vez y te aviso antes de que toquen.', 'normal', '.dn-bloque:has(#dn-fijos)'],
             ['Metas de ahorro', 'Ponle nombre y valor a lo que quieres, y ve sumando poco a poco.', 'feliz', '.dn-bloque:has(#dn-metas)'],

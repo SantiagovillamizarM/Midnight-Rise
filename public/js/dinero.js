@@ -152,6 +152,7 @@
     if (cambia) reanimar(document.querySelector('.dn'), 'cambia-mes');
     pintarCifras();
     pintarCuentas();
+    pintarAhorro();
     pintarDona();
     pintarDiario();
     suave($('#dn-fijos').closest('.dn-bloque'), pintarFijos);
@@ -708,7 +709,7 @@
   const dlgCat = $('#dn-dlg-cat');
   const formCat = $('#dn-form-cat');
   let catEd = null;
-  function abrirCat(c) {
+  function abrirCat(c, tope = null) {
     catEd = c;
     formCat.reset();
     const tipo = c?.tipo ?? catsTipo;
@@ -719,7 +720,7 @@
     formCat.querySelector('[data-iconos]').innerHTML = DATOS.iconos.map((i) => `<label><input type="radio" name="icono" value="${i}" ${i === ic ? 'checked' : ''}><span>${icono(i)}</span></label>`).join('');
     pintarColores(formCat.querySelector('[data-colores]'), c?.color ?? DATOS.colores[D.categorias.length % DATOS.colores.length]);
     formCat.querySelector('[data-solo-gasto]').hidden = tipo !== 'gasto';
-    ponerMonto(formCat.elements.presupuesto, c?.presupuesto ?? '');
+    ponerMonto(formCat.elements.presupuesto, tope ?? c?.presupuesto ?? '');
     formCat.querySelector('[data-borrar]').hidden = !c;
     abrirDlg(dlgCat);
   }
@@ -805,13 +806,13 @@
   const dlgMeta = $('#dn-dlg-meta');
   const formMeta = $('#dn-form-meta');
   let metaEd = null;
-  function abrirMeta(g = null) {
+  function abrirMeta(g = null, nueva = {}) {
     metaEd = g;
     formMeta.reset();
     $('#dn-meta-titulo').textContent = g ? 'Editar meta' : 'Nueva meta de ahorro';
-    formMeta.elements.nombre.value = g?.nombre ?? '';
-    ponerMonto(formMeta.elements.meta, g?.meta ?? '');
-    formMeta.elements.fecha.value = g?.fecha ?? '';
+    formMeta.elements.nombre.value = g?.nombre ?? nueva.nombre ?? '';
+    ponerMonto(formMeta.elements.meta, g?.meta ?? nueva.monto ?? '');
+    formMeta.elements.fecha.value = g?.fecha ?? nueva.fecha ?? '';
     pintarColores(formMeta.querySelector('[data-colores]'), g?.color ?? DATOS.colores[(D.metas.length + 1) % DATOS.colores.length]);
     formMeta.querySelector('[data-borrar]').hidden = !g;
     abrirDlg(dlgMeta);
@@ -923,6 +924,163 @@
       await cargar();
       avisar('Deuda anotada');
     } catch (er) { error(formDeuda, er); }
+  });
+
+  // ---------- Ahorra más: recomendaciones y estrategias (textos y cuentas en dinero-ahorro.js) ----------
+  const A = window.MRAhorro;
+  const dlgAhorro = $('#dn-dlg-ahorro');
+  let base = null; // lo del mes actual, aunque se esté viendo otro
+  let caso = null;
+  let grupo = '';
+  let abierta = null;
+  const total = A.LISTA.length;
+  const estrategia = (k) => A.LISTA.find((e) => e.clave === k);
+  const sigo = () => D.siguiendo.filter(estrategia);
+  const junta = (n) => plata(n).replace(/ /g, '\u00a0'); // que el $ no quede en una línea y el número en otra
+  function boton(e, clase) {
+    const a = e.accion(caso);
+    return `<button type="button" class="${clase}" data-hacer="${e.clave}">${escapar(a.texto)}</button>`;
+  }
+  function pintarAhorro(soloFuera = false) {
+    if (D.mes.mes === D.hoy.slice(0, 7) || !base) base = { mes: D.mes, meses: D.meses };
+    caso = A.resumen(D, base);
+    pintarSalud();
+    const recos = A.recomendar(caso, D.siguiendo);
+    const html = recos.map((e, i) => {
+      const m = e.mes?.(caso);
+      return `<article class="dn-reco" style="--c:${e.color};--n:${i}">
+        <button type="button" class="dn-reco-cuerpo" data-abrir-estrategia="${e.clave}">
+          <span class="dn-reco-cab"><span class="dn-item-icono">${icono(e.icono)}</span><strong>${escapar(e.nombre)}</strong></span>
+          <span class="dn-reco-txt">${escapar(e.dato(caso, junta) ?? e.corta)}</span>
+          ${m ? `<span class="dn-reco-mes">Hasta ${plata(m)} al mes</span>` : ''}
+        </button>
+        <div class="dn-reco-pie">${boton(e, 'dn-mini')}<button type="button" class="dn-reco-como" data-abrir-estrategia="${e.clave}">Cómo se hace</button></div>
+      </article>`;
+    }).join('');
+    const caja = $('#dn-recos');
+    if (caja.dataset.html !== html) { caja.innerHTML = html; caja.dataset.html = html; }
+    $('[data-ver-estrategias]').firstChild.textContent = `Ver las ${total} `;
+    const s = sigo();
+    if (s.length) $('#dn-sigo').innerHTML = `<span>Estás siguiendo</span>${s.map((k) => { const e = estrategia(k); return `<button type="button" data-abrir-estrategia="${k}" style="--c:${e.color}">${icono(e.icono)}${escapar(e.nombre)}</button>`; }).join('')}`;
+    poner($('#dn-sigo'), s.length > 0);
+    if (dlgAhorro.open && !soloFuera) pintarEstrategias(false);
+  }
+  // Tres señales de cómo va: cuánto le queda, cuánto aguanta y cuánto debe
+  function pintarSalud() {
+    const C = caso;
+    const caja = $('#dn-salud');
+    if (!C.hay) { caja.innerHTML = '<p class="dn-vacio">Empieza con cualquiera de estas. Cuando anotes ingresos y gastos, las cuentas se hacen con tus números.</p>'; return; }
+    const pct = C.tasa === null ? null : Math.round(C.tasa * 100);
+    const deuda = C.debo.reduce((s, d) => s + d.pendiente, 0);
+    const datos = [
+      pct === null ? ['', 'Lo que te queda', '—', 'Anota tus ingresos'] : [pct >= 20 ? 'bien' : pct >= 5 ? 'medio' : 'mal', 'Lo que te queda', `${pct} %`, pct >= 20 ? 'De lo que entra. Vas muy bien' : pct >= 5 ? 'De lo que entra. La guía es 20 %' : pct >= 0 ? 'De lo que entra. Casi todo se va' : 'Gastas más de lo que entra'],
+      C.colchon === null ? ['', 'Tu colchón', '—', 'Anota tus gastos'] : [C.colchon >= 3 ? 'bien' : C.colchon >= 1 ? 'medio' : 'mal', 'Tu colchón', C.colchon >= 24 ? 'Más de 2 años' : `${C.colchon.toLocaleString('es-CO', { maximumFractionDigits: 1 })} ${C.colchon === 1 ? 'mes' : 'meses'}`, 'Lo que aguantarías sin ingresos'],
+      deuda ? [C.ing && deuda > C.ing ? 'mal' : 'medio', 'Lo que debes', plata(deuda), `${C.debo.length} ${C.debo.length === 1 ? 'deuda' : 'deudas'}`] : ['bien', 'Lo que debes', 'Nada', 'Sin deudas anotadas'],
+    ];
+    caja.innerHTML = datos.map(([e, n, v, s]) => `<div class="${e}"><small>${n}</small><b>${v}</b><span>${s}</span></div>`).join('');
+  }
+
+  function pintarEstrategias(animar = true) {
+    $('#dn-estrategias').classList.toggle('quieta', !animar); // al actualizar los números no vuelve a entrar todo
+    const s = D.siguiendo;
+    const cuantas = (g) => A.LISTA.filter((e) => e.grupo === g).length;
+    const grupos = [['', 'Todas', total], ...(sigo().length ? [['sigo', 'Las que sigo', sigo().length]] : []), ...Object.entries(A.GRUPOS).map(([k, n]) => [k, n, cuantas(k)])];
+    if (!grupos.some(([k]) => k === grupo)) grupo = '';
+    $('#dn-grupos').innerHTML = grupos.map(([k, n, c]) => `<button type="button" data-grupo="${k}" aria-pressed="${k === grupo}">${n} <small>${c}</small></button>`).join('');
+    const recos = A.recomendar(caso, s).map((e) => e.clave);
+    const peso = (e) => (recos.includes(e.clave) ? 1000 : 0) + e.puntos(caso);
+    const lista = A.LISTA.filter((e) => !grupo || (grupo === 'sigo' ? s.includes(e.clave) : e.grupo === grupo)).sort((a, b) => peso(b) - peso(a));
+    $('#dn-estrategias').innerHTML = lista.map((e, i) => {
+      const si = s.includes(e.clave);
+      const abre = abierta === e.clave;
+      const dato = e.dato(caso, junta);
+      const m = e.mes?.(caso);
+      const barras = e.barras?.(caso);
+      return `<li class="dn-estr ${abre ? 'abierta' : ''}" data-estr="${e.clave}" style="--c:${e.color};--n:${Math.min(i, 10)}">
+        <button type="button" class="dn-estr-cab" data-desplegar aria-expanded="${abre}">
+          <span class="dn-item-icono">${icono(e.icono)}</span>
+          <span class="dn-item-txt"><strong>${escapar(e.nombre)}${si ? '<em class="sigo">La sigo</em>' : recos.includes(e.clave) ? '<em>Para ti</em>' : ''}</strong><small>${escapar(e.corta)}</small></span>
+          ${icono('abajo')}
+        </button>
+        <div class="dn-estr-mas" data-desplegable ${abre ? '' : 'hidden'}><div class="dn-estr-dentro">
+          ${dato ? `<div class="dn-estr-caso"><span>En tu caso</span><p>${escapar(dato)}</p>${barras ? `<div class="dn-estr-barras">${barras.map(([n, v, g]) => `<div><small>${n}<b>${Math.round(v * 100)} %</b></small><span style="--v:${Math.min(1, v)};--g:${g}"><i></i></span></div>`).join('')}<small class="dn-estr-guia">La rayita marca la guía de cada una.</small></div>` : ''}${m ? `<b>Podrías ahorrar hasta ${plata(m)} al mes</b>` : ''}</div>` : ''}
+          <h4>Por qué funciona</h4><p>${escapar(e.porque)}</p>
+          <h4>Cómo se hace</h4><ol>${e.pasos.map((x) => `<li>${escapar(x)}</li>`).join('')}</ol>
+          <div class="dn-estr-pie">${boton(e, 'dn-guardar')}<button type="button" class="dn-seguir" data-seguir="${e.clave}" aria-pressed="${si}">${icono(si ? 'chulo' : 'sumar')}<span>${si ? 'La estoy siguiendo' : 'Seguir'}</span></button></div>
+        </div></div>
+      </li>`;
+    }).join('');
+  }
+  function abrirEstrategias(clave = null) {
+    abierta = clave;
+    grupo = '';
+    pintarEstrategias();
+    abrirDlg(dlgAhorro);
+    const li = clave && $(`[data-estr="${clave}"]`);
+    dlgAhorro.scrollTop = li ? Math.max(0, li.offsetTop - 110) : 0;
+  }
+  const enDias = (n, desde = deTexto(D.hoy)) => { const d = new Date(desde); d.setDate(d.getDate() + n); return aTexto(d); };
+  async function hacer(clave, b) {
+    const a = estrategia(clave).accion(caso);
+    const dentro = dlgAhorro.open;
+    // Lo que está en la pantalla se muestra cerrando la ventana
+    const ir = (sel, luego) => { if (dentro) cerrarDlg(dlgAhorro); setTimeout(() => { const x = $(sel).closest('.dn-bloque'); x.scrollIntoView({ behavior: quieto.matches ? 'auto' : 'smooth', block: 'center' }); reanimar(x, 'mira'); luego?.(); }, dentro ? 260 : 0); };
+    switch (a.t) {
+      case 'meta': return abrirMeta(null, { nombre: a.nombre, monto: a.monto, fecha: a.dias ? enDias(a.dias) : null });
+      case 'aportar': abrirAporte('meta', a.meta); if (a.monto) ponerMonto(formAp.elements.monto, a.monto); return;
+      case 'abonar': return abrirAporte('deuda', a.deuda);
+      case 'deuda': return abrirDeuda();
+      case 'topes': return abrirCats('gasto');
+      case 'tope': return abrirCat(a.cat, a.monto);
+      case 'nuevo': return abrirMov('gasto');
+      case 'verDeudas': return ir('#dn-deudas');
+      case 'fijos': return a.nuevo ? abrirFijo() : ir('#dn-fijos');
+      case 'recordar': {
+        const fecha = a.manana ? enDias(1) : a.domingo ? enDias((7 - deTexto(D.hoy).getDay()) || 7) : a.fecha > D.hoy ? a.fecha : `${sumarMes(D.hoy.slice(0, 7), 1)}-01`;
+        b.disabled = true;
+        try {
+          await api('POST', '/api/tasks', { title: a.titulo, notes: a.notas ?? null, fecha, repeat: a.repeat ?? null });
+          b.textContent = 'Recordatorio creado';
+          avisar(`Listo, te lo recuerdo: ${fechaRel(fecha).toLowerCase()}`);
+        } catch (er) { b.disabled = false; avisar(er.mensaje, 'alerta'); }
+      }
+    }
+  }
+  async function seguir(clave) {
+    const antes = D.siguiendo;
+    const si = !antes.includes(clave);
+    D.siguiendo = si ? [...antes, clave] : antes.filter((k) => k !== clave);
+    const b = $(`[data-seguir="${clave}"]`);
+    b.setAttribute('aria-pressed', String(si));
+    b.innerHTML = `${icono(si ? 'chulo' : 'sumar')}<span>${si ? 'La estoy siguiendo' : 'Seguir'}</span>`;
+    if (si) reanimar(b, 'pop');
+    try {
+      await api('PATCH', '/api/dinero/ajustes', { siguiendo: D.siguiendo });
+      if (si) avisar('¡Eso! Queda en Ahorra más para que no la pierdas de vista');
+    } catch (er) { D.siguiendo = antes; avisar(er.mensaje, 'alerta'); }
+    suave($('.dn-ahorro'), () => pintarAhorro(true)); // la lista abierta no se reacomoda bajo el dedo
+  }
+  document.querySelector('.dn').addEventListener('click', (e) => {
+    const h = e.target.closest('[data-hacer]');
+    if (h) return hacer(h.dataset.hacer, h);
+    const a = e.target.closest('[data-abrir-estrategia]');
+    if (a) return abrirEstrategias(a.dataset.abrirEstrategia);
+    if (e.target.closest('[data-ver-estrategias]') && D) return abrirEstrategias();
+    const s = e.target.closest('[data-seguir]');
+    if (s) return seguir(s.dataset.seguir);
+    const g = e.target.closest('[data-grupo]');
+    if (g) { grupo = g.dataset.grupo; abierta = null; return suave($('#dn-estrategias'), pintarEstrategias); }
+    const d = e.target.closest('[data-desplegar]');
+    if (!d) return;
+    const li = d.closest('[data-estr]');
+    abierta = abierta === li.dataset.estr ? null : li.dataset.estr;
+    $$('[data-estr]').forEach((x) => {
+      const si = x.dataset.estr === abierta;
+      if (x.classList.contains('abierta') === si) return;
+      x.classList.toggle('abierta', si);
+      x.querySelector('[data-desplegar]').setAttribute('aria-expanded', String(si));
+      poner(x.querySelector('.dn-estr-mas'), si);
+    });
   });
 
   addEventListener('mr-sincronizado', () => cargar()); // se subió lo hecho sin internet (sin-red.js)
