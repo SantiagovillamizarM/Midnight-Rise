@@ -1,0 +1,8 @@
+#!/bin/sh
+# Abre Midnight Rise. Si el motor no se pudo bajar al instalar (no había internet), lo baja ahora.
+M=/opt/midnight-rise/motor/midnight-rise
+if [ ! -x "$M" ]; then
+  command -v notify-send >/dev/null && notify-send -i midnight-rise 'Midnight Rise' 'Falta terminar de instalar: escribe tu contraseña y espera un momento.' || true
+  pkexec /opt/midnight-rise/bajar-motor || { command -v notify-send >/dev/null && notify-send -i midnight-rise 'Midnight Rise' 'No se pudo terminar. Revisa tu internet y vuelve a abrirla.'; exit 1; }
+fi
+exec "$M" "$@"

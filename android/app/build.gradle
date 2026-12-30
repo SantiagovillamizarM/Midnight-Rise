@@ -1,0 +1,45 @@
+// Midnight Rise para Android: abre la app web a pantalla completa con el motor de Chrome ("Trusted Web Activity").
+// Casi todo lo que se cambia en la web llega solo; el .apk solo se vuelve a armar si cambia algo de esta carpeta.
+plugins { id 'com.android.application' }
+
+// La firma vive fuera del proyecto: construir.ps1 dice dónde. Si se pierde, nadie puede actualizar sin desinstalar
+def firma = new Properties()
+def archivoFirma = file(System.getenv('MR_FIRMA') ?: 'no-hay')
+if (archivoFirma.exists()) archivoFirma.withInputStream { firma.load(it) }
+
+android {
+    namespace = 'co.net.cybertec.midnightrise'
+    compileSdk = 36
+    defaultConfig {
+        applicationId = 'co.net.cybertec.midnightrise' // nunca se cambia: también está en public/.well-known/assetlinks.json
+        minSdk = 24 // Android 7
+        targetSdk = 36
+        versionCode = 1 // sube 1 en cada .apk que se publique
+        versionName = '1.0'
+        resValue 'string', 'sitio', 'midnightrise.cybertec.net.co'
+        resValue 'string', 'declaracion', '[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://midnightrise.cybertec.net.co\"}}]'
+        manifestPlaceholders = [sitio: 'midnightrise.cybertec.net.co']
+    }
+    signingConfigs {
+        propia {
+            if (archivoFirma.exists()) {
+                storeFile = new File(archivoFirma.parentFile, 'midnightrise.jks')
+                storePassword = firma.clave
+                keyAlias = 'midnightrise'
+                keyPassword = firma.clave
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            signingConfig = signingConfigs.propia
+        }
+    }
+    buildFeatures { resValues = true }
+    lint { checkReleaseBuilds = false }
+}
+
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0' }

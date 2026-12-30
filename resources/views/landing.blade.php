@@ -118,9 +118,9 @@
         <nav class="nav-links" aria-label="Secciones">
             <a href="#universo">Módulos</a>
             <a href="#protocolo">Cómo funciona</a>
-            <a href="#como-instalar">Instalar</a>
+            <a href="#como-instalar">Descargar</a>
         </nav>
-        <button type="button" class="btn btn-ghost" data-install>{{ \App\Support\Pwa::enWindows() ? 'Descargar' : 'Instalar' }}</button>
+        <button type="button" class="btn btn-ghost" data-install>{{ in_array(\App\Support\Pwa::sistema(), ['ios', 'mac']) ? 'Instalar' : 'Descargar' }}</button>
     </header>
 
     <main>
@@ -140,7 +140,7 @@
                 <div class="cta rise-in" style="--d:.6s">
                     <button type="button" class="btn btn-primary" data-install>
                         <svg class="ic" aria-hidden="true"><use href="#i-rise"/></svg>
-                        {{ \App\Support\Pwa::enWindows() ? 'Descargar para Windows' : 'Instalar '.config('app.name') }}
+                        {{ \App\Support\Pwa::boton() }}
                     </button>
                 </div>
 
@@ -287,40 +287,12 @@
         {{-- ===== INSTALAR ===== --}}
         <section class="section" id="como-instalar">
             <header class="section-head" data-reveal>
-                <span class="eyebrow">Instalación</span>
+                <span class="eyebrow">Descargar para…</span>
                 <h2>Llévala contigo <span class="glow-text">en segundos.</span></h2>
-                <p>Sin Play Store ni App Store. Se instala desde aquí y se actualiza sola.</p>
+                <p>Elige tu dispositivo. Tu cuenta y tus datos son los mismos en todos.</p>
             </header>
 
-            <div class="steps">
-                <article class="step" data-platform="android" data-reveal style="--d:0s">
-                    <h3>Android</h3>
-                    <ol>
-                        <li>Abre esta página en <b>Chrome</b>.</li>
-                        <li>Toca <b>Instalar</b> arriba, o el menú <b>⋮</b> → <b>Instalar app</b>.</li>
-                        <li>Aparece en tu pantalla de inicio.</li>
-                    </ol>
-                </article>
-                <article class="step" data-platform="ios" data-reveal style="--d:.1s">
-                    <h3>iPhone</h3>
-                    <ol>
-                        <li>Abre esta página en <b>Safari</b>.</li>
-                        <li>Toca <b>Compartir</b> <span class="kbd">⬆</span>.</li>
-                        <li>Elige <b>Agregar a inicio</b>.</li>
-                    </ol>
-                </article>
-                <article class="step" data-platform="desktop" data-reveal style="--d:.2s">
-                    <h3>Windows</h3>
-                    <ol>
-                        <li>Descarga el programa y ábrelo. No hay nada que instalar.</li>
-                        <li>Si Windows dice que no lo conoce: <b>Más información</b> → <b>Ejecutar de todas formas</b>.</li>
-                        <li>Al cerrar con la <b>✕</b> se queda junto al reloj: la música y las alarmas siguen.</li>
-                    </ol>
-                    {{-- Los botones "Instalar" también lo descargan si la persona está en Windows: js/install.js --}}
-                    <a class="btn btn-primary step-bajar" id="bajar-windows" href="@v('/descargas/MidnightRise.exe')" download="MidnightRise.exe">Descargar para Windows</a>
-                    <p class="step-nota">¿Mac o Linux? Abre esta página en <b>Chrome</b> o <b>Edge</b> y haz clic en <b>Instalar</b>.</p>
-                </article>
-            </div>
+            @include('partials.descargar')
         </section>
 
         {{-- ===== CIERRE: EL AMANECER ===== --}}
@@ -404,7 +376,7 @@
                 <div class="cta cta-center">
                     <button type="button" class="btn btn-primary btn-dawn" data-install>
                         <svg class="ic" aria-hidden="true"><use href="#i-rise"/></svg>
-                        {{ \App\Support\Pwa::enWindows() ? 'Descargar para Windows' : 'Instalar ahora' }}
+                        {{ \App\Support\Pwa::boton() }}
                     </button>
                 </div>
                 <ul class="dawn-perks">

@@ -163,7 +163,7 @@
   document.querySelectorAll('[data-reveal], #timeline, #amanecer').forEach((el) => observador.observe(el));
 
   /* ===== 4. Luz que sigue al mouse en las tarjetas ===== */
-  document.querySelectorAll('.module, .step').forEach((card) => {
+  document.querySelectorAll('.module').forEach((card) => {
     card.addEventListener('pointermove', (e) => {
       const r = card.getBoundingClientRect();
       card.style.setProperty('--mx', `${e.clientX - r.left}px`);

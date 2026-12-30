@@ -24,7 +24,7 @@
 
 **Midnight Rise** reúne en un solo lugar lo que normalmente está repartido en seis aplicaciones. Los módulos se hablan entre sí: el entreno de hoy aparece en el calendario, lo que corres suma a las calorías del día y el inicio te dice qué sigue.
 
-Se instala desde el navegador en el celular y en el PC, sin tiendas de aplicaciones.
+Se descarga para Windows, Android y Linux, y se instala desde el navegador en iPhone y Mac. Sin tiendas de aplicaciones.
 
 ## 🌙 Un vistazo
 
@@ -67,6 +67,8 @@ flowchart LR
     C["📱 Celular<br/>PWA"] --> A
     P["💻 PC<br/>PWA"] --> A
     W["🪟 Windows<br/>C# + WebView2"] --> A
+    M["🤖 Android<br/>Trusted Web Activity"] --> A
+    X["🐧 Linux<br/>Electron"] --> A
     A["Laravel 13<br/>pantallas y API"] --> L["app/Support<br/>lógica de cada módulo"]
     L --> D[("SQLite")]
     A --> F["Archivos privados<br/>música e imágenes"]
@@ -94,6 +96,8 @@ app/Console/Commands   Avisos programados
 resources/views        Pantallas (Blade)
 public/js · public/css Interfaz, sin paso de compilación
 escritorio             Programa de Windows
+android                App de Android (.apk)
+linux                  Programa de Linux (.deb)
 tests/Feature          Pruebas
 ```
 
@@ -120,6 +124,8 @@ Abre `http://localhost:8000` en Chrome o Edge y usa el botón **Instalar**: la a
 | Recibir los avisos programados | `php artisan schedule:work` |
 | Correr las pruebas | `php vendor/bin/phpunit` |
 | Compilar el programa de Windows | `powershell -File escritorio/construir.ps1` |
+| Armar el `.apk` de Android | `powershell -File android/construir.ps1` |
+| Armar el `.deb` de Linux | `node linux/construir.mjs` |
 | Probar el envío de correos | `php artisan correo:probar tu@correo.com` |
 
 El inicio de sesión con Google y los correos son opcionales: se activan al llenar `GOOGLE_*` y `MAIL_*` en el `.env`.

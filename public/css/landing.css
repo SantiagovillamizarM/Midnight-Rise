@@ -231,23 +231,23 @@ html:has(.landing) { scroll-behavior: smooth; background: #000; scrollbar-gutter
 
 /* ---------- Módulos ---------- */
 .modules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
-.module, .step {
+.module {
   position: relative; overflow: hidden; border-radius: 22px;
   padding: 1.6rem 1.5rem; background: var(--glass);
   border: 1px solid var(--line);
   transition: transform .4s var(--ease), border-color .3s, box-shadow .4s;
 }
 /* Luz que sigue al mouse dentro de la tarjeta */
-.module::before, .step::before {
+.module::before {
   content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
   background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .1), transparent 45%);
   transition: opacity .3s;
 }
-.module:hover, .step:hover {
+.module:hover {
   transform: translateY(-5px); border-color: rgba(255, 255, 255, .25);
   box-shadow: 0 20px 50px -25px rgba(255, 255, 255, .25);
 }
-.module:hover::before, .step:hover::before { opacity: 1; }
+.module:hover::before { opacity: 1; }
 .module .ic {
   width: 30px; height: 30px; stroke-width: 1.4; color: #fff;
   filter: drop-shadow(0 0 10px rgba(255, 255, 255, .55));
@@ -293,19 +293,58 @@ html:has(.landing) { scroll-behavior: smooth; background: #000; scrollbar-gutter
 .phase p { color: var(--muted); margin: 0; max-width: 19rem; }
 
 /* ---------- Instalar ---------- */
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-.step h3 { margin: 0 0 1rem; font-size: 1.15rem; }
-.step ol { margin: 0; padding-left: 1.2rem; color: var(--muted); }
-.step li { margin-bottom: .45rem; }
-.step b { color: var(--text); font-weight: 600; }
-.step-bajar { margin-top: 1.2rem; }
-.step-nota { margin: 1.1rem 0 0; font-size: .88rem; line-height: 1.5; color: var(--muted); }
-.step.current { border-color: rgba(255, 255, 255, .55); box-shadow: 0 0 40px -10px rgba(255, 255, 255, .35); }
-.step.current h3::after {
-  content: "Tu dispositivo"; margin-left: .6rem; vertical-align: middle;
-  font: 600 .65rem/1 ui-monospace, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase;
-  padding: .3rem .5rem; border-radius: 999px; background: #fff; color: #000;
+/* Pestañas por sistema: con JavaScript solo se ve la elegida; todas ocupan la misma celda para que la altura cambie suave */
+.baja { max-width: 1000px; margin: 0 auto; }
+.baja-tabs { display: none; }
+.js .baja-tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: .4rem; width: fit-content; max-width: 100%; margin: 0 auto 1.4rem; padding: .35rem; border-radius: 20px; background: var(--glass); border: 1px solid var(--line); }
+.baja-tabs button {
+  display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 1.1rem; border: 0; border-radius: 15px; cursor: pointer;
+  font: 600 .95rem/1 inherit; font-family: inherit; color: var(--muted); background: transparent; transition: background .3s, color .3s, transform .15s;
 }
+.baja-tabs button:hover { color: var(--text); background: rgba(255, 255, 255, .06); }
+.baja-tabs button:active { transform: scale(.97); }
+.baja-tabs button[aria-selected="true"] { color: #000; background: #fff; }
+.baja-tabs .ic { width: 18px; height: 18px; }
+.baja-cuerpo { position: relative; display: grid; gap: 1rem; }
+.js .baja-cuerpo { transition: opacity 1s var(--ease), translate 1s var(--ease), height .45s var(--ease); }
+.baja-panel {
+  display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 2.4rem; padding: 2.2rem; border-radius: 26px; text-align: left;
+  background: var(--glass); border: 1px solid var(--line);
+}
+.js .baja-panel:not(.abierto) { display: none; }
+.baja-panel.entra { animation: baja-entra .5s var(--ease) both; }
+@keyframes baja-entra { from { opacity: 0; transform: translateY(14px); } }
+.baja-info { display: flex; flex-direction: column; align-items: flex-start; gap: .9rem; }
+.baja-info h3 { margin: 0; font-size: 1.7rem; line-height: 1.15; letter-spacing: -.03em; }
+.baja-info p { margin: 0; color: var(--muted); }
+.baja-info small { color: var(--muted); font-size: .85rem; }
+.baja-info .btn .ic { width: 20px; height: 20px; }
+.baja-otra { min-height: 40px; padding: 0; border: 0; text-align: left; font: inherit; font-size: .9rem; color: var(--text); background: none; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .35); text-underline-offset: 4px; transition: text-decoration-color .2s; }
+.baja-otra:hover { text-decoration-color: #fff; }
+.baja-pasos h4 { margin: 0 0 .8rem; font-size: 1rem; }
+.baja-pasos ol { margin: 0; padding-left: 1.2rem; color: var(--muted); }
+.baja-pasos li { margin-bottom: .55rem; }
+.baja-pasos li::marker { color: var(--text); font-weight: 600; }
+.baja-pasos b { color: var(--text); font-weight: 600; }
+.baja code { font: .84em/1.5 ui-monospace, Consolas, monospace; color: var(--text); overflow-wrap: anywhere; }
+.baja-aviso { margin-top: 1.3rem; border-radius: 16px; border: 1px solid rgba(255, 217, 160, .28); background: rgba(255, 217, 160, .05); interpolate-size: allow-keywords; }
+.baja-aviso summary { display: flex; align-items: center; gap: .6rem; min-height: 48px; padding: .4rem 1rem; list-style: none; cursor: pointer; font-weight: 600; color: var(--dawn-1); }
+.baja-aviso summary::-webkit-details-marker { display: none; }
+.baja-aviso summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px .2rem 0 auto; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); transition: transform .3s var(--ease); }
+.baja-aviso[open] summary::after { transform: translateY(4px) rotate(225deg); }
+.baja-aviso summary .ic { flex: none; width: 20px; height: 20px; }
+.baja-aviso::details-content { height: 0; overflow: clip; transition: height .4s var(--ease), content-visibility .4s allow-discrete; }
+.baja-aviso[open]::details-content { height: auto; }
+.baja-aviso > div { padding: .2rem 1rem 1rem; font-size: .94rem; color: var(--muted); }
+.baja-aviso p { margin: 0 0 .7rem; }
+.baja-aviso ul { margin: 0 0 .9rem; padding-left: 1.1rem; }
+.baja-huella { font-size: .84rem; }
+.baja-comando-eti { margin: .9rem 0 .5rem; font-size: .88rem; color: var(--muted); }
+.baja-comando { display: flex; align-items: center; gap: .6rem; padding: .35rem .35rem .35rem .8rem; border-radius: 12px; background: rgba(0, 0, 0, .45); border: 1px solid var(--line); }
+.baja-comando code { flex: 1; min-width: 0; }
+.baja-comando button { flex: none; min-height: 36px; padding: 0 .8rem; border-radius: 9px; border: 1px solid var(--line-2); font: 600 .82rem/1 inherit; font-family: inherit; color: var(--text); background: rgba(255, 255, 255, .07); cursor: pointer; transition: background .2s; }
+.baja-comando button:hover { background: rgba(255, 255, 255, .15); }
+.baja-pie { margin: 1.2rem 0 0; text-align: center; font-size: .9rem; color: var(--muted); }
 
 /* ---------- Cierre: el amanecer (golden hour) ----------
    Cielo índigo → malva → ámbar → dorado, sol grande y bajo, bruma dorada,
@@ -628,7 +667,9 @@ html.intro { overflow: hidden; }
   .cta { justify-content: center; }
   .scroll-hint { display: none; }
   .section { padding-top: 5rem; }
-  .steps { grid-template-columns: 1fr; }
+  .baja-panel { grid-template-columns: 1fr; gap: 1.6rem; padding: 1.5rem 1.2rem; border-radius: 22px; }
+  .js .baja-tabs { gap: .2rem; }
+  .baja-tabs button { padding: 0 .85rem; font-size: .9rem; }
 
   /* Línea de tiempo vertical */
   .timeline { grid-template-columns: 1fr; gap: 2.2rem; padding-left: 2.2rem; }

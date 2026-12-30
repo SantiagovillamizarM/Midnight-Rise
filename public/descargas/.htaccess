@@ -1,0 +1,5 @@
+# Que el celular y el PC reconozcan qué es cada archivo
+<IfModule mod_mime.c>
+    AddType application/vnd.android.package-archive .apk
+    AddType application/vnd.debian.binary-package .deb
+</IfModule>

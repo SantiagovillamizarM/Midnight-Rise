@@ -1,0 +1,23 @@
+#!/bin/sh
+# Baja el motor de Midnight Rise (Electron con soporte de Spotify, de castlabs) y revisa que sea exactamente el esperado.
+# Corre como administrador: al instalar el paquete y, si ese día no había internet, al abrir la app.
+set -e
+VERSION='45.5.0'
+SUMA='e935b347a661ad4f12714fae91bdc63d3be650bc2742d20485114f13a600914f'
+D=/opt/midnight-rise
+[ "$(cat $D/motor/mr-version 2>/dev/null)" = "$VERSION" ] && exit 0
+T=$(mktemp -d "$D/bajando.XXXXXX")
+trap 'rm -rf "$T"' EXIT INT TERM
+echo "Bajando el motor de Midnight Rise (124 MB)..."
+curl -fL --retry 3 --connect-timeout 20 -sS -o "$T/m.zip" "https://github.com/castlabs/electron-releases/releases/download/v${VERSION}%2Bwvcus/electron-v${VERSION}%2Bwvcus-linux-x64.zip"
+echo "$SUMA  $T/m.zip" | sha256sum -c --status || { echo 'La descarga no es la esperada: no se instala.' >&2; exit 1; }
+unzip -q "$T/m.zip" -d "$T/motor"
+mv "$T/motor/electron" "$T/motor/midnight-rise"
+rm -f "$T/motor/resources/default_app.asar"
+ln -s "$D/app" "$T/motor/resources/app"
+printf %s "$VERSION" > "$T/motor/mr-version"
+chown -R root:root "$T/motor"
+chmod -R u=rwX,go=rX "$T/motor"
+chmod 4755 "$T/motor/chrome-sandbox"
+rm -rf "$D/motor"
+mv "$T/motor" "$D/motor"

@@ -224,6 +224,8 @@
   // ================= Spotify =================
   // Su reproductor vive aquí, fuera del contenido, y no se mueve nunca de sitio: si el <iframe> se quita
   // o cambia de lugar en la página, el navegador lo recarga y la canción se corta.
+  const ua = navigator.userAgent;
+  const programa = /windows/i.test(ua) ? 'MidnightRise.exe' : /linux/i.test(ua) && !/android/i.test(ua) ? 'MidnightRise.deb' : null; // los que traen volumen
   const ms = document.createElement('div');
   ms.className = 'ms';
   ms.hidden = true;
@@ -232,7 +234,7 @@
   ms.innerHTML = `
     <div class="ms-cab"><span>Spotify</span>
       ${window.MRVolumen ? `<div class="ms-vol"><button type="button" data-ms="silencio">${icono('sonido')}</button><input type="range" min="0" max="100" aria-label="Volumen de Spotify"></div>`
-    : /windows/i.test(navigator.userAgent) ? `<a class="ms-nueva" href="/descargas/MidnightRise.exe" download="MidnightRise.exe" title="La versión nueva del programa trae control de volumen">${window.MREscritorio ? 'Actualizar' : 'Descargar el programa'} para tener volumen</a>` : ''}
+    : programa ? `<a class="ms-nueva" href="/descargas/${programa}" download="${programa}" title="La versión nueva del programa trae control de volumen">${window.MREscritorio ? 'Actualizar' : 'Descargar el programa'} para tener volumen</a>` : ''}
       <button type="button" data-ms="tam"></button>
       <button type="button" data-ms="cerrar" aria-label="Cerrar Spotify" title="Cerrar">${icono('cerrar')}</button>
     </div>

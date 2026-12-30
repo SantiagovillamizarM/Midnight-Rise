@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Midnight Rise
+Comment=Gym, alimentación, dinero, calendario, recordatorios y tu música en una sola app
+Exec=/usr/bin/midnight-rise
+Icon=midnight-rise
+Terminal=false
+Categories=Utility;
+StartupWMClass=midnight-rise

@@ -1,0 +1,8 @@
+# Ubuntu 24.04 o más nuevo: deja que el motor arme su propia caja de seguridad
+abi <abi/4.0>,
+include <tunables/global>
+
+profile midnight-rise /opt/midnight-rise/motor/midnight-rise flags=(unconfined) {
+  userns,
+  include if exists <local/midnight-rise>
+}
