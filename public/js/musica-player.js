@@ -231,11 +231,41 @@
   ms.setAttribute('aria-label', 'Reproductor de Spotify');
   ms.innerHTML = `
     <div class="ms-cab"><span>Spotify</span>
+      ${window.MRVolumen ? `<div class="ms-vol"><button type="button" data-ms="silencio">${icono('sonido')}</button><input type="range" min="0" max="100" aria-label="Volumen de Spotify"></div>`
+    : window.MREscritorio ? '<a class="ms-nueva" href="/descargas/MidnightRise.exe" download="MidnightRise.exe" title="La versión nueva del programa trae control de volumen">Actualizar para tener volumen</a>' : ''}
       <button type="button" data-ms="tam"></button>
       <button type="button" data-ms="cerrar" aria-label="Cerrar Spotify" title="Cerrar">${icono('cerrar')}</button>
     </div>
     <div class="ms-marco"></div>`;
   let spot = null; // id del enlace abierto
+  // Spotify no deja cambiar su volumen desde otra página. El programa de Windows (MRVolumen, en
+  // escritorio/MidnightRise.cs) baja el sonido de toda la app, así que solo se usa con Spotify abierto.
+  const barra = ms.querySelector('.ms-vol input');
+  let volSpot = 80;
+  let fuerte = null; // mientras suena una alarma no se queda muy bajito
+  try { volSpot = +(localStorage.getItem('mr-spotify-vol') ?? 80); } catch {}
+  function volumenSpotify(v = volSpot) {
+    if (!barra) return;
+    volSpot = v;
+    // El oído no nota igual los cambios arriba que abajo: al cuadrado la barra se siente pareja
+    const nivel = spot ? (v / 100) ** 2 : 1;
+    window.MRVolumen(fuerte ? Math.max(nivel, 0.6) : nivel);
+    barra.value = v;
+    barra.style.setProperty('--p', `${v}%`);
+    const b = ms.querySelector('[data-ms="silencio"]');
+    b.classList.toggle('mudo', !v);
+    b.title = v ? 'Silenciar' : 'Activar el sonido';
+    b.setAttribute('aria-label', `${b.title} (Spotify)`);
+    try { localStorage.setItem('mr-spotify-vol', String(v)); } catch {}
+  }
+  let volAntes = volSpot || 80;
+  barra?.addEventListener('input', () => { if (+barra.value) volAntes = +barra.value; volumenSpotify(+barra.value); });
+  volumenSpotify();
+  function subirPorAlarma(ms) {
+    clearTimeout(fuerte);
+    fuerte = ms ? setTimeout(() => { fuerte = null; volumenSpotify(); }, ms) : null;
+    volumenSpotify();
+  }
   function tamSpotify(grande) {
     ms.classList.toggle('grande', grande);
     const b = ms.querySelector('[data-ms="tam"]');
@@ -249,6 +279,7 @@
     if (spot === x.id) return;
     if (!audio.paused || st.sonando) pausar();
     spot = x.id;
+    volumenSpotify();
     const f = document.createElement('iframe');
     f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
     f.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -266,6 +297,7 @@
   function cerrarSpotify() {
     if (!spot) return;
     spot = null;
+    setTimeout(() => { if (!spot) volumenSpotify(); }, 400); // cuando ya se quitó: que no suene fuerte al cerrarse
     ms.classList.remove('visible');
     document.body.classList.remove('con-spotify');
     setTimeout(() => { if (!spot) { ms.hidden = true; ms.querySelector('.ms-marco').replaceChildren(); } }, quieto.matches ? 0 : 320);
@@ -275,6 +307,7 @@
   ms.addEventListener('click', (e) => {
     const a = e.target.closest('[data-ms]')?.dataset.ms;
     if (a === 'cerrar') cerrarSpotify();
+    else if (a === 'silencio') volumenSpotify(volSpot ? 0 : volAntes);
     else if (a === 'tam') tamSpotify(!ms.classList.contains('grande'));
   });
   // Fuera de Música se achica para no tapar la pantalla
@@ -283,7 +316,7 @@
   // ================= API =================
   window.MRMusica = {
     on: onPantalla, estado,
-    spotify: { abrir: abrirSpotify, cerrar: cerrarSpotify, abierto: () => spot },
+    spotify: { abrir: abrirSpotify, cerrar: cerrarSpotify, abierto: () => spot, subirPorAlarma },
     /** Pone una cola y empieza por la canción i. */
     reproducir(cola, i = 0, { lista = null, origen = '', aleatorio } = {}) {
       if (!cola?.length) return;

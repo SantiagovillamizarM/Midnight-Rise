@@ -50,4 +50,12 @@ class PwaTest extends TestCase
         $this->get('/app/entrar')->assertOk()->assertSee('window.MREscritorio', false);
         $this->assertSame('MZ', file_get_contents(public_path('descargas/MidnightRise.exe'), length: 2));
     }
+
+    public function test_el_programa_publicado_trae_el_volumen_de_spotify(): void
+    {
+        // Si se cambia MidnightRise.cs y se olvida correr construir.ps1, el .exe queda viejo
+        $exe = file_get_contents(public_path('descargas/MidnightRise.exe'));
+        $this->assertStringContainsString(mb_convert_encoding('window.MRVolumen', 'UTF-16LE'), $exe);
+        $this->assertStringContainsString('window.MRVolumen', file_get_contents(public_path('js/musica-player.js')));
+    }
 }

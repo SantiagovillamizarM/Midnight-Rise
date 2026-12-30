@@ -108,12 +108,14 @@
     const yo = {
       parar() {
         if (sonando === yo) sonando = null;
+        window.MRMusica?.spotify.subirPorAlarma(0);
         const ahora = c.currentTime;
         salida.gain.setTargetAtTime(0, ahora, 0.04);
         setTimeout(() => { fuentes.forEach((s) => { try { s.stop(); } catch {} }); salida.disconnect(); }, 250);
       },
     };
     sonando = yo;
+    window.MRMusica?.spotify.subirPorAlarma(segundos * 1000); // si el volumen de Spotify está bajo, que se oiga
     setTimeout(() => { if (sonando === yo) sonando = null; }, segundos * 1000 + 300);
     return true;
   }

@@ -3,7 +3,9 @@
 // Se compila con construir.ps1. Si el .exe se llama "...dev...", abre la app de este computador.
 using System;
 using System.Diagnostics;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -16,7 +18,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Midnight Rise")]
 [assembly: AssemblyProduct("Midnight Rise")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 
 static class Programa
 {
@@ -88,6 +90,58 @@ static class Programa
     }
 }
 
+// El mezclador de volumen de Windows (Core Audio)
+static class Mezclador
+{
+    [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class Enumerador { }
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown), ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6")]
+    interface IMMDeviceEnumerator { int EnumAudioEndpoints(int flujo, int estados, out IMMDeviceCollection lista); }
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown), ComImport, Guid("0BD7A1BE-7A1A-44DB-8397-CC5392387B5E")]
+    interface IMMDeviceCollection { int GetCount(out int n); int Item(int i, out IMMDevice d); }
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown), ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F")]
+    interface IMMDevice { int Activate(ref Guid id, int ctx, IntPtr nada, [MarshalAs(UnmanagedType.IUnknown)] out object o); }
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown), ComImport, Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F")]
+    interface IAudioSessionManager2 { int A(); int B(); int GetSessionEnumerator(out IAudioSessionEnumerator e); }
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown), ComImport, Guid("E2F5BB11-0570-40CA-ACDD-3AA01277DEE8")]
+    interface IAudioSessionEnumerator { int GetCount(out int n); int GetSession(int i, [MarshalAs(UnmanagedType.IUnknown)] out object s); }
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown), ComImport, Guid("BFB7FF88-7239-4FC9-8FA2-07C950BE9C6D")]
+    interface IAudioSessionControl2 { int A(); int B(); int C(); int D(); int E(); int F(); int G(); int H(); int I(); int J(); int K(); int GetProcessId(out uint pid); }
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown), ComImport, Guid("87CE5498-68D6-44E5-9215-6DA47EF883D8")]
+    interface ISimpleAudioVolume { int SetMasterVolume(float v, ref Guid contexto); int GetMasterVolume(out float v); }
+
+    public static void Poner(HashSet<uint> procesos, float v)
+    {
+        IMMDeviceCollection salidas;
+        ((IMMDeviceEnumerator)new Enumerador()).EnumAudioEndpoints(0, 1, out salidas); // parlantes y audífonos activos
+        int n;
+        salidas.GetCount(out n);
+        for (int i = 0; i < n; i++)
+        {
+            IMMDevice d;
+            object o;
+            Guid id = typeof(IAudioSessionManager2).GUID, nadie = Guid.Empty;
+            salidas.Item(i, out d);
+            if (d.Activate(ref id, 23, IntPtr.Zero, out o) != 0) continue;
+            IAudioSessionEnumerator lista;
+            if (((IAudioSessionManager2)o).GetSessionEnumerator(out lista) != 0) continue;
+            int m;
+            lista.GetCount(out m);
+            for (int j = 0; j < m; j++)
+            {
+                object s;
+                uint pid;
+                float ahora;
+                if (lista.GetSession(j, out s) != 0) continue;
+                ((IAudioSessionControl2)s).GetProcessId(out pid);
+                if (!procesos.Contains(pid)) continue;
+                var vol = (ISimpleAudioVolume)s;
+                vol.GetMasterVolume(out ahora);
+                if (Math.Abs(ahora - v) > 0.004) vol.SetMasterVolume(v, ref nadie);
+            }
+        }
+    }
+}
+
 class Ventana : Form
 {
     const string ARRANQUE = @"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -97,6 +151,8 @@ class Ventana : Form
     readonly NotifyIcon bandeja = new NotifyIcon();
     readonly System.Windows.Forms.Timer reintento = new System.Windows.Forms.Timer { Interval = 10000 };
     readonly string archivo = Path.Combine(Programa.Datos, "ventana.txt");
+    readonly System.Windows.Forms.Timer relojVolumen = new System.Windows.Forms.Timer { Interval = 1500 };
+    float nivel = 1;
     bool salir;
 
     [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int valor, int tam);
@@ -129,6 +185,7 @@ class Ventana : Form
         bandeja.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) Mostrar(); };
         bandeja.BalloonTipClicked += (s, e) => Mostrar();
         bandeja.Visible = true;
+        relojVolumen.Tick += (s, e) => PonerVolumen(); // cada sonido nuevo abre otra línea en el mezclador de Windows
         reintento.Tick += (s, e) => Ir();
         if (AlIniciar()) AlIniciar(true); // por si movieron el .exe de carpeta
     }
@@ -190,9 +247,25 @@ class Ventana : Form
     {
         string[] m;
         try { m = e.TryGetWebMessageAsString().Split('\u0001'); } catch { return; }
+        float v;
         if (m[0] == "reintentar") Ir();
+        else if (m[0] == "volumen" && m.Length == 2 && Mia(e.Source) && float.TryParse(m[1], NumberStyles.Float, CultureInfo.InvariantCulture, out v)) { nivel = Math.Max(0, Math.Min(1, v)); PonerVolumen(); }
         else if (m[0] == "aviso" && m.Length == 3 && Mia(e.Source)) Avisar(m[1], m[2]);
     }
+    // ---------- Volumen ----------
+    // El reproductor de Spotify no deja cambiar su volumen desde la página: se baja el sonido de la app
+    // en el mezclador de Windows (el de sus procesos de WebView2, no el del computador)
+    void PonerVolumen()
+    {
+        try
+        {
+            var mios = new HashSet<uint>(web.CoreWebView2.Environment.GetProcessInfos().Select(p => (uint)p.ProcessId));
+            Mezclador.Poner(mios, nivel);
+        }
+        catch { }
+        relojVolumen.Enabled = true;
+    }
+
     void Avisar(string titulo, string texto)
     {
         Func<string, int, string> corto = (t, n) => t.Length > n ? t.Substring(0, n - 1) + "…" : t;
@@ -234,6 +307,7 @@ class Ventana : Form
             return;
         }
         base.OnFormClosing(e);
+        if (relojVolumen.Enabled) { nivel = 1; PonerVolumen(); relojVolumen.Stop(); } // Windows recuerda el volumen: que no quede bajo
         bandeja.Visible = false;
         Application.Exit();
     }
@@ -283,6 +357,7 @@ class Ventana : Form
     // (WebView2 no tiene avisos push; aquí no hacen falta porque la app sigue abierta).
     const string GUION = @"if (location.origin === 'SITIO' && window === top) {
   window.MREscritorio = true;
+  window.MRVolumen = (v) => chrome.webview.postMessage('volumen\u0001' + v);
   delete window.PushManager;
   const avisar = (t, o) => chrome.webview.postMessage(['aviso', t || '', (o && o.body) || ''].map((x) => String(x).replace(/\u0001/g, '')).join('\u0001'));
   if (window.Notification) {
