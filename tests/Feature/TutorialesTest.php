@@ -66,10 +66,38 @@ class TutorialesTest extends TestCase
         $this->postJson('/api/tutoriales/dinero')->assertOk();
         $this->postJson('/api/tutoriales/dinero')->assertOk();
 
-        $this->assertSame(['dinero'], $user->fresh()->tutoriales);
+        $this->assertSame(['dinero@2'], $user->fresh()->tutoriales);
         $this->assertTrue($this->guia('/app/dinero')['visto']);
         $this->assertFalse($this->guia('/app/musica')['visto']);
         $this->assertNull(User::factory()->create()->fresh()->tutoriales);
+    }
+
+    public function test_a_quien_ya_lo_vio_solo_le_muestra_lo_nuevo_y_una_vez(): void
+    {
+        $user = User::factory()->create(['name' => 'Laura Gómez']);
+        $user->forceFill(['tutoriales' => ['dinero', 'calendario']])->save();
+        $this->actingAs($user);
+
+        $g = $this->guia('/app/dinero');
+        $this->assertFalse($g['visto']);
+        $this->assertSame(['Hay algo nuevo', 'Ahorra más', 'Todas las estrategias', 'Eso es todo'], array_column($g['nuevos'], 'titulo'));
+        $this->assertStringStartsWith('Laura,', $g['nuevos'][0]['frase']);
+        $this->assertGreaterThan(count($g['nuevos']), count($g['pasos']), 'El botón repite el tutorial completo');
+        $this->assertTrue($this->guia('/app/calendario')['visto'], 'Sin novedades no vuelve a salir');
+
+        $this->postJson('/api/tutoriales/dinero')->assertOk();
+        $this->assertSame(['calendario', 'dinero@2'], $user->fresh()->tutoriales);
+        $g = $this->guia('/app/dinero');
+        $this->assertTrue($g['visto']);
+        $this->assertSame([], $g['nuevos']);
+    }
+
+    public function test_quien_nunca_lo_ha_visto_recibe_el_completo(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $g = $this->guia('/app/musica');
+        $this->assertSame([], $g['nuevos']);
+        $this->assertContains('Sin internet', array_column($g['pasos'], 'titulo'));
     }
 
     public function test_un_modulo_que_no_existe_o_sin_sesion_no_entra(): void

@@ -12,6 +12,9 @@ use Illuminate\Support\Str;
  * Cada paso: [título, frase, expresión de Nox, elementos que señala]. En "elementos" va un selector CSS
  * (o varios con coma, por orden de preferencia); si ninguno se ve en pantalla, el paso se salta. null = Nox en el centro.
  * {nombre} se cambia por el nombre de la persona.
+ *
+ * Cuando se agrega algo a un módulo, el paso nuevo lleva al final un número (2, 3…): a quien ya vio ese tutorial le
+ * salen solos, una vez, los pasos con un número mayor al que vio. En la cuenta queda como "dinero@2".
  */
 class Tutoriales
 {
@@ -22,6 +25,7 @@ class Tutoriales
             ['Midnight Rise', 'Aquí llevas todo tu día en un solo lugar: pendientes, entrenos, comida, plata y música.', 'energizado', null],
             ['Tu día', 'Lo de hoy sale aquí, venga del módulo que venga. También puedes anotar un pendiente rápido.', 'normal', '#in-agenda'],
             ['Cómo vas', 'Cada tarjeta te resume un módulo. Entra desde ella cuando quieras ver más.', 'pensativo', '.in-gym'],
+            ['Sin internet', 'Si te quedas sin conexión, sigue como si nada: abre, anota y edita. Yo lo guardo en este dispositivo y lo subo cuando vuelva.', 'energizado', null, 2],
             // Uno es de PC y el otro de celular: sale el que se vea
             ['El menú', 'Desde aquí llegas a todo. La primera vez que entres a un módulo, te enseño a usarlo.', 'normal', '.lado'],
             ['El menú', 'Desde aquí llegas a todo; lo que no veas está en Más. La primera vez que entres a un módulo, te enseño a usarlo.', 'normal', '.abajo'],
@@ -71,7 +75,8 @@ class Tutoriales
             ['Dinero', 'Vamos a ver en qué se te va la plata. Sin regaños. Bueno, alguno.', 'travieso', null],
             ['Tus cuentas', 'Crea una por cada sitio donde tienes dinero: efectivo, banco, tarjeta. Pon cuánto hay hoy.', 'normal', '.dn-cuentas-caja'],
             ['Gastos e ingresos', 'Anota cada gasto o ingreso apenas pase. El tercer botón mueve dinero entre tus cuentas.', 'energizado', '.dn-acciones'],
-            ['Ahorra más', 'Miro tus números y te digo qué estrategia de ahorro te conviene. No tienes que buscar nada por tu cuenta.', 'feliz', '.dn-ahorro'],
+            ['Ahorra más', 'Miro tus números y te digo cómo vas y qué te conviene hacer para ahorrar. No tienes que buscar nada por tu cuenta.', 'feliz', '.dn-ahorro', 2],
+            ['Todas las estrategias', 'Aquí están las 21, con los pasos y cuánto sería con tu plata. Tócale Seguir a la que te guste para tenerla a la vista.', 'pensativo', '[data-ver-estrategias]', 2],
             ['En qué se va', 'Mira qué categoría pesa más y ponle un tope en Presupuestos.', 'pensativo', '.dn-dona-caja'],
             ['Pagos fijos', 'Arriendo, internet, suscripciones: guárdalos una vez y te aviso antes de que toquen.', 'normal', '.dn-bloque:has(#dn-fijos)'],
             ['Metas de ahorro', 'Ponle nombre y valor a lo que quieres, y ve sumando poco a poco.', 'feliz', '.dn-bloque:has(#dn-metas)'],
@@ -82,7 +87,10 @@ class Tutoriales
             ['Sube canciones', 'Sube los archivos de música que tengas guardados. Solo los escuchas tú.', 'normal', '.mu-acciones label'],
             ['Spotify', '¿Te quedaste sin espacio? Añade canciones, discos o listas de Spotify pegando el enlace. No ocupan nada.', 'pensativo', '.mu-cab [data-enlace-suelto]'],
             ['Tu cuenta', 'Eso sí: entra a tu cuenta de Spotify para escuchar las canciones. Si no, solo suena una muestra. El enlace para entrar está en este botón.', 'normal', '.mu-cab [data-enlace-suelto]'],
+            // Solo en el programa de Windows (la marca la pone musica-player.js)
+            ['Volumen de Spotify', 'Ahora la ventanita de Spotify tiene su propio volumen. Cuando la abras, lo ves arriba.', 'feliz', '.con-volumen .mu-cab [data-enlace-suelto]', 2],
             ['Listas', 'Arma listas para cada momento, como entrenar o estudiar.', 'feliz', '.mu-bloque:has(#mu-listas)'],
+            ['Sin internet', 'Las canciones que oyes se guardan solas para cuando no tengas conexión. Aquí puedes descargarlas todas de una vez.', 'energizado', '#mu-fuera, .mu-biblioteca', 2],
             ['Enfoque', 'Bloques para concentrarte con descansos. La música suena mientras trabajas y para cuando descansas.', 'travieso', '.mu-cab [data-abrir-enfoque]'],
         ],
     ];
@@ -102,20 +110,47 @@ class Tutoriales
     /** Lo que necesita guia.js. Al final siempre se enseña dónde repetirlo. */
     public static function de(User $user, string $modulo): array
     {
-        $pasos = [...self::PASOS[$modulo], ['Eso es todo', 'Si algo se te olvida, toca aquí y te lo explico otra vez.', 'feliz', '[data-guia-abrir]']];
+        $fin = ['Eso es todo', 'Si algo se te olvida, toca aquí y te lo explico otra vez.', 'feliz', '[data-guia-abrir]'];
+        $vio = self::vio($user, $modulo);
+        $nuevos = $vio ? array_values(array_filter(self::PASOS[$modulo], fn ($p) => ($p[4] ?? 1) > $vio)) : [];
 
         $nombre = Str::before(trim($user->name), ' ') ?: $user->name;
+
+        $armar = fn (array $pasos) => array_map(fn ($p) => ['titulo' => $p[0], 'frase' => str_replace('{nombre}', $nombre, $p[1]), 'cara' => $p[2], 'en' => $p[3]], $pasos);
 
         return [
             'modulo' => $modulo,
             'cuenta' => $user->id,
-            'visto' => in_array($modulo, $user->tutoriales ?? [], true),
-            'pasos' => array_map(fn ($p) => ['titulo' => $p[0], 'frase' => str_replace('{nombre}', $nombre, $p[1]), 'cara' => $p[2], 'en' => $p[3]], $pasos),
+            'version' => self::version($modulo),
+            'visto' => $vio >= self::version($modulo),
+            'pasos' => $armar([...self::PASOS[$modulo], $fin]),
+            // Lo que se agregó desde que lo vio (vacío si nunca lo ha visto o ya está al día)
+            'nuevos' => $nuevos ? $armar([['Hay algo nuevo', '{nombre}, este módulo aprendió algo desde la última vez. Te lo muestro rápido.', 'travieso', null], ...$nuevos, $fin]) : [],
         ];
+    }
+
+    /** El número más alto de los pasos del módulo. */
+    private static function version(string $modulo): int
+    {
+        return max(array_map(fn ($p) => $p[4] ?? 1, self::PASOS[$modulo]));
+    }
+
+    /** Hasta qué versión lo vio (0 = nunca). "dinero" es la 1 y "dinero@2", la 2. */
+    private static function vio(User $user, string $modulo): int
+    {
+        $v = 0;
+        foreach ($user->tutoriales ?? [] as $t) {
+            [$m, $n] = [...explode('@', $t), 1];
+            $v = $m === $modulo ? max($v, (int) $n) : $v;
+        }
+
+        return $v;
     }
 
     public static function marcar(User $user, string $modulo): void
     {
-        $user->forceFill(['tutoriales' => array_values(array_unique([...($user->tutoriales ?? []), $modulo]))])->save();
+        $otros = array_filter($user->tutoriales ?? [], fn ($t) => Str::before($t, '@') !== $modulo);
+        $v = self::version($modulo);
+        $user->forceFill(['tutoriales' => [...array_values($otros), $v > 1 ? "{$modulo}@{$v}" : $modulo]])->save();
     }
 }

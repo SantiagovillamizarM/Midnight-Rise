@@ -11,7 +11,7 @@
   // Los cerrados también se recuerdan aquí: el gym se abre sin señal desde una copia guardada que puede no saberlo
   const VISTOS = 'mr-guias';
   const enCurso = new Set();
-  const llave = (d) => `${d.cuenta}:${d.modulo}`;
+  const llave = (d) => `${d.cuenta}:${d.modulo}${d.version > 1 ? `@${d.version}` : ''}`;
   const vistos = () => { try { return new Set([...enCurso, ...JSON.parse(localStorage.getItem(VISTOS) || '[]')]); } catch { return enCurso; } };
   let abierta = null;
   let espera = null;
@@ -35,10 +35,10 @@
     }).then((r) => { if (r.ok) d.visto = true; }).catch(() => {});
   }
 
-  function abrir(d) {
+  function abrir(d, lista = d.pasos) {
     if (abierta) return;
     clearTimeout(espera);
-    const pasos = d.pasos.filter((p) => !p.en || buscar(p.en));
+    const pasos = lista.filter((p) => !p.en || buscar(p.en));
     const antes = document.activeElement;
     const inicio = scrollY;
 
@@ -243,7 +243,8 @@
     seguir.focus({ preventScroll: true });
   }
 
-  // ---------- La primera vez sale solo ----------
+  // ---------- La primera vez sale solo (y si ya lo vio, solo lo que se agregó después) ----------
+  const porVer = (d) => (d.nuevos?.length ? d.nuevos : d.pasos);
   const ocupado = () => !!document.querySelector('dialog[open], [popover]:popover-open, .alarma');
   function preparar() {
     clearTimeout(espera);
@@ -252,7 +253,7 @@
     const d = datos();
     // Si vino a algo concreto (un enlace a una sesión, una lista…) no se interrumpe
     if (!d || d.visto || vistos().has(llave(d)) || location.search || location.hash) return;
-    espera = setTimeout(() => { if (!tocado && !ocupado() && !document.hidden) abrir(d); }, 900);
+    espera = setTimeout(() => { if (!tocado && !ocupado() && !document.hidden) abrir(d, porVer(d)); }, 900);
   }
   // Ya empezó a usar la pantalla: no se le atraviesa, saldrá la próxima vez
   for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, (e) => { if (e.target.closest?.('#contenido')) tocado = true; }, { capture: true, passive: true });

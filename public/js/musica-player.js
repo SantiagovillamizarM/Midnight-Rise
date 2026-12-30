@@ -241,6 +241,7 @@
   // Spotify no deja cambiar su volumen desde otra página. El programa de Windows (MRVolumen, en
   // escritorio/MidnightRise.cs) baja el sonido de toda la app, así que solo se usa con Spotify abierto.
   const barra = ms.querySelector('.ms-vol input');
+  if (barra) document.documentElement.classList.add('con-volumen'); // para el tutorial de Nox
   let volSpot = 80;
   let fuerte = null; // mientras suena una alarma no se queda muy bajito
   try { volSpot = +(localStorage.getItem('mr-spotify-vol') ?? 80); } catch {}
