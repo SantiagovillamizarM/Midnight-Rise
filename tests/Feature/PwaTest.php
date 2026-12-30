@@ -68,6 +68,10 @@ class PwaTest extends TestCase
             $this->assertSame(1, substr_count($html, 'baja-panel abierto'), $k);
             $this->assertStringContainsString("abierto\" id=\"para-$k\"", $html);
             $this->assertGreaterThanOrEqual(2, substr_count($html, $boton), $k); // arriba y al final
+            // En iPhone y Mac no hay archivo: se agrega desde el navegador
+            foreach (['ios', 'mac'] as $x) {
+                $this->assertMatchesRegularExpression('/data-navegador="'.$x.'">.*Agregar desde el navegador</', $html);
+            }
             foreach (['exe', 'apk', 'deb'] as $x) {
                 $this->assertStringContainsString("/descargas/MidnightRise.$x?v=", $html);
                 $this->assertStringContainsString(hash_file('sha256', public_path("descargas/MidnightRise.$x")), $html);

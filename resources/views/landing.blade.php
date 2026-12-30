@@ -398,15 +398,12 @@
     </footer>
 
     {{-- Ventanita con instrucciones para iPhone (Apple no permite botón de instalar) --}}
-    <div id="ios-sheet" class="sheet" hidden>
+    {{-- Pasos para agregarla cuando el navegador no deja hacerlo con un botón. Los escribe install.js --}}
+    <div id="hoja-pasos" class="sheet" role="dialog" aria-modal="true" aria-labelledby="hoja-titulo" hidden>
         <div class="sheet-box">
-            <h3>Instalar en iPhone</h3>
-            <ol>
-                <li>Toca el botón <b>Compartir</b> <span class="kbd">⬆</span> de Safari (abajo).</li>
-                <li>Desliza y elige <b>Agregar a inicio</b>.</li>
-                <li>Toca <b>Agregar</b>.</li>
-            </ol>
-            <button class="btn btn-primary" id="ios-sheet-close">Entendido</button>
+            <h3 id="hoja-titulo"></h3>
+            <ol></ol>
+            <button type="button" class="btn btn-primary">Entendido</button>
         </div>
     </div>
 

@@ -12,6 +12,7 @@
     <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15H16"/></symbol>
     <symbol id="i-portatil" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="10" rx="1.8"/><path d="M2.5 19h19"/></symbol>
     <symbol id="i-bajar" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/></symbol>
+    <symbol id="i-agregar" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
     <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.2 2.8 7.4 7 9 4.2-1.6 7-4.8 7-9V6z"/><path d="M12 9v3.5M12 15.6v.1"/></symbol>
 </svg>
 
@@ -125,6 +126,7 @@
             <div class="baja-info">
                 <h3>Instalar en iPhone</h3>
                 <p>Aquí no hay archivo: Apple solo deja agregarla desde Safari. Queda con su ícono, como cualquier app.</p>
+                <button type="button" class="btn btn-primary" data-navegador="ios"><svg class="ic" aria-hidden="true"><use href="#i-agregar"/></svg>Agregar desde el navegador</button>
                 <small>iOS 16.4 o más nuevo para recibir avisos</small>
             </div>
             <div class="baja-pasos">
@@ -142,14 +144,15 @@
             <div class="baja-info">
                 <h3>Instalar en Mac</h3>
                 <p>Se instala desde el navegador, sin descargar archivos. Para que la música siga, minimízala en vez de cerrarla.</p>
-                <button type="button" class="btn btn-primary" data-navegador="mac">Instalar</button>
-                <small>Con Chrome o Edge</small>
+                <button type="button" class="btn btn-primary" data-navegador="mac"><svg class="ic" aria-hidden="true"><use href="#i-agregar"/></svg>Agregar desde el navegador</button>
+                <small>Con Chrome, Edge o Safari (macOS 14 o más nuevo)</small>
             </div>
             <div class="baja-pasos">
                 <h4>Cómo instalarla</h4>
                 <ol>
-                    <li>Abre esta página en <b>Chrome</b> o <b>Edge</b>.</li>
-                    <li>Toca <b>Instalar</b>, o el ícono de instalar de la barra de direcciones.</li>
+                    <li>Abre esta página en tu Mac.</li>
+                    <li><b>Chrome o Edge:</b> toca <b>Agregar desde el navegador</b> y confirma.</li>
+                    <li><b>Safari:</b> en el menú de arriba, <b>Archivo</b> → <b>Agregar al Dock</b>.</li>
                     <li>Queda con tus demás aplicaciones.</li>
                 </ol>
             </div>

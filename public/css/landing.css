@@ -568,6 +568,17 @@ html:has(.landing) { scroll-behavior: smooth; background: #000; scrollbar-gutter
   padding: 1.6rem 1.6rem calc(1.6rem + env(safe-area-inset-bottom));
   box-shadow: 0 -20px 60px -20px rgba(255, 255, 255, .2);
 }
+.sheet { animation: hoja-fondo .3s ease both; }
+.sheet .sheet-box { animation: hoja-sube .45s var(--ease) both; }
+.sheet.sale { animation: hoja-fondo-sale .28s ease both; }
+.sheet.sale .sheet-box { animation: hoja-baja .28s ease-in both; }
+@keyframes hoja-fondo { from { opacity: 0; } }
+@keyframes hoja-fondo-sale { to { opacity: 0; } }
+@keyframes hoja-sube { from { transform: translateY(100%); } }
+@keyframes hoja-baja { to { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .sheet, .sheet .sheet-box { animation: none !important; } }
+.sheet-box li { margin-bottom: .5rem; }
+.sheet-box li b { color: var(--text); }
 .sheet-box h3 { margin-top: 0; }
 .sheet-box ol { color: var(--muted); }
 .sheet-box .btn { width: 100%; margin-top: .5rem; }
