@@ -120,7 +120,7 @@
             <a href="#protocolo">Cómo funciona</a>
             <a href="#como-instalar">Instalar</a>
         </nav>
-        <button type="button" class="btn btn-ghost" data-install>Instalar</button>
+        <button type="button" class="btn btn-ghost" data-install>{{ \App\Support\Pwa::enWindows() ? 'Descargar' : 'Instalar' }}</button>
     </header>
 
     <main>
@@ -140,7 +140,7 @@
                 <div class="cta rise-in" style="--d:.6s">
                     <button type="button" class="btn btn-primary" data-install>
                         <svg class="ic" aria-hidden="true"><use href="#i-rise"/></svg>
-                        Instalar {{ config('app.name') }}
+                        {{ \App\Support\Pwa::enWindows() ? 'Descargar para Windows' : 'Instalar '.config('app.name') }}
                     </button>
                 </div>
 
@@ -404,7 +404,7 @@
                 <div class="cta cta-center">
                     <button type="button" class="btn btn-primary btn-dawn" data-install>
                         <svg class="ic" aria-hidden="true"><use href="#i-rise"/></svg>
-                        Instalar ahora
+                        {{ \App\Support\Pwa::enWindows() ? 'Descargar para Windows' : 'Instalar ahora' }}
                     </button>
                 </div>
                 <ul class="dawn-perks">

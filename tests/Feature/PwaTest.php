@@ -44,6 +44,16 @@ class PwaTest extends TestCase
         $this->assertSame('MZ', file_get_contents(public_path('descargas/MidnightRise.exe'), length: 2));
     }
 
+    public function test_en_windows_el_navegador_no_ofrece_instalar_la_version_web(): void
+    {
+        $windows = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0';
+        $this->get('/', ['User-Agent' => $windows])->assertOk()->assertDontSee('rel="manifest"', false)->assertSee('Descargar para Windows')->assertDontSee('Instalar ahora');
+
+        foreach (['Mozilla/5.0 (Linux; Android 15) Chrome/143.0.0.0 Mobile', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/143.0.0.0'] as $otro) {
+            $this->get('/', ['User-Agent' => $otro])->assertOk()->assertSee('rel="manifest"', false)->assertSee('Instalar ahora');
+        }
+    }
+
     public function test_la_app_acepta_el_programa_de_windows(): void
     {
         $this->get('/')->assertOk()->assertSee('window.MREscritorio', false);

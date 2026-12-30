@@ -26,4 +26,13 @@ class Pwa
 
         return is_file($archivo) ? $ruta.'?v='.filemtime($archivo) : $ruta;
     }
+
+    /**
+     * En Windows se usa el programa (.exe), que tiene volumen de Spotify y sigue junto al reloj al cerrarlo.
+     * Ahí la página no lleva manifest, para que Edge y Chrome no ofrezcan instalar la versión web.
+     */
+    public static function enWindows(): bool
+    {
+        return str_contains((string) request()->userAgent(), 'Windows NT');
+    }
 }

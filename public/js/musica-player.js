@@ -232,7 +232,7 @@
   ms.innerHTML = `
     <div class="ms-cab"><span>Spotify</span>
       ${window.MRVolumen ? `<div class="ms-vol"><button type="button" data-ms="silencio">${icono('sonido')}</button><input type="range" min="0" max="100" aria-label="Volumen de Spotify"></div>`
-    : window.MREscritorio ? '<a class="ms-nueva" href="/descargas/MidnightRise.exe" download="MidnightRise.exe" title="La versión nueva del programa trae control de volumen">Actualizar para tener volumen</a>' : ''}
+    : /windows/i.test(navigator.userAgent) ? `<a class="ms-nueva" href="/descargas/MidnightRise.exe" download="MidnightRise.exe" title="La versión nueva del programa trae control de volumen">${window.MREscritorio ? 'Actualizar' : 'Descargar el programa'} para tener volumen</a>` : ''}
       <button type="button" data-ms="tam"></button>
       <button type="button" data-ms="cerrar" aria-label="Cerrar Spotify" title="Cerrar">${icono('cerrar')}</button>
     </div>

@@ -4,7 +4,10 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="theme-color" content="{{ $themeColor ?? '#000000' }}">
 
+{{-- En Windows no: allá se descarga el programa (.exe) --}}
+@unless (\App\Support\Pwa::enWindows())
 <link rel="manifest" href="/manifest.json">
+@endunless
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="/app-icons/icon-192.png">
 
