@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Console\Commands\AvisarAgua;
 use App\Models\User;
+use App\Support\Comidas;
+use App\Support\ComidasColombia;
 use App\Support\Push;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -68,9 +70,12 @@ class AlimentacionTest extends TestCase
         $busquedas = [
             ['2 tamales', 'tamal', 800], ['dos tamales', 'tamal', 800], ['medio tamal', 'tamal', 200], ['2 tazas de arroz', 'arroz', 320], ['200 g de arroz', 'arroz', 200],
             ['200g arroz', 'arroz', 200], ['1,5 arepas', 'arepa', 120], ['2 tamales', 'arroz', null], ['2 tazas', 'arroz', null], ['tamal', 'tamal', null], ['1/2 arepa', 'arepa', 40],
+            ['un migao', 'migao', 350], ['2 papas rellenas', 'papa_rellena', 400], ['tres aborrajados', 'aborrajado', 420], ['2 panes de arroz', 'pan_arroz', 30], ['3 mojojoyes', 'mojojoy', 30],
         ];
+        // Lo básico no se pierde entre cientos de platos
+        $primeros = ['arroz' => 'arroz', 'huevo' => 'huevo', 'arepa' => 'arepa', 'papa' => 'papa', 'tamal' => 'tamal', 'pan' => 'pan', 'migao' => 'migao_aguapanela', 'papa rellena' => 'papa_rellena', 'arepa de huevo' => 'arepa_huevo', 'guajira' => 'friche', 'ibague' => 'tamal_tolimense', 'pasto' => 'cuy'];
         $archivo = tempnam(sys_get_temp_dir(), 'mr');
-        file_put_contents($archivo, json_encode(['catalogo' => \App\Support\Comidas::catalogo(), 'textos' => $textos, 'busquedas' => $busquedas]));
+        file_put_contents($archivo, json_encode(['catalogo' => Comidas::catalogo(), 'textos' => $textos, 'busquedas' => $busquedas, 'primeros' => array_keys($primeros)]));
         $p = new Process([$node, base_path('tests/js/porciones.mjs'), $archivo]);
         $p->run();
         @unlink($archivo);
@@ -79,8 +84,41 @@ class AlimentacionTest extends TestCase
         $this->assertSame(array_column($textos, 2), $r['textos']);
         $this->assertEquals(array_column($busquedas, 2), $r['busquedas']);
         $this->assertSame([], $r['raras']);
-        foreach (['2 porciones', '2 patacones', '2 panes', '2 maracuyás', '2 cucharadas', '2 × 1/4 de pollo'] as $x) {
+        foreach (array_values($primeros) as $i => $clave) {
+            $this->assertContains($clave, $r['primeros'][$i]);
+        }
+        foreach (['arroz', 'huevo', 'arepa', 'papa', 'tamal', 'pan'] as $i => $clave) {
+            $this->assertSame($clave, $r['primeros'][$i][0]);
+        }
+        foreach (['2 porciones', '2 patacones', '2 panes', '2 maracuyás', '2 cucharadas', '2 cuyes', '2 mojojoyes', '2 sándwiches', '2 × 1/4 de pollo'] as $x) {
             $this->assertContains($x, $r['dobles']);
+        }
+    }
+
+    public function test_la_comida_colombiana_tiene_cuentas_coherentes(): void
+    {
+        $claves = array_keys(ComidasColombia::CATALOGO);
+        $comunes = array_diff_key(Comidas::CATALOGO, ComidasColombia::CATALOGO);
+        $this->assertGreaterThan(500, count($claves));
+        $this->assertCount(count(Comidas::CATALOGO) - count($claves), $comunes);
+        $nombres = array_map(fn ($a) => mb_strtolower($a[0]), Comidas::CATALOGO);
+        $this->assertSame([], array_diff_key($nombres, array_unique($nombres)), 'Nombres repetidos');
+        // El alcohol tiene calorías propias que no salen de los macros
+        $alcohol = ['chicha', 'refajo', 'canelazo', 'hervido', 'aguardiente', 'ron', 'viche', 'arrechon', 'chirrinchi', 'sabajon', 'guarapo', 'michelada'];
+        foreach (ComidasColombia::CATALOGO as $k => $a) {
+            $this->assertCount(9, $a, $k);
+            [$nombre, $unidad, $kcal, $p, $c, $g, $porciones, , $region] = $a;
+            $this->assertMatchesRegularExpression('/^[a-z_]+$/', $k);
+            $this->assertContains($unidad, ['g', 'ml'], $k);
+            $this->assertNotSame('', $region, $k);
+            $this->assertLessThanOrEqual(101, $p + $c + $g, $k);
+            $this->assertNotEmpty($porciones, $k);
+            foreach ($porciones as [$n, $cuanto]) {
+                $this->assertTrue($cuanto >= 5 && $cuanto <= 700, "{$k}: {$n}");
+            }
+            if (! in_array($k, $alcohol, true)) {
+                $this->assertEqualsWithDelta(4 * $p + 4 * $c + 9 * $g, $kcal, max(8, $kcal * 0.06), "{$nombre}: las calorías no cuadran con los macros");
+            }
         }
     }
 

@@ -453,7 +453,7 @@
     const cant = porDefecto(a, frec);
     return `<li style="--n:${i}"><button type="button" class="al-res" data-alimento="${a.clave}" ${frec ? `data-cant="${cant}"` : ''}>
       <span class="al-res-txt"><strong>${escapar(a.nombre)}${esFav(a.clave) ? `<span class="al-res-fav">${icono('estrella')}</span>` : ''}</strong>
-      <small>${escapar(P.texto(a, cant))} · ${num(kcalDe(a, cant))} kcal${a.propio ? ' · propio' : ''}</small></span>
+      <small>${escapar(P.texto(a, cant))} · ${num(kcalDe(a, cant))} kcal${a.propio ? ' · propio' : ''}${a.region && a.region !== 'Colombia' ? ` · ${escapar(a.region)}` : ''}</small></span>
       <span class="al-res-mas">${icono('sumar')}</span>
     </button>${a.propio ? `<button type="button" class="al-res-x" data-borrar-alimento="${a.clave}" aria-label="Borrar ${escapar(a.nombre)}">${icono('basura')}</button>` : ''}</li>`;
   }
@@ -469,10 +469,14 @@
       const leido = P.leer(texto);
       const cuanto = leido ? new Map(Object.values(alimentos).map((a) => [a, P.calza(a, leido)]).filter((x) => x[1])) : new Map();
       const palabras = texto.split(/\s+/);
-      const lista = (cuanto.size ? [...cuanto.keys()] : Object.values(alimentos).filter((a) => palabras.every((p) => P.esta(p, a.buscar))))
-        .sort((a, b) => (esFav(b.clave) - esFav(a.clave)) || (normal(b.nombre).startsWith(texto) - normal(a.nombre).startsWith(texto)) || a.nombre.localeCompare(b.nombre))
-        .slice(0, 40);
+      const buscadas = cuanto.size ? leido.palabras : palabras;
+      const todos = (cuanto.size ? [...cuanto.keys()] : Object.values(alimentos).filter((a) => palabras.every((p) => P.esta(p, a.buscar))))
+        .map((a) => ({ a, lugar: P.lugar(a, buscadas) }))
+        .sort((x, y) => (esFav(y.a.clave) - esFav(x.a.clave)) || x.lugar - y.lugar || !!x.a.region - !!y.a.region || x.a.nombre.localeCompare(y.a.nombre))
+        .map((x) => x.a);
+      const lista = todos.slice(0, 60);
       html = lista.length ? lista.map((a, i) => filaAlimento(a, cuanto.has(a) ? { cantidad: cuanto.get(a) } : null, i)).join('')
+          + (todos.length > lista.length ? `<li class="al-res-vacio"><p>Hay ${todos.length - lista.length} más. Escribe otra palabra para encontrarlo.</p></li>` : '')
         : `<li class="al-res-vacio"><p>No encontramos «${escapar(q.value.trim())}». Créalo con los datos de su etiqueta o anótalo con un registro rápido.</p></li>`;
     } else if (pestana === 'frecuentes') {
       const lista = D.frecuentes.filter((f) => alimentos[f.clave]);

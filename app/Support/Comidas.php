@@ -36,18 +36,18 @@ class Comidas
     /**
      * Alimentos comunes. Valores aproximados por 100 g (o 100 ml) basados en tablas USDA y
      * la tabla colombiana de composición de alimentos (ICBF).
-     * clave => [nombre, unidad, kcal, proteína, carbos, grasa, porciones [[nombre, cantidad]], otros nombres]
+     * clave => [nombre, unidad, kcal, proteína, carbos, grasa, porciones [[nombre, cantidad]], otros nombres, región (opcional)]
      */
-    public const CATALOGO = [
+    private const COMUNES = [
         // Cereales, harinas y tubérculos
         'arroz' => ['Arroz blanco cocido', 'g', 130, 2.7, 28.2, 0.3, [['1 taza', 160], ['1/2 taza', 80], ['1 porción', 150]], 'arroz'],
         'arroz_integral' => ['Arroz integral cocido', 'g', 112, 2.3, 23.5, 0.8, [['1 taza', 160], ['1/2 taza', 80]], ''],
         'arepa' => ['Arepa blanca de maíz', 'g', 219, 4.6, 43, 3.2, [['1 arepa mediana', 80], ['1 arepa pequeña', 50]], 'arepa'],
         'arepa_queso' => ['Arepa con queso', 'g', 290, 9, 35, 13, [['1 arepa', 120]], 'arepa rellena'],
-        'arepa_huevo' => ['Arepa de huevo', 'g', 280, 8, 25, 16, [['1 arepa', 150]], ''],
+        'arepa_huevo' => ['Arepa de huevo', 'g', 280, 8, 25, 16, [['1 arepa', 150]], 'arepa e huevo', 'Caribe'],
         'pan' => ['Pan blanco', 'g', 265, 9, 49, 3.2, [['1 tajada', 28], ['1 pan', 60]], 'pan tajado mogolla'],
         'pan_integral' => ['Pan integral', 'g', 247, 13, 41, 3.4, [['1 tajada', 30]], ''],
-        'pandebono' => ['Pandebono', 'g', 330, 10, 38, 15, [['1 pandebono', 50]], ''],
+        'pandebono' => ['Pandebono', 'g', 330, 10, 38, 15, [['1 pandebono', 50]], '', 'Valle del Cauca'],
         'almojabana' => ['Almojábana', 'g', 330, 11, 35, 16, [['1 almojábana', 60]], ''],
         'bunuelo' => ['Buñuelo', 'g', 370, 9, 37, 21, [['1 buñuelo', 55]], ''],
         'empanada' => ['Empanada frita', 'g', 290, 8, 28, 16, [['1 empanada', 70]], ''],
@@ -171,9 +171,9 @@ class Comidas
 
         // Platos y comida rápida
         'arroz_pollo' => ['Arroz con pollo', 'g', 165, 9, 20, 5, [['1 plato', 300]], ''],
-        'bandeja_paisa' => ['Bandeja paisa', 'g', 220, 11, 18, 12, [['1 plato', 650]], ''],
+        'bandeja_paisa' => ['Bandeja paisa', 'g', 198, 11.7, 13, 11, [['1 plato', 650]], 'fríjoles chicharrón', 'Antioquia'],
         'sancocho' => ['Sancocho', 'g', 70, 5, 7, 2.5, [['1 plato', 450]], 'sopa'],
-        'ajiaco' => ['Ajiaco', 'g', 90, 6, 10, 3, [['1 plato', 450]], 'sopa'],
+        'ajiaco' => ['Ajiaco santafereño', 'g', 69, 6.4, 9.1, 0.8, [['1 plato', 450]], 'sopa pollo papa guascas', 'Bogotá'],
         'sopa_verduras' => ['Sopa de verduras', 'g', 35, 1.5, 6, 0.6, [['1 plato', 350]], ''],
         'calentado' => ['Calentado', 'g', 170, 6, 25, 5, [['1 plato', 250]], ''],
         'pericos' => ['Huevos pericos', 'g', 150, 10, 3, 11, [['2 huevos', 130]], 'revueltos'],
@@ -187,17 +187,22 @@ class Comidas
         'burrito' => ['Burrito', 'g', 206, 8, 24, 8, [['1 burrito', 220]], ''],
     ];
 
+    /** Todo lo que se puede buscar: lo común más la comida colombiana de cada región. */
+    public const CATALOGO = [...self::COMUNES, ...ComidasColombia::CATALOGO];
+
     /** Catálogo en el formato que usa el navegador. */
     public static function catalogo(): array
     {
         $lista = [];
-        foreach (self::CATALOGO as $k => [$nombre, $unidad, $kcal, $p, $c, $g, $porciones, $otros]) {
+        foreach (self::CATALOGO as $k => $a) {
+            [$nombre, $unidad, $kcal, $p, $c, $g, $porciones, $otros] = $a;
+            $region = $a[8] ?? '';
             $lista[] = [
                 'clave' => $k, 'nombre' => $nombre, 'unidad' => $unidad, 'base' => 100,
                 'kcal' => $kcal, 'proteina' => $p, 'carbos' => $c, 'grasa' => $g,
                 'porciones' => array_map(fn ($x) => ['nombre' => $x[0], 'cantidad' => $x[1]], $porciones),
-                'buscar' => Str::lower(Str::ascii("{$nombre} {$otros}")),
-            ];
+                'buscar' => Str::lower(Str::ascii(trim("{$nombre} {$otros} ".ComidasColombia::dondeBuscar($region)))),
+            ] + ($region ? ['region' => $region] : []);
         }
 
         return $lista;

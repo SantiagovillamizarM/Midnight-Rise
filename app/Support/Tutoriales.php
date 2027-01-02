@@ -72,6 +72,7 @@ class Tutoriales
             ['Primero, tu meta', 'Con tu edad, peso y objetivo calculo cuánto deberías comer. Empieza por aquí.', 'pensativo', '#al-invita, .al-meta-btn'],
             ['Anota lo que comes', 'Toca Añadir en cada comida, busca el alimento y dime cuánto fue.', 'normal', '.al-comida .al-anadir'],
             ['¿Más de uno?', 'Escribe "2 tamales" al buscar y te sumo los dos. ¿Te comiste otro después? Toca el + que sale al lado.', 'travieso', '.al-item-cuenta, .al-comida .al-anadir', 2],
+            ['Comida de tu tierra', 'Tengo más de 500 comidas colombianas, del migao a la papa rellena. Escribe "Tolima", "Caribe" o tu región y te salen las de allá.', 'feliz', '.al-comida .al-anadir', 3],
             ['Atajos', 'Aquí repites lo mismo del día anterior o guardas la comida completa para usarla después.', 'energizado', '.al-comida .al-comida-menu'],
             ['Lo que te queda', 'El anillo te dice cuántas calorías te quedan hoy y cómo vas de proteína, carbos y grasa.', 'normal', '.al-balance'],
             ['Agua', 'Un toque por cada vaso. No me hagas recordártelo.', 'enfadado', '.al-agua'],

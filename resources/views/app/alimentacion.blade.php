@@ -112,7 +112,7 @@
             </header>
             <label class="al-buscar">
                 <svg aria-hidden="true"><use href="#i-buscar"/></svg>
-                <input type="search" id="al-q" placeholder="Busca: arroz, 2 huevos, media arepa…" autocomplete="off" enterkeyhint="search">
+                <input type="search" id="al-q" placeholder="Busca: migao, 2 huevos, Tolima…" autocomplete="off" enterkeyhint="search">
             </label>
             <div class="al-pestanas" role="tablist" id="al-pestanas">
                 <button type="button" role="tab" data-pestana="frecuentes" aria-selected="true">Frecuentes</button>

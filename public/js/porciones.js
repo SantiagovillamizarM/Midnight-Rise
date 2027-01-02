@@ -12,7 +12,7 @@ window.MRPorciones = (() => {
     if (/z$/i.test(p)) return `${p.slice(0, -1)}ces`;
     if (/[aeiouáéó]$/i.test(p)) return `${p}s`;
     if (/[áéíóú]n$/i.test(p)) return `${p.slice(0, -2)}${{ á: 'a', é: 'e', í: 'i', ó: 'o', ú: 'u' }[p.at(-2).toLowerCase()]}nes`;
-    if (/[dlnrí]$/i.test(p)) return `${p}es`;
+    if (/([dlnríy]|ch)$/i.test(p)) return `${p}es`; // cuyes, sándwiches
     return `${p}s`; // scoop, snack…
   }
   /** "arepa mediana" → "arepas medianas"; "vaso de leche" → "vasos de leche" */
@@ -105,5 +105,19 @@ window.MRPorciones = (() => {
     return total(leido.n, op.medida);
   }
 
-  return { opciones, medir, contar, texto, paso, total, leer, calza, esta, enPlural };
+  /**
+   * Qué tan arriba sale en el buscador (menos es mejor): primero lo que se llama así, luego lo que lo lleva en el
+   * nombre, luego en otros nombres o región, y al final lo que solo lo tiene dentro de otra palabra ("pan" en "panela").
+   */
+  function lugar(a, palabras) {
+    const utiles = palabras.filter((p) => !QUIETAS.has(p));
+    if (!utiles.length) return 3;
+    const en = (texto) => normal(texto).split(/[^a-z0-9]+/).flatMap(formas);
+    const igual = (p, lista) => formas(p).some((f) => lista.includes(f));
+    const nombre = en(a.nombre);
+    if (utiles.every((p) => igual(p, nombre))) return igual(utiles[0], en(a.nombre.split(' ')[0])) ? 0 : 1;
+    return utiles.every((p) => igual(p, en(a.buscar))) ? 2 : 3;
+  }
+
+  return { opciones, medir, contar, texto, paso, total, leer, calza, esta, lugar, enPlural };
 })();
