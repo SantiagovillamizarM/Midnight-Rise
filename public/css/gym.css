@@ -557,6 +557,12 @@ button.g-link { border: 0; cursor: pointer; font: inherit; font-size: .85rem; co
 .g-grupo small { padding: .15rem .45rem; border-radius: 99px; font-size: .68rem; font-weight: 600; color: #000; background: var(--accent); }
 .g-grupo svg { width: 15px; height: 15px; }
 .g-grupo-nuevo { color: var(--accent); background: none; border-style: dashed; }
+.g-rutinas-celda[aria-busy] :is(.g-activar, .g-eliminar) { opacity: .55; }
+.g-rutinas-celda.recien { animation: none; } /* ya estaba en la pantalla: no vuelve a entrar */
+.recien .g-grupo.activo small { animation: g-activo .5s var(--e); }
+.recien .g-grupo-barra p { animation: fundido .4s ease-out; }
+.llega { animation: pg-entra .45s var(--e); }
+@keyframes g-activo { from { opacity: 0; transform: scale(.5); } }
 .g-panel.entra { animation: pg-entra .4s var(--e) both; }
 .g-grupo-barra { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; }
 .g-grupo-barra p { flex: 1; margin: 0; font-size: .8rem; line-height: 1.4; color: var(--faint); }
@@ -590,7 +596,7 @@ button.g-link { border: 0; cursor: pointer; font: inherit; font-size: .85rem; co
 .eligiendo .g-varias { grid-template-rows: 1fr; margin-top: .8rem; opacity: 1; }
 .g-dialogo p[hidden], .r-borrar[hidden], .pg-destino [hidden] { display: none; }
 @media (max-width: 640px) { .g-rutinas-celda .g-celda-cabeza { flex-wrap: wrap; } .g-rutinas-celda .g-links { gap: .5rem; } }
-@media (prefers-reduced-motion: reduce) { .g-panel.entra { animation: none; } .g-elegir, .g-varias { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .g-panel.entra, .llega, .recien .g-grupo.activo small, .recien .g-grupo-barra p { animation: none; } .g-elegir, .g-varias { transition: none; } }
 
 /* Pegar: a dónde van */
 .pg-destino { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: .8rem; align-items: end; margin-bottom: 1rem; }

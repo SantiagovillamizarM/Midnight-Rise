@@ -222,9 +222,12 @@
     e.preventDefault();
     if (dejaSalir()) cambiar(u.href);
   });
+  // Una pantalla puede enviar un formulario a su manera, sin cambiar de página (gym-grupos.js): detiene 'mr-enviar'
+  const laPantalla = (f, datos) => !f.dispatchEvent(new CustomEvent('mr-enviar', { bubbles: true, cancelable: true, detail: { datos } }));
   escuchar.call(window, 'submit', (e) => {
     const f = e.target;
     if (e.defaultPrevented || f.method !== 'post' || f.target) return;
+    if (laPantalla(f, new FormData(f, e.submitter))) return e.preventDefault();
     const u = new URL(f.getAttribute('action') || location.href, location.href);
     if (!sonando() || !mia(u)) return;
     e.preventDefault();
@@ -236,6 +239,7 @@
 
   // Un formulario que alguien detuvo (sin-red.js) y ahora sí se envía
   function enviar(f, datos) {
+    if (laPantalla(f, datos)) return;
     const u = new URL(f.getAttribute('action') || location.href, location.href);
     if (sonando() && mia(u)) return cambiar(u.href, { cuerpo: datos });
     f.querySelectorAll('[name="_token"]').forEach((x) => { x.value = datos.get('_token'); });
