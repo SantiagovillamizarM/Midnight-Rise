@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class PwaTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_en_desarrollo_la_app_se_llama_dev(): void
     {
         $this->app['env'] = 'local';
@@ -109,6 +112,26 @@ class PwaTest extends TestCase
             $this->assertTrue(str_contains($tar, str_replace("\r\n", "\n", file_get_contents(base_path("linux/$f")))), $f);
         }
         $this->assertFalse(str_contains($tar, "/bin/sh\r"));
+    }
+
+    /** El aviso de versión nueva: si se publica un instalador y se olvida un número, aquí se nota. */
+    public function test_las_versiones_anunciadas_son_las_publicadas(): void
+    {
+        ['windows' => $w, 'android' => $a, 'linux' => $l] = \App\Support\Pwa::VERSIONES;
+        $this->assertStringContainsString("AssemblyVersion(\"{$w}.0.0\")", file_get_contents(base_path('escritorio/MidnightRise.cs')));
+        $this->assertStringContainsString(mb_convert_encoding("{$w}.0.0", 'UTF-16LE'), file_get_contents(public_path('descargas/MidnightRise.exe')));
+        $this->assertStringContainsString("versionCode = {$a} ", file_get_contents(base_path('android/app/build.gradle')));
+        $this->assertSame($l, json_decode(file_get_contents(base_path('linux/app/package.json')), true)['version']);
+
+        // La 1 del .apk y la 1.1 del .exe salieron antes de este aviso y no dicen cuál son. Las que sigan tienen que decirlo
+        if ((int) $a > 1) {
+            $manifest = file_get_contents('zip://'.public_path('descargas/MidnightRise.apk').'#AndroidManifest.xml');
+            $this->assertStringContainsString("/app?apk={$a}", str_replace("\0", '', $manifest));
+        }
+        if (version_compare($w, '1.1', '>')) {
+            $this->assertStringContainsString(mb_convert_encoding('window.MRVersion', 'UTF-16LE'), file_get_contents(public_path('descargas/MidnightRise.exe')));
+        }
+        $this->actingAs(\App\Models\User::factory()->create())->get('/app')->assertOk()->assertSee("data-versiones='{\"windows\":\"{$w}\"", false);
     }
 
     public function test_la_app_acepta_el_programa_de_windows(): void

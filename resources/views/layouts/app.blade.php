@@ -201,6 +201,8 @@
     <script data-fijo src="@v('/js/selectores.js')" defer></script>
     {{-- Música: sigue sonando al cambiar de pantalla (mini reproductor, enfoque y temporizador para dormir) --}}
     <script data-fijo src="@v('/js/musica-player.js')" defer></script>
+    {{-- "Hay una versión nueva", si su instalador se quedó atrás --}}
+    <script data-fijo src="@v('/js/version.js')" data-versiones='@json(\App\Support\Pwa::VERSIONES)'></script>
     <script>
         // Al cerrar sesión, este dispositivo deja de recibir los avisos de esta cuenta
         document.querySelectorAll('form[action="/app/salir"]').forEach((f) => f.addEventListener('submit', async (e) => {

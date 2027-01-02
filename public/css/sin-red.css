@@ -52,3 +52,30 @@ html.lado-cerrado .lado .red-estado i { width: 11px; height: 11px; }
 
 /* El nombre de la app no se parte cuando el aviso está a la vista */
 .arriba > a { white-space: nowrap; flex: none; }
+
+/* "Hay una versión nueva" (version.js) */
+.version {
+  position: fixed; z-index: 80; top: calc(1.2rem + env(safe-area-inset-top)); right: 1.2rem; width: min(380px, calc(100vw - 2rem)); padding: 1rem 1.1rem;
+  color: var(--text); background: #0f1018; border: 1px solid rgba(154, 166, 255, .35); border-radius: 20px; box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+  animation: version-entra .5s cubic-bezier(.2, .8, .2, 1);
+}
+.version.sale { opacity: 0; transform: translateY(-14px); transition: opacity .3s, transform .3s; }
+@keyframes version-entra { from { opacity: 0; transform: translateY(-20px); } }
+.version-cab { display: flex; align-items: center; gap: .8rem; }
+.version-cab svg { flex: none; width: 24px; height: 24px; color: var(--accent); }
+.version-cab p { margin: 0; line-height: 1.4; }
+.version-cab strong { display: block; font-size: .96rem; }
+.version-cab small { color: var(--muted); font-size: .84rem; }
+.version-pasos { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .4s cubic-bezier(.2, .8, .2, 1), opacity .3s, margin .4s; }
+.version-pasos ol { min-height: 0; overflow: hidden; margin: 0; padding-left: 1.3rem; font-size: .88rem; line-height: 1.5; color: var(--muted); }
+.version-pasos li + li { margin-top: .35rem; }
+.version-pasos b { color: var(--text); }
+.version.abierta .version-pasos { grid-template-rows: 1fr; margin-top: .8rem; opacity: 1; }
+.version-botones { display: flex; gap: .5rem; margin-top: .9rem; }
+.version-botones > * { flex: 1; display: grid; place-items: center; min-height: 44px; padding: 0 .8rem; border: 0; border-radius: 12px; cursor: pointer; font: inherit; font-size: .9rem; font-weight: 600; text-decoration: none; color: var(--text); background: rgba(255, 255, 255, .07); transition: background .2s, transform .15s; }
+.version-botones > *:hover { background: rgba(255, 255, 255, .13); }
+.version-botones > *:active { transform: scale(.97); }
+.version-botones .version-si { color: #000; background: #fff; }
+.version-botones .version-si:hover { background: #e6e8ff; }
+@media (max-width: 900px) { .version { top: calc(4.6rem + env(safe-area-inset-top)); right: 1rem; } }
+@media (prefers-reduced-motion: reduce) { .version, .version.sale, .version-pasos { animation: none; transition: none; } }

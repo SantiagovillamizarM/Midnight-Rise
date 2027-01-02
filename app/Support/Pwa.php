@@ -5,6 +5,13 @@ namespace App\Support;
 class Pwa
 {
     /**
+     * Versión publicada de cada instalador. A quien tenga una anterior le sale "Hay una versión nueva" (public/js/version.js).
+     * Para publicar otra: se sube el número en su código (MidnightRise.cs, build.gradle o package.json), se arma con su
+     * construir y se pone el mismo aquí. PwaTest revisa que coincidan.
+     */
+    public const VERSIONES = ['windows' => '1.1', 'android' => '1', 'linux' => '1.0.0'];
+
+    /**
      * Nombre de la app instalada. En la PC de desarrollo lleva "(dev)"
      * para distinguirla de la versión real cuando tienes las dos instaladas.
      */

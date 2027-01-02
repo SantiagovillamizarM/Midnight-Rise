@@ -14,11 +14,11 @@ android {
         applicationId = 'co.net.cybertec.midnightrise' // nunca se cambia: también está en public/.well-known/assetlinks.json
         minSdk = 24 // Android 7
         targetSdk = 36
-        versionCode = 1 // sube 1 en cada .apk que se publique
+        versionCode = 1 // sube 1 en cada .apk que se publique (y en Pwa::VERSIONES, para que salga el aviso)
         versionName = '1.0'
         resValue 'string', 'sitio', 'midnightrise.cybertec.net.co'
         resValue 'string', 'declaracion', '[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://midnightrise.cybertec.net.co\"}}]'
-        manifestPlaceholders = [sitio: 'midnightrise.cybertec.net.co']
+        manifestPlaceholders = [sitio: 'midnightrise.cybertec.net.co', version: versionCode.toString()]
     }
     signingConfigs {
         propia {

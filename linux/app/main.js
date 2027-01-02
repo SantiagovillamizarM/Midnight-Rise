@@ -59,7 +59,7 @@ function permisos() {
 function crearVentana(ver) {
   ventana = new BrowserWindow({
     ...lugar(), minWidth: 400, minHeight: 560, show: false, title: NOMBRE, icon: icono, backgroundColor: '#000000', autoHideMenuBar: true,
-    webPreferences: { preload: path.join(__dirname, 'puente.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, additionalArguments: [`--mr-sitio=${SITIO}`] },
+    webPreferences: { preload: path.join(__dirname, 'puente.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, additionalArguments: [`--mr-sitio=${SITIO}`, `--mr-version=${require('./package.json').version}`] },
   });
   Menu.setApplicationMenu(null);
   const w = ventana.webContents;

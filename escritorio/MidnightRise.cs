@@ -194,6 +194,7 @@ class Ventana : Form
     {
         IntPtr h = Handle, w = web.Handle; // existen aunque la ventana no se vea
         if (!oculta) Mostrar();
+        try { if (AlIniciar()) AlIniciar(true); } catch { } // al actualizar cambia de archivo: que Windows abra este
         try
         {
             // Escondida debe seguir sonando y vigilando las alarmas a tiempo, así que no se le frena el reloj
@@ -202,7 +203,7 @@ class Ventana : Form
             var c = web.CoreWebView2;
             c.Settings.AreDevToolsEnabled = false;
             c.Settings.IsStatusBarEnabled = false;
-            await c.AddScriptToExecuteOnDocumentCreatedAsync(GUION.Replace("SITIO", sitio.GetLeftPart(UriPartial.Authority)));
+            await c.AddScriptToExecuteOnDocumentCreatedAsync(GUION.Replace("SITIO", sitio.GetLeftPart(UriPartial.Authority)).Replace("VERSION", Assembly.GetExecutingAssembly().GetName().Version.ToString(2)));
             c.WebMessageReceived += Mensaje;
             // Solo se saca al navegador lo que sale de la app. Al entrar con Google, él pasa por varias direcciones
             // suyas antes de volver: si se le corta una, responde con un error 400
@@ -357,6 +358,7 @@ class Ventana : Form
     // (WebView2 no tiene avisos push; aquí no hacen falta porque la app sigue abierta).
     const string GUION = @"if (location.origin === 'SITIO' && window === top) {
   window.MREscritorio = true;
+  window.MRVersion = 'VERSION'; // para avisar cuando haya otra (public/js/version.js)
   window.MRVolumen = (v) => chrome.webview.postMessage('volumen\u0001' + v);
   delete window.PushManager;
   const avisar = (t, o) => chrome.webview.postMessage(['aviso', t || '', (o && o.body) || ''].map((x) => String(x).replace(/\u0001/g, '')).join('\u0001'));
