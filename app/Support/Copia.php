@@ -71,6 +71,9 @@ class Copia
 
     private static function gym(User $user, Carbon $hoy): array
     {
+        $rutinas = fn ($q) => $q->orderBy('id')->get()->filter(fn ($r) => $r->days)->values()
+            ->map(fn ($r) => ['id' => $r->id, 'nombre' => $r->name, 'dias' => $r->days, 'hora' => $r->hora, 'grupo' => $r->routine_group_id === null ? null : (int) $r->routine_group_id]);
+
         return [
             'entrenos' => $user->workouts()->where('started_at', '>=', $hoy->copy()->subDays(self::DIAS_GYM)->utc())->with('routine')->orderBy('id')->get()
                 ->map(function ($w) {
@@ -81,8 +84,11 @@ class Copia
                         'fecha' => $l->toDateString(), 'hora' => $l->format('H:i'), 'minutos' => $w->finished_at ? $w->minutos() : null,
                     ];
                 }),
-            'rutinas' => $user->routines()->get()->filter(fn ($r) => $r->days)->values()
-                ->map(fn ($r) => ['id' => $r->id, 'nombre' => $r->name, 'dias' => $r->days, 'hora' => $r->hora]),
+            'rutinas' => $rutinas($user->rutinasActivas()),
+            // Las de todos los grupos, para poder activar otro sin internet
+            'todas' => $rutinas($user->routines()),
+            'grupos' => GymGrupos::lista($user)->pluck('id'),
+            'grupo' => $user->routine_group_id === null ? null : (int) $user->routine_group_id,
             'pesos' => $user->bodyWeights()->orderBy('date')->get()->map(fn ($p) => [Carbon::parse($p->date)->toDateString(), (float) $p->weight]),
         ];
     }

@@ -124,8 +124,13 @@
                 </div>
             @elseif ($rutinas->isEmpty())
                 <div class="g-hoy">
-                    <h1>Arma tu primera rutina</h1>
-                    <p class="sub">Crea tus rutinas una vez y después solo tocas "Empezar". Hay plantillas para empezar rápido.</p>
+                    @if ($todas->isEmpty())
+                        <h1>Arma tu primera rutina</h1>
+                        <p class="sub">Crea tus rutinas una vez y después solo tocas "Empezar". Hay plantillas para empezar rápido.</p>
+                    @else
+                        <h1>Este grupo está vacío</h1>
+                        <p class="sub">Agrégale rutinas o activa otro de tus grupos abajo.</p>
+                    @endif
                     <div class="g-portada-botones">
                         <a href="/app/gym/rutinas/nueva" class="g-boton"><svg aria-hidden="true"><use href="#i-sumar"/></svg> Crear rutina</a>
                         <a href="/app/gym/rutinas/pegar" class="boton g-pegar"><svg aria-hidden="true"><use href="#i-apunte"/></svg> Pegar rutina</a>
@@ -258,50 +263,77 @@
             @include('app.gym._racha', ['racha' => $racha, 'enlace' => true])
         </div>
 
-        {{-- Rutinas --}}
-        <section class="g-celda g-rutinas-celda">
+        {{-- Rutinas, por grupos (public/js/gym-grupos.js) --}}
+        <section class="g-celda g-rutinas-celda" id="g-rutinas-celda">
             <header class="g-celda-cabeza">
                 <h2>Tus rutinas</h2>
                 <span class="g-links">
-                    <a href="/app/gym/rutinas/pegar" class="g-link" data-pegar-rutina><svg aria-hidden="true"><use href="#i-apunte"/></svg> Pegar</a>
-                    <a href="/app/gym/rutinas/nueva" class="g-link"><svg aria-hidden="true"><use href="#i-sumar"/></svg> Nueva</a>
+                    @if ($todas->isNotEmpty())
+                        <button type="button" class="g-link" data-elegir-rutinas aria-pressed="false"><svg aria-hidden="true"><use href="#i-check"/></svg> <span>Elegir</span></button>
+                    @endif
+                    <a href="/app/gym/rutinas/pegar" class="g-link" data-pegar-rutina data-con-grupo><svg aria-hidden="true"><use href="#i-apunte"/></svg> Pegar</a>
+                    <a href="/app/gym/rutinas/nueva" class="g-link" data-con-grupo><svg aria-hidden="true"><use href="#i-sumar"/></svg> Nueva</a>
                 </span>
             </header>
-            @if ($rutinas->isEmpty())
-                <p class="t-vacio">Aún no tienes rutinas.</p>
-            @else
-                <ul class="g-rutinas">
-                    @foreach ($rutinas as $rt)
-                        @php($principal = $rt->exercises->groupBy('muscle')->map->count()->sortDesc()->keys()->first() ?: 'otro')
-                        <li class="g-rutina" data-musculo="{{ $principal }}">
-                            <a href="/app/gym/rutinas/{{ $rt->id }}" class="g-rutina-info">
-                                <span class="g-rutina-icono" aria-hidden="true"><svg><use href="#i-pesa"/></svg></span>
-                                <span class="g-rutina-txt">
-                                    <strong>{{ $rt->name }}</strong>
-                                    <small>{{ $rt->exercises->count() }} ejercicios · {{ $rt->exercises->sum('pivot.sets') }} series @if ($rt->hora && $rt->days)· a las {{ $rt->horaTexto() }}@endif</small>
-                                    @include('app.gym._musculos', ['ejercicios' => $rt->exercises, 'leyenda' => false])
-                                </span>
-                                <span class="g-chips">
-                                    @forelse ($rt->days ?? [] as $d)
-                                        <span @class(['chip', 'hoy' => $d === $hoyDia])>{{ Routine::DIAS[$d] }}</span>
-                                    @empty
-                                        <span class="chip vacio">Sin día fijo</span>
-                                    @endforelse
-                                </span>
-                            </a>
-                            @unless ($enCurso)
-                                <form method="POST" action="/app/gym/entrenos" data-empezar>
-                                    @csrf
-                                    <input type="hidden" name="rutina" value="{{ $rt->id }}">
-                                    <button type="submit" class="g-play" aria-label="Empezar {{ $rt->name }}">
-                                        <svg aria-hidden="true"><use href="#i-play"/></svg>
-                                    </button>
-                                </form>
-                            @endunless
-                        </li>
+            @error('grupo')<p class="aviso" role="alert">{{ $message }}</p>@enderror
+            @error('nombre')<p class="aviso" role="alert">{{ $message }}</p>@enderror
+            @error('ids')<p class="aviso" role="alert">{{ $message }}</p>@enderror
+            @php($grupoActivo = (int) auth()->user()->routine_group_id)
+            @php($abierto = $grupos->firstWhere('id', (int) request('grupo'))?->id ?? $grupoActivo)
+
+            @if ($conGrupos)
+                <div class="g-grupos" role="group" aria-label="Grupos de rutinas">
+                    @foreach ($grupos as $g)
+                        <button type="button" @class(['g-grupo', 'activo' => $g->id === $grupoActivo]) data-grupo="{{ $g->id }}" aria-pressed="{{ $g->id === $abierto ? 'true' : 'false' }}">
+                            {{ $g->name }}@if ($g->id === $grupoActivo)<small>Activo</small>@endif
+                        </button>
                     @endforeach
-                </ul>
+                    <button type="button" class="g-grupo g-grupo-nuevo" data-nuevo-grupo><svg aria-hidden="true"><use href="#i-sumar"/></svg> Grupo</button>
+                </div>
             @endif
+
+            @forelse ($grupos as $g)
+                <div class="g-panel" data-panel="{{ $g->id }}" @if ($g->id !== $abierto) hidden @endif>
+                    <div class="g-grupo-barra">
+                        @if ($g->id === $grupoActivo)
+                            <p>Es tu grupo activo: sus días salen en Inicio, el calendario y los avisos.</p>
+                        @else
+                            <p>No está activo: sus días no cuentan hasta que lo actives.</p>
+                            <form method="POST" action="/app/gym/grupos/{{ $g->id }}/activar">
+                                @csrf
+                                <button type="submit" class="g-activar">Activar</button>
+                            </form>
+                        @endif
+                        <button type="button" class="g-grupo-editar" data-editar-grupo="{{ $g->id }}" data-nombre="{{ $g->name }}" data-rutinas="{{ $todas->where('routine_group_id', $g->id)->count() }}" aria-label="Editar el grupo {{ $g->name }}"><svg aria-hidden="true"><use href="#i-lapiz"/></svg></button>
+                    </div>
+                    @include('app.gym._rutinas', ['lista' => $todas->where('routine_group_id', $g->id), 'activo' => $g->id === $grupoActivo])
+                </div>
+            @empty
+                <div class="g-panel" data-panel="">
+                    @include('app.gym._rutinas', ['lista' => $todas, 'activo' => true])
+                </div>
+            @endforelse
+
+            {{-- Varias a la vez --}}
+            <div class="g-varias" id="g-varias" aria-hidden="true" inert>
+                <div>
+                    <strong role="status" data-cuantas>Toca las que quieras</strong>
+                    <button type="button" class="g-link" data-todas>Todas</button>
+                    @if ($grupos->count() > 1)
+                        <select aria-label="Mover a otro grupo" data-mover-a disabled>
+                            <option value="">Mover a…</option>
+                            @foreach ($grupos as $g)
+                                <option value="{{ $g->id }}">{{ $g->name }}</option>
+                            @endforeach
+                        </select>
+                    @endif
+                    <button type="button" class="g-eliminar" disabled><svg aria-hidden="true"><use href="#i-basura"/></svg> Eliminar</button>
+                </div>
+                {{-- Separados a propósito: un "mover" nunca puede terminar en "eliminar" --}}
+                @foreach (['eliminar', 'mover'] as $accion)
+                    <form method="POST" action="/app/gym/rutinas/{{ $accion }}" data-varias="{{ $accion }}" hidden>@csrf<input type="hidden" name="grupo"></form>
+                @endforeach
+            </div>
         </section>
 
         {{-- Peso corporal con su curva --}}
@@ -416,6 +448,28 @@
         </dialog>
     @endunless
 
+    @if ($conGrupos)
+        {{-- Crear, renombrar o eliminar un grupo de rutinas --}}
+        <dialog id="g-grupo-dlg" class="g-dialogo" aria-labelledby="g-grupo-titulo">
+            <h2 id="g-grupo-titulo">Nuevo grupo</h2>
+            <p data-grupo-texto>Un grupo por cada gimnasio, por ejemplo. Solo uno puede estar activo.</p>
+            <form method="POST" action="/app/gym/grupos" class="r-form">
+                @csrf
+                <input type="hidden" name="_method" value="PUT" disabled>
+                <label class="r-campo"><span>Nombre</span><input type="text" name="nombre" maxlength="40" required placeholder="Gym del conjunto" autocomplete="off"></label>
+                <div class="g-dialogo-botones">
+                    <button type="submit" class="g-boton">Crear grupo</button>
+                    <button type="button" class="boton" data-cerrar>Cancelar</button>
+                </div>
+            </form>
+            <form method="POST" class="r-borrar" data-borrar-grupo hidden>
+                @csrf
+                @method('DELETE')
+                <button type="submit"><svg aria-hidden="true"><use href="#i-basura"/></svg> <span>Eliminar grupo</span></button>
+            </form>
+        </dialog>
+    @endif
+
     @include('app.gym._discos')
     <script type="application/json" id="datos-gym">@json($offline)</script>
 </div>
@@ -423,6 +477,7 @@
 
 @push('scripts')
     <script src="@v('/js/gym-inicio.js')"></script>
+    <script src="@v('/js/gym-grupos.js')"></script>
     <script src="@v('/js/gym-discos.js')"></script>
     <script>document.getElementById('abrir-discos').addEventListener('click', () => window.MRDiscos?.abrir());</script>
 @endpush

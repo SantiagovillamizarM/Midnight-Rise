@@ -989,7 +989,7 @@ class GymAlertas
     private static function entrenosSaltados(User $user, Workout $w, array $p, array $c): ?array
     {
         // Solo cuentan rutinas que ya existían al principio del periodo
-        $planeados = $user->routines()->where('created_at', '<=', now()->subDays($p['dias']))->get()
+        $planeados = $user->rutinasActivas()->where('created_at', '<=', now()->subDays($p['dias']))->get()
             ->sum(fn ($r) => count($r->days ?? [])) * intdiv($p['dias'], 7);
         if ($planeados < $p['min_planeados']) {
             return null;

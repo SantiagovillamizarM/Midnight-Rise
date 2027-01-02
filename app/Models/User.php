@@ -80,6 +80,18 @@ class User extends Authenticatable
         return $this->hasMany(Routine::class);
     }
 
+    /** Grupos de rutinas del gym; el activo es routine_group_id. */
+    public function routineGroups(): HasMany
+    {
+        return $this->hasMany(RoutineGroup::class);
+    }
+
+    /** Las rutinas del grupo activo: las que cuentan para hoy, el calendario, los avisos y la racha. */
+    public function rutinasActivas(): HasMany
+    {
+        return $this->routines()->when($this->routine_group_id, fn ($q, $g) => $q->where('routine_group_id', $g));
+    }
+
     /** Entrenos (terminados y el que esté en curso). */
     public function workouts(): HasMany
     {

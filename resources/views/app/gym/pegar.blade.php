@@ -38,6 +38,35 @@
     <form method="POST" action="/app/gym/rutinas/varias" class="r-form pg-paso" id="pg-revision" hidden>
         @csrf
         <div class="pg-sobran" id="pg-sobran" hidden></div>
+        {{-- A dónde van, y si cambian a las que ya están --}}
+        @php
+            $usuario = auth()->user();
+            $grupos = \App\Support\GymGrupos::lista($usuario);
+            $elegido = (string) old('grupo', request('grupo', $usuario->routine_group_id));
+            $porGrupo = $grupos->isEmpty() ? [] : $usuario->routines()->get(['id', 'routine_group_id'])->countBy('routine_group_id')->all();
+        @endphp
+        <div class="pg-destino" data-total="{{ $usuario->routines()->count() }}">
+            @if (\App\Support\GymGrupos::listo())
+                <label class="r-campo">
+                    <span>Guardar en</span>
+                    <select name="grupo" id="pg-grupo" data-elige-grupo>
+                        @foreach ($grupos as $g)
+                            <option value="{{ $g->id }}" data-tiene="{{ $porGrupo[$g->id] ?? 0 }}" @selected($elegido === (string) $g->id)>{{ $g->name }}{{ $g->id === (int) $usuario->routine_group_id ? ' (activo)' : '' }}</option>
+                        @endforeach
+                        @if ($grupos->isEmpty())<option value="">{{ \App\Support\GymGrupos::PRIMERO }}</option>@endif
+                        <option value="nuevo" data-tiene="0" @selected($elegido === 'nuevo')>Un grupo nuevo…</option>
+                    </select>
+                </label>
+                <label class="r-campo" id="pg-grupo-nuevo" hidden>
+                    <span>Nombre del grupo</span>
+                    <input type="text" name="grupo_nuevo" value="{{ old('grupo_nuevo') }}" maxlength="40" placeholder="Gym grande" autocomplete="off" disabled>
+                </label>
+            @endif
+            <label class="pg-reemplazar" id="pg-reemplazar" hidden>
+                <input type="checkbox" name="reemplazar" value="1">
+                <span><strong>Reemplazar las que ya están</strong><small></small></span>
+            </label>
+        </div>
         @include('app.gym._descansos', ['en' => '#pg-rutinas'])
         <div class="pg-rutinas" id="pg-rutinas"></div>
         <div class="pg-botones r-acciones">

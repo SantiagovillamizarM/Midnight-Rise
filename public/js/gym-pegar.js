@@ -54,8 +54,31 @@
 
   function contarFinal() {
     const n = caja.children.length;
-    $('pg-guardar').textContent = n === 1 ? 'Crear rutina' : `Crear ${n} rutinas`;
+    const verbo = reemplazar.querySelector('input').checked ? 'Reemplazar por' : 'Crear';
+    $('pg-guardar').textContent = n === 1 ? (verbo === 'Crear' ? 'Crear rutina' : 'Reemplazar por esta rutina') : `${verbo} ${n} rutinas`;
   }
+
+  // ---------- A qué grupo van, y si reemplazan a las que ya están ----------
+  const grupo = $('pg-grupo');
+  const reemplazar = $('pg-reemplazar');
+  function destino() {
+    const nuevo = grupo?.value === 'nuevo';
+    if (grupo) {
+      $('pg-grupo-nuevo').hidden = !nuevo;
+      const nombre = $('pg-grupo-nuevo').querySelector('input');
+      nombre.disabled = !nuevo;
+      nombre.required = nuevo;
+    }
+    const tiene = +(grupo?.selectedOptions[0]?.dataset.tiene ?? document.querySelector('.pg-destino').dataset.total);
+    reemplazar.hidden = !tiene;
+    if (!tiene) reemplazar.querySelector('input').checked = false;
+    reemplazar.querySelector('small').textContent = tiene === 1 ? 'Se elimina 1 rutina al crear estas. Tus entrenos anteriores se quedan.' : `Se eliminan ${tiene} rutinas al crear estas. Tus entrenos anteriores se quedan.`;
+    contarFinal();
+  }
+  const pedido = new URLSearchParams(location.search).get('grupo'); // la página guardada sin internet no lo trae marcado
+  if (grupo && pedido && !document.querySelector('[data-pg-error]') && [...grupo.options].some((o) => o.value === pedido)) grupo.value = pedido;
+  grupo?.addEventListener('change', () => { destino(); if (grupo.value === 'nuevo') $('pg-grupo-nuevo').querySelector('input').focus(); });
+  reemplazar.addEventListener('change', contarFinal);
 
   let numero = 0;
   function pintarRutina(r) {
@@ -90,7 +113,7 @@
     if (totalEjercicios() > MAX) { $('pg-cuenta').textContent = `Son ${totalEjercicios()} ejercicios y caben ${MAX} de una vez. Pega primero una parte.`; return; }
     caja.innerHTML = '';
     leido.rutinas.forEach(pintarRutina);
-    contarFinal();
+    destino();
     const sobran = $('pg-sobran');
     sobran.hidden = !leido.sobran.length;
     // Un plan largo trae muchas notas: van plegadas para no tapar las rutinas

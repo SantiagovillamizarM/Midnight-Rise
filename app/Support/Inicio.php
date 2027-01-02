@@ -109,7 +109,7 @@ class Inicio
     {
         $ahora = Zona::ahora();
         $lunes = $ahora->copy()->startOfWeek(Carbon::MONDAY);
-        $hoyToca = $user->routines()->with('exercises')->orderBy('name')->get()->first(fn ($r) => $r->tocaEl($ahora->dayOfWeekIso));
+        $hoyToca = $user->rutinasActivas()->with('exercises')->orderBy('name')->get()->first(fn ($r) => $r->tocaEl($ahora->dayOfWeekIso));
 
         return [
             'perfil' => GymPerfil::completo($user),

@@ -7,6 +7,7 @@ use App\Models\Exercise;
 use App\Models\Routine;
 use App\Models\User;
 use App\Support\GymDescanso;
+use App\Support\GymGrupos;
 use App\Support\Zona;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,9 +25,10 @@ class RoutineController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $this->guardar($request, $request->user()->routines()->make());
+        $rutina = $request->user()->routines()->make();
+        $this->guardar($request, $rutina);
 
-        return redirect('/app/gym')->with('aviso', 'Rutina creada.');
+        return redirect($this->volver($rutina->routine_group_id))->with('aviso', 'Rutina creada.');
     }
 
     /** Pegar una rutina escrita como texto: la lee el navegador (public/js/gym-leer.js). */
@@ -38,20 +40,67 @@ class RoutineController extends Controller
     /** Crea de una vez las rutinas que salieron del texto: todas o ninguna. */
     public function storeVarias(Request $request): RedirectResponse
     {
-        $rutinas = $request->validate([
+        $d = $request->validate([
             'rutinas' => ['required', 'array', 'min:1', 'max:14'],
+            'grupo' => ['nullable', 'string', 'max:20'],
+            'grupo_nuevo' => ['exclude_unless:grupo,nuevo', 'required', 'string', 'max:40'],
+            'reemplazar' => ['nullable', 'boolean'],
         ] + $this->reglas('rutinas.*.'), [
             'rutinas.required' => 'No hay ninguna rutina para crear.',
             'rutinas.max' => 'Se pueden crear hasta 14 rutinas a la vez.',
-        ] + $this->mensajes('rutinas.*.'))['rutinas'];
+            'grupo_nuevo.required' => 'Ponle un nombre al grupo nuevo.',
+        ] + $this->mensajes('rutinas.*.'));
+        $user = $request->user();
+        $rutinas = $d['rutinas'];
 
-        DB::transaction(function () use ($request, $rutinas) {
-            foreach ($rutinas as $datos) {
-                $this->escribir($request->user(), $request->user()->routines()->make(), $datos);
+        [$grupo, $borradas] = DB::transaction(function () use ($user, $rutinas, $d) {
+            if (($d['grupo'] ?? null) === 'nuevo' && GymGrupos::listo()) {
+                RoutineGroupController::cabe($user);
+                $grupo = GymGrupos::crear($user, $d['grupo_nuevo']);
+            } else {
+                $grupo = GymGrupos::para($user, $d['grupo'] ?? null);
             }
-        });
+            $borradas = empty($d['reemplazar']) ? 0 : $user->routines()->when($grupo, fn ($q) => $q->where('routine_group_id', $grupo->id))->delete();
+            foreach ($rutinas as $datos) {
+                $this->escribir($user, $user->routines()->make(), ['grupo' => $grupo?->id] + $datos);
+            }
 
-        return redirect('/app/gym')->with('aviso', count($rutinas) === 1 ? 'Rutina creada.' : count($rutinas).' rutinas creadas.');
+            return [$grupo, $borradas];
+        });
+        $n = count($rutinas);
+
+        return redirect($this->volver($grupo?->id))->with('aviso', ($n === 1 ? 'Rutina creada' : "{$n} rutinas creadas").match ($borradas) {
+            0 => '.', 1 => ' y 1 anterior eliminada.', default => " y {$borradas} anteriores eliminadas.",
+        });
+    }
+
+    /** Elimina varias de una vez. Los entrenos hechos con ellas se quedan. */
+    public function destroyVarias(Request $request): RedirectResponse
+    {
+        $n = $request->user()->routines()->whereKey($this->ids($request))->delete();
+
+        return redirect($this->volver($request->input('grupo')))->with('aviso', $n === 1 ? 'Rutina eliminada.' : "{$n} rutinas eliminadas.");
+    }
+
+    public function mover(Request $request): RedirectResponse
+    {
+        abort_unless(GymGrupos::listo(), 503);
+        $ids = $this->ids($request);
+        $grupo = $request->user()->routineGroups()->findOrFail($request->integer('grupo'));
+        $n = $request->user()->routines()->whereKey($ids)->update(['routine_group_id' => $grupo->id]);
+
+        return redirect($this->volver($grupo->id))->with('aviso', ($n === 1 ? 'Rutina movida' : "{$n} rutinas movidas")." a «{$grupo->name}».");
+    }
+
+    private function ids(Request $request): array
+    {
+        return $request->validate(['ids' => ['required', 'array', 'max:200'], 'ids.*' => ['integer']], ['ids.*' => 'Elige al menos una rutina.'])['ids'];
+    }
+
+    /** Al gym, con el grupo abierto si no es el activo. */
+    private function volver(mixed $grupo): string
+    {
+        return $grupo && (int) $grupo !== (int) request()->user()->routine_group_id ? '/app/gym?grupo='.(int) $grupo : '/app/gym';
     }
 
     public function edit(Request $request, Routine $routine): View
@@ -66,7 +115,7 @@ class RoutineController extends Controller
         $this->esSuya($request, $routine);
         $this->guardar($request, $routine);
 
-        return redirect('/app/gym')->with('aviso', 'Rutina guardada.');
+        return redirect($this->volver($routine->routine_group_id))->with('aviso', 'Rutina guardada.');
     }
 
     public function destroy(Request $request, Routine $routine): RedirectResponse
@@ -74,7 +123,7 @@ class RoutineController extends Controller
         $this->esSuya($request, $routine);
         $routine->delete();
 
-        return redirect('/app/gym')->with('aviso', 'Rutina eliminada. Tus entrenos anteriores siguen en el historial.');
+        return redirect($this->volver($routine->routine_group_id))->with('aviso', 'Rutina eliminada. Tus entrenos anteriores siguen en el historial.');
     }
 
     private function formulario(User $user, Routine $routine): View
@@ -87,7 +136,7 @@ class RoutineController extends Controller
 
     private function guardar(Request $request, Routine $routine): void
     {
-        $this->escribir($request->user(), $routine, $request->validate($this->reglas(), $this->mensajes()));
+        $this->escribir($request->user(), $routine, $request->validate($this->reglas() + ['grupo' => ['nullable', 'integer']], $this->mensajes()));
     }
 
     /** $p: '' para una rutina, 'rutinas.*.' para varias. */
@@ -135,6 +184,9 @@ class RoutineController extends Controller
             // Si cambió la hora o los días, se puede volver a avisar hoy
             if ($routine->isDirty(['hora', 'days'])) {
                 $routine->notified_on = null;
+            }
+            if (GymGrupos::listo() && (! $routine->routine_group_id || ! empty($datos['grupo']))) {
+                $routine->routine_group_id = GymGrupos::para($user, $datos['grupo'] ?? null)->id;
             }
             $routine->save();
 

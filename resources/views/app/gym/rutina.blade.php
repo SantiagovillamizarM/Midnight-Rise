@@ -47,6 +47,8 @@
                    placeholder="Pierna, Empuje, Full body…">
         </label>
 
+        @include('app.gym._grupo', ['suyo' => $rutina->routine_group_id])
+
         <fieldset class="r-campo">
             <legend>Días que toca <small>(opcional)</small></legend>
             <div class="r-dias">

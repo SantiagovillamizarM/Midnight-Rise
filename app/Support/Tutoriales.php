@@ -55,6 +55,7 @@ class Tutoriales
             ['Tus rutinas', 'Arma tus rutinas y dales un día. Si no sabes por dónde empezar, hay plantillas.', 'pensativo', '.g-rutinas-celda'],
             ['¿Ya tienes una rutina?', 'Si la tienes en un chat o en tus notas, pégala aquí. La leo, la revisas y quedan creados todos los días.', 'energizado', '[data-pegar-rutina]', 2],
             ['Tus descansos', 'Dime cuánto descansas en cada ejercicio, o en todos los de un músculo. Cuando marques una serie, cuento ese tiempo y te aviso.', 'normal', '.g-rutinas-celda', 3],
+            ['¿Vas a dos gimnasios?', 'Haz un grupo de rutinas para cada uno y activa el que toque. Solo el activo sale en Inicio y en tu calendario. Con Elegir borras varias de una vez.', 'travieso', '.g-grupos, .g-rutinas-celda', 4],
             ['Tu peso', 'Anota tu peso cada tanto y te muestro hacia dónde va.', 'normal', '.g-peso-celda'],
             ['Más herramientas', 'Tus ejercicios, el calendario, la calculadora de discos y tu perfil, por si algo cambia.', 'travieso', '.g-herramientas'],
         ],

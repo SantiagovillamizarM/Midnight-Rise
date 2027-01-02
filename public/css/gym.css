@@ -544,6 +544,63 @@ a.g-celda:hover .t-ir { transform: translateX(3px); color: var(--text); }
 .r-plantillas a:hover { color: var(--text); }
 .r-plantillas a svg { width: 15px; height: 15px; }
 
+/* Grupos de rutinas: pestañas, barra del grupo y elegir varias */
+button.g-link { border: 0; cursor: pointer; font: inherit; font-size: .85rem; color: var(--accent); background: none; }
+.g-grupos { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 .8rem; }
+.g-grupo {
+  display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; max-width: 100%; padding: .35rem .9rem; border-radius: 99px; cursor: pointer; text-align: left;
+  font: inherit; font-size: .88rem; color: var(--muted); background: rgba(255, 255, 255, .03); border: 1px solid var(--line); transition: color .25s, background .25s, border-color .25s, transform .15s;
+}
+.g-grupo:hover { color: var(--text); background: rgba(255, 255, 255, .07); }
+.g-grupo:active { transform: scale(.97); }
+.g-grupo[aria-pressed=true] { color: var(--text); background: var(--accent-bg); border-color: rgba(154, 166, 255, .4); }
+.g-grupo small { padding: .15rem .45rem; border-radius: 99px; font-size: .68rem; font-weight: 600; color: #000; background: var(--accent); }
+.g-grupo svg { width: 15px; height: 15px; }
+.g-grupo-nuevo { color: var(--accent); background: none; border-style: dashed; }
+.g-panel.entra { animation: pg-entra .4s var(--e) both; }
+.g-grupo-barra { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; }
+.g-grupo-barra p { flex: 1; margin: 0; font-size: .8rem; line-height: 1.4; color: var(--faint); }
+.g-grupo-barra form { margin: 0; }
+.g-activar { min-height: 40px; padding: 0 1.1rem; border: 0; border-radius: 12px; cursor: pointer; font: inherit; font-size: .88rem; font-weight: 600; color: #000; background: #fff; transition: background .2s, transform .15s; }
+.g-activar:hover { background: #e6e8ff; }
+.g-activar:active { transform: scale(.96); }
+.g-grupo-editar { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 0; border-radius: 12px; cursor: pointer; color: var(--faint); background: none; transition: color .2s, background .2s; }
+.g-grupo-editar:hover { color: var(--text); background: rgba(255, 255, 255, .06); }
+.g-grupo-editar svg { width: 17px; height: 17px; }
+.g-grupo-vacio { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+.g-grupo-vacio span { display: flex; gap: .5rem; }
+.g-grupo-vacio .boton { display: inline-flex; align-items: center; gap: .4rem; }
+
+.g-elegir { display: grid; place-items: center; flex: none; width: 0; height: 44px; margin-right: -.6rem; overflow: hidden; opacity: 0; cursor: pointer; transition: width .3s var(--e), margin .3s var(--e), opacity .25s; }
+.g-elegir input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.eligiendo .g-elegir { width: 36px; margin-right: 0; opacity: 1; }
+.g-rutina .g-play { transition: opacity .25s, transform .25s var(--e); }
+.eligiendo .g-rutina .g-play { opacity: 0; pointer-events: none; transform: scale(.8); }
+.g-rutina.elegida { background: var(--accent-bg); }
+.g-varias { display: grid; grid-template-rows: 0fr; margin: 0; opacity: 0; transition: grid-template-rows .35s var(--e), opacity .25s, margin .35s var(--e); }
+.g-varias > div { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-height: 0; overflow: hidden; }
+.g-varias strong { flex: 1; min-width: 8.5rem; font-size: .88rem; }
+.g-varias select { height: 42px; max-width: 11rem; padding: 0 .6rem; border-radius: 12px; font: inherit; font-size: .86rem; color: var(--text); background: #0c0d13; border: 1px solid var(--line); color-scheme: dark; }
+.g-varias .g-link { min-height: 42px; margin: 0; }
+.g-varias :disabled { opacity: .4; cursor: default; }
+.g-eliminar { display: inline-flex; align-items: center; gap: .4rem; height: 42px; padding: 0 1rem; border: 1px solid rgba(255, 155, 138, .3); border-radius: 12px; cursor: pointer; font: inherit; font-size: .88rem; font-weight: 600; color: var(--error); background: rgba(255, 155, 138, .08); transition: background .2s, opacity .2s, transform .15s; }
+.g-eliminar:not(:disabled):hover { background: rgba(255, 155, 138, .18); }
+.g-eliminar:not(:disabled):active { transform: scale(.97); }
+.g-eliminar svg { width: 16px; height: 16px; }
+.eligiendo .g-varias { grid-template-rows: 1fr; margin-top: .8rem; opacity: 1; }
+.g-dialogo p[hidden], .r-borrar[hidden], .pg-destino [hidden] { display: none; }
+@media (max-width: 640px) { .g-rutinas-celda .g-celda-cabeza { flex-wrap: wrap; } .g-rutinas-celda .g-links { gap: .5rem; } }
+@media (prefers-reduced-motion: reduce) { .g-panel.entra { animation: none; } .g-elegir, .g-varias { transition: none; } }
+
+/* Pegar: a dónde van */
+.pg-destino { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: .8rem; align-items: end; margin-bottom: 1rem; }
+.pg-destino .r-campo { margin: 0; animation: pg-entra .35s var(--e) backwards; }
+.pg-reemplazar { display: flex; align-items: center; gap: .7rem; min-height: 48px; padding: .6rem .8rem; border-radius: 14px; border: 1px solid var(--line); cursor: pointer; transition: border-color .25s, background .25s; }
+.pg-reemplazar:has(:checked) { border-color: rgba(255, 155, 138, .45); background: rgba(255, 155, 138, .06); }
+.pg-reemplazar input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.pg-reemplazar strong { display: block; font-size: .9rem; }
+.pg-reemplazar small { color: var(--muted); font-size: .78rem; }
+
 /* Pegar rutina */
 .g-links { display: inline-flex; gap: .2rem; }
 .g-pegar { display: inline-flex; align-items: center; gap: .45rem; }

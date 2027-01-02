@@ -272,7 +272,7 @@ class Perfil
             'cuerpo' => collect($user->toArray())->filter(fn ($v, $k) => str_starts_with($k, 'gym_') || str_starts_with($k, 'nut_'))->all(),
             'recordatorios' => ['grupos' => $lista('taskLists'), 'tareas' => $lista('tasks')],
             'calendario' => $lista('events'),
-            'gym' => ['ejercicios' => $lista('exercises'), 'rutinas' => $lista('routines', ['exercises:id,name']), 'entrenos' => $lista('workouts', ['sets']), 'peso' => $lista('bodyWeights')],
+            'gym' => ['ejercicios' => $lista('exercises'), 'grupos' => GymGrupos::listo() ? $lista('routineGroups') : [], 'rutinas' => $lista('routines', ['exercises:id,name']), 'entrenos' => $lista('workouts', ['sets']), 'peso' => $lista('bodyWeights')],
             'deporte' => ['sesiones' => $lista('sportSessions'), 'deportes' => $lista('userSports'), 'metas' => $lista('sportGoals')],
             'alimentacion' => ['comidas' => $lista('foodEntries'), 'alimentos' => $lista('foods'), 'guardadas' => $lista('savedMeals'), 'favoritos' => $lista('foodFavorites'), 'agua' => $lista('waterDays')],
             'dinero' => ['cuentas' => $lista('moneyAccounts'), 'categorias' => $lista('moneyCategories'), 'movimientos' => $lista('moneyTransactions'), 'metas' => $lista('savingsGoals'), 'deudas' => $lista('debts'), 'fijos' => $lista('recurringPayments')],

@@ -10,6 +10,10 @@
     full: { nombre: 'Full body', ej: [['Sentadilla', 'pierna', 3, '8-10'], ['Press banca', 'pecho', 3, '8-10'], ['Remo con barra', 'espalda', 3, '8-10'], ['Press militar', 'hombro', 3, '8-10'], ['Plancha', 'core', 3, '30-60']] },
   };
 
+  const grupo = document.querySelector('[data-elige-grupo]');
+  const pedido = new URLSearchParams(location.search).get('grupo'); // la página guardada sin internet no lo trae marcado
+  if (grupo && pedido && [...grupo.options].some((o) => o.value === pedido)) grupo.value = pedido;
+
   document.getElementById('agregar').addEventListener('click', filas.agregar);
 
   // Plantillas (solo al crear)

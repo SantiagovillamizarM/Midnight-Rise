@@ -875,10 +875,35 @@
   for (const [m, dir] of [['DELETE', '/app/gym/peso/{id}'], ['PUT', '/app/gym/meta'], ['PUT', '/app/gym/perfil'], ['POST', '/app/gym/rutinas'], ['POST', '/app/gym/rutinas/varias'], ['PUT', '/app/gym/rutinas/{id}'], ['DELETE', '/app/gym/rutinas/{id}'], ['DELETE', '/app/gym/entrenos/{id}'], ['PUT', '/app/gym/entrenos/{id}'], ['PUT', '/app/gym/ejercicios/{id}'], ['POST', '/app/gym/ejercicios/{id}/unir'], ['DELETE', '/app/gym/ejercicios/{id}'], ['POST', '/app/gym/alertas/{id}/silenciar']]) {
     ruta(m, dir, 'gym', (W, b, p) => {
       if (m === 'DELETE' && dir.includes('entrenos')) W.gym.entrenos = W.gym.entrenos.filter((w) => w.id !== +p.id);
-      if (m === 'DELETE' && dir.includes('rutinas')) W.gym.rutinas = W.gym.rutinas.filter((r) => r.id !== +p.id);
+      if (m === 'DELETE' && dir.includes('rutinas')) quitarRutinas(W, [+p.id]);
       return [200, ok];
     });
   }
+  // Grupos de rutinas: solo las del activo cuentan en el calendario y en los consejos
+  const verActivas = (W) => { if (W.gym.todas) W.gym.rutinas = W.gym.todas.filter((r) => !W.gym.grupo || r.grupo === W.gym.grupo); };
+  function quitarRutinas(W, ids) {
+    W.gym.rutinas = W.gym.rutinas.filter((r) => !ids.includes(r.id));
+    if (W.gym.todas) W.gym.todas = W.gym.todas.filter((r) => !ids.includes(r.id));
+  }
+  const suyas = (b) => Object.values(b.ids ?? {}).map(Number);
+  ruta('POST', '/app/gym/rutinas/eliminar', 'gym', (W, b) => { quitarRutinas(W, suyas(b)); return [200, ok]; });
+  ruta('POST', '/app/gym/rutinas/mover', 'gym', (W, b) => {
+    (W.gym.todas ?? []).forEach((r) => { if (suyas(b).includes(r.id)) r.grupo = +b.grupo; });
+    verActivas(W);
+    return [200, ok];
+  });
+  ruta('POST', '/app/gym/grupos', 'gym', (W, b) => { if (!String(b.nombre ?? '').trim()) no('Ponle un nombre al grupo.', 'nombre'); return [200, ok]; });
+  ruta('PUT', '/app/gym/grupos/{id}', 'gym', (W, b) => { if (!String(b.nombre ?? '').trim()) no('Ponle un nombre al grupo.', 'nombre'); return [200, ok]; });
+  ruta('POST', '/app/gym/grupos/{id}/activar', 'gym', (W, b, p) => { W.gym.grupo = +p.id; verActivas(W); return [200, ok]; });
+  ruta('DELETE', '/app/gym/grupos/{id}', 'gym', (W, b, p) => {
+    const quedan = (W.gym.grupos ?? []).filter((g) => g !== +p.id);
+    if (!quedan.length) no('Es tu único grupo. Puedes eliminar sus rutinas o cambiarle el nombre.', 'grupo');
+    quitarRutinas(W, (W.gym.todas ?? []).filter((r) => r.grupo === +p.id).map((r) => r.id));
+    W.gym.grupos = quedan;
+    if (W.gym.grupo === +p.id) W.gym.grupo = quedan[0];
+    verActivas(W);
+    return [200, ok];
+  });
 
   // ================= El mundo =================
   function rutaDe(metodo, url) {

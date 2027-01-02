@@ -33,7 +33,7 @@ class AppController extends Controller
     public function recordatorios(): View
     {
         // Para el grupo de avisos "Gym": qué rutinas tienen hora de entrenar
-        $rutinas = request()->user()->routines()->whereNotNull('hora')->orderBy('hora')->get()
+        $rutinas = request()->user()->rutinasActivas()->whereNotNull('hora')->orderBy('hora')->get()
             ->filter(fn ($r) => $r->days)
             ->map(fn ($r) => ['nombre' => $r->name, 'dias' => $r->diasTexto(), 'hora' => $r->horaTexto()])
             ->values();

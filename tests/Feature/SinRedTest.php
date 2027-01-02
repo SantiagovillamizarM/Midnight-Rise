@@ -58,6 +58,26 @@ class SinRedTest extends TestCase
         $this->getJson('/api/copia')->assertUnauthorized();
     }
 
+    public function test_grupos_de_rutinas(): void
+    {
+        $u = $this->user;
+        foreach (['Conjunto' => ['Torso' => [1, 4], 'Pierna' => [2, 5]], 'Grande' => ['Empuje' => [3], 'Jalón' => [3, 6]], 'Viaje' => ['Cuerpo' => [7]]] as $nombre => $rutinas) {
+            $g[$nombre] = \App\Support\GymGrupos::crear($u, $nombre)->id;
+            foreach ($rutinas as $r => $dias) {
+                $ids[$r] = $u->routines()->forceCreate(['user_id' => $u->id, 'name' => $r, 'days' => $dias, 'routine_group_id' => $g[$nombre]])->id;
+            }
+        }
+        $this->empezar();
+        $this->paso('POST', "/app/gym/grupos/{$g['Grande']}/activar");
+        $this->paso('POST', '/app/gym/rutinas/mover', ['ids' => [$ids['Torso'], $ids['Empuje']], 'grupo' => $g['Grande']]);
+        $this->paso('POST', '/app/gym/rutinas/eliminar', ['ids' => [$ids['Jalón'], $ids['Pierna']]]);
+        $this->paso('PUT', "/app/gym/grupos/{$g['Viaje']}", ['nombre' => 'Vacaciones']);
+        $this->paso('DELETE', "/app/gym/grupos/{$g['Conjunto']}");
+        $this->paso('DELETE', "/app/gym/grupos/{$g['Grande']}"); // era el activo: queda el otro
+        $this->paso('DELETE', "/app/gym/grupos/{$g['Viaje']}"); // el único: no se puede
+        $this->comparar();
+    }
+
     public function test_recordatorios_y_calendario(): void
     {
         $u = $this->user;
@@ -304,9 +324,11 @@ class SinRedTest extends TestCase
             'deporte' => $d + ['duracion' => \App\Support\Deportes::duracion($d['semana']['segundos']), 'distancia' => \App\Support\Deportes::distancia($d['semana']['metros'])],
             'enfoque' => Musica::enfoque($user, $hoy),
         ]), true);
+        // Los formularios del gym contestan llevando a otra página: aquí cuenta como hecho
+        $gym = $r?->status() === 302 && str_starts_with($url, '/app/gym/');
         $this->pasos[] = [
             'op' => ['metodo' => $metodo, 'url' => $url, 'cuerpo' => (object) $cuerpo, 'cuando' => now()->getTimestampMs()],
-            'estado' => $r?->status(), 'json' => $r?->getContent() ? $r->json() : null, 'lecturas' => $lecturas,
+            'estado' => $gym ? 200 : $r?->status(), 'json' => $gym ? ['ok' => true] : ($r?->getContent() ? $r->json() : null), 'lecturas' => $lecturas,
         ];
 
         return $r && $r->isSuccessful() && $r->status() !== 204 ? $r->json() : [];

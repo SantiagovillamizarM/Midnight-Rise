@@ -19,7 +19,7 @@ class GymRacha
         if ($user->gym_goal) {
             return (int) $user->gym_goal;
         }
-        $dias = $user->routines()->pluck('days')->flatten()->unique()->count();
+        $dias = $user->rutinasActivas()->pluck('days')->flatten()->unique()->count();
 
         return $dias >= 1 && $dias <= 7 ? $dias : 3;
     }

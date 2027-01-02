@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Gym;
 
 use App\Http\Controllers\Controller;
+use App\Support\GymGrupos;
 use App\Support\GymPeso;
 use App\Support\GymPerfil;
 use App\Support\GymRacha;
@@ -24,7 +25,9 @@ class GymController extends Controller
         }
         $hoy = Zona::ahora();
 
-        $rutinas = $user->routines()->with('exercises')->orderBy('name')->get();
+        $todas = $user->routines()->with('exercises')->orderBy('name')->get();
+        // Las del grupo activo: lo que toca hoy sale solo de aquí
+        $rutinas = $todas->when($user->routine_group_id, fn ($l, $g) => $l->where('routine_group_id', $g)->values());
 
         // Entrenos de esta semana (lunes a hoy, en la hora del usuario)
         $semana = $user->workouts()
@@ -52,7 +55,7 @@ class GymController extends Controller
             'offline' => [
                 'generado' => now()->getTimestamp(),
                 'activo' => $enCurso?->uuid,
-                'rutinas' => $rutinas->map(fn ($r) => [
+                'rutinas' => $todas->map(fn ($r) => [
                     'id' => $r->id,
                     'nombre' => $r->name,
                     'ejercicios' => $r->exercises->map(fn ($e) => [
@@ -67,6 +70,9 @@ class GymController extends Controller
                 ])->values(),
             ],
             'rutinas' => $rutinas,
+            'todas' => $todas,
+            'grupos' => GymGrupos::lista($user),
+            'conGrupos' => GymGrupos::listo(),
             'hoyToca' => $rutinas->filter(fn ($r) => $r->tocaEl($hoy->dayOfWeekIso))->values(),
             'semana' => [
                 'entrenos' => $semana->count(),
@@ -118,7 +124,7 @@ class GymController extends Controller
             ->with('sets.exercise')->orderBy('started_at')->get();
         $porDia = $entrenos->groupBy(fn ($w) => Zona::local($w->started_at)->format('Y-m-d'));
 
-        $rutinas = $user->routines()->get(['id', 'name', 'days']);
+        $rutinas = $user->rutinasActivas()->get(['id', 'name', 'days']);
         $dias = [];
         $dia = $inicio->copy()->startOfWeek(Carbon::MONDAY);
         $ultimo = $fin->copy()->endOfWeek(Carbon::SUNDAY);

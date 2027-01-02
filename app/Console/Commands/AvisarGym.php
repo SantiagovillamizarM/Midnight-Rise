@@ -30,6 +30,9 @@ class AvisarGym extends Command
             ->chunkById(200, function ($rutinas) use ($ahora, &$enviados) {
                 foreach ($rutinas as $r) {
                     $u = $r->user;
+                    if ($u->routine_group_id && (int) $r->routine_group_id !== (int) $u->routine_group_id) {
+                        continue; // es de un grupo que no está activo
+                    }
                     $toca = $r->avisoPendiente($ahora, $u->aviso_gym_min ?: 30);
                     if (! $toca) {
                         continue;

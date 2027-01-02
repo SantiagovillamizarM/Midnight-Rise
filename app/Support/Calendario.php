@@ -57,7 +57,7 @@ class Calendario
         })->values()->all();
         $hechosPorDia = $entrenos->groupBy(fn ($w) => Zona::local($w->started_at)->toDateString());
         $hoy = Zona::ahora()->toDateString();
-        $rutinas = $user->routines()->get()->filter(fn ($r) => $r->days);
+        $rutinas = $user->rutinasActivas()->get()->filter(fn ($r) => $r->days);
         for ($d = Carbon::parse(max($desde, $hoy)); $d->toDateString() <= $hasta; $d->addDay()) {
             $f = $d->toDateString();
             foreach ($rutinas as $r) {

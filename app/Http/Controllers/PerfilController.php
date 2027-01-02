@@ -26,7 +26,7 @@ class PerfilController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
-        $rutinas = $user->routines()->whereNotNull('hora')->orderBy('hora')->get()
+        $rutinas = $user->rutinasActivas()->whereNotNull('hora')->orderBy('hora')->get()
             ->filter(fn ($r) => $r->days)
             ->map(fn ($r) => ['nombre' => $r->name, 'dias' => $r->diasTexto(), 'hora' => $r->horaTexto()])->values();
 
