@@ -17,6 +17,22 @@ class GymPegarTest extends TestCase
     /** Lee los textos con public/js/gym-leer.js y los deja cortos: "Pecho [1]" => ["Press banca 4x8-12", "+ Flexiones 3x15", "Prensa de piernas 3x12 ?"] */
     private function leer(string ...$textos): array
     {
+        return array_map(fn ($r) => [
+            'rutinas' => collect($r['rutinas'])->mapWithKeys(fn ($x) => [
+                $x['nombre'].' ['.implode(',', $x['dias']).']' => array_map(fn ($e) => ($e['superserie'] ? '+ ' : '')."{$e['nombre']} {$e['series']}x{$e['reps']}".($e['duda'] ? ' ?' : ''), $x['ejercicios']),
+            ])->all(),
+            'sobran' => $r['sobran'],
+        ], $this->crudo(...$textos));
+    }
+
+    /** Solo los descansos, en orden. */
+    private function descansos(string ...$textos): array
+    {
+        return array_map(fn ($r) => collect($r['rutinas'])->flatMap(fn ($x) => array_column($x['ejercicios'], 'descanso'))->all(), $this->crudo(...$textos));
+    }
+
+    private function crudo(string ...$textos): array
+    {
         $node = (new ExecutableFinder)->find('node') ?? $this->markTestSkipped('Falta Node.');
         $biblioteca = array_map(fn ($e) => ['n' => $e['nombre'], 'm' => $e['musculo']], GymEjercicios::lista()['ejercicios']);
         $archivo = tempnam(sys_get_temp_dir(), 'mr');
@@ -26,12 +42,25 @@ class GymPegarTest extends TestCase
         @unlink($archivo);
         $this->assertTrue($p->isSuccessful(), $p->getErrorOutput());
 
-        return array_map(fn ($r) => [
-            'rutinas' => collect($r['rutinas'])->mapWithKeys(fn ($x) => [
-                $x['nombre'].' ['.implode(',', $x['dias']).']' => array_map(fn ($e) => ($e['superserie'] ? '+ ' : '')."{$e['nombre']} {$e['series']}x{$e['reps']}".($e['duda'] ? ' ?' : ''), $x['ejercicios']),
-            ])->all(),
-            'sobran' => $r['sobran'],
-        ], json_decode($p->getOutput(), true, flags: JSON_THROW_ON_ERROR));
+        return json_decode($p->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    public function test_lee_los_descansos_de_cada_ejercicio_musculo_rutina_o_de_todo(): void
+    {
+        [$ejercicio, $musculo, $lista, $general, $tabla, $titulo] = $this->descansos(
+            "Lunes\nPress banca 4x8 descanso 3 min\nElevaciones laterales 3x15 (1 min de descanso)\nCurl martillo 3x10 desc. 1:30\nRemo con barra 4x10 - 90 seg\nDominadas 4x8 2-3 min\nPlancha 3x30-60 segundos\nSentadilla 4x8 descanso 45s",
+            "Descanso hombro 1 min\nLunes\nPress militar 4x10\nPress banca 4x8\nElevaciones laterales 3x15 descanso 30 seg",
+            "Lunes\nPress militar 4x10\nPress banca 4x8\n\nDescansos:\n- Hombro: 1 min\n- Pecho: 2 min",
+            "Lunes\nPress militar 4x10\n\nMartes\nSentadilla 4x8\n\nDescansa 90 s entre series",
+            "| Ejercicio | Series | Reps | Descanso (seg) |\n|---|---|---|---|\n| Press militar | 4 | 8-12 | 60 |\n| Curl con barra | 3 | 10 | 90 |",
+            "Lunes: Torso (descanso 2 min)\nPress banca 4x8\n\nMartes: Pierna\nSentadilla 4x8",
+        );
+        $this->assertSame([180, 60, 90, 90, 150, null, 45], $ejercicio);
+        $this->assertSame([60, null, 30], $musculo); // gana el del ejercicio
+        $this->assertSame([60, 120], $lista);
+        $this->assertSame([90, 90], $general);
+        $this->assertSame([60, 90], $tabla);
+        $this->assertSame([120, null], $titulo);
     }
 
     public function test_entiende_rutinas_escritas_de_muchas_formas(): void
@@ -50,7 +79,7 @@ class GymPegarTest extends TestCase
             'Empuje []' => ['Press banca 4x8-10', 'Elevaciones laterales 3x15', 'Fondos en paralelas 3x8-12 ?'],
             'Piernas []' => ['Sentadilla 4x6-8', 'Plancha 3x30-60'],
         ], $chat['rutinas']);
-        $this->assertSame(['Descansa 90 segundos entre series'], $chat['sobran']);
+        $this->assertSame([], $chat['sobran']); // el descanso ya se entiende
         $this->assertSame(['Mi rutina []' => ['Press militar 4x8-12', 'Mi invento 3x10']], $tabla['rutinas']);
         $this->assertSame([
             'Pecho y triceps [1,4]' => ['Press banca 4x10', 'Press francés 3x8-12', 'Curl martillo 3x10', '+ Extensión de tríceps con cuerda 3x12'],

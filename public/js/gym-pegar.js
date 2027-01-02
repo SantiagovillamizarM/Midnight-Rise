@@ -3,12 +3,13 @@
   const $ = (id) => document.getElementById(id);
   const biblioteca = JSON.parse($('datos-biblioteca').textContent).ejercicios;
   const entrada = $('pg-entrada');
+  $('pg-cuenta').dataset.vacio = $('pg-cuenta').textContent;
   const form = $('pg-revision');
   const caja = $('pg-rutinas');
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');
   const GUARDADO = 'mr-pegar'; // lo escrito, por si el servidor la devuelve con un error
   const TITULO = [$('pg-titulo').textContent, $('pg-sub').textContent];
-  const MAX = 150; // ejercicios en total: más no caben en un solo envío
+  const MAX = 140; // ejercicios en total: más no caben en un solo envío
   const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
   const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -21,7 +22,7 @@
     const c = $('pg-cuenta');
     c.classList.toggle('bien', n > 0);
     c.textContent = n ? `Encontré ${plural(leido.rutinas.length, 'rutina', 'rutinas')} y ${plural(n, 'ejercicio', 'ejercicios')}.`
-      : entrada.value.trim() ? 'Todavía no encuentro ejercicios. Escribe uno por línea, así: Press banca 4x10' : 'Un ejercicio por línea, con series y repeticiones.';
+      : entrada.value.trim() ? 'Todavía no encuentro ejercicios. Escribe uno por línea, así: Press banca 4x10' : $('pg-cuenta').dataset.vacio;
   }
   let reloj = null;
   entrada.addEventListener('input', () => { clearTimeout(reloj); reloj = setTimeout(contar, 200); });

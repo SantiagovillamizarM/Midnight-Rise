@@ -45,6 +45,8 @@ window.MRLeer = (() => {
 
   /** { antes, despues, series, reps, duda } o null */
   function medida(linea) {
+    // "4x10 - 90 seg": lo de después del guion es el descanso, no un rango de repeticiones
+    linea = linea.replace(/(\d+)( +)[-–—]( +)(\d+)(?=\s*(?:"|''|s\b|seg|(min|m\b|')))/gi, (todo, a, x, y, b, min) => ((min ? +a >= 5 : +b > 3 * a) ? `${a}${x}|${y}${b}` : todo));
     const p = plano(linea); // mismo largo que la línea: ya viene compuesta (NFC) y sin emojis
     if (p.length !== linea.length) return null;
     for (const re of FORMAS) {
@@ -60,6 +62,42 @@ window.MRLeer = (() => {
     return null;
   }
 
+  // ---------- Descansos ----------
+  const DESCANSOS = [15, 30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240, 300]; // los de App\Support\GymDescanso
+  const NUM = '(\\d{1,3}(?:[.,]\\d+)?)';
+  const TIEMPO = `(?:(\\d{1,2}):(\\d{2})(?!\\d)(?:\\s*min\\w*)?|${NUM}(?:\\s*(minutos?|mins?|m|segundos?|segs?|s|'|"))?(?:\\s*(?:-|a|to|y)\\s*${NUM})?\\s*(minutos?|mins?|m|segundos?|segs?|s|''|'|")(?![a-z]))`;
+  const PALABRA = '(?:descans\\w*|rest(?![a-z])|pausas?(?![a-z])|desc\\.)';
+  /** "2-3 min" → 150; "90 seg" → 90; "1:30" → 90. Lo ajusta al tiempo más cercano de la lista. */
+  function segundos(m) {
+    let s;
+    if (m[1]) s = +m[1] * 60 + +m[2];
+    else {
+      const f = (u) => (/^(?:m|'$)/.test(u) ? 60 : 1);
+      const a = parseFloat(m[3].replace(',', '.')) * f(m[4] ?? m[6]);
+      const b = m[5] ? parseFloat(m[5].replace(',', '.')) * f(m[6]) : a;
+      s = (a + b) / 2;
+    }
+    if (!(s >= 5 && s <= 600)) return null;
+    return DESCANSOS.reduce((x, y) => (Math.abs(y - s) <= Math.abs(x - s) ? y : x));
+  }
+  const buscarTiempo = (t) => { const m = plano(t).match(new RegExp(TIEMPO)); return m ? segundos(m) : null; };
+  /** El descanso de la línea de un ejercicio. `libre`: vale cualquier tiempo, aunque no diga "descanso" */
+  function descansoEn(t, libre) {
+    const p = plano(t);
+    const m = p.match(new RegExp(`${PALABRA}[^\\d]{0,14}${TIEMPO}`)) ?? p.match(new RegExp(`${TIEMPO}\\s*(?:de\\s*)?${PALABRA}`)) ?? (libre ? p.match(new RegExp(TIEMPO)) : null);
+    return m ? segundos(m) : null;
+  }
+  const MUSCULO = [['hombro', /hombro|deltoid/], ['pecho', /pecho|pectoral/], ['espalda', /espalda|dorsal|trapecio/], ['brazo', /brazo|bicep|tricep/], ['gluteo', /gluteo/], ['pierna', /pierna|cuadricep|femoral|isquio|gemelo|pantorrilla/], ['core', /abdom|core/], ['cardio', /cardio/]];
+  /** "Hombro 1 min, pecho y espalda 2 min" → [[['hombro'], 60], [['pecho', 'espalda'], 120]] */
+  function porMusculo(t) {
+    const p = plano(t);
+    const tiempos = [...p.matchAll(new RegExp(TIEMPO, 'g'))].map((m) => ({ i: m.index, f: m.index + m[0].length, s: segundos(m) })).filter((x) => x.s);
+    const en = (x) => MUSCULO.filter(([, re]) => re.test(x)).map(([k]) => k);
+    const antes = tiempos.map((x, i) => [en(p.slice(tiempos[i - 1]?.f ?? 0, x.i)), x.s]);
+    if (antes.length && antes[0][0].length) return antes.filter((x) => x[0].length);
+    return tiempos.map((x, i) => [en(p.slice(x.f, tiempos[i + 1]?.i)), x.s]).filter((x) => x[0].length); // "1 min para hombro"
+  }
+
   // ---------- Nombres ----------
   const mayuscula = (s) => s.replace(/^./u, (c) => c.toUpperCase());
   function limpiarNombre(s) {
@@ -67,7 +105,8 @@ window.MRLeer = (() => {
       .replace(/\(([^)]*)\)?/g, (t, x) => (/\d|descans|rir|rpe|opcional/i.test(x) ? ' ' : ` ${x} `))
       .replace(/\b\d+(?:[.,]\d+)?\s*(?:kgs?|kilos?|lbs?|libras?)\b/gi, ' ')
       .replace(/\b(?:rir|rpe)\s*:?\s*\d[\d.,-]*/gi, ' ')
-      .replace(/\b(?:descanso|descansa|rest|pausa de)\b.*$/i, ' ')
+      .replace(/\b(?:descansos?|descansa|descansar|rest|desc\.|pausas?(?=\s*(?:de\s*|:\s*)?\d))(?![a-z]).*$/i, ' ')
+      .replace(/\b\d+(?:[.,]\d+)?\s*(?:-\s*\d+\s*)?(?:minutos?|mins?|segundos?|segs?|s)\b/gi, ' ')
       .replace(/\b(?:al fallo|amrap)\b/gi, ' ')
       .replace(/[@|]/g, ' ')
       .replace(/\s+/g, ' ')
@@ -180,13 +219,18 @@ window.MRLeer = (() => {
   function rutinas(texto, biblioteca = []) {
     const idx = indice(biblioteca);
     const lineas = [];
+    let columna = null; // la tabla tiene columna de descanso: { u: 'min' | 's' }
     for (const cruda of String(texto).split(/\r?\n/)) {
       let { t, titulo } = limpiarLinea(cruda);
       if (!t) { lineas.push({ tipo: 'vacia' }); continue; }
       if (/^[|\s:=-]+$/.test(t)) continue; // la raya de una tabla
-      if (/^\s*(?:#\s*\|\s*)?ejercicios?\s*[|,;]/i.test(t) || /^ejercicios?:?$/i.test(t)) continue; // sus títulos
+      const titulos = /^\s*(?:#\s*\|\s*)?(?:ejercicios?|exercise)\s*[|,;]/i.test(t);
+      if (titulos) columna = new RegExp(PALABRA).test(plano(t)) ? { u: /min/.test(plano(t)) ? 'min' : 's' } : null;
+      if (titulos || /^ejercicios?:?$/i.test(t)) continue; // sus títulos
       t = t.replace(VINETA, '').trim();
       // "Total: 19 series efectivas" es la cuenta, no un ejercicio
+      const rige = descansoEn(t, false);
+      if (!medida(t) && !encabezado(t).esDia && (rige || /^descansos?\b/i.test(t) || (porMusculo(t).length && t.length < 60))) { lineas.push({ tipo: 'descanso', t, s: rige, cruda }); continue; }
       if (/^(?:sub)?total\b/i.test(t) || /\bseries\s+(?:efectivas|totales|semanales|en total)\b/i.test(t)) { lineas.push({ tipo: 'vacia' }); continue; }
       // "Lunes: press banca 4x10, remo 4x8" → el día y cada ejercicio por su lado
       const dos = t.match(/^([^:|]{2,45}):\s*(.+)$/);
@@ -203,11 +247,14 @@ window.MRLeer = (() => {
         const m = medida(x);
         const unido = (i > 0 && (!!superserie || /[+/&]/.test(partes[i * 2 - 1]))) || (!!orden && +orden[2] > 1);
         if (!m) return lineas.push({ tipo: 'texto', t: x, cruda, titulo: titulo || /:\s*$/.test(x), unido });
+        // En una tabla, el descanso puede venir sin unidad: "| 90 |"
+        const sola = columna && x.includes('|') ? m.despues.match(/\|\s*(\d{1,3})\s*$/)?.[1] : null;
+        const descanso = descansoEn(x, false) ?? buscarTiempo(m.despues) ?? (sola ? buscarTiempo(`${sola} ${columna.u}`) : null);
         const a = limpiarNombre(m.antes);
         const d = limpiarNombre(m.despues);
         let nombre = /\p{L}{2}/u.test(a) ? a : d;
         if (nombre === a && /^(?:con|en)\s\p{L}/iu.test(d) && d.split(' ').length < 5) nombre = `${a} ${d.toLowerCase()}`; // "Curl 3x12 con mancuernas"
-        lineas.push(/\p{L}{2}/u.test(nombre) ? { tipo: 'ejercicio', nombre, m, cruda, unido } : { tipo: 'medida', m, cruda });
+        lineas.push(/\p{L}{2}/u.test(nombre) ? { tipo: 'ejercicio', nombre, m: { ...m, descanso }, cruda, unido } : { tipo: 'medida', m: { ...m, descanso }, cruda });
       });
     }
 
@@ -216,13 +263,17 @@ window.MRLeer = (() => {
     let actual = null;
     let antesVacia = true;
     let cabezaSuelta = null; // un título justo antes del día o después: "Lunes" + "Pecho y tríceps"
-    const abrir = (c) => { actual = { nombre: c.nombre, rotulo: c.rotulo, dias: c.dias, ejercicios: [] }; salida.push(actual); };
+    const reglas = {}; // "Descanso hombro: 1 min"
+    let general = null; // "Descansa 90 s entre series", sin ejercicios alrededor
+    let hablaDescansos = false; // está en una lista titulada "Descansos"
+    const ultimo = lineas.findLastIndex((l) => l.tipo === 'ejercicio' || l.tipo === 'medida');
+    const abrir = (c, descanso = null) => { actual = { nombre: c.nombre, rotulo: c.rotulo, dias: c.dias, descanso, ejercicios: [] }; salida.push(actual); };
     const sumar = (nombre, m, unido, duda = false) => {
       if (!actual) abrir({ nombre: '', rotulo: '', dias: [] });
       const e = reconocer(nombre, idx);
       const p = plano(nombre);
       actual.ejercicios.push({
-        nombre: e?.n ?? nombre, musculo: e?.m ?? PISTAS.find(([, re]) => re.test(p))?.[0] ?? '', series: m?.series ?? 3, reps: m?.reps ?? '8-12',
+        nombre: e?.n ?? nombre, musculo: e?.m ?? PISTAS.find(([, re]) => re.test(p))?.[0] ?? '', series: m?.series ?? 3, reps: m?.reps ?? '8-12', descanso: m?.descanso ?? null,
         superserie: !!unido && actual.ejercicios.length > 0, duda: duda || !m || m.duda, nuevo: !e,
       });
     };
@@ -232,17 +283,27 @@ window.MRLeer = (() => {
       const sigue = lineas.slice(i + 1).find((x) => x.tipo !== 'vacia');
       const tras = antesVacia;
       antesVacia = false;
+      if (l.tipo === 'descanso') {
+        const r = porMusculo(l.t);
+        if (!l.s && !r.length) { hablaDescansos = true; return; }
+        if (!l.s && !hablaDescansos) { sobran.push(l.cruda.trim()); return; }
+        if (r.length) r.forEach(([ms, s]) => ms.forEach((k) => { reglas[k] = s; }));
+        else if (actual && i < ultimo) actual.descanso = l.s;
+        else general = l.s;
+        return;
+      }
+      hablaDescansos = false;
       if (l.tipo === 'ejercicio') { cabezaSuelta = null; return sumar(l.nombre, l.m, l.unido); }
       if (l.tipo === 'medida') { // "4x10" solo: es del ejercicio de arriba si quedó sin medida
         const u = actual?.ejercicios.at(-1);
-        if (u && u.espera) { Object.assign(u, { series: l.m.series, reps: l.m.reps, duda: l.m.duda }); delete u.espera; } else sobran.push(l.cruda.trim());
+        if (u && u.espera) { Object.assign(u, { series: l.m.series, reps: l.m.reps, duda: l.m.duda, descanso: l.m.descanso }); delete u.espera; } else sobran.push(l.cruda.trim());
         return;
       }
       const c = encabezado(l.t);
       const conocido = reconocer(limpiarNombre(l.t), idx);
       if (c.esDia && l.t.length < 70) {
         if (DESCANSO.test(plano(l.t)) && !c.nombre.replace(/descans\w*|libre|rest|off|activo/gi, '').trim()) { actual = null; cabezaSuelta = null; return; }
-        abrir(c);
+        abrir(c, descansoEn(l.t, false));
         cabezaSuelta = c.nombre ? null : actual;
         return;
       }
@@ -263,9 +324,11 @@ window.MRLeer = (() => {
     const listas = salida.filter((r) => r.ejercicios.length);
     listas.forEach((r, i) => {
       r.nombre = (r.nombre || r.rotulo || (listas.length > 1 ? `Rutina ${i + 1}` : 'Mi rutina')).slice(0, 60);
-      r.ejercicios.forEach((e) => delete e.espera);
+      // Gana lo más preciso: el del ejercicio, el del músculo, el de la rutina y el general
+      r.ejercicios.forEach((e) => { delete e.espera; e.descanso ??= reglas[e.musculo] ?? r.descanso ?? general; });
       if (r.ejercicios.length > MAX_EJERCICIOS) sobran.push(...r.ejercicios.splice(MAX_EJERCICIOS).map((e) => e.nombre));
       delete r.rotulo;
+      delete r.descanso;
     });
     if (listas.length > MAX_RUTINAS) sobran.push(...listas.splice(MAX_RUTINAS).map((r) => r.nombre));
     return { rutinas: listas, sobran: sobran.map((l) => l.replace(/^[#>|\s*•-]+|[|\s*]+$/g, '').replace(/\s*\|\s*/g, ' · ')) };

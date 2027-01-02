@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Support\GymDescanso;
 use App\Support\Zona;
 use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,7 +34,7 @@ class Routine extends Model
     public function exercises(): BelongsToMany
     {
         return $this->belongsToMany(Exercise::class, 'routine_exercise')
-            ->withPivot(['id', 'position', 'sets', 'reps', 'superset'])
+            ->withPivot(['id', 'position', 'sets', 'reps', 'superset', ...array_keys(GymDescanso::columna(null))])
             ->orderByPivot('position');
     }
 

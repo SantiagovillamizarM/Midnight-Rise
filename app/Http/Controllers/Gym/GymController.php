@@ -62,6 +62,7 @@ class GymController extends Controller
                         'series' => $e->pivot->sets,
                         'reps' => $e->pivot->reps,
                         'superserie' => (bool) $e->pivot->superset,
+                        'descanso' => $e->pivot->rest,
                     ])->values(),
                 ])->values(),
             ],

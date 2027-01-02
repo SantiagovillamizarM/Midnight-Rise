@@ -12,6 +12,7 @@
         'series' => $e->pivot->sets,
         'reps' => $e->pivot->reps,
         'superserie' => $e->pivot->superset,
+        'descanso' => $e->pivot->rest,
     ])->all());
     $dias = array_map('intval', old('dias', $rutina->days ?? []));
 @endphp
@@ -87,6 +88,8 @@
                 <a href="/app/gym/rutinas/pegar"><svg aria-hidden="true"><use href="#i-apunte"/></svg> ¿Ya la tienes escrita? Pégala</a>
             </div>
         @endunless
+
+        @include('app.gym._descansos', ['en' => '#filas'])
 
         <div class="r-cabeza-lista" aria-hidden="true">
             <span>Ejercicio</span><span>Series</span><span>Reps</span><span></span>

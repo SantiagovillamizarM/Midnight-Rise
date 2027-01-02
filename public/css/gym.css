@@ -596,7 +596,30 @@ a.g-celda:hover .t-ir { transform: translateX(3px); color: var(--text); }
 }
 .r-fila:focus-within { border-color: rgba(154, 166, 255, .3); }
 .r-num { font: 600 .72rem var(--mono); color: var(--faint); text-align: center; }
-.r-ej { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: .5rem; }
+.r-ej { display: grid; grid-template-columns: minmax(0, 1fr) 104px 108px; gap: .4rem; }
+.r-ej select { padding: 0 .6rem; font-size: .86rem; }
+.r-ej select.puesto { animation: r-puesto .8s var(--e) backwards; animation-delay: calc(var(--n, 0) * 35ms); }
+@keyframes r-puesto { 30% { border-color: var(--accent); background: rgba(154, 166, 255, .2); } }
+
+/* Mismo descanso para varios ejercicios */
+.r-descansos { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1.2rem; padding: .7rem .8rem; border-radius: 16px; border: 1px solid var(--line); background: rgba(255, 255, 255, .02); }
+.r-descansos-eti { display: inline-flex; align-items: center; gap: .4rem; font-size: .88rem; color: var(--muted); }
+.r-descansos-eti svg { width: 17px; height: 17px; color: var(--accent); }
+.r-descansos select { width: auto; height: 42px; padding: 0 .7rem; font-size: .88rem; color: var(--text); }
+.r-descansos button { height: 42px; padding: 0 1rem; border: 1px solid rgba(154, 166, 255, .25); border-radius: 12px; cursor: pointer; font: inherit; font-size: .88rem; font-weight: 600; color: var(--accent); background: var(--accent-bg); transition: background .2s, transform .15s; }
+.r-descansos button:hover { background: rgba(154, 166, 255, .2); }
+.r-descansos button:active { transform: scale(.96); }
+.r-descansos small { font-size: .82rem; color: #7fe0a8; opacity: 0; transform: translateX(-6px); transition: opacity .3s, transform .3s var(--e); }
+.r-descansos small.se-ve { opacity: 1; transform: none; }
+
+/* Descanso de cada ejercicio en vivo */
+.e-descanso { position: relative; display: inline-flex; align-items: center; gap: .35rem; margin-left: auto; color: var(--faint); transition: color .25s; }
+.e-descanso.puesto { color: var(--accent); }
+.e-descanso svg { width: 16px; height: 16px; pointer-events: none; }
+.e-descanso select { min-height: 40px; padding: 0 .3rem; border: 0; outline: none; cursor: pointer; font: inherit; font-size: .84rem; color: inherit; background: none; color-scheme: dark; }
+.e-descanso select:focus-visible { outline: 2px solid var(--accent); border-radius: 8px; }
+.e-descanso option { background: #0c0d13; color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .r-ej select.puesto { animation: none; } }
 .r-fila .r-series, .r-fila .r-reps { text-align: center; padding: 0 .4rem; font-variant-numeric: tabular-nums; }
 .r-mover { display: flex; gap: .15rem; }
 .r-mover button {
@@ -828,7 +851,6 @@ a.e-ej-nombre:hover { color: var(--accent); }
 .e-ej-pie button:hover { color: var(--text); background: rgba(255, 255, 255, .06); }
 .e-ej-pie [data-accion=mas] { color: var(--accent); }
 .e-ej-pie [data-accion=calentar] { color: var(--oro); }
-.e-ej-pie [data-accion=menos] { margin-left: auto; }
 
 /* Sugerencia de peso para hoy */
 .e-sug {
@@ -1461,7 +1483,8 @@ a.cal-dia:hover { transform: scale(1.08); filter: brightness(1.15); }
   .r-cabeza-lista { display: none; }
   .r-fila { grid-template-columns: 22px 56px 72px minmax(0, 1fr); grid-template-areas: "n ej ej ej" ". s r m"; row-gap: .5rem; }
   .r-num { grid-area: n; }
-  .r-ej { grid-area: ej; grid-template-columns: 1fr; }
+  .r-ej { grid-area: ej; grid-template-columns: 1fr 1fr; }
+  .r-ej .r-nombre { grid-column: 1 / -1; }
   .r-fila .r-series { grid-area: s; }
   .r-fila .r-reps { grid-area: r; }
   .r-mover { grid-area: m; justify-self: end; }

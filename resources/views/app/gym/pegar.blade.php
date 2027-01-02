@@ -24,9 +24,9 @@
     <section class="pg-paso" id="pg-texto">
         <label class="pg-caja">
             
-            <textarea id="pg-entrada" aria-label="Tu rutina" rows="13" maxlength="20000" spellcheck="false" placeholder="Lunes - Pecho&#10;Press banca 4x8-12&#10;Aperturas 3x12&#10;&#10;Miércoles - Espalda&#10;Dominadas 4x8&#10;Remo con barra 4x10"></textarea>
+            <textarea id="pg-entrada" aria-label="Tu rutina" rows="13" maxlength="20000" spellcheck="false" placeholder="Lunes - Pecho&#10;Press banca 4x8-12 descanso 2 min&#10;Aperturas 3x12 descanso 90 seg&#10;&#10;Miércoles - Espalda&#10;Dominadas 4x8&#10;Remo con barra 4x10"></textarea>
         </label>
-        <p class="pg-cuenta" id="pg-cuenta" role="status">Un ejercicio por línea, con series y repeticiones.</p>
+        <p class="pg-cuenta" id="pg-cuenta" role="status">Un ejercicio por línea, con series y repeticiones. También puedes decir los descansos: "Descanso hombro 1 min".</p>
         <div class="pg-botones">
             <button type="button" class="g-boton" id="pg-revisar">Revisar <svg aria-hidden="true"><use href="#i-flecha"/></svg></button>
             <button type="button" class="boton" id="pg-pegar" hidden><svg aria-hidden="true"><use href="#i-apunte"/></svg> Pegar lo copiado</button>
@@ -38,6 +38,7 @@
     <form method="POST" action="/app/gym/rutinas/varias" class="r-form pg-paso" id="pg-revision" hidden>
         @csrf
         <div class="pg-sobran" id="pg-sobran" hidden></div>
+        @include('app.gym._descansos', ['en' => '#pg-rutinas'])
         <div class="pg-rutinas" id="pg-rutinas"></div>
         <div class="pg-botones r-acciones">
             <button type="submit" class="g-boton" id="pg-guardar">Crear rutinas</button>

@@ -60,6 +60,7 @@
         musculo: x.musculo,
         posicion: i,
         superserie: i > 0 && !!x.superserie,
+        descanso: x.descanso ?? null,
         series: Array.from({ length: x.series }, () => ({ uid: G.uuid(), peso: null, reps: null, objetivo: x.reps, hecha: false, hecha_en: null })),
       })),
     };

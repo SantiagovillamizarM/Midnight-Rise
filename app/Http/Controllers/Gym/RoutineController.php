@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Exercise;
 use App\Models\Routine;
 use App\Models\User;
+use App\Support\GymDescanso;
 use App\Support\Zona;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -103,6 +104,7 @@ class RoutineController extends Controller
             "{$p}ejercicios.*.series" => ['required', 'integer', 'between:1,10'],
             "{$p}ejercicios.*.reps" => ['required', 'string', 'regex:/^\d{1,3}(-\d{1,3})?$/'],
             "{$p}ejercicios.*.superserie" => ['nullable', 'boolean'],
+            "{$p}ejercicios.*.descanso" => ['nullable', 'integer', 'between:5,'.GymDescanso::MAXIMO],
         ];
     }
 
@@ -115,6 +117,7 @@ class RoutineController extends Controller
             "{$p}ejercicios.min" => 'Agrega al menos un ejercicio.',
             "{$p}ejercicios.*.nombre.required" => 'Cada ejercicio necesita un nombre.',
             "{$p}ejercicios.*.series.between" => 'Las series van de 1 a 10.',
+            "{$p}ejercicios.*.descanso.*" => 'El descanso va de 5 segundos a 10 minutos.',
             "{$p}ejercicios.*.reps.regex" => 'Las repeticiones van como número (10) o rango (8-12).',
         ];
     }
@@ -144,7 +147,7 @@ class RoutineController extends Controller
                     'sets' => (int) $fila['series'],
                     'reps' => $fila['reps'],
                     'superset' => $i > 0 && ! empty($fila['superserie']),
-                ]);
+                ] + GymDescanso::columna($fila['descanso'] ?? null));
             }
         });
     }

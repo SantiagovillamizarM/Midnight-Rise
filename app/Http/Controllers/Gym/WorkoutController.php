@@ -8,6 +8,7 @@ use App\Models\Workout;
 use App\Models\WorkoutSet;
 use App\Support\Gym;
 use App\Support\GymAlertas;
+use App\Support\GymDescanso;
 use App\Support\GymProgresion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
@@ -49,7 +50,7 @@ class WorkoutController extends Controller
                     'position' => $i,
                     'target' => $ejercicio->pivot->reps,
                     'superset' => $i > 0 && $ejercicio->pivot->superset,
-                ]);
+                ] + GymDescanso::columna($ejercicio->pivot->rest));
             }
         }
 
@@ -130,6 +131,7 @@ class WorkoutController extends Controller
             'ejercicios.*.posicion' => ['required', 'integer', 'min:0', 'max:1000', 'distinct'],
             'ejercicios.*.nota' => ['nullable', 'string', 'max:500'],
             'ejercicios.*.superserie' => ['sometimes', 'boolean'],
+            'ejercicios.*.descanso' => ['sometimes', 'nullable', 'integer', 'between:5,'.GymDescanso::MAXIMO],
             'ejercicios.*.fija' => ['sometimes', 'nullable', 'string', 'max:300'],
             'ejercicios.*.series' => ['sometimes', 'array', 'max:60'],
             'ejercicios.*.series.*.uid' => ['required', 'string', 'max:40', 'distinct'],
@@ -220,7 +222,7 @@ class WorkoutController extends Controller
                     'superset' => $junto,
                     'rir' => ($s['calentamiento'] ?? false) ? null : ($s['rir'] ?? null),
                     'done_at' => $s['hecha'] ? ($hora($s['hecha_en'] ?? null, $workout->started_at) ?? $serie->done_at ?? $ahora) : null,
-                ]);
+                ] + (array_key_exists('descanso', $e) ? GymDescanso::columna($e['descanso']) : [])); // una app sin actualizar no lo manda
                 $serie->uid = $s['uid'];
                 $serie->setRelation('workout', $workout);
                 $workout->sets()->save($serie);
@@ -411,6 +413,7 @@ class WorkoutController extends Controller
                 'posicion' => (int) $posicion,
                 'nota' => $workout->notaDe((int) $posicion),
                 'superserie' => (bool) $series->first()->superset,
+                'descanso' => $series->max('rest'),
                 'series' => $series->map(fn (WorkoutSet $s) => [
                     'uid' => $s->uid,
                     'peso' => $s->weight,

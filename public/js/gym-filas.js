@@ -17,7 +17,7 @@ window.MRFilas = (() => {
     function nueva(datos = {}) {
       lista.insertAdjacentHTML('beforeend', vacia.innerHTML.replaceAll('ejercicios[__i__]', `${prefijo}[${siguiente++}]`));
       const li = lista.lastElementChild;
-      for (const k of ['nombre', 'musculo', 'series', 'reps']) if (datos[k]) campo(li, k).value = datos[k];
+      for (const k of ['nombre', 'musculo', 'series', 'reps', 'descanso']) if (datos[k]) campo(li, k).value = datos[k];
       if (datos.superserie) campo(li, 'superserie').value = '1';
       numerar();
       return li;
@@ -80,6 +80,29 @@ window.MRFilas = (() => {
 
     return { nueva, agregar, numerar };
   }
+
+  // "Descanso de hombro: 1 min": se lo pone a todas las filas que toquen
+  document.querySelectorAll('[data-descansos]').forEach((caja) => {
+    let reloj = null;
+    caja.querySelector('[data-poner]').addEventListener('click', () => {
+      const de = caja.querySelector('[data-de]');
+      const tiempo = caja.querySelector('[data-tiempo]');
+      const filas = [...document.querySelectorAll(`${caja.dataset.descansos} .r-fila`)].filter((li) => campo(li, 'nombre').value.trim() && (!de.value || campo(li, 'musculo').value === de.value));
+      filas.forEach((li, i) => {
+        const s = campo(li, 'descanso');
+        s.value = tiempo.value;
+        s.style.setProperty('--n', Math.min(i, 10));
+        s.classList.remove('puesto');
+        void s.offsetWidth;
+        s.classList.add('puesto');
+      });
+      const dice = caja.querySelector('[data-dice]');
+      dice.textContent = filas.length ? `Listo: ${filas.length} ${filas.length === 1 ? 'ejercicio' : 'ejercicios'}` : 'No hay ejercicios de ese músculo';
+      dice.classList.add('se-ve');
+      clearTimeout(reloj);
+      reloj = setTimeout(() => dice.classList.remove('se-ve'), 2600);
+    });
+  });
 
   return { crear };
 })();

@@ -17,6 +17,13 @@
                 <option value="{{ $k }}" @selected(($f['musculo'] ?? '') === $k)>{{ $m }}</option>
             @endforeach
         </select>
+        @php($desc = (int) ($f['descanso'] ?? 0))
+        <select name="ejercicios[{{ $i }}][descanso]" aria-label="Descanso" title="Descanso después de cada serie">
+            <option value="">Descanso…</option>
+            @foreach (\App\Support\GymDescanso::opciones($desc) as $s)
+                <option value="{{ $s }}" @selected($desc === $s)>{{ \App\Support\GymDescanso::texto($s) }}</option>
+            @endforeach
+        </select>
     </div>
     <input type="number" name="ejercicios[{{ $i }}][series]" value="{{ $f['series'] }}" min="1" max="10" inputmode="numeric" required aria-label="Series" class="r-series">
     <input type="text" name="ejercicios[{{ $i }}][reps]" value="{{ $f['reps'] }}" maxlength="7" inputmode="numeric" pattern="\d{1,3}(-\d{1,3})?" required aria-label="Repeticiones" class="r-reps" placeholder="8-12">

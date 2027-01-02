@@ -204,6 +204,15 @@
     tarjeta.classList.add('toca');
   }
 
+  // Descanso propio del ejercicio (segundos). Sin valor: el de siempre
+  const OPCIONES = [15, 30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240, 300];
+  const minutos = (s) => (s < 60 ? `${s} s` : `${Math.floor(s / 60)}${s % 60 ? `:${String(s % 60).padStart(2, '0')}` : ''} min`);
+  function elegirDescanso(ej) {
+    const lista = ej.descanso && !OPCIONES.includes(ej.descanso) ? [...OPCIONES, ej.descanso].sort((a, b) => a - b) : OPCIONES;
+    return `<label class="e-descanso ${ej.descanso ? 'puesto' : ''}" title="Descanso después de cada serie">${icono('crono')}
+      <select data-descanso-de aria-label="Descanso de ${escapar(ej.nombre)}"><option value="">Descanso</option>${lista.map((s) => `<option value="${s}" ${ej.descanso === s ? 'selected' : ''}>${minutos(s)}</option>`).join('')}</select></label>`;
+  }
+
   function bloque(ej) {
     const deTrabajo = trabajo(ej.series);
     const sup = etiqueta(ej);
@@ -242,9 +251,18 @@
           <button type="button" data-accion="mas">${icono('sumar')} Serie</button>
           <button type="button" data-accion="calentar">${icono('sumar')} Calentamiento</button>
           <button type="button" data-accion="menos">${icono('menos')} Quitar</button>
+          ${elegirDescanso(ej)}
         </footer>
       </section>`;
   }
+
+  lista.addEventListener('change', (ev) => {
+    if (!ev.target.matches('[data-descanso-de]')) return;
+    const ej = e.ejercicios.find((x) => x.posicion === +ev.target.closest('.e-ej').dataset.pos);
+    ej.descanso = +ev.target.value || null;
+    ev.target.closest('.e-descanso').classList.toggle('puesto', !!ej.descanso);
+    guardar();
+  });
 
   function dibujar() {
     lista.innerHTML = e.ejercicios.length
@@ -635,7 +653,8 @@
   const caja = document.getElementById('descanso');
   const barra = document.getElementById('descanso-barra');
   const texto = document.getElementById('descanso-tiempo');
-  let total = +(localStorage.getItem('mr-descanso') || 90);
+  const deSiempre = () => +(localStorage.getItem('mr-descanso') || 90);
+  let total = +(localStorage.getItem('mr-descanso-total') || deSiempre()); // lo que dura el que corre (para la barra)
   let fin = +(localStorage.getItem('mr-descanso-fin') || 0);
   let reloj = null;
 
@@ -648,8 +667,13 @@
   new ResizeObserver(piso).observe(caja);
   window.MRNav?.alSalir(() => { document.documentElement.style.removeProperty('--piso'); dispatchEvent(new CustomEvent('mr-piso', { detail: { alto: 0 } })); });
 
+  /** El del ejercicio; en superserie, el más largo del grupo; si no tiene, el de siempre. */
+  const descansoDe = (ej) => Math.max(0, ...(grupoDe(ej).length ? grupoDe(ej) : [ej]).map((x) => x.descanso ?? 0)) || deSiempre();
+
   function empezarDescanso() {
+    total = descansoDe(ejDescanso);
     fin = Date.now() + total * 1000;
+    localStorage.setItem('mr-descanso-total', total);
     localStorage.setItem('mr-descanso-fin', fin);
     correr();
     avisarAlServicio();
@@ -693,8 +717,13 @@
     if (b.dataset.descanso === 'saltar') return terminarDescanso(false);
     const delta = +b.dataset.descanso;
     fin += delta * 1000;
-    total = Math.max(15, Math.min(600, total + delta)); // se recuerda para la próxima serie
-    localStorage.setItem('mr-descanso', total);
+    total = Math.max(15, Math.min(600, total + delta)); // se recuerda para la próxima serie: del ejercicio si tiene el suyo, o de todos
+    localStorage.setItem('mr-descanso-total', total);
+    const suyos = ejDescanso ? (grupoDe(ejDescanso).length ? grupoDe(ejDescanso) : [ejDescanso]).filter((x) => x.descanso) : [];
+    if (suyos.length) {
+      suyos.forEach((x) => { x.descanso = total; redibujarBloque(x); });
+      guardar();
+    } else if (ejDescanso) localStorage.setItem('mr-descanso', total);
     localStorage.setItem('mr-descanso-fin', fin);
     pintar();
     avisarAlServicio();
