@@ -92,7 +92,10 @@
     contarFinal();
     const sobran = $('pg-sobran');
     sobran.hidden = !leido.sobran.length;
-    sobran.innerHTML = leido.sobran.length ? `<strong>${leido.sobran.length === 1 ? 'Esta línea no la usé' : `Estas ${leido.sobran.length} líneas no las usé`}</strong><ul>${leido.sobran.slice(0, 12).map((l) => `<li>${escapar(l)}</li>`).join('')}</ul>${leido.sobran.length > 12 ? `<small>y ${leido.sobran.length - 12} más</small>` : ''}` : '';
+    // Un plan largo trae muchas notas: van plegadas para no tapar las rutinas
+    const titulo = leido.sobran.length === 1 ? 'Esta línea no la usé' : `${leido.sobran.length} líneas que no usé (notas, títulos…)`;
+    const lineas = `<ul>${leido.sobran.map((l) => `<li>${escapar(l)}</li>`).join('')}</ul>`;
+    sobran.innerHTML = leido.sobran.length > 5 ? `<details><summary>${titulo}</summary>${lineas}</details>` : `<strong>${titulo}</strong>${lineas}`;
     cambiarPaso(form);
   });
   $('pg-volver').addEventListener('click', () => cambiarPaso($('pg-texto')));

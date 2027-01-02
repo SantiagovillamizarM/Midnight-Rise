@@ -564,6 +564,11 @@ a.g-celda:hover .t-ir { transform: translateX(3px); color: var(--text); }
 .pg-botones .boton { display: inline-flex; align-items: center; gap: .45rem; }
 .pg-sobran { margin-bottom: 1.2rem; padding: .9rem 1.1rem; border-radius: 16px; font-size: .86rem; color: var(--muted); background: rgba(255, 255, 255, .03); border: 1px solid var(--line); }
 .pg-sobran strong { color: var(--text); }
+.pg-sobran summary { min-height: 28px; line-height: 28px; font-weight: 600; cursor: pointer; color: var(--text); }
+.pg-sobran details { interpolate-size: allow-keywords; }
+.pg-sobran details::details-content { height: 0; overflow: clip; transition: height .4s var(--e), content-visibility .4s allow-discrete; }
+.pg-sobran details[open]::details-content { height: auto; }
+@media (prefers-reduced-motion: reduce) { .pg-sobran details::details-content { transition: none; } }
 .pg-sobran ul { margin: .5rem 0 0; padding-left: 1.1rem; }
 .pg-sobran li { overflow-wrap: anywhere; }
 .pg-rutinas { display: grid; gap: 1rem; }

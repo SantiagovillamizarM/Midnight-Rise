@@ -85,11 +85,12 @@ window.MRLeer = (() => {
     'press plano': 'Press banca', 'press pecho': 'Press banca', 'press plano con barra': 'Press banca', 'press banca con barra': 'Press banca', 'press banca plano': 'Press banca', 'banca plana': 'Press banca', 'bench press': 'Press banca',
     'press inclinado': 'Press inclinado con barra', 'incline bench press': 'Press inclinado con barra', 'press plano con mancuernas': 'Press banca con mancuernas', 'press mancuernas': 'Press banca con mancuernas',
     squat: 'Sentadilla', 'back squat': 'Sentadilla', 'sentadilla libre': 'Sentadilla', 'sentadilla con barra': 'Sentadilla', 'sentadilla trasera': 'Sentadilla', 'sentadilla profunda': 'Sentadilla', 'front squat': 'Sentadilla frontal', 'hack squat': 'Sentadilla hack', hack: 'Sentadilla hack',
-    bulgaras: 'Sentadilla búlgara', prensa: 'Prensa de piernas', 'leg press': 'Prensa de piernas', 'prensa 45': 'Prensa de piernas', desplantes: 'Zancadas con mancuernas', zancadas: 'Zancadas con mancuernas', estocadas: 'Zancadas con mancuernas', lunges: 'Zancadas con mancuernas',
+    bulgaras: 'Sentadilla búlgara', prensa: 'Prensa de piernas', 'leg press': 'Prensa de piernas', 'prensa 45': 'Prensa de piernas', 'prensa inclinada': 'Prensa de piernas', desplantes: 'Zancadas con mancuernas', zancadas: 'Zancadas con mancuernas', estocadas: 'Zancadas con mancuernas', lunges: 'Zancadas con mancuernas',
     'extension de piernas': 'Extensión de cuádriceps', 'extensiones de cuadriceps': 'Extensión de cuádriceps', 'leg extension': 'Extensión de cuádriceps', 'sillon de cuadriceps': 'Extensión de cuádriceps', 'curl femoral': 'Curl femoral acostado', 'curl de pierna': 'Curl femoral acostado', 'curl de isquiotibiales': 'Curl femoral acostado', 'leg curl': 'Curl femoral acostado', femoral: 'Curl femoral acostado',
     pantorrilla: 'Elevación de talones de pie', pantorrillas: 'Elevación de talones de pie', gemelos: 'Elevación de talones de pie', 'elevacion de gemelos': 'Elevación de talones de pie', 'elevacion de pantorrillas': 'Elevación de talones de pie', 'elevacion de talones': 'Elevación de talones de pie', 'calf raise': 'Elevación de talones de pie',
-    deadlift: 'Peso muerto', 'peso muerto convencional': 'Peso muerto', 'peso muerto con barra': 'Peso muerto', 'romanian deadlift': 'Peso muerto rumano', rdl: 'Peso muerto rumano', 'hip thrusts': 'Hip thrust', 'empuje de cadera': 'Hip thrust', 'hip thrust con barra': 'Hip thrust',
+    deadlift: 'Peso muerto', 'peso muerto convencional': 'Peso muerto', 'peso muerto con barra': 'Peso muerto', 'romanian deadlift': 'Peso muerto rumano', rdl: 'Peso muerto rumano', 'peso muerto rumano con barra': 'Peso muerto rumano', 'hip thrusts': 'Hip thrust', 'empuje de cadera': 'Hip thrust', 'hip thrust con barra': 'Hip thrust',
     'pull up': 'Dominadas', 'pull ups': 'Dominadas', 'chin ups': 'Dominadas supinas', 'lat pulldown': 'Jalón al pecho', jalones: 'Jalón al pecho', 'jalon en polea': 'Jalón al pecho', 'jalon polea alta': 'Jalón al pecho', 'barbell row': 'Remo con barra', 'remo con mancuerna': 'Remo con mancuerna a una mano', 'remo en polea': 'Remo en polea baja', 'remo sentado': 'Remo en polea baja', 'remo bajo': 'Remo en polea baja', 'remo gironda': 'Remo en polea baja',
+    'dominadas asistidas': 'Dominadas asistidas en máquina', 'remo con pecho apoyado': 'Remo en banco inclinado con mancuernas', 'remo con mancuernas y pecho apoyado': 'Remo en banco inclinado con mancuernas', 'remo con mancuernas pecho apoyado': 'Remo en banco inclinado con mancuernas',
     'overhead press': 'Press militar', 'press hombro': 'Press militar', 'press militar con barra': 'Press militar', 'press militar con mancuernas': 'Press de hombro con mancuernas', laterales: 'Elevaciones laterales', 'vuelos laterales': 'Elevaciones laterales', 'elevaciones laterales con mancuernas': 'Elevaciones laterales', 'lateral raise': 'Elevaciones laterales', pajaros: 'Pájaros con mancuernas', 'facepull': 'Face pull', 'remo al cuello': 'Remo al mentón',
     aperturas: 'Aperturas con mancuernas', 'pec deck': 'Aperturas en máquina (pec deck)', 'aperturas en maquina': 'Aperturas en máquina (pec deck)', 'peck deck': 'Aperturas en máquina (pec deck)', crossover: 'Cruce de poleas', 'cruces en polea': 'Cruce de poleas', fondos: 'Fondos en paralelas', dips: 'Fondos en paralelas', 'push ups': 'Flexiones', 'flexiones de pecho': 'Flexiones', lagartijas: 'Flexiones',
     'curl de biceps': 'Curl con mancuernas', 'curl biceps con barra': 'Curl con barra', 'curl de biceps con mancuernas': 'Curl con mancuernas', 'curl de biceps en polea': 'Curl en polea', 'curl predicador': 'Curl en banco Scott', 'curl scott': 'Curl en banco Scott', 'curl alterno': 'Curl alterno con mancuernas', 'hammer curl': 'Curl martillo', 'curl martillo con mancuernas': 'Curl martillo',
@@ -99,9 +100,9 @@ window.MRLeer = (() => {
   };
   // Si no está en la biblioteca, al menos se adivina el músculo
   const PISTAS = [
-    ['brazo', /bicep|tricep|curl|antebrazo|muneca/], ['gluteo', /gluteo|hip thrust|abduc/], ['pierna', /sentadilla|squat|prensa|cuadricep|femoral|isquio|zancada|desplante|pantorrilla|gemelo|talon|pierna|aduc/],
-    ['hombro', /hombro|militar|lateral|frontal|deltoid|trapecio/], ['pecho', /pecho|banca|apertura|pectoral|flexion|fondo/], ['espalda', /espalda|dominada|remo|jalon|dorsal|lumbar|pull/],
-    ['core', /abdom|plancha|crunch|core|oblicu/], ['cardio', /cardio|trot|correr|bici|eliptic|caminad|saltar/],
+    ['gluteo', /gluteo|hip thrust|abduc|rumano/], ['core', /abdom|plancha|crunch|\bcore|oblicu|elevacion\w* de (?:pierna|rodilla)/], ['pierna', /sentadilla|squat|prensa|cuadricep|femoral|isquio|zancada|desplante|pantorrilla|gemelo|talon|pierna|aduc/],
+    ['brazo', /bicep|tricep|curl|antebrazo|muneca/], ['espalda', /espalda|dominada|\bremo|jalon|dorsal|lumbar|pull|peso muerto/],
+    ['hombro', /hombro|militar|lateral|frontal|deltoid|trapecio/], ['pecho', /pecho|banca|apertura|pectoral|flexion|fondo/], ['cardio', /cardio|trot|correr|bici|eliptic|caminad|saltar/],
   ];
 
   function indice(biblioteca) {
@@ -185,6 +186,8 @@ window.MRLeer = (() => {
       if (/^[|\s:=-]+$/.test(t)) continue; // la raya de una tabla
       if (/^\s*(?:#\s*\|\s*)?ejercicios?\s*[|,;]/i.test(t) || /^ejercicios?:?$/i.test(t)) continue; // sus títulos
       t = t.replace(VINETA, '').trim();
+      // "Total: 19 series efectivas" es la cuenta, no un ejercicio
+      if (/^(?:sub)?total\b/i.test(t) || /\bseries\s+(?:efectivas|totales|semanales|en total)\b/i.test(t)) { lineas.push({ tipo: 'vacia' }); continue; }
       // "Lunes: press banca 4x10, remo 4x8" → el día y cada ejercicio por su lado
       const dos = t.match(/^([^:|]{2,45}):\s*(.+)$/);
       if (dos && medida(dos[2]) && encabezado(dos[1]).esDia && !medida(dos[1])) { lineas.push({ tipo: 'texto', t: dos[1], cruda, titulo: true }); t = dos[2].trim(); }
@@ -265,7 +268,7 @@ window.MRLeer = (() => {
       delete r.rotulo;
     });
     if (listas.length > MAX_RUTINAS) sobran.push(...listas.splice(MAX_RUTINAS).map((r) => r.nombre));
-    return { rutinas: listas, sobran };
+    return { rutinas: listas, sobran: sobran.map((l) => l.replace(/^[#>|\s*•-]+|[|\s*]+$/g, '').replace(/\s*\|\s*/g, ' · ')) };
   }
 
   return { rutinas, reconocer: (nombre, biblioteca) => reconocer(nombre, indice(biblioteca)) };

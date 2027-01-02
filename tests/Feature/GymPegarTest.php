@@ -50,7 +50,7 @@ class GymPegarTest extends TestCase
             'Empuje []' => ['Press banca 4x8-10', 'Elevaciones laterales 3x15', 'Fondos en paralelas 3x8-12 ?'],
             'Piernas []' => ['Sentadilla 4x6-8', 'Plancha 3x30-60'],
         ], $chat['rutinas']);
-        $this->assertSame(['> Descansa 90 segundos entre series'], $chat['sobran']);
+        $this->assertSame(['Descansa 90 segundos entre series'], $chat['sobran']);
         $this->assertSame(['Mi rutina []' => ['Press militar 4x8-12', 'Mi invento 3x10']], $tabla['rutinas']);
         $this->assertSame([
             'Pecho y triceps [1,4]' => ['Press banca 4x10', 'Press francés 3x8-12', 'Curl martillo 3x10', '+ Extensión de tríceps con cuerda 3x12'],
@@ -58,6 +58,71 @@ class GymPegarTest extends TestCase
         ], $notas['rutinas']);
         $this->assertSame(['Lunes [1]' => ['Press banca 4x10', 'Aperturas con mancuernas 3x12', '+ Flexiones 3x15']], $whatsapp['rutinas']);
         $this->assertSame([], $basura['rutinas']);
+    }
+
+    public function test_lee_un_plan_completo_con_tablas_notas_y_resumenes(): void
+    {
+        [$r] = $this->leer(<<<'TXT'
+            # Plan de ejemplo
+
+            ## Información general
+            - Objetivo: ganar fuerza.
+            - Duración: 60-90 minutos.
+            - Intensidad: RIR 2-3.
+
+            ## Distribución semanal
+            - Lunes: Torso.
+            - Martes: recuperación y cardio.
+            - Miércoles: Pierna.
+
+            ## Lunes — Torso
+
+            | Ejercicio | Series | Repeticiones | Descanso |
+            |---|---:|---:|---:|
+            | Press banca con barra | 3 | 6-10 | 3 min |
+            | Dominadas asistidas | 3 | 4-8 | 2-3 min |
+            | Remo con mancuernas y pecho apoyado | 3 | 10-15 | 90 seg |
+
+            Total: 9 series efectivas.
+
+            ## Martes — Recuperación
+            - Cardio suave: 20-25 minutos.
+            - Caminadora o bicicleta estática.
+
+            ## Miércoles — Pierna
+
+            Énfasis en femorales.
+
+            | Ejercicio | Series | Repeticiones | Descanso |
+            |---|---:|---:|---:|
+            | Peso muerto rumano con barra | 3 | 6-10 | 3-4 min |
+            | Prensa inclinada | 3 | 10-15 | 3 min |
+            | Curl femoral deslizante | 2 | 8-15 | 2 min |
+
+            Total: 8 series efectivas.
+
+            ## Volumen semanal
+            | Grupo muscular | Series directas |
+            |---|---:|
+            | Pecho | 9 |
+            | Abdomen | 6 |
+
+            Total semanal: 17 series efectivas.
+
+            ## Intensidad
+            | Semana | RIR | Objetivo |
+            |---|---|---|
+            | 2 | 2-3 | Adaptación |
+
+            ## Reglas
+            1. Mantener el peso hasta llegar al máximo del rango en todas las series.
+            - Utilizar soportes de seguridad en el press banca.
+            - Nivel de energía del 1 al 10.
+            TXT);
+        $this->assertSame([
+            'Torso [1]' => ['Press banca 3x6-10', 'Dominadas asistidas en máquina 3x4-8', 'Remo en banco inclinado con mancuernas 3x10-15'],
+            'Pierna [3]' => ['Peso muerto rumano 3x6-10', 'Prensa de piernas 3x10-15', 'Curl femoral deslizante 2x8-15'],
+        ], $r['rutinas']);
     }
 
     public function test_reconoce_cada_ejercicio_de_la_biblioteca_sin_cambiarlo_por_otro(): void
