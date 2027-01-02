@@ -187,8 +187,8 @@ class Comidas
         'burrito' => ['Burrito', 'g', 206, 8, 24, 8, [['1 burrito', 220]], ''],
     ];
 
-    /** Todo lo que se puede buscar: lo común más la comida colombiana de cada región. */
-    public const CATALOGO = [...self::COMUNES, ...ComidasColombia::CATALOGO];
+    /** Todo lo que se puede buscar: lo común, la comida colombiana de cada región y lo de la tienda. */
+    public const CATALOGO = [...self::COMUNES, ...ComidasColombia::CATALOGO, ...ComidasTienda::CATALOGO];
 
     /** Catálogo en el formato que usa el navegador. */
     public static function catalogo(): array
