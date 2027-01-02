@@ -126,7 +126,10 @@
                 <div class="g-hoy">
                     <h1>Arma tu primera rutina</h1>
                     <p class="sub">Crea tus rutinas una vez y después solo tocas "Empezar". Hay plantillas para empezar rápido.</p>
-                    <a href="/app/gym/rutinas/nueva" class="g-boton"><svg aria-hidden="true"><use href="#i-sumar"/></svg> Crear rutina</a>
+                    <div class="g-portada-botones">
+                        <a href="/app/gym/rutinas/nueva" class="g-boton"><svg aria-hidden="true"><use href="#i-sumar"/></svg> Crear rutina</a>
+                        <a href="/app/gym/rutinas/pegar" class="boton g-pegar"><svg aria-hidden="true"><use href="#i-apunte"/></svg> Pegar rutina</a>
+                    </div>
                 </div>
             @else
                 <div class="g-hoy">
@@ -259,7 +262,10 @@
         <section class="g-celda g-rutinas-celda">
             <header class="g-celda-cabeza">
                 <h2>Tus rutinas</h2>
-                <a href="/app/gym/rutinas/nueva" class="g-link"><svg aria-hidden="true"><use href="#i-sumar"/></svg> Nueva</a>
+                <span class="g-links">
+                    <a href="/app/gym/rutinas/pegar" class="g-link" data-pegar-rutina><svg aria-hidden="true"><use href="#i-apunte"/></svg> Pegar</a>
+                    <a href="/app/gym/rutinas/nueva" class="g-link"><svg aria-hidden="true"><use href="#i-sumar"/></svg> Nueva</a>
+                </span>
             </header>
             @if ($rutinas->isEmpty())
                 <p class="t-vacio">Aún no tienes rutinas.</p>

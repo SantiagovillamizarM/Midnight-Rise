@@ -324,8 +324,9 @@
       return { food: b.food, name: a.nombre, qty: q, unit: a.unidad, kcal: redondear(a.kcal * x, 1), protein: redondear(a.proteina * x, 1), carbs: redondear(a.carbos * x, 1), fat: redondear(a.grasa * x, 1) };
     }
     if (!['food', 'nombre', 'kcal', 'cantidad'].some((k) => Object.hasOwn(b, k))) return {};
+    const cuantos = numero(b.cantidad, 0.1, 10000, 'cantidad', 'Escribe cuánto comiste.') ?? 1;
     return {
-      food: null, qty: null, unit: null, name: texto(b.nombre, 80, 'nombre', 'Escribe qué comiste.'),
+      food: null, qty: cuantos === 1 ? null : cuantos, unit: cuantos === 1 ? null : 'u', name: texto(b.nombre, 80, 'nombre', 'Escribe qué comiste.'),
       kcal: numero(b.kcal, 0, 20000, 'kcal', 'Escribe las calorías.') ?? no('Escribe las calorías.', 'kcal'),
       protein: numero(b.proteina, 0, 2000, 'proteina', null, 0), carbs: numero(b.carbos, 0, 2000, 'carbos', null, 0), fat: numero(b.grasa, 0, 2000, 'grasa', null, 0),
     };
@@ -871,7 +872,7 @@
     ponerPeso(W, b.fecha, redondear(kg, 2));
     return [200, ok];
   });
-  for (const [m, dir] of [['DELETE', '/app/gym/peso/{id}'], ['PUT', '/app/gym/meta'], ['PUT', '/app/gym/perfil'], ['POST', '/app/gym/rutinas'], ['PUT', '/app/gym/rutinas/{id}'], ['DELETE', '/app/gym/rutinas/{id}'], ['DELETE', '/app/gym/entrenos/{id}'], ['PUT', '/app/gym/entrenos/{id}'], ['PUT', '/app/gym/ejercicios/{id}'], ['POST', '/app/gym/ejercicios/{id}/unir'], ['DELETE', '/app/gym/ejercicios/{id}'], ['POST', '/app/gym/alertas/{id}/silenciar']]) {
+  for (const [m, dir] of [['DELETE', '/app/gym/peso/{id}'], ['PUT', '/app/gym/meta'], ['PUT', '/app/gym/perfil'], ['POST', '/app/gym/rutinas'], ['POST', '/app/gym/rutinas/varias'], ['PUT', '/app/gym/rutinas/{id}'], ['DELETE', '/app/gym/rutinas/{id}'], ['DELETE', '/app/gym/entrenos/{id}'], ['PUT', '/app/gym/entrenos/{id}'], ['PUT', '/app/gym/ejercicios/{id}'], ['POST', '/app/gym/ejercicios/{id}/unir'], ['DELETE', '/app/gym/ejercicios/{id}'], ['POST', '/app/gym/alertas/{id}/silenciar']]) {
     ruta(m, dir, 'gym', (W, b, p) => {
       if (m === 'DELETE' && dir.includes('entrenos')) W.gym.entrenos = W.gym.entrenos.filter((w) => w.id !== +p.id);
       if (m === 'DELETE' && dir.includes('rutinas')) W.gym.rutinas = W.gym.rutinas.filter((r) => r.id !== +p.id);

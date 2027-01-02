@@ -127,7 +127,9 @@ Route::middleware(['auth', CambioUnico::class])->group(function () {
         Route::delete('/peso/{bodyWeight}', [BodyWeightController::class, 'destroy']);
 
         Route::get('/rutinas/nueva', [RoutineController::class, 'create']);
+        Route::get('/rutinas/pegar', [RoutineController::class, 'pegar']);
         Route::post('/rutinas', [RoutineController::class, 'store']);
+        Route::post('/rutinas/varias', [RoutineController::class, 'storeVarias']);
         Route::get('/rutinas/{routine}', [RoutineController::class, 'edit']);
         Route::put('/rutinas/{routine}', [RoutineController::class, 'update']);
         Route::delete('/rutinas/{routine}', [RoutineController::class, 'destroy']);

@@ -184,6 +184,9 @@ class SinRedTest extends TestCase
         foreach ([['2027-03-10', 'desayuno', 'huevo', 100], ['2027-03-10', 'desayuno', $propio, 37], ['2027-03-09', 'cena', 'arroz_pollo', 333], ['2027-03-08', 'cena', 'huevo', 50], ['2027-03-10', 'snack', 'huevo', 75]] as [$f, $c, $k, $q]) {
             $ids[] = $this->paso('POST', "{$a}/entradas", ['fecha' => $f, 'comida' => $c, 'food' => $k, 'cantidad' => $q])['entrada']['id'];
         }
+        // Registro rápido de varios, y uno más después
+        $varios = $this->paso('POST', "{$a}/entradas", ['fecha' => '2027-03-10', 'comida' => 'snack', 'nombre' => 'Empanada', 'kcal' => 600, 'grasa' => 30.4, 'cantidad' => 2])['entrada']['id'];
+        $this->paso('PATCH', "{$a}/entradas/{$varios}", ['nombre' => 'Empanada', 'kcal' => 900, 'grasa' => 45.6, 'cantidad' => 3]);
         $this->paso('POST', "{$a}/entradas", ['fecha' => '2027-03-10', 'comida' => 'cena', 'nombre' => 'Rápido', 'kcal' => 450.6, 'grasa' => 12.25]);
         $this->paso('POST', "{$a}/entradas", ['fecha' => '2027-03-10', 'comida' => 'cena']);
         $this->paso('PATCH', "{$a}/entradas/{$ids[0]}", ['comida' => 'almuerzo']);

@@ -308,8 +308,11 @@ class AlimentacionController extends Controller
             return [];
         }
 
+        // Registro rápido de varios ("2 empanadas"): los números ya vienen sumados y aquí queda cuántos fueron
+        $cuantos = (float) ($v['cantidad'] ?? 1);
+
         return [
-            'food' => null, 'qty' => null, 'unit' => null,
+            'food' => null, 'qty' => $cuantos === 1.0 ? null : $cuantos, 'unit' => $cuantos === 1.0 ? null : 'u',
             'name' => trim($v['nombre']), 'kcal' => $v['kcal'],
             'protein' => $v['proteina'] ?? 0, 'carbs' => $v['carbos'] ?? 0, 'fat' => $v['grasa'] ?? 0,
         ];

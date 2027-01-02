@@ -396,7 +396,7 @@
   setInterval(() => { if (pendienteAlDia && enLinea) alDia(); }, 5000);
 
   // ---------- Dejar todo listo para abrirlo sin señal ----------
-  const PAGINAS = ['/app', '/app/recordatorios', '/app/calendario', '/app/deporte', '/app/alimentacion', '/app/dinero', '/app/musica', '/app/perfil', '/app/gym/historial', '/app/gym/calendario', '/app/gym/peso', '/app/gym/ejercicios', '/app/gym/rutinas/nueva', '/app/gym/perfil'];
+  const PAGINAS = ['/app', '/app/recordatorios', '/app/calendario', '/app/deporte', '/app/alimentacion', '/app/dinero', '/app/musica', '/app/perfil', '/app/gym/historial', '/app/gym/calendario', '/app/gym/peso', '/app/gym/ejercicios', '/app/gym/rutinas/nueva', '/app/gym/rutinas/pegar', '/app/gym/perfil'];
   async function preparar() {
     if (!enLinea || !('caches' in window) || !navigator.serviceWorker?.controller) return;
     const archivos = [...document.querySelectorAll('script[data-fijo][src]')].map((s) => s.getAttribute('src')).join();

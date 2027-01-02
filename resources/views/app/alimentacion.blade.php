@@ -112,7 +112,7 @@
             </header>
             <label class="al-buscar">
                 <svg aria-hidden="true"><use href="#i-buscar"/></svg>
-                <input type="search" id="al-q" placeholder="Busca: arroz, huevo, arepa…" autocomplete="off" enterkeyhint="search">
+                <input type="search" id="al-q" placeholder="Busca: arroz, 2 huevos, media arepa…" autocomplete="off" enterkeyhint="search">
             </label>
             <div class="al-pestanas" role="tablist" id="al-pestanas">
                 <button type="button" role="tab" data-pestana="frecuentes" aria-selected="true">Frecuentes</button>
@@ -137,7 +137,7 @@
             <h3 class="al-detalle-nombre" data-nombre></h3>
             <div class="al-cantidad">
                 <button type="button" data-paso-cant="-1" aria-label="Menos"><svg aria-hidden="true"><use href="#i-menos"/></svg></button>
-                <label><input type="number" name="cantidad" min="0.1" step="any" inputmode="decimal" required data-falta="Escribe cuánto comiste."><small data-unidad>g</small></label>
+                <label><input type="number" name="cantidad" min="0.1" step="any" inputmode="decimal" required data-falta="Escribe cuánto comiste." aria-describedby="al-unidad"><small data-unidad id="al-unidad">g</small></label>
                 <button type="button" data-paso-cant="1" aria-label="Más"><svg aria-hidden="true"><use href="#i-sumar"/></svg></button>
             </div>
             <div class="al-porciones" data-porciones></div>
@@ -163,7 +163,18 @@
                 <span></span>
             </header>
             <label class="al-campo"><span class="al-eti">¿Qué comiste?</span><input type="text" name="nombre" maxlength="80" required data-falta="Escribe qué comiste." placeholder="Ej: Almuerzo en la oficina"></label>
-            <label class="al-campo"><span class="al-eti">Calorías</span><span class="al-con-unidad"><input type="number" name="kcal" min="0" max="20000" inputmode="numeric" required data-falta="Escribe las calorías."><small>kcal</small></span></label>
+            <div class="al-dos">
+                <label class="al-campo"><span class="al-eti" data-eti-kcal>Calorías</span><span class="al-con-unidad"><input type="number" name="kcal" min="0" max="20000" step="any" inputmode="numeric" required data-falta="Escribe las calorías."><small>kcal</small></span></label>
+                <div class="al-campo">
+                    <span class="al-eti">¿Cuántos?</span>
+                    <div class="al-cuantos">
+                        <button type="button" data-paso-rapido="-1" aria-label="Menos"><svg aria-hidden="true"><use href="#i-menos"/></svg></button>
+                        <input type="number" name="cuantos" value="1" min="0.1" max="99" step="any" inputmode="decimal" required data-falta="Escribe cuántos." aria-label="¿Cuántos?">
+                        <button type="button" data-paso-rapido="1" aria-label="Más"><svg aria-hidden="true"><use href="#i-sumar"/></svg></button>
+                    </div>
+                </div>
+            </div>
+            <p class="al-vista-cuenta" data-total-rapido hidden data-desplegable></p>
             <div class="al-tres">
                 <label class="al-campo"><span class="al-eti">Proteína</span><span class="al-con-unidad"><input type="number" name="proteina" min="0" step="any" inputmode="decimal" placeholder="0"><small>g</small></span></label>
                 <label class="al-campo"><span class="al-eti">Carbos</span><span class="al-con-unidad"><input type="number" name="carbos" min="0" step="any" inputmode="decimal" placeholder="0"><small>g</small></span></label>
@@ -315,5 +326,6 @@
 @endsection
 
 @push('scripts')
+    <script src="@v('/js/porciones.js')" defer></script>
     <script src="@v('/js/alimentacion.js')" defer></script>
 @endpush

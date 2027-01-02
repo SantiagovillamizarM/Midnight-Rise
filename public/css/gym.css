@@ -540,6 +540,45 @@ a.g-celda:hover .t-ir { transform: translateX(3px); color: var(--text); }
 .r-plantillas button:hover { background: rgba(154, 166, 255, .18); }
 .r-plantillas button:active { transform: scale(.96); }
 
+.r-plantillas a { display: inline-flex; align-items: center; gap: .35rem; min-height: 36px; margin-left: .3rem; font-size: .82rem; color: var(--muted); text-underline-offset: 3px; transition: color .2s; }
+.r-plantillas a:hover { color: var(--text); }
+.r-plantillas a svg { width: 15px; height: 15px; }
+
+/* Pegar rutina */
+.g-links { display: inline-flex; gap: .2rem; }
+.g-pegar { display: inline-flex; align-items: center; gap: .45rem; }
+.g-pegar svg, .pg-botones .boton svg { width: 17px; height: 17px; }
+.pg-paso.entra { animation: pg-entra .5s var(--e) both; }
+@keyframes pg-entra { from { opacity: 0; transform: translateY(14px); } }
+.pg-caja textarea {
+  display: block; width: 100%; min-height: 15rem; padding: 1.1rem 1.2rem; resize: vertical; font: 400 .95rem/1.65 var(--mono); color: var(--text);
+  background: var(--card); border: 1px solid var(--borde); border-radius: 18px; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.pg-caja textarea::placeholder { color: var(--faint); }
+.pg-caja textarea:focus { border-color: var(--foco); box-shadow: 0 0 0 4px rgba(154, 166, 255, .1); }
+.pg-cuenta { margin: .8rem .2rem 1.2rem; font-size: .9rem; color: var(--muted); transition: color .3s; }
+.pg-cuenta.bien { color: #7fe0a8; }
+.pg-cuenta.tiembla { animation: pg-tiembla .35s; }
+@keyframes pg-tiembla { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.pg-botones { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.pg-botones .boton { display: inline-flex; align-items: center; gap: .45rem; }
+.pg-sobran { margin-bottom: 1.2rem; padding: .9rem 1.1rem; border-radius: 16px; font-size: .86rem; color: var(--muted); background: rgba(255, 255, 255, .03); border: 1px solid var(--line); }
+.pg-sobran strong { color: var(--text); }
+.pg-sobran ul { margin: .5rem 0 0; padding-left: 1.1rem; }
+.pg-sobran li { overflow-wrap: anywhere; }
+.pg-rutinas { display: grid; gap: 1rem; }
+.pg-rutina { min-width: 0; padding: 1.2rem; border-radius: 22px; border: 1px solid var(--line); background: rgba(255, 255, 255, .02); animation: pg-entra .5s var(--e) both; animation-delay: calc(var(--n, 0) * 60ms); }
+.pg-rutina-cab { display: flex; gap: .5rem; margin-bottom: .8rem; }
+.pg-rutina-cab input { font-size: 1.1rem !important; font-weight: 600; }
+.pg-quitar { display: grid; place-items: center; flex: none; width: 48px; border: 0; border-radius: 12px; cursor: pointer; color: var(--faint); background: none; transition: color .2s, background .2s; }
+.pg-quitar:hover { color: var(--error); background: rgba(255, 155, 138, .08); }
+.pg-quitar svg { width: 18px; height: 18px; }
+.pg-rutina .r-dias { margin-bottom: 1.3rem; }
+.r-fila { transition: border-color .3s, background .3s, box-shadow .2s; }
+@media (max-width: 640px) { .pg-rutina { padding: .9rem .7rem; } }
+.r-fila.pg-duda { border-color: rgba(245, 196, 107, .45); background: rgba(245, 196, 107, .05); }
+@media (prefers-reduced-motion: reduce) { .pg-paso.entra, .pg-rutina, .pg-cuenta.tiembla { animation: none; } }
+
 /* Ejercicios de la rutina */
 .r-cabeza-lista, .r-fila { display: grid; grid-template-columns: 26px minmax(0, 1fr) 64px 84px 108px; gap: .5rem; align-items: center; }
 .r-cabeza-lista { padding: 0 calc(.5rem + 1px) .5rem; font: 500 .62rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }

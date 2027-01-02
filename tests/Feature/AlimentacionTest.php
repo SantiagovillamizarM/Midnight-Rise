@@ -7,6 +7,8 @@ use App\Models\User;
 use App\Support\Push;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Symfony\Component\Process\ExecutableFinder;
+use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
 class AlimentacionTest extends TestCase
@@ -38,6 +40,48 @@ class AlimentacionTest extends TestCase
     public function test_la_pagina_abre(): void
     {
         $this->actingAs(User::factory()->create())->get('/app/alimentacion')->assertOk()->assertSee('Alimentación');
+    }
+
+    public function test_dos_tamales_suman_el_doble(): void
+    {
+        $this->actingAs($this->persona());
+        $dia = ['fecha' => '2027-03-10', 'comida' => 'desayuno'];
+        $e = $this->postJson('/api/alimentacion/entradas', $dia + ['food' => 'tamal', 'cantidad' => 800])->assertCreated()->json('entrada');
+        $this->assertSame(1440, $e['kcal']);
+        // El + de la lista: uno más
+        $this->patchJson("/api/alimentacion/entradas/{$e['id']}", ['food' => 'tamal', 'cantidad' => 1200])->assertOk()->assertJsonPath('entrada.kcal', 2160);
+
+        // Registro rápido de varios: queda cuántos fueron, y se puede volver a uno
+        $r = $this->postJson('/api/alimentacion/entradas', $dia + ['nombre' => 'Empanada de la esquina', 'kcal' => 600, 'cantidad' => 2])->assertCreated()->json('entrada');
+        $this->assertEquals([2, 'u', 600], [$r['cantidad'], $r['unidad'], $r['kcal']]);
+        $this->patchJson("/api/alimentacion/entradas/{$r['id']}", ['nombre' => 'Empanada de la esquina', 'kcal' => 300, 'cantidad' => 1])
+            ->assertOk()->assertJsonPath('entrada.cantidad', null)->assertJsonPath('entrada.kcal', 300);
+    }
+
+    public function test_las_porciones_se_cuentan_y_se_leen_del_buscador(): void
+    {
+        $node = (new ExecutableFinder)->find('node') ?? $this->markTestSkipped('Falta Node.');
+        $textos = [
+            ['tamal', 400, '1 tamal'], ['tamal', 800, '2 tamales'], ['tamal', 600, '1,5 tamales'], ['tamal', 200, '1/2 tamal'], ['tamal', 437, '437 g'],
+            ['arepa', 160, '2 arepas medianas'], ['arroz', 80, '1/2 taza'], ['papa_frita', 230, '2 porciones medianas'], ['sushi', 55, '2 piezas'],
+        ];
+        $busquedas = [
+            ['2 tamales', 'tamal', 800], ['dos tamales', 'tamal', 800], ['medio tamal', 'tamal', 200], ['2 tazas de arroz', 'arroz', 320], ['200 g de arroz', 'arroz', 200],
+            ['200g arroz', 'arroz', 200], ['1,5 arepas', 'arepa', 120], ['2 tamales', 'arroz', null], ['2 tazas', 'arroz', null], ['tamal', 'tamal', null], ['1/2 arepa', 'arepa', 40],
+        ];
+        $archivo = tempnam(sys_get_temp_dir(), 'mr');
+        file_put_contents($archivo, json_encode(['catalogo' => \App\Support\Comidas::catalogo(), 'textos' => $textos, 'busquedas' => $busquedas]));
+        $p = new Process([$node, base_path('tests/js/porciones.mjs'), $archivo]);
+        $p->run();
+        @unlink($archivo);
+        $this->assertTrue($p->isSuccessful(), $p->getErrorOutput());
+        $r = json_decode($p->getOutput(), true);
+        $this->assertSame(array_column($textos, 2), $r['textos']);
+        $this->assertEquals(array_column($busquedas, 2), $r['busquedas']);
+        $this->assertSame([], $r['raras']);
+        foreach (['2 porciones', '2 patacones', '2 panes', '2 maracuyás', '2 cucharadas', '2 × 1/4 de pollo'] as $x) {
+            $this->assertContains($x, $r['dobles']);
+        }
     }
 
     public function test_registrar_comida_con_el_catalogo_y_rapido(): void

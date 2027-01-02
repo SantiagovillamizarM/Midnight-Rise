@@ -148,8 +148,19 @@
 .al-menu button:disabled { opacity: .4; cursor: default; }
 .al-menu svg { width: 16px; height: 16px; color: var(--muted); }
 .al-items { display: grid; gap: .3rem; margin: 0 0 .55rem; padding: 0; list-style: none; }
+.al-item { display: flex; align-items: stretch; gap: .3rem; }
+.al-item-cuenta { display: flex; flex: none; gap: .25rem; }
+.al-item-cuenta button {
+  display: grid; place-items: center; width: 40px; min-height: 44px; border-radius: 13px; cursor: pointer; color: var(--accent);
+  background: var(--accent-bg); border: 1px solid transparent; transition: background .2s, border-color .2s, transform .15s;
+}
+.al-item-cuenta button:hover { border-color: rgba(154, 166, 255, .4); }
+.al-item-cuenta button:active { transform: scale(.9); }
+.al-item-cuenta button[data-otra="-1"] { color: var(--muted); background: rgba(255, 255, 255, .03); }
+.al-item-cuenta svg { width: 15px; height: 15px; stroke-width: 2.4; }
+.al-item-kcal.salta { animation: al-pop .35s var(--e); }
 .al-item > button {
-  display: flex; align-items: center; gap: .7rem; width: 100%; padding: .6rem .7rem; border-radius: 13px; cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: .7rem; flex: 1; min-width: 0; padding: .6rem .7rem; border-radius: 13px; cursor: pointer; text-align: left;
   font: inherit; color: var(--text); background: rgba(255, 255, 255, .025); border: 1px solid transparent; transition: background .2s, border-color .2s;
 }
 .al-item > button:hover { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .08); }
@@ -288,17 +299,27 @@
 /* Cuánto */
 .al-detalle-nombre { margin: 0; font-size: 1.35rem; letter-spacing: -.02em; }
 .al-cantidad { display: grid; grid-template-columns: 52px 1fr 52px; gap: .5rem; align-items: center; }
-.al-cantidad > button { display: grid; place-items: center; height: 56px; border-radius: 15px; cursor: pointer; color: var(--text); background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); transition: background .15s, transform .12s; }
+.al-cantidad > button { display: grid; place-items: center; height: 72px; border-radius: 15px; cursor: pointer; color: var(--text); background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); transition: background .15s, transform .12s; }
 .al-cantidad > button svg { width: 20px; height: 20px; stroke-width: 2.2; }
 .al-cantidad > button:active { transform: scale(.92); }
 .al-cantidad label { position: relative; display: block; }
-.al-cantidad input { height: 56px !important; padding: 0 4.5rem 0 1rem !important; font-size: 1.6rem !important; font-weight: 700; text-align: center; }
-.al-cantidad small { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); font-size: .85rem; color: var(--faint); pointer-events: none; }
+.al-cantidad input { height: 72px !important; padding: 0 1rem 1.2rem !important; font-size: 1.7rem !important; font-weight: 700; text-align: center; appearance: textfield; }
+.al-cantidad input::-webkit-inner-spin-button, .al-cuantos input::-webkit-inner-spin-button { appearance: none; }
+.al-cantidad small { position: absolute; inset: auto .8rem .6rem; overflow: hidden; font-size: .82rem; text-align: center; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); pointer-events: none; }
+.al-vista-cuenta { margin: -.5rem 0 0; font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+#al-rapido .al-vista-cuenta { margin: 0; font-size: .86rem; }
+.al-vista-cuenta b { color: var(--text); }
+.al-cuantos { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: .3rem; }
+.al-cuantos button { display: grid; place-items: center; border-radius: 12px; cursor: pointer; color: var(--text); background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); transition: transform .12s; }
+.al-cuantos button:active { transform: scale(.92); }
+.al-cuantos button svg { width: 16px; height: 16px; stroke-width: 2.2; }
+.al-cuantos input { padding: 0 .2rem !important; text-align: center; font-weight: 700; appearance: textfield; }
+.al-cuantos input.salta { animation: al-salta .25s var(--rebote); }
 .al-cantidad input.salta { animation: al-salta .25s var(--rebote); }
 @keyframes al-salta { 50% { transform: scale(1.05); } }
 .al-porciones { display: flex; flex-wrap: wrap; gap: .35rem; }
 .al-porciones:empty { display: none; }
-.al-porciones button { display: inline-flex; align-items: baseline; gap: .35rem; height: 34px; padding: 0 .8rem; border-radius: 10px; cursor: pointer; font: inherit; font-size: .8rem; color: var(--muted); background: rgba(255, 255, 255, .03); border: 1px solid rgba(255, 255, 255, .09); transition: all .2s; }
+.al-porciones button { display: inline-flex; align-items: center; gap: .35rem; height: 34px; padding: 0 .8rem; border-radius: 10px; cursor: pointer; font: inherit; font-size: .8rem; color: var(--muted); background: rgba(255, 255, 255, .03); border: 1px solid rgba(255, 255, 255, .09); transition: all .2s; }
 .al-porciones button small { font-size: .7rem; color: var(--faint); }
 .al-porciones button[aria-pressed="true"] { color: #fff; background: rgba(154, 166, 255, .16); border-color: rgba(154, 166, 255, .5); }
 .al-vista { display: grid; gap: .8rem; padding: 1rem; border-radius: 16px; background: rgba(255, 255, 255, .025); border: 1px solid var(--borde); }

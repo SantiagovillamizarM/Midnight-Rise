@@ -1,0 +1,78 @@
+@extends('layouts.app')
+
+@section('title', 'Pegar rutina')
+
+@push('styles')
+    <link rel="stylesheet" href="@v('/css/gym.css')">
+    <script src="@v('/js/gym-ui.js')" defer></script>
+@endpush
+
+@section('content')
+    <a href="/app/gym" class="volver"><svg aria-hidden="true"><use href="#i-volver"/></svg> Gym</a>
+
+    <header class="cabeza">
+        <p class="eyebrow"><span class="pulso"></span>Pegar rutina</p>
+        <h1 id="pg-titulo">Pega tu rutina</h1>
+        <p class="sub" id="pg-sub">Cópiala de donde la tengas: WhatsApp, tus notas, ChatGPT o una tabla. Pueden ser varios días a la vez.</p>
+    </header>
+
+    @if ($errors->any())
+        <p class="aviso" role="alert" data-pg-error>{{ $errors->first() }}</p>
+    @endif
+
+    {{-- Paso 1: el texto --}}
+    <section class="pg-paso" id="pg-texto">
+        <label class="pg-caja">
+            
+            <textarea id="pg-entrada" aria-label="Tu rutina" rows="13" maxlength="20000" spellcheck="false" placeholder="Lunes - Pecho&#10;Press banca 4x8-12&#10;Aperturas 3x12&#10;&#10;Miércoles - Espalda&#10;Dominadas 4x8&#10;Remo con barra 4x10"></textarea>
+        </label>
+        <p class="pg-cuenta" id="pg-cuenta" role="status">Un ejercicio por línea, con series y repeticiones.</p>
+        <div class="pg-botones">
+            <button type="button" class="g-boton" id="pg-revisar">Revisar <svg aria-hidden="true"><use href="#i-flecha"/></svg></button>
+            <button type="button" class="boton" id="pg-pegar" hidden><svg aria-hidden="true"><use href="#i-apunte"/></svg> Pegar lo copiado</button>
+            <button type="button" class="boton" id="pg-ejemplo">Ver un ejemplo</button>
+        </div>
+    </section>
+
+    {{-- Paso 2: revisar y guardar --}}
+    <form method="POST" action="/app/gym/rutinas/varias" class="r-form pg-paso" id="pg-revision" hidden>
+        @csrf
+        <div class="pg-sobran" id="pg-sobran" hidden></div>
+        <div class="pg-rutinas" id="pg-rutinas"></div>
+        <div class="pg-botones r-acciones">
+            <button type="submit" class="g-boton" id="pg-guardar">Crear rutinas</button>
+            <button type="button" class="boton" id="pg-volver"><svg aria-hidden="true"><use href="#i-volver"/></svg> Corregir el texto</button>
+        </div>
+    </form>
+
+    {{-- Una rutina de la revisión: el JS cambia __r__ por su número --}}
+    <template id="pg-rutina">
+        <section class="pg-rutina">
+            <header class="pg-rutina-cab">
+                <input type="text" name="rutinas[__r__][nombre]" maxlength="60" required aria-label="Nombre de la rutina" data-falta="Ponle un nombre a la rutina.">
+                <button type="button" class="pg-quitar" data-quitar-rutina aria-label="No crear esta rutina"><svg aria-hidden="true"><use href="#i-basura"/></svg></button>
+            </header>
+            <div class="r-dias" role="group" aria-label="Días que toca">
+                @foreach (\App\Models\Routine::DIAS as $n => $dia)
+                    <label><input type="checkbox" name="rutinas[__r__][dias][]" value="{{ $n }}"><span>{{ $dia }}</span></label>
+                @endforeach
+            </div>
+            <div class="r-cabeza-lista" aria-hidden="true"><span>Ejercicio</span><span>Series</span><span>Reps</span><span></span></div>
+            <ol class="r-lista"></ol>
+            <button type="button" class="r-agregar" data-agregar><svg aria-hidden="true"><use href="#i-sumar"/></svg> Agregar ejercicio</button>
+        </section>
+    </template>
+    <template id="fila-vacia">
+        @include('app.gym._fila', ['i' => '__i__', 'f' => ['nombre' => '', 'musculo' => '', 'series' => 3, 'reps' => '8-12']])
+    </template>
+
+    @include('app.gym._selector')
+@endsection
+
+@push('scripts')
+    <script src="@v('/js/gym-selector.js')"></script>
+    <script src="@v('/js/gym-superseries.js')"></script>
+    <script src="@v('/js/gym-filas.js')"></script>
+    <script src="@v('/js/gym-leer.js')"></script>
+    <script src="@v('/js/gym-pegar.js')"></script>
+@endpush

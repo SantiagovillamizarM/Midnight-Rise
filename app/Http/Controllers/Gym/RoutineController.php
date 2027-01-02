@@ -28,6 +28,31 @@ class RoutineController extends Controller
         return redirect('/app/gym')->with('aviso', 'Rutina creada.');
     }
 
+    /** Pegar una rutina escrita como texto: la lee el navegador (public/js/gym-leer.js). */
+    public function pegar(): View
+    {
+        return view('app.gym.pegar', ['actual' => 'gym']);
+    }
+
+    /** Crea de una vez las rutinas que salieron del texto: todas o ninguna. */
+    public function storeVarias(Request $request): RedirectResponse
+    {
+        $rutinas = $request->validate([
+            'rutinas' => ['required', 'array', 'min:1', 'max:14'],
+        ] + $this->reglas('rutinas.*.'), [
+            'rutinas.required' => 'No hay ninguna rutina para crear.',
+            'rutinas.max' => 'Se pueden crear hasta 14 rutinas a la vez.',
+        ] + $this->mensajes('rutinas.*.'))['rutinas'];
+
+        DB::transaction(function () use ($request, $rutinas) {
+            foreach ($rutinas as $datos) {
+                $this->escribir($request->user(), $request->user()->routines()->make(), $datos);
+            }
+        });
+
+        return redirect('/app/gym')->with('aviso', count($rutinas) === 1 ? 'Rutina creada.' : count($rutinas).' rutinas creadas.');
+    }
+
     public function edit(Request $request, Routine $routine): View
     {
         $this->esSuya($request, $routine);
@@ -61,28 +86,42 @@ class RoutineController extends Controller
 
     private function guardar(Request $request, Routine $routine): void
     {
-        $datos = $request->validate([
-            'nombre' => ['required', 'string', 'max:60'],
-            'dias' => ['nullable', 'array'],
-            'dias.*' => ['integer', 'between:1,7'],
-            'hora' => ['nullable', 'date_format:H:i'],
-            'ejercicios' => ['required', 'array', 'min:1', 'max:30'],
-            'ejercicios.*.nombre' => ['required', 'string', 'max:80'],
-            'ejercicios.*.musculo' => ['nullable', Rule::in(array_keys(Exercise::MUSCULOS))],
-            'ejercicios.*.series' => ['required', 'integer', 'between:1,10'],
-            'ejercicios.*.reps' => ['required', 'string', 'regex:/^\d{1,3}(-\d{1,3})?$/'],
-            'ejercicios.*.superserie' => ['nullable', 'boolean'],
-        ], [
-            'nombre.required' => 'Ponle un nombre a la rutina.',
-            'hora.*' => 'Revisa la hora de entrenar.',
-            'ejercicios.required' => 'Agrega al menos un ejercicio.',
-            'ejercicios.min' => 'Agrega al menos un ejercicio.',
-            'ejercicios.*.nombre.required' => 'Cada ejercicio necesita un nombre.',
-            'ejercicios.*.series.between' => 'Las series van de 1 a 10.',
-            'ejercicios.*.reps.regex' => 'Las repeticiones van como número (10) o rango (8-12).',
-        ]);
+        $this->escribir($request->user(), $routine, $request->validate($this->reglas(), $this->mensajes()));
+    }
 
-        DB::transaction(function () use ($request, $routine, $datos) {
+    /** $p: '' para una rutina, 'rutinas.*.' para varias. */
+    private function reglas(string $p = ''): array
+    {
+        return [
+            "{$p}nombre" => ['required', 'string', 'max:60'],
+            "{$p}dias" => ['nullable', 'array'],
+            "{$p}dias.*" => ['integer', 'between:1,7'],
+            "{$p}hora" => ['nullable', 'date_format:H:i'],
+            "{$p}ejercicios" => ['required', 'array', 'min:1', 'max:30'],
+            "{$p}ejercicios.*.nombre" => ['required', 'string', 'max:80'],
+            "{$p}ejercicios.*.musculo" => ['nullable', Rule::in(array_keys(Exercise::MUSCULOS))],
+            "{$p}ejercicios.*.series" => ['required', 'integer', 'between:1,10'],
+            "{$p}ejercicios.*.reps" => ['required', 'string', 'regex:/^\d{1,3}(-\d{1,3})?$/'],
+            "{$p}ejercicios.*.superserie" => ['nullable', 'boolean'],
+        ];
+    }
+
+    private function mensajes(string $p = ''): array
+    {
+        return [
+            "{$p}nombre.required" => 'Ponle un nombre a la rutina.',
+            "{$p}hora.*" => 'Revisa la hora de entrenar.',
+            "{$p}ejercicios.required" => 'Agrega al menos un ejercicio.',
+            "{$p}ejercicios.min" => 'Agrega al menos un ejercicio.',
+            "{$p}ejercicios.*.nombre.required" => 'Cada ejercicio necesita un nombre.',
+            "{$p}ejercicios.*.series.between" => 'Las series van de 1 a 10.',
+            "{$p}ejercicios.*.reps.regex" => 'Las repeticiones van como número (10) o rango (8-12).',
+        ];
+    }
+
+    private function escribir(User $user, Routine $routine, array $datos): void
+    {
+        DB::transaction(function () use ($user, $routine, $datos) {
             $routine->fill([
                 'name' => trim($datos['nombre']),
                 'days' => collect($datos['dias'] ?? [])->map(fn ($d) => (int) $d)->unique()->sort()->values()->all(),
@@ -99,7 +138,7 @@ class RoutineController extends Controller
             $routine->exercises()->detach();
 
             foreach (array_values($datos['ejercicios']) as $i => $fila) {
-                $ejercicio = self::ejercicio($request->user(), $fila['nombre'], $fila['musculo'] ?? null);
+                $ejercicio = self::ejercicio($user, $fila['nombre'], $fila['musculo'] ?? null);
                 $routine->exercises()->attach($ejercicio->id, [
                     'position' => $i,
                     'sets' => (int) $fila['series'],

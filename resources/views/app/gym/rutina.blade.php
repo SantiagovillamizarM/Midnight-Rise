@@ -84,6 +84,7 @@
                 <button type="button" data-plantilla="empuje">Empuje</button>
                 <button type="button" data-plantilla="jalon">Jalón</button>
                 <button type="button" data-plantilla="full">Full body</button>
+                <a href="/app/gym/rutinas/pegar"><svg aria-hidden="true"><use href="#i-apunte"/></svg> ¿Ya la tienes escrita? Pégala</a>
             </div>
         @endunless
 
@@ -126,5 +127,6 @@
 @push('scripts')
     <script src="@v('/js/gym-selector.js')"></script>
     <script src="@v('/js/gym-superseries.js')"></script>
+    <script src="@v('/js/gym-filas.js')"></script>
     <script src="@v('/js/gym-rutina.js')"></script>
 @endpush

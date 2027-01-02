@@ -13,6 +13,7 @@
   const COMIDAS = { desayuno: 'Desayuno', almuerzo: 'Almuerzo', cena: 'Cena', snack: 'Snacks' };
   const normal = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const CIRC = 2 * Math.PI * 52;
+  const P = MRPorciones; // contar porciones: "2 tamales" en vez de 800 g
 
   let D = null;
   let fecha = null; // día que se está viendo
@@ -226,13 +227,12 @@
   $$('[data-agua]').forEach((b) => b.addEventListener('click', () => ponerAgua(D.dia.agua + +b.dataset.agua)));
 
   // ---------- Comidas ----------
-  function textoCantidad(e) {
-    if (e.cantidad == null) return '';
-    const a = alimentos[e.food];
-    const porcion = a?.porciones.find((p) => Math.abs(p.cantidad - e.cantidad) < 0.01);
-    if (porcion) return porcion.nombre;
-    const u = e.unidad === 'u' ? (e.cantidad === 1 ? 'unidad' : 'unidades') : e.unidad;
-    return `${num(e.cantidad, 1)} ${u}`;
+  const textoCantidad = (e) => (e.cantidad == null ? '' : P.texto(alimentos[e.food] ?? { unidad: e.unidad, porciones: [] }, e.cantidad));
+
+  /** Cuántas porciones son, para sumar o quitar una: { n, medida }. null si se anotó en gramos sueltos. */
+  function cuantas(e) {
+    if (!e.food) return { n: e.unidad === 'u' ? e.cantidad : 1, medida: null }; // registro rápido
+    return alimentos[e.food] ? P.medir(alimentos[e.food], e.cantidad) : null;
   }
 
   function itemHtml(e, i) {
@@ -244,8 +244,57 @@
           <small>${cant ? `${escapar(cant)} · ` : ''}P ${num(e.proteina)} · C ${num(e.carbos)} · G ${num(e.grasa)}</small>
         </span>
         <span class="al-item-kcal">${num(e.kcal)}<small>kcal</small></span>
-      </button>
+      </button>${masMenos(e)}
     </li>`;
+  }
+
+  // "Me comí otro": el + suma una porción sin volver a registrarla. El − sale cuando hay más de una
+  function masMenos(e) {
+    const c = cuantas(e);
+    if (!c) return '';
+    return `<span class="al-item-cuenta">
+      ${c.n > 1 ? `<button type="button" data-otra="-1" data-de="${e.id}" aria-label="Quitar uno: ${escapar(e.nombre)}">${icono('menos')}</button>` : ''}
+      <button type="button" data-otra="1" data-de="${e.id}" aria-label="Sumar otro: ${escapar(e.nombre)}" title="Me comí otro">${icono('sumar')}</button>
+    </span>`;
+  }
+
+  const MACROS = ['kcal', 'proteina', 'carbos', 'grasa'];
+  const sinSubir = {}; // por entrada: el envío que espera por si toca otra vez
+  function otraPorcion(id, sentido) {
+    const e = Object.values(D.dia.comidas).flat().find((x) => x.id === id);
+    const c = e && cuantas(e);
+    if (!c) return;
+    const n = P.paso(c.n, sentido);
+    const a = alimentos[e.food];
+    const total = a ? P.total(n, c.medida) : n;
+    if (total > 10000 || (!a && (e.kcal / c.n) * n > 20000)) return avisar('Eso ya es demasiado para una sola anotación.');
+    // Se ve al instante; con varios toques seguidos se guarda una sola vez
+    const antes = Object.fromEntries(MACROS.map((k) => [k, e[k]]));
+    MACROS.forEach((k) => {
+      const v = a ? (a[k] * total) / a.base : ((sinSubir[id]?.una ?? antes)[k] / (sinSubir[id]?.una ? 1 : c.n)) * n;
+      e[k] = k === 'kcal' ? Math.round(v) : Math.round(v * 10) / 10;
+      D.dia.totales[k] = Math.round((D.dia.totales[k] + e[k] - antes[k]) * 10) / 10;
+      const s = D.semana.find((x) => x.fecha === fecha);
+      if (s) s[k] = D.dia.totales[k];
+    });
+    e.cantidad = total;
+    if (!a) e.unidad = 'u';
+    const una = a ? null : (sinSubir[id]?.una ?? Object.fromEntries(MACROS.map((k) => [k, antes[k] / c.n])));
+    navigator.vibrate?.(12);
+    pintar();
+    const li = document.querySelector(`.al-item[data-id="${id}"]`);
+    reanimar(li?.querySelector('.al-item-kcal'), 'salta');
+    (li?.querySelector(`[data-otra="${sentido}"]`) ?? li?.querySelector('[data-otra]'))?.focus({ preventScroll: true });
+    clearTimeout(sinSubir[id]?.reloj);
+    sinSubir[id] = {
+      una,
+      reloj: setTimeout(async () => {
+        delete sinSubir[id];
+        const cuerpo = a ? { food: e.food, cantidad: total } : { nombre: e.nombre, cantidad: n, ...Object.fromEntries(MACROS.map((k) => [k, Math.round(una[k] * n * 100) / 100])) };
+        try { await api('PATCH', `/api/alimentacion/entradas/${id}`, cuerpo); } catch (er) { avisar(er.mensaje); }
+        if (!Object.keys(sinSubir).length) cargar();
+      }, 450),
+    };
   }
 
   function pintarComidas(cambiaDia) {
@@ -288,6 +337,8 @@
     if (!sec) return;
     const comida = sec.dataset.comida;
     if (e.target.closest('[data-anadir]')) return abrirAnadir(comida);
+    const otra = e.target.closest('[data-otra]');
+    if (otra) return otraPorcion(+otra.dataset.de, +otra.dataset.otra);
     const ed = e.target.closest('[data-editar]');
     if (ed) return editar(+ed.dataset.editar);
     if (e.target.closest('[data-repetir]')) {
@@ -397,14 +448,12 @@
     return frec?.cantidad ?? a.porciones[0]?.cantidad ?? a.base;
   }
   function kcalDe(a, cant) { return Math.round((a.kcal * cant) / a.base); }
-  function unidadTxt(u, cant = 2) { return u === 'u' ? (cant === 1 ? 'unidad' : 'unidades') : u; }
 
   function filaAlimento(a, frec, i) {
     const cant = porDefecto(a, frec);
-    const porcion = a.porciones.find((p) => p.cantidad === cant);
     return `<li style="--n:${i}"><button type="button" class="al-res" data-alimento="${a.clave}" ${frec ? `data-cant="${cant}"` : ''}>
       <span class="al-res-txt"><strong>${escapar(a.nombre)}${esFav(a.clave) ? `<span class="al-res-fav">${icono('estrella')}</span>` : ''}</strong>
-      <small>${porcion ? escapar(porcion.nombre) : `${num(cant, 1)} ${unidadTxt(a.unidad, cant)}`} · ${num(kcalDe(a, cant))} kcal${a.propio ? ' · propio' : ''}</small></span>
+      <small>${escapar(P.texto(a, cant))} · ${num(kcalDe(a, cant))} kcal${a.propio ? ' · propio' : ''}</small></span>
       <span class="al-res-mas">${icono('sumar')}</span>
     </button>${a.propio ? `<button type="button" class="al-res-x" data-borrar-alimento="${a.clave}" aria-label="Borrar ${escapar(a.nombre)}">${icono('basura')}</button>` : ''}</li>`;
   }
@@ -416,12 +465,14 @@
     $$('[data-pestana]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.pestana === pestana)));
     let html = '';
     if (texto) {
+      // "2 tamales", "media arepa" o "200 g de arroz": ya trae cuánto
+      const leido = P.leer(texto);
+      const cuanto = leido ? new Map(Object.values(alimentos).map((a) => [a, P.calza(a, leido)]).filter((x) => x[1])) : new Map();
       const palabras = texto.split(/\s+/);
-      const lista = Object.values(alimentos)
-        .filter((a) => palabras.every((p) => a.buscar.includes(p)))
+      const lista = (cuanto.size ? [...cuanto.keys()] : Object.values(alimentos).filter((a) => palabras.every((p) => P.esta(p, a.buscar))))
         .sort((a, b) => (esFav(b.clave) - esFav(a.clave)) || (normal(b.nombre).startsWith(texto) - normal(a.nombre).startsWith(texto)) || a.nombre.localeCompare(b.nombre))
         .slice(0, 40);
-      html = lista.length ? lista.map((a, i) => filaAlimento(a, null, i)).join('')
+      html = lista.length ? lista.map((a, i) => filaAlimento(a, cuanto.has(a) ? { cantidad: cuanto.get(a) } : null, i)).join('')
         : `<li class="al-res-vacio"><p>No encontramos «${escapar(q.value.trim())}». Créalo con los datos de su etiqueta o anótalo con un registro rápido.</p></li>`;
     } else if (pestana === 'frecuentes') {
       const lista = D.frecuentes.filter((f) => alimentos[f.clave]);
@@ -486,18 +537,25 @@
   // ---------- Añadir: cuánto ----------
   const det = $('#al-detalle');
   const cantidad = det.elements.cantidad;
+  let medida = null; // en qué se cuenta: { uno: 'tamal', varios: 'tamales', tam: 400 }. null = gramos o ml
+  const leerCantidad = () => parseFloat(String(cantidad.value).replace(',', '.')) || 0;
+  const totalDetalle = () => (medida ? P.total(leerCantidad(), medida) : leerCantidad());
 
+  let opciones = [];
   function abrirDetalle(a, cant = null, entrada = null) {
     elegido = a;
     editando = entrada;
     det.querySelector('[data-error]').hidden = true;
     det.querySelector('[data-nombre]').textContent = a.nombre;
     det.querySelector('[data-detalle-titulo]').textContent = entrada ? 'Editar' : COMIDAS[comidaActual];
-    det.querySelector('[data-unidad]').textContent = unidadTxt(a.unidad);
-    cantidad.value = +(entrada?.cantidad ?? cant ?? porDefecto(a)).toFixed(2);
+    const inicial = entrada?.cantidad ?? cant ?? porDefecto(a);
+    const m = P.medir(a, inicial);
+    medida = m?.medida ?? null;
+    cantidad.value = +(m?.n ?? inicial).toFixed(2);
+    opciones = P.opciones(a);
     det.querySelector('[data-porciones]').innerHTML = [
-      ...a.porciones.map((p) => `<button type="button" data-porcion="${p.cantidad}">${escapar(p.nombre)}<small>${num(p.cantidad, 1)} ${a.unidad === 'u' ? '' : a.unidad}</small></button>`),
-      ...(a.unidad !== 'u' && !a.porciones.some((p) => p.cantidad === 100) ? [`<button type="button" data-porcion="100">100 ${a.unidad}</button>`] : []),
+      ...(a.porciones.length ? opciones : []).map((o, i) => `<button type="button" data-porcion="${i}">${escapar(o.nombre)}<small>${num(o.n * o.medida.tam, 1)} ${a.unidad === 'u' ? '' : a.unidad}</small></button>`),
+      ...(a.unidad === 'u' ? [] : [`<button type="button" data-porcion="${a.porciones.length ? 'suelto' : 'cien'}">${a.porciones.length ? (a.unidad === 'g' ? 'En gramos' : 'En mililitros') : `100 ${a.unidad}`}</button>`]),
     ].join('');
     det.querySelector('[data-mover]').hidden = !entrada;
     det.elements.comida.value = entrada?.comida ?? comidaActual;
@@ -515,28 +573,46 @@
   }
 
   function pintarVista() {
-    const c = parseFloat(String(cantidad.value).replace(',', '.')) || 0;
+    const n = leerCantidad();
+    const c = totalDetalle();
     const x = c / elegido.base;
+    const kcalUna = medida ? (elegido.kcal * medida.tam) / elegido.base : 0;
+    const gramos = elegido.unidad === 'u' ? '' : `${num(c, 1)} ${elegido.unidad}`;
+    det.querySelector('[data-unidad]').textContent = medida ? (medida.varios && n > 1 ? medida.varios : medida.uno) : { g: 'gramos', ml: 'mililitros', u: 'unidades' }[elegido.unidad];
+    // De dónde sale el total: "2 × 720 kcal · 800 g"
+    const cuenta = medida ? [n && n !== 1 ? `${num(n, 2)} × ${num(kcalUna)} kcal` : '', gramos].filter(Boolean).join(' · ') : '';
     const v = { kcal: elegido.kcal * x, proteina: elegido.proteina * x, carbos: elegido.carbos * x, grasa: elegido.grasa * x };
     const pct = metaDia() ? Math.round((v.kcal / metaDia()) * 100) : 0;
     det.querySelector('[data-vista]').innerHTML = `
       <div class="al-vista-kcal"><b>${num(v.kcal)}</b><span>kcal${pct ? ` · ${pct} % de tu día` : ''}</span></div>
+      ${cuenta ? `<p class="al-vista-cuenta">${cuenta}</p>` : ''}
       <div class="al-vista-macros">
         <span class="proteina"><b>${num(v.proteina, 1)} g</b>Proteína</span>
         <span class="carbos"><b>${num(v.carbos, 1)} g</b>Carbos</span>
         <span class="grasa"><b>${num(v.grasa, 1)} g</b>Grasa</span>
       </div>`;
-    det.querySelectorAll('[data-porcion]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.porcion === c)));
+    det.querySelectorAll('[data-porcion]').forEach((b) => {
+      const o = opciones[b.dataset.porcion];
+      b.setAttribute('aria-pressed', String(o ? o.medida === medida && o.n === n : b.dataset.porcion === 'suelto' ? !medida : c === 100));
+    });
   }
   cantidad.addEventListener('input', pintarVista);
   det.addEventListener('click', async (e) => {
     const p = e.target.closest('[data-porcion]');
-    if (p) { cantidad.value = p.dataset.porcion; reanimar(cantidad, 'salta'); return pintarVista(); }
+    if (p) {
+      const o = opciones[p.dataset.porcion];
+      const total = totalDetalle();
+      medida = o && p.dataset.porcion !== 'suelto' ? o.medida : null;
+      cantidad.value = o ? +o.n.toFixed(2) : p.dataset.porcion === 'cien' ? 100 : +total.toFixed(1) || 100; // en gramos se queda con lo que llevaba
+      reanimar(cantidad, 'salta');
+      return pintarVista();
+    }
     const pc = e.target.closest('[data-paso-cant]');
     if (pc) {
-      const c = parseFloat(cantidad.value) || 0;
-      const salto = elegido.unidad === 'u' ? 1 : c >= 200 ? 50 : c >= 50 ? 10 : 5;
-      cantidad.value = Math.max(elegido.unidad === 'u' ? 1 : salto, +(c + salto * +pc.dataset.pasoCant).toFixed(2));
+      const c = leerCantidad();
+      const sentido = +pc.dataset.pasoCant;
+      const salto = c >= 200 ? 50 : c >= 50 ? 10 : 5;
+      cantidad.value = medida || elegido.unidad === 'u' ? +P.paso(c, sentido).toFixed(2) : Math.max(salto, +(c + salto * sentido).toFixed(2));
       reanimar(cantidad, 'salta');
       return pintarVista();
     }
@@ -557,7 +633,8 @@
     if (!det.reportValidity()) return;
     const boton = det.querySelector('.al-guardar');
     boton.disabled = true;
-    const datos = { food: elegido.clave, cantidad: parseFloat(String(cantidad.value).replace(',', '.')) };
+    const datos = { food: elegido.clave, cantidad: totalDetalle() };
+    const dicho = P.texto(elegido, datos.cantidad);
     try {
       if (editando) {
         await api('PATCH', `/api/alimentacion/entradas/${editando.id}`, { ...datos, comida: det.elements.comida.value });
@@ -571,7 +648,7 @@
         q.value = '';
         paso('buscar');
         pintarResultados();
-        avisar(`${elegido.nombre} añadido`);
+        avisar(`${elegido.nombre}: ${dicho} · ${num(kcalDe(elegido, datos.cantidad))} kcal`);
       }
     } catch (er) {
       const err = det.querySelector('[data-error]');
@@ -614,27 +691,51 @@
     rap.reset();
     rap.querySelector('[data-error]').hidden = true;
     if (entrada) {
+      const n = cuantas(entrada)?.n ?? 1;
+      const una = (k) => +(entrada[k] / n).toFixed(2);
       rap.elements.nombre.value = entrada.nombre;
-      rap.elements.kcal.value = entrada.kcal;
-      rap.elements.proteina.value = entrada.proteina || '';
-      rap.elements.carbos.value = entrada.carbos || '';
-      rap.elements.grasa.value = entrada.grasa || '';
+      rap.elements.cuantos.value = n;
+      rap.elements.kcal.value = una('kcal');
+      rap.elements.proteina.value = una('proteina') || '';
+      rap.elements.carbos.value = una('carbos') || '';
+      rap.elements.grasa.value = una('grasa') || '';
       rap.elements.comida.value = entrada.comida;
     } else if (q.value.trim()) {
-      rap.elements.nombre.value = q.value.trim();
+      const leido = P.leer(q.value);
+      rap.elements.nombre.value = leido && !leido.medida ? q.value.trim().replace(/^\S+\s+/, '').replace(/^./, (c) => c.toUpperCase()) : q.value.trim();
+      if (leido && !leido.medida) rap.elements.cuantos.value = leido.n;
     }
+    pintarRapido();
     rap.querySelector('[data-mover]').hidden = !entrada;
     rap.querySelector('[data-borrar]').hidden = !entrada;
     rap.querySelector('[data-guardar-txt]').textContent = entrada ? 'Guardar' : 'Añadir';
     paso('rapido');
     if (!dlg.open) abrirDlg(dlg);
   }
-  rap.addEventListener('click', (e) => { if (e.target.closest('[data-borrar]')) borrar(rap); });
+  /** "Calorías de cada uno" y el total, solo si es más de uno */
+  function pintarRapido() {
+    const n = +rap.elements.cuantos.value || 0;
+    const varios = n > 0 && n !== 1;
+    rap.querySelector('[data-eti-kcal]').textContent = varios ? 'Calorías de cada uno' : 'Calorías';
+    const t = rap.querySelector('[data-total-rapido]');
+    if (varios) t.innerHTML = `${num(n, 2)} × ${num(rap.elements.kcal.value)} = <b>${num(n * rap.elements.kcal.value)} kcal</b>`;
+    poner(t, varios && +rap.elements.kcal.value > 0);
+  }
+  rap.addEventListener('input', pintarRapido);
+  rap.addEventListener('click', (e) => {
+    if (e.target.closest('[data-borrar]')) return borrar(rap);
+    const b = e.target.closest('[data-paso-rapido]');
+    if (!b) return;
+    rap.elements.cuantos.value = P.paso(+rap.elements.cuantos.value || 1, +b.dataset.pasoRapido);
+    reanimar(rap.elements.cuantos, 'salta');
+    pintarRapido();
+  });
   rap.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!rap.reportValidity()) return;
-    const n = (k) => (rap.elements[k].value === '' ? null : +rap.elements[k].value);
-    const datos = { nombre: rap.elements.nombre.value, kcal: n('kcal'), proteina: n('proteina'), carbos: n('carbos'), grasa: n('grasa') };
+    const cuantos = +rap.elements.cuantos.value;
+    const n = (k) => (rap.elements[k].value === '' ? null : +(rap.elements[k].value * cuantos).toFixed(2));
+    const datos = { nombre: rap.elements.nombre.value, cantidad: cuantos === 1 ? null : cuantos, kcal: n('kcal'), proteina: n('proteina'), carbos: n('carbos'), grasa: n('grasa') };
     try {
       if (editando) await api('PATCH', `/api/alimentacion/entradas/${editando.id}`, { ...datos, comida: rap.elements.comida.value });
       else await api('POST', '/api/alimentacion/entradas', { ...datos, fecha, comida: comidaActual });
